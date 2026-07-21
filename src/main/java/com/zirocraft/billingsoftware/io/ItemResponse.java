@@ -1,22 +1,28 @@
 package com.zirocraft.billingsoftware.io;
 
-import lombok.*;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
 import java.math.BigDecimal;
-import java.sql.Timestamp;
 
 @Data
-@AllArgsConstructor
-@NoArgsConstructor
 @Builder
+@NoArgsConstructor
+@AllArgsConstructor
 public class ItemResponse {
     private String itemId;
+    private String sku;
+    private String barcode;
     private String name;
     private BigDecimal price;
-    private String categoryId;
-    private String description;
-    private String categoryName;
-    private String imgUrl;
     private Integer stock;
-    private Timestamp createdAt;
-    private Timestamp updatedAt;
+    private String categoryId;
+    private String categoryName;
+    private String description;
+    private String imageUrl;
+    private String status;
+    private String createdAt;
+    private String updatedAt;
 }

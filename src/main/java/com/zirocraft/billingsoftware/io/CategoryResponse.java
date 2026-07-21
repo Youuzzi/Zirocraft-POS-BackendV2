@@ -12,8 +12,8 @@ public class CategoryResponse {
     private String name;
     private String description;
     private String bgColor;
-    private Timestamp createdAt;
-    private Timestamp updatedAt;
+    private String createdAt;
+    private String updatedAt;
     private String imgUrl;
     private Integer items;
 }
