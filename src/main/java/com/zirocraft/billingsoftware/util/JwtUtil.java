@@ -22,8 +22,8 @@ public class JwtUtil {
         return extractClaim(token, Claims::getSubject);
     }
 
-    public Date extractExpiration(String token) {
-        return extractClaim(token, Claims::getExpiration);
+    public String extractStoreId(String token) {
+        return extractAllClaims(token).get("storeId", String.class);
     }
 
     public <T> T extractClaim(String token, Function<Claims, T> claimsResolver) {
@@ -36,13 +36,27 @@ public class JwtUtil {
     }
 
     private Boolean isTokenExpired(String token) {
-        return extractExpiration(token).before(new Date());
+        return extractClaim(token, Claims::getExpiration).before(new Date());
     }
 
-    // Generate Token original (Hanya butuh UserDetails, tanpa storeId)
-    public String generateToken(UserDetails userDetails) {
+    // UPDATE: Token sekarang membawa storeId secara permanen
+    public String generateToken(UserDetails userDetails, Long storeId) {
         Map<String, Object> claims = new HashMap<>();
+        claims.put("storeId", storeId.toString()); // Simpan sebagai String di JWT aman
         return createToken(claims, userDetails.getUsername());
+    }
+
+    // ← ADD METHOD INI (BARU):
+    public String generateRefreshToken(UserDetails userDetails) {
+        Map<String, Object> claims = new HashMap<>();
+        claims.put("type", "refresh");
+        return Jwts.builder()
+                .setClaims(claims)
+                .setSubject(userDetails.getUsername())
+                .setIssuedAt(new Date())
+                .setExpiration(new Date(System.currentTimeMillis() + (7L * 24 * 60 * 60 * 1000))) // Tambah L di 7 agar aman dari batas max Integer
+                .signWith(SignatureAlgorithm.HS256, SECRET_KEY) // Pake cara yang sama seperti di createToken
+                .compact();
     }
 
     private String createToken(Map<String, Object> claims, String subject) {
