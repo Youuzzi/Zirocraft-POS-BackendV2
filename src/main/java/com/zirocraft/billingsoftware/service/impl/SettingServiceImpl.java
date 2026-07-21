@@ -1,10 +1,11 @@
 package com.zirocraft.billingsoftware.service.impl;
 
+import com.zirocraft.billingsoftware.config.TenantConfig;
 import com.zirocraft.billingsoftware.entity.SettingEntity;
 import com.zirocraft.billingsoftware.repository.SettingRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional; // IMPORT INI
+import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 
 @Service
@@ -13,15 +14,19 @@ public class SettingServiceImpl {
 
     private final SettingRepository settingRepository;
 
-    @Transactional // Wajib biar urusan simpan-menyimpan stabil
+    @Transactional
     public SettingEntity getSettings() {
-        // Cari baris pertama (biasanya ID 1)
-        return settingRepository.findAll().stream().findFirst().orElseGet(() -> {
-            // Kalau BENER-BENER kosong, bikin baru TANPA set ID manual
+        Long storeId = TenantConfig.getStoreId();
+
+        // SINKRONISASI V9.0: Cari berdasarkan storeId
+        return settingRepository.findByStoreId(storeId).orElseGet(() -> {
             SettingEntity defaultSet = SettingEntity.builder()
+                    .storeId(storeId)
                     .storeName("ZiroShop")
-                    .defaultFloatAmount(new BigDecimal("50000"))
+                    .defaultFloatAmount(new BigDecimal("100000"))
                     .currencySymbol("Rp")
+                    .taxRate(new BigDecimal("11"))
+                    .serviceRate(new BigDecimal("5"))
                     .build();
             return settingRepository.save(defaultSet);
         });
@@ -29,12 +34,11 @@ public class SettingServiceImpl {
 
     @Transactional
     public SettingEntity updateSettings(SettingEntity newSettings) {
-        // Ambil data lama dulu biar kita tau ID pastinya berapa
         SettingEntity existing = getSettings();
-
-        // Update datanya saja, ID tetap pake yang lama
         existing.setStoreName(newSettings.getStoreName());
         existing.setDefaultFloatAmount(newSettings.getDefaultFloatAmount());
+        existing.setTaxRate(newSettings.getTaxRate());
+        existing.setServiceRate(newSettings.getServiceRate());
 
         return settingRepository.save(existing);
     }

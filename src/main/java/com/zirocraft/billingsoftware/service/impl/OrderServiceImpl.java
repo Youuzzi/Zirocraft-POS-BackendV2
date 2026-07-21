@@ -1,18 +1,24 @@
 package com.zirocraft.billingsoftware.service.impl;
 
+import com.zirocraft.billingsoftware.config.TenantConfig;
 import com.zirocraft.billingsoftware.engine.InventoryEngine;
 import com.zirocraft.billingsoftware.engine.PricingEngine;
 import com.zirocraft.billingsoftware.entity.*;
+import com.zirocraft.billingsoftware.entity.enums.*;
 import com.zirocraft.billingsoftware.io.*;
 import com.zirocraft.billingsoftware.repository.*;
+import com.zirocraft.billingsoftware.event.OrderEvent;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.sql.Timestamp;
 import java.time.*;
 import java.util.*;
@@ -21,7 +27,6 @@ import java.util.stream.Collectors;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-@SuppressWarnings("SpellCheckingInspection")
 public class OrderServiceImpl {
 
     private final OrderRepository orderRepository;
@@ -30,189 +35,275 @@ public class OrderServiceImpl {
     private final UserRepository userRepository;
     private final PricingEngine pricingEngine;
     private final InventoryEngine inventoryEngine;
-    private final AuditServiceImpl auditService;
+    private final ApplicationEventPublisher eventPublisher;
 
-    private final ZoneId INDONESIA_ZONE = ZoneId.of("Asia/Jakarta");
+    private static final ZoneId JKT_ZONE = ZoneId.of("Asia/Jakarta");
 
     /**
-     * CREATE ORDER: Membuat transaksi baru (Retail/BOM Aware).
+     * LOGIKA CREATE ORDER V9.0 (Immutable Snapshot)
      */
     @Transactional(isolation = Isolation.READ_COMMITTED, rollbackFor = Exception.class)
     public OrderEntity createOrder(OrderRequest request, String email, Long shiftId) {
-        log.info("[ZIRO-LOG] Checkout Request: {} | Shift: {}", request.getCustomerName(), shiftId);
+        Long storeId = TenantConfig.getStoreId();
 
-        if (request.getIdempotencyKey() != null && orderRepository.existsByIdempotencyKey(request.getIdempotencyKey())) {
-            throw new RuntimeException("Transaksi ini sudah diproses.");
+        // 1. Idempotency Check (Anti-Double Click)
+        if (request.getIdempotencyKey() != null && orderRepository.existsByIdempotencyKeyAndStoreIdAndDeletedAt(request.getIdempotencyKey(), storeId, 0L)) {
+            throw new RuntimeException("Transaksi ini sedang diproses atau sudah selesai.");
         }
 
-        ShiftEntity shift = shiftRepository.findById(shiftId).orElseThrow(() -> new RuntimeException("Shift tidak ditemukan!"));
-        if (!"OPEN".equals(shift.getStatus())) throw new RuntimeException("Shift sudah tutup!");
+        // 2. Shift Validation
+        ShiftEntity shift = shiftRepository.findById(shiftId)
+                .orElseThrow(() -> new RuntimeException("Shift tidak ditemukan!"));
+        if (shift.getStatus() != ShiftStatus.OPEN) throw new RuntimeException("Gagal: Shift sudah ditutup.");
 
-        List<OrderRequest.CartItem> sortedItems = request.getItems().stream()
-                .sorted(Comparator.comparing(OrderRequest.CartItem::getName)).toList();
+        UserEntity actor = userRepository.findByEmailAndDeletedAt(email, 0L)
+                .orElseThrow(() -> new RuntimeException("User tidak valid."));
+
+        // 3. Auto-Generate Order Number (Enterprise Standard)
+        LocalDate bizDate = shift.getBusinessDate();
+        String dateSuffix = bizDate.format(java.time.format.DateTimeFormatter.ofPattern("yyMMdd"));
+
+        // SINKRONISASI: Menggunakan countOrdersByDate yang sudah kita buat di Repository
+        Integer count = orderRepository.countOrdersByDate(bizDate, storeId);
+        String orderNum = String.format("ZIRO-%s-S%d-%04d", dateSuffix, shift.getId(), (count + 1));
 
         BigDecimal subTotalServer = BigDecimal.ZERO;
         List<OrderItemEntity> orderItems = new ArrayList<>();
-        String orderNum = "ZIRO-" + System.currentTimeMillis();
 
-        for (OrderRequest.CartItem reqItem : sortedItems) {
-            ItemEntity dbItem = itemRepository.findByNameForUpdate(reqItem.getName())
-                    .orElseThrow(() -> new RuntimeException("Master item hilang: " + reqItem.getName()));
+        // 4. Processing Items & Inventory Snapshot
+        for (OrderRequest.CartItem reqItem : request.getItems()) {
+            ItemEntity dbItem = itemRepository.findByExternalIdForUpdate(reqItem.getItemId())
+                    .orElseThrow(() -> new RuntimeException("Produk '" + reqItem.getName() + "' hilang dari radar!"));
 
+            // Delta Inventory Logic: Kurangi Stok Langsung
             inventoryEngine.processStockMutation(dbItem, reqItem.getQty(), orderNum, email, "SALE");
 
             BigDecimal lineTotal = dbItem.getPrice().multiply(new BigDecimal(reqItem.getQty()));
             subTotalServer = subTotalServer.add(lineTotal);
 
+            // Create Snapshot Item (v9.0 Standard)
             orderItems.add(OrderItemEntity.builder()
-                    .itemName(dbItem.getName()).price(dbItem.getPrice())
-                    .quantity(reqItem.getQty()).subTotal(lineTotal).build());
+                    .item(dbItem)
+                    .itemNameSnapshot(dbItem.getName())
+                    .basePrice(dbItem.getPrice())
+                    .finalPrice(dbItem.getPrice())
+                    .costSnapshot(dbItem.getCost() != null ? dbItem.getCost() : BigDecimal.ZERO)
+                    .quantity(new BigDecimal(reqItem.getQty()))
+                    .subTotal(lineTotal)
+                    .kitchenStatus(KitchenStatus.OPEN)
+                    .build());
         }
 
+        // 5. Pricing Engine Integration
         Map<String, BigDecimal> pricing = pricingEngine.calculate(subTotalServer);
 
-        OrderEntity order = OrderEntity.builder()
-                .externalId(UUID.randomUUID().toString())
-                .customerName(request.getCustomerName() == null || request.getCustomerName().isEmpty() ? "Walk-in" : request.getCustomerName())
-                .orderNumber(orderNum).tableNumber(request.getTableNumber())
-                .subTotal(subTotalServer).serviceCharge(pricing.get("sc")).taxAmount(pricing.get("ta"))
-                .rounding(pricing.get("rnd")).totalAmount(pricing.get("gt"))
-                .paymentType(request.getPaymentType()).userId(email).shiftId(shiftId)
-                .status("PENDING".equals(request.getPaymentType()) ? "PENDING" : "COMPLETED")
-                .idempotencyKey(request.getIdempotencyKey()).build();
+        // Tri-Status Initialization
+        boolean isUnpaid = "PENDING".equalsIgnoreCase(request.getPaymentType());
+        OrderStatus orderStatus = isUnpaid ? OrderStatus.ACTIVE : OrderStatus.COMPLETED;
+        PaymentStatus paymentStatus = isUnpaid ? PaymentStatus.UNPAID : PaymentStatus.PAID;
 
-        for(OrderItemEntity oi : orderItems) { oi.setOrder(order); }
+        // FIX SINKRONISASI: Menggunakan createdBy (Bukan user)
+        OrderEntity order = OrderEntity.builder()
+                .createdBy(actor)
+                .shift(shift)
+                .businessDate(bizDate)
+                .customerName(request.getCustomerName() != null ? request.getCustomerName() : "Walk-in")
+                .orderNumber(orderNum)
+                .tableNumber(request.getTableNumber())
+                .subTotal(subTotalServer)
+                .discountAmount(BigDecimal.ZERO)
+                .serviceAmount(pricing.get("sc"))
+                .taxAmount(pricing.get("ta"))
+                .roundingAmount(pricing.get("rnd"))
+                .totalAmount(pricing.get("gt"))
+                .orderStatus(orderStatus)
+                .paymentStatus(paymentStatus)
+                .fulfillmentStatus(FulfillmentStatus.OPEN)
+                .idempotencyKey(request.getIdempotencyKey())
+                .build();
+
+        for (OrderItemEntity oi : orderItems) { oi.setOrder(order); }
         order.setItems(orderItems);
 
-        if ("COMPLETED".equals(order.getStatus())) {
-            shift.setTotalSales(shift.getTotalSales().add(order.getTotalAmount()));
-            shiftRepository.save(shift);
+        // 6. Update Shift Revenue if Paid
+        if (order.getPaymentStatus() == PaymentStatus.PAID) {
+            updateShiftRevenue(shift, order, "ADD", request.getPaymentType());
         }
 
-        return orderRepository.save(order);
+        OrderEntity savedOrder = orderRepository.save(order);
+
+        // Event Driven: Send to KDS/Audit
+        eventPublisher.publishEvent(new OrderEvent(email, "CREATE_ORDER", orderNum, "Order Created Successfully", request.getTerminalId()));
+
+        return savedOrder;
     }
 
     /**
-     * UPDATE ORDER: Menambah item (Identity Lockdown Terjamin).
+     * LOGIKA UPDATE ORDER (Delta Inventory & Calculation)
      */
-    @Transactional(isolation = Isolation.READ_COMMITTED, rollbackFor = Exception.class)
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public OrderEntity updateOrder(Long orderId, OrderRequest request) {
-        OrderEntity order = orderRepository.findById(orderId).orElseThrow(() -> new RuntimeException("Nota tidak ditemukan!"));
-        if (!"PENDING".equals(order.getStatus())) throw new RuntimeException("Nota lunas!");
+        OrderEntity order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new RuntimeException("Nota tidak ditemukan!"));
 
-        List<OrderRequest.CartItem> sortedItems = request.getItems().stream().sorted(Comparator.comparing(OrderRequest.CartItem::getName)).toList();
-        Map<String, OrderItemEntity> currentItemsMap = order.getItems().stream().collect(Collectors.toMap(OrderItemEntity::getItemName, oi -> oi));
+        if (order.getOrderStatus() != OrderStatus.ACTIVE) throw new RuntimeException("Gagal: Nota sudah final/lunas.");
 
-        BigDecimal cleanSubTotal = BigDecimal.ZERO;
+        Map<String, OrderItemEntity> currentItemsMap = order.getItems().stream()
+                .collect(Collectors.toMap(oi -> oi.getItem().getExternalId(), oi -> oi));
+
+        BigDecimal newSubTotal = BigDecimal.ZERO;
         List<OrderItemEntity> updatedList = new ArrayList<>(order.getItems());
 
-        for (OrderRequest.CartItem reqItem : sortedItems) {
-            ItemEntity dbItem = itemRepository.findByNameForUpdate(reqItem.getName()).orElseThrow(() -> new RuntimeException("Item hilang!"));
-            OrderItemEntity existingOi = currentItemsMap.get(reqItem.getName());
-            int oldQty = (existingOi != null) ? existingOi.getQuantity() : 0;
+        for (OrderRequest.CartItem reqItem : request.getItems()) {
+            ItemEntity dbItem = itemRepository.findByExternalIdForUpdate(reqItem.getItemId()).orElseThrow();
+            OrderItemEntity existingOi = currentItemsMap.get(reqItem.getItemId());
+
+            int oldQty = (existingOi != null) ? existingOi.getQuantity().intValue() : 0;
             int deltaQty = reqItem.getQty() - oldQty;
 
+            // Logika Delta: Menggunakan getCreatedBy()
             if (deltaQty != 0) {
                 String type = deltaQty > 0 ? "SALE_UPDATE_ADD" : "SALE_UPDATE_REDUCE";
-                inventoryEngine.processStockMutation(dbItem, deltaQty, order.getOrderNumber(), order.getUserId(), type);
+                inventoryEngine.processStockMutation(dbItem, deltaQty, order.getOrderNumber(), order.getCreatedBy().getEmail(), type);
             }
 
             if (existingOi != null) {
-                existingOi.setQuantity(reqItem.getQty());
+                existingOi.setQuantity(new BigDecimal(reqItem.getQty()));
                 existingOi.setSubTotal(dbItem.getPrice().multiply(new BigDecimal(reqItem.getQty())));
             } else {
-                OrderItemEntity newOi = OrderItemEntity.builder().itemName(dbItem.getName()).price(dbItem.getPrice()).quantity(reqItem.getQty()).subTotal(dbItem.getPrice().multiply(new BigDecimal(reqItem.getQty()))).order(order).build();
+                OrderItemEntity newOi = OrderItemEntity.builder()
+                        .item(dbItem).itemNameSnapshot(dbItem.getName()).basePrice(dbItem.getPrice())
+                        .finalPrice(dbItem.getPrice()).costSnapshot(dbItem.getCost())
+                        .quantity(new BigDecimal(reqItem.getQty()))
+                        .subTotal(dbItem.getPrice().multiply(new BigDecimal(reqItem.getQty())))
+                        .order(order).kitchenStatus(KitchenStatus.OPEN).build();
                 updatedList.add(newOi);
             }
-            cleanSubTotal = cleanSubTotal.add(dbItem.getPrice().multiply(new BigDecimal(reqItem.getQty())));
+            newSubTotal = newSubTotal.add(dbItem.getPrice().multiply(new BigDecimal(reqItem.getQty())));
         }
 
-        Map<String, BigDecimal> p = pricingEngine.calculate(cleanSubTotal);
-        order.setSubTotal(cleanSubTotal); order.setServiceCharge(p.get("sc")); order.setTaxAmount(p.get("ta"));
-        order.setRounding(p.get("rnd")); order.setTotalAmount(p.get("gt")); order.setItems(updatedList);
+        Map<String, BigDecimal> p = pricingEngine.calculate(newSubTotal);
+        order.setSubTotal(newSubTotal);
+        order.setServiceAmount(p.get("sc"));
+        order.setTaxAmount(p.get("ta"));
+        order.setRoundingAmount(p.get("rnd"));
+        order.setTotalAmount(p.get("gt"));
+        order.setItems(updatedList);
 
         return orderRepository.save(order);
     }
 
     /**
-     * VOID ORDER: Reversing Transaction (Full BOM Restore).
+     * PELUNASAN NOTA PENDING
      */
     @Transactional(isolation = Isolation.READ_COMMITTED)
-    public void voidOrder(Long orderId, String reason, String adminEmail) {
-        OrderEntity order = orderRepository.findById(orderId).orElseThrow(() -> new RuntimeException("Not found"));
-        if ("VOID".equals(order.getStatus())) throw new RuntimeException("Sudah void");
-
-        ShiftEntity shift = shiftRepository.findById(order.getShiftId()).orElseThrow(() -> new RuntimeException("Shift tidak ditemukan"));
-
-        for (OrderItemEntity oi : order.getItems()) {
-            ItemEntity it = itemRepository.findByNameForUpdate(oi.getItemName()).orElseThrow(() -> new RuntimeException("Item master hilang"));
-            inventoryEngine.processStockMutation(it, -oi.getQuantity(), order.getOrderNumber(), adminEmail, "VOID");
-        }
-
-        if ("COMPLETED".equals(order.getStatus())) {
-            shift.setTotalSales(shift.getTotalSales().subtract(order.getTotalAmount()));
-            shiftRepository.save(shift);
-        }
-
-        order.setStatus("VOID"); order.setVoidReason(reason); order.setVoidBy(adminEmail); order.setVoidAt(new Timestamp(System.currentTimeMillis()));
-        orderRepository.save(order);
-        auditService.log(adminEmail, "VOID", order.getOrderNumber(), reason, "SERVER");
-    }
-
-    // =========================================================================
-    // FIX LOGIC: FILTER BILL PENDING HANYA HARI INI
-    // =========================================================================
-    public List<OrderEntity> getOrdersByStatus(String status) {
-        // Mendapatkan range waktu hari ini (00:00:00 sampai 23:59:59)
-        LocalDate today = LocalDate.now(INDONESIA_ZONE);
-        Timestamp start = Timestamp.valueOf(today.atStartOfDay());
-        Timestamp end = Timestamp.valueOf(today.atTime(LocalTime.MAX));
-
-        log.info("[ZIRO-LOG] Fetching orders with status: {} for date: {}", status, today);
-
-        // Gunakan method repository baru yang memfilter Status DAN Tanggal
-        return orderRepository.findByStatusAndCreatedAtBetweenOrderByIdDesc(status, start, end);
-    }
-
-    @Transactional(isolation = Isolation.READ_COMMITTED)
-    public OrderEntity payPendingOrder(Long orderId, String paymentType) {
+    public OrderEntity payPendingOrder(Long orderId, String paymentType, String finalizedByEmail) {
         OrderEntity order = orderRepository.findById(orderId).orElseThrow();
-        ShiftEntity shift = shiftRepository.findById(order.getShiftId()).orElseThrow();
-        order.setStatus("COMPLETED"); order.setPaymentType(paymentType);
-        shift.setTotalSales(shift.getTotalSales().add(order.getTotalAmount()));
-        shiftRepository.save(shift);
+        order.setOrderStatus(OrderStatus.COMPLETED);
+        order.setPaymentStatus(PaymentStatus.PAID);
+
+        updateShiftRevenue(order.getShift(), order, "ADD", paymentType);
         return orderRepository.save(order);
     }
 
+    /**
+     * LOGIKA VOID (Rollback Stok & Laci)
+     */
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public void voidOrder(Long orderId, String reason, String adminEmail) {
+        OrderEntity order = orderRepository.findById(orderId).orElseThrow();
+        if (order.getOrderStatus() == OrderStatus.VOID) throw new RuntimeException("Nota sudah dalam status VOID.");
+
+        UserEntity voidActor = userRepository.findByEmailAndDeletedAt(adminEmail, 0L).orElse(null);
+
+        // 1. Rollback Stok untuk semua item di nota
+        for (OrderItemEntity oi : order.getItems()) {
+            inventoryEngine.processStockMutation(oi.getItem(), -oi.getQuantity().intValue(), order.getOrderNumber(), adminEmail, "VOID");
+        }
+
+        // 2. Rollback Revenue dari Laci jika sebelumnya sudah lunas
+        if (order.getPaymentStatus() == PaymentStatus.PAID) {
+            updateShiftRevenue(order.getShift(), order, "SUBTRACT", "CASH");
+        }
+
+        order.setOrderStatus(OrderStatus.VOID);
+        order.setVoidReason(reason);
+        order.setVoidBy(voidActor);
+        order.setVoidAt(System.currentTimeMillis());
+
+        orderRepository.save(order);
+        eventPublisher.publishEvent(new OrderEvent(adminEmail, "VOID_ORDER", order.getOrderNumber(), "Reason: " + reason, "DASHBOARD"));
+    }
+
+    private void updateShiftRevenue(ShiftEntity shift, OrderEntity order, String action, String paymentMethod) {
+        BigDecimal amount = order.getTotalAmount();
+        boolean isAdd = action.equals("ADD");
+
+        if ("CASH".equalsIgnoreCase(paymentMethod)) {
+            BigDecimal cur = shift.getTotalSalesCash() != null ? shift.getTotalSalesCash() : BigDecimal.ZERO;
+            shift.setTotalSalesCash(isAdd ? cur.add(amount) : cur.subtract(amount));
+        } else {
+            BigDecimal cur = shift.getTotalSalesNonCash() != null ? shift.getTotalSalesNonCash() : BigDecimal.ZERO;
+            shift.setTotalSalesNonCash(isAdd ? cur.add(amount) : cur.subtract(amount));
+        }
+
+        BigDecimal tot = shift.getTotalSales() != null ? shift.getTotalSales() : BigDecimal.ZERO;
+        shift.setTotalSales(isAdd ? tot.add(amount) : tot.subtract(amount));
+
+        // Kalkulasi Expected Balance Laci
+        BigDecimal expected = shift.getOpeningBalance().add(shift.getTotalSalesCash()).subtract(shift.getTotalExpenses());
+        shift.setExpectedBalance(expected.setScale(4, RoundingMode.HALF_UP));
+
+        shiftRepository.save(shift);
+    }
+
+    // --- QUERY METHODS ---
+
+    public List<OrderEntity> getOrdersByStatus(String statusStr) {
+        return orderRepository.findByOrderStatusAndDeletedAtOrderByCreatedAtDesc(OrderStatus.valueOf(statusStr), 0L);
+    }
+
     public List<OrderEntity> searchOrders(String query) {
-        return orderRepository.findByOrderNumberContainingIgnoreCaseOrCustomerNameContainingIgnoreCaseOrderByIdDesc(query, query);
+        return orderRepository.findByOrderNumberContainingIgnoreCaseAndDeletedAt(query, 0L);
     }
 
-    public List<TopProductDTO> getTopSellingProducts(Timestamp s, Timestamp e) {
-        List<OrderEntity> orders = orderRepository.findByCreatedAtBetweenAndStatus(s, e, "COMPLETED");
-        Map<String, Long> productCount = orders.stream()
-                .flatMap(o -> o.getItems().stream())
-                .collect(Collectors.groupingBy(OrderItemEntity::getItemName, Collectors.summingLong(OrderItemEntity::getQuantity)));
+    public PaginatedResponse<OrderEntity> getRecentOrdersPaginated(String email, String role, int page, int size) {
+        LocalDate today = LocalDate.now(JKT_ZONE);
+        long start = today.atStartOfDay(JKT_ZONE).toInstant().toEpochMilli();
+        long end = today.atTime(LocalTime.MAX).atZone(JKT_ZONE).toInstant().toEpochMilli();
 
-        return productCount.entrySet().stream()
-                .map(entry -> new TopProductDTO(entry.getKey(), entry.getValue()))
-                .sorted(Comparator.comparing(TopProductDTO::getTotalQty).reversed())
-                .limit(10).collect(Collectors.toList());
-    }
-
-    public List<OrderEntity> getDashboardOrdersFiltered(String email, String role) {
-        LocalDate today = LocalDate.now(INDONESIA_ZONE);
-        Timestamp s = Timestamp.valueOf(today.atStartOfDay());
-        Timestamp e = Timestamp.valueOf(today.atTime(LocalTime.MAX));
-        if (role.equals("ROLE_USER")) return orderRepository.findByUserIdAndCreatedAtBetweenOrderByIdDesc(email, s, e, PageRequest.of(0, 5));
-        return orderRepository.findByCreatedAtBetweenOrderByIdDesc(s, e);
+        Pageable pageable = PageRequest.of(page, size);
+        return PaginatedResponse.from(orderRepository.findByCreatedAtBetweenAndDeletedAt(start, end, 0L, pageable));
     }
 
     public DashboardSummaryDTO getDashboardSummaryFiltered(String role) {
-        if (role.equals("ROLE_USER")) return DashboardSummaryDTO.builder().totalSales(BigDecimal.ZERO).totalOrders(0L).totalProducts(0L).totalUsers(0L).build();
-        Timestamp start = role.equals("ROLE_ADMIN") ? Timestamp.valueOf(LocalDateTime.now(INDONESIA_ZONE).minusDays(7)) : Timestamp.valueOf(LocalDateTime.of(2020, 1, 1, 0, 0));
-        List<OrderEntity> list = orderRepository.findByCreatedAtBetweenOrderByIdDesc(start, Timestamp.valueOf(LocalDateTime.now(INDONESIA_ZONE)));
-        BigDecimal sls = list.stream().filter(o -> "COMPLETED".equals(o.getStatus())).map(OrderEntity::getTotalAmount).reduce(BigDecimal.ZERO, BigDecimal::add);
-        return DashboardSummaryDTO.builder().totalSales(sls).totalOrders((long)list.size()).totalProducts(itemRepository.count()).totalUsers(userRepository.count()).build();
+        if (role.contains("USER") || role.contains("KASIR")) return DashboardSummaryDTO.builder().build();
+
+        long start = role.contains("ADMIN")
+                ? LocalDateTime.now(JKT_ZONE).minusDays(7).atZone(JKT_ZONE).toInstant().toEpochMilli()
+                : 0L;
+
+        List<OrderEntity> list = orderRepository.findSuccessfulOrdersFrom(start);
+        BigDecimal sls = list.stream().map(OrderEntity::getTotalAmount).reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        return DashboardSummaryDTO.builder()
+                .totalSales(sls)
+                .totalOrders((long)list.size())
+                .totalProducts(itemRepository.count())
+                .totalUsers(userRepository.count())
+                .build();
+    }
+
+    public List<TopProductDTO> getTopSellingProducts(Timestamp s, Timestamp e) {
+        List<OrderEntity> orders = orderRepository.findByCreatedAtBetweenAndDeletedAt(s.getTime(), e.getTime(), 0L, Pageable.unpaged()).getContent();
+        Map<String, Long> m = orders.stream()
+                .filter(o -> o.getPaymentStatus() == PaymentStatus.PAID)
+                .flatMap(o -> o.getItems().stream())
+                .collect(Collectors.groupingBy(OrderItemEntity::getItemNameSnapshot, Collectors.summingLong(oi -> oi.getQuantity().longValue())));
+
+        return m.entrySet().stream()
+                .map(entry -> new TopProductDTO(entry.getKey(), entry.getValue()))
+                .sorted(Comparator.comparing(TopProductDTO::getTotalQty).reversed())
+                .limit(10).collect(Collectors.toList());
     }
 }

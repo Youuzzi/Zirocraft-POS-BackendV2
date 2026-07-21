@@ -9,19 +9,24 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
-
 import java.util.Collections;
 
 @Service
 @RequiredArgsConstructor
 public class AppUserDetailService implements UserDetailsService {
-    private final UserRepository userRepository;
 
+    private final UserRepository userRepository;
 
     @Override
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
-       UserEntity existingUser = userRepository.findByEmail(email)
-                .orElseThrow(() -> new UsernameNotFoundException("Email not found for the email:"+email));
-       return new User(existingUser.getEmail(), existingUser.getPassword(), Collections.singleton(new SimpleGrantedAuthority(existingUser.getRole())));
+        // SINKRONISASI: Gunakan deletedAt = 0L sesuai Standard v3.8
+        UserEntity existingUser = userRepository.findByEmailAndDeletedAt(email, 0L)
+                .orElseThrow(() -> new UsernameNotFoundException("User tidak ditemukan atau sudah dihapus."));
+
+        return new User(
+                existingUser.getEmail(),
+                existingUser.getPassword(),
+                Collections.singleton(new SimpleGrantedAuthority(existingUser.getRole()))
+        );
     }
 }

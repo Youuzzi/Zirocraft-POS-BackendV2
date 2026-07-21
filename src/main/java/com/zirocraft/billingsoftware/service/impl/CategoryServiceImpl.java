@@ -1,8 +1,7 @@
 package com.zirocraft.billingsoftware.service.impl;
 
 import com.zirocraft.billingsoftware.entity.CategoryEntity;
-import com.zirocraft.billingsoftware.io.CategoryRequest;
-import com.zirocraft.billingsoftware.io.CategoryResponse;
+import com.zirocraft.billingsoftware.io.*;
 import com.zirocraft.billingsoftware.repository.CategoryRepository;
 import com.zirocraft.billingsoftware.repository.ItemRepository;
 import com.zirocraft.billingsoftware.service.CategoryService;
@@ -11,10 +10,11 @@ import com.zirocraft.billingsoftware.util.SanitizerUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
-
 import java.util.List;
-import java.util.UUID;
 import java.util.stream.Collectors;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 
 @Service
 @RequiredArgsConstructor
@@ -28,64 +28,55 @@ public class CategoryServiceImpl implements CategoryService {
     @Override
     public CategoryResponse add(CategoryRequest request, MultipartFile file) {
         String imgUrl = fileUploadService.uploadFile(file);
-
-        // Membersihkan input
-        String cleanName = sanitizer.cleanTextOnly(request.getName());
-        String cleanDesc = sanitizer.cleanTextOnly(request.getDescription());
-
         CategoryEntity newCategory = CategoryEntity.builder()
-                .categoryId(UUID.randomUUID().toString())
-                .name(cleanName)
-                .description(cleanDesc)
+                // .categoryId() DIHAPUS - external_id digenerate otomatis di BaseTenantEntity
+                .name(sanitizer.cleanTextOnly(request.getName()))
+                .description(sanitizer.cleanTextOnly(request.getDescription()))
                 .bgColor(request.getBgColor())
                 .imgUrl(imgUrl)
                 .build();
 
-        newCategory = categoryRepository.save(newCategory);
-        return convertToResponse(newCategory);
+        return convertToResponse(categoryRepository.save(newCategory));
     }
 
     @Override
     public List<CategoryResponse> read() {
-        // Mengambil data kategori dan jumlah item dalam satu kali jalan
         List<Object[]> results = categoryRepository.findAllWithItemCount();
-
         return results.stream().map(result -> {
             CategoryEntity category = (CategoryEntity) result[0];
             Long count = (Long) result[1];
-
-            return CategoryResponse.builder()
-                    .categoryId(category.getCategoryId())
-                    .name(category.getName())
-                    .description(category.getDescription())
-                    .bgColor(category.getBgColor())
-                    .imgUrl(category.getImgUrl())
-                    .createdAt(category.getCreatedAt())
-                    .updatedAt(category.getUpdatedAt())
-                    .items(count.intValue())
-                    .build();
+            CategoryResponse resp = convertToResponse(category);
+            resp.setItems(count.intValue());
+            return resp;
         }).collect(Collectors.toList());
     }
 
     @Override
     public void delete(String categoryId) {
-        CategoryEntity existingCategory = categoryRepository.findByCategoryId(categoryId)
-                .orElseThrow(() -> new RuntimeException("Category not found:" + categoryId));
+        CategoryEntity existingCategory = categoryRepository.findByExternalIdAndDeletedAt(categoryId, 0L)
+                .orElseThrow(() -> new RuntimeException("Category not found"));
         fileUploadService.deleteFile(existingCategory.getImgUrl());
         categoryRepository.delete(existingCategory);
     }
 
-    private CategoryResponse convertToResponse(CategoryEntity newCategory) {
-        Integer itemsCount = itemRepository.countByCategoryId(newCategory.getId());
+    private CategoryResponse convertToResponse(CategoryEntity category) {
+        Integer itemsCount = itemRepository.countByCategoryIdAndDeletedAt(category.getId(), 0L);
+        DateTimeFormatter dtf = DateTimeFormatter.ISO_LOCAL_DATE_TIME;
+        ZoneId zone = ZoneId.of("Asia/Jakarta");
+
+        String createdAtStr = category.getCreatedAt() != null ?
+                Instant.ofEpochMilli(category.getCreatedAt()).atZone(zone).toLocalDateTime().format(dtf) : null;
+        String updatedAtStr = category.getUpdatedAt() != null ?
+                Instant.ofEpochMilli(category.getUpdatedAt()).atZone(zone).toLocalDateTime().format(dtf) : null;
 
         return CategoryResponse.builder()
-                .categoryId(newCategory.getCategoryId())
-                .name(newCategory.getName())
-                .description(newCategory.getDescription())
-                .bgColor(newCategory.getBgColor())
-                .imgUrl(newCategory.getImgUrl())
-                .createdAt(newCategory.getCreatedAt())
-                .updatedAt(newCategory.getUpdatedAt())
+                .categoryId(category.getExternalId()) // Frontend tetep dapet categoryId
+                .name(category.getName())
+                .description(category.getDescription())
+                .bgColor(category.getBgColor())
+                .imgUrl(category.getImgUrl())
+                .createdAt(createdAtStr)
+                .updatedAt(updatedAtStr)
                 .items(itemsCount)
                 .build();
     }

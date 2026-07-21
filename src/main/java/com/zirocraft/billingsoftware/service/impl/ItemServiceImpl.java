@@ -1,26 +1,27 @@
 package com.zirocraft.billingsoftware.service.impl;
 
-import com.zirocraft.billingsoftware.entity.CategoryEntity;
-import com.zirocraft.billingsoftware.entity.ItemEntity;
-import com.zirocraft.billingsoftware.entity.StockLedgerEntity;
-import com.zirocraft.billingsoftware.io.ItemRequest;
-import com.zirocraft.billingsoftware.io.ItemResponse;
-import com.zirocraft.billingsoftware.repository.CategoryRepository;
-import com.zirocraft.billingsoftware.repository.ItemRepository;
-import com.zirocraft.billingsoftware.repository.StockLedgerRepository;
+import com.zirocraft.billingsoftware.entity.*;
+import com.zirocraft.billingsoftware.io.*;
+import com.zirocraft.billingsoftware.repository.*;
 import com.zirocraft.billingsoftware.service.FileUploadService;
 import com.zirocraft.billingsoftware.service.ItemService;
 import com.zirocraft.billingsoftware.util.SanitizerUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
+import com.zirocraft.billingsoftware.entity.enums.TransactionType;
 
 import java.math.BigDecimal;
-import java.util.List;
-import java.util.stream.Collectors;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.util.UUID;
 
 @Slf4j
 @Service
@@ -33,119 +34,123 @@ public class ItemServiceImpl implements ItemService {
     private final SanitizerUtil sanitizer;
     private final AuditServiceImpl auditService;
     private final StockLedgerRepository stockLedgerRepository;
+    private final UserRepository userRepository;
+
+    private static final String JKT_ZONE = "Asia/Jakarta";
 
     @Override
     @Transactional
     public ItemResponse add(ItemRequest request, MultipartFile file) {
-        log.info("[ZIRO-LOG] Adding new item: {}", request.getName());
-
         String imgUrl = fileUploadService.uploadFile(file);
         String cleanName = sanitizer.cleanTextOnly(request.getName());
-        String cleanDesc = sanitizer.cleanTextOnly(request.getDescription());
 
-        CategoryEntity existingCategory = categoryRepository.findByCategoryId(request.getCategoryId())
-                .orElseThrow(() -> new RuntimeException("Kategori tidak ditemukan"));
+        CategoryEntity category = categoryRepository.findByExternalIdAndDeletedAt(request.getCategoryId(), 0L)
+                .orElseThrow(() -> new RuntimeException("Kategori tidak valid atau sudah dihapus"));
+
+        String finalSku = (request.getSku() != null && !request.getSku().isBlank())
+                ? request.getSku().trim().toUpperCase()
+                : "ITM-" + UUID.randomUUID().toString().substring(0, 5).toUpperCase();
 
         ItemEntity newItem = ItemEntity.builder()
+                .sku(finalSku)
+                .barcode(request.getBarcode())
                 .name(cleanName)
                 .price(request.getPrice())
-                .description(cleanDesc)
-                .category(existingCategory)
+                .description(sanitizer.cleanTextOnly(request.getDescription()))
+                .category(category)
                 .imgUrl(imgUrl)
-                .stock(request.getStock())
+                .stock(new BigDecimal(request.getStock())) // FIX: Integer ke BigDecimal
                 .build();
 
         ItemEntity savedItem = itemRepository.save(newItem);
 
         String actor = SecurityContextHolder.getContext().getAuthentication().getName();
-        auditService.log(actor, "CREATE_ITEM", cleanName, "Initial Stock: " + request.getStock(), "SERVER");
+        auditService.log(actor, "CREATE_ITEM", cleanName, "Stok Awal: " + request.getStock(), "SERVER");
 
         return convertToResponse(savedItem);
     }
 
     @Override
-    public List<ItemResponse> fetchItems() {
-        return itemRepository.findAll().stream()
-                .map(this::convertToResponse)
-                .collect(Collectors.toList());
+    public PaginatedResponse<ItemResponse> fetchItems(int page, int size) {
+        Pageable pageable = PageRequest.of(page, size);
+        Page<ItemEntity> itemPage = itemRepository.findByDeletedAt(0L, pageable);
+        return PaginatedResponse.from(itemPage.map(this::convertToResponse));
     }
 
     @Override
     @Transactional
     public ItemResponse update(String itemId, ItemRequest request, MultipartFile file) {
-        ItemEntity existingItem = itemRepository.findByItemId(itemId)
-                .orElseThrow(() -> new RuntimeException("Menu tidak ditemukan!"));
+        ItemEntity item = itemRepository.findByExternalIdAndDeletedAt(itemId, 0L)
+                .orElseThrow(() -> new RuntimeException("Produk tidak ditemukan!"));
 
         String actor = SecurityContextHolder.getContext().getAuthentication().getName();
+        UserEntity actorUser = userRepository.findByEmailAndDeletedAt(actor, 0L).orElse(null);
 
-        // 1. STOCK ADJUSTMENT LOGIC (DIPERBAIKI UNTUK BIGDECIMAL)
-        if (!existingItem.getStock().equals(request.getStock())) {
-            log.info("[ZIRO-LOG] Stock adjustment for {}: {} -> {}", existingItem.getName(), existingItem.getStock(), request.getStock());
+        // FIX LOGIKA BIGDECIMAL YANG AMAN
+        BigDecimal oldStock = item.getStock() != null ? item.getStock() : BigDecimal.ZERO;
+        BigDecimal newStock = new BigDecimal(request.getStock());
 
-            // Perhitungan Delta
-            int delta = request.getStock() - existingItem.getStock();
-
-            // FIX: Bungkus nilai Integer ke dalam BigDecimal agar sinkron dengan Entity StockLedger
+        if (oldStock.compareTo(newStock) != 0) {
+            BigDecimal delta = newStock.subtract(oldStock);
             stockLedgerRepository.save(StockLedgerEntity.builder()
-                    .itemId(existingItem.getItemId())
-                    .itemName(existingItem.getName())
-                    .transactionType("ADJUSTMENT")
-                    .quantityChange(new BigDecimal(delta)) // <--- KONVERSI DI SINI
-                    .balanceBefore(new BigDecimal(existingItem.getStock())) // <--- KONVERSI DI SINI
-                    .balanceAfter(new BigDecimal(request.getStock())) // <--- KONVERSI DI SINI
-                    .referenceNo("MANUAL_UPDATE")
-                    .createdBy(actor)
-                    .build());
+                    .transactionType(TransactionType.ADJUSTMENT)
+                    .quantityChange(delta)
+                    .balanceBefore(oldStock)
+                    .balanceAfter(newStock)
+                    .referenceNo("MANUAL_UPDATE").createdBy(actorUser).build());
+            item.setStock(newStock);
         }
 
-        // 2. Data Sanitization & Update
-        existingItem.setName(sanitizer.cleanTextOnly(request.getName()));
-        existingItem.setPrice(request.getPrice());
-        existingItem.setDescription(sanitizer.cleanTextOnly(request.getDescription()));
-        existingItem.setStock(request.getStock());
-
-        CategoryEntity category = categoryRepository.findByCategoryId(request.getCategoryId())
-                .orElseThrow(() -> new RuntimeException("Kategori tidak valid!"));
-        existingItem.setCategory(category);
+        item.setName(sanitizer.cleanTextOnly(request.getName()));
+        item.setPrice(request.getPrice());
+        item.setDescription(sanitizer.cleanTextOnly(request.getDescription()));
+        item.setSku(request.getSku());
+        item.setBarcode(request.getBarcode());
 
         if (file != null && !file.isEmpty()) {
-            fileUploadService.deleteFile(existingItem.getImgUrl());
-            existingItem.setImgUrl(fileUploadService.uploadFile(file));
+            fileUploadService.deleteFile(item.getImgUrl());
+            item.setImgUrl(fileUploadService.uploadFile(file));
         }
 
-        ItemEntity updatedItem = itemRepository.save(existingItem);
-        auditService.log(actor, "UPDATE_ITEM", updatedItem.getName(), "Price/Stock Updated", "DASHBOARD");
-
-        return convertToResponse(updatedItem);
+        return convertToResponse(itemRepository.save(item));
     }
 
     @Override
     @Transactional
     public void deleteItem(String itemId) {
-        ItemEntity item = itemRepository.findByItemId(itemId)
-                .orElseThrow(() -> new RuntimeException("Menu tidak ditemukan"));
+        ItemEntity item = itemRepository.findByExternalIdAndDeletedAt(itemId, 0L)
+                .orElseThrow(() -> new RuntimeException("Produk tidak ditemukan"));
 
-        String actor = SecurityContextHolder.getContext().getAuthentication().getName();
-        String itemName = item.getName();
+        item.setDeletedAt(System.currentTimeMillis());
+        itemRepository.save(item);
 
-        fileUploadService.deleteFile(item.getImgUrl());
-        itemRepository.delete(item);
-
-        auditService.log(actor, "DELETE_ITEM", itemName, "Item deleted permanently", "SERVER");
+        auditService.log(SecurityContextHolder.getContext().getAuthentication().getName(),
+                "DELETE_ITEM", item.getName(), "Soft delete dilakukan", "SERVER");
     }
 
     private ItemResponse convertToResponse(ItemEntity entity) {
+        DateTimeFormatter dtf = DateTimeFormatter.ISO_LOCAL_DATE_TIME;
+        ZoneId zone = ZoneId.of(JKT_ZONE);
+
+        String createdAt = Instant.ofEpochMilli(entity.getCreatedAt()).atZone(zone).toLocalDateTime().format(dtf);
+        String updatedAt = entity.getUpdatedAt() != null
+                ? Instant.ofEpochMilli(entity.getUpdatedAt()).atZone(zone).toLocalDateTime().format(dtf)
+                : null;
+
         return ItemResponse.builder()
-                .itemId(entity.getItemId())
+                .itemId(entity.getExternalId())
+                .sku(entity.getSku())
+                .barcode(entity.getBarcode())
                 .name(entity.getName())
                 .price(entity.getPrice())
+                .stock(entity.getStock() != null ? entity.getStock().intValue() : 0) // FIX: Balikin ke Integer buat Frontend
                 .description(entity.getDescription())
-                .imgUrl(entity.getImgUrl())
-                .stock(entity.getStock())
-                .categoryId(entity.getCategory().getCategoryId())
+                .imageUrl(entity.getImgUrl())
+                .categoryId(entity.getCategory().getExternalId())
                 .categoryName(entity.getCategory().getName())
-                .createdAt(entity.getCreatedAt())
-                .updatedAt(entity.getUpdateAt())
+                .status((entity.getStock() != null && entity.getStock().compareTo(BigDecimal.ZERO) > 0) ? "AVAILABLE" : "OUT_OF_STOCK")
+                .createdAt(createdAt)
+                .updatedAt(updatedAt)
                 .build();
     }
 }
