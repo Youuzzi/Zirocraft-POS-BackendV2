@@ -1,12 +1,15 @@
 package com.zirocraft.billingsoftware.engine;
 
 import com.zirocraft.billingsoftware.entity.*;
+import com.zirocraft.billingsoftware.entity.enums.TransactionType;
 import com.zirocraft.billingsoftware.repository.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.List;
 
 @Slf4j
@@ -15,53 +18,70 @@ import java.util.List;
 public class InventoryEngine {
 
     private final ItemRepository itemRepository;
-    private final IngredientRepository ingredientRepository;
     private final RecipeRepository recipeRepository;
     private final StockLedgerRepository stockLedgerRepository;
+    private final UserRepository userRepository;
 
     @Transactional
-    public void processStockMutation(ItemEntity item, int absoluteQty, String refNo, String actor, String type) {
-        int qty = Math.abs(absoluteQty);
-        boolean isDeduction = type.contains("SALE") || type.contains("ADD");
+    public void processStockMutation(ItemEntity incomingItem, int absoluteQty, String refNo, String email, String type) {
+        BigDecimal qtyToProcess = BigDecimal.valueOf(Math.abs(absoluteQty));
+        boolean isDeduction = type.equals("SALE") || type.equals("SALE_UPDATE_ADD");
+        TransactionType trxType = isDeduction ? TransactionType.OUT : TransactionType.IN;
+        UserEntity actor = userRepository.findByEmailAndDeletedAt(email, 0L).orElse(null);
 
-        List<RecipeEntity> recipes = recipeRepository.findByItem(item);
+        List<RecipeEntity> recipes = recipeRepository.findByItem(incomingItem);
 
         if (!recipes.isEmpty()) {
-            // MODE BOM: Potong/Kembalikan Bahan Baku
             for (RecipeEntity recipe : recipes) {
-                IngredientEntity ing = recipe.getIngredient();
-                BigDecimal need = recipe.getQuantityRequired().multiply(new BigDecimal(qty));
+                ItemEntity ingredient = itemRepository.findByExternalIdForUpdate(recipe.getIngredientItem().getExternalId())
+                        .orElseThrow(() -> new RuntimeException("Bahan baku hilang dari database!"));
 
-                BigDecimal bB = ing.getStockQuantity();
-                BigDecimal bA = isDeduction ? bB.subtract(need) : bB.add(need);
+                BigDecimal totalNeed = recipe.getQuantityRequired().multiply(qtyToProcess).setScale(4, RoundingMode.HALF_UP);
+                BigDecimal balanceBefore = ingredient.getStock() != null ? ingredient.getStock() : BigDecimal.ZERO;
+                BigDecimal balanceAfter = isDeduction ? balanceBefore.subtract(totalNeed) : balanceBefore.add(totalNeed);
 
-                if (isDeduction && bA.compareTo(BigDecimal.ZERO) < 0) {
-                    throw new RuntimeException("Bahan Baku '" + ing.getName() + "' habis!");
+                if (isDeduction && balanceAfter.compareTo(BigDecimal.ZERO) < 0) {
+                    throw new RuntimeException("Gagal: Bahan baku '" + ingredient.getName() + "' tidak cukup!");
                 }
 
-                ing.setStockQuantity(bA);
-                ingredientRepository.save(ing);
+                ingredient.setStock(balanceAfter);
+                itemRepository.save(ingredient);
 
-                recordLedger(null, "[BOM] " + ing.getName(), type, isDeduction ? need.negate() : need, bB, bA, refNo, actor);
+                stockLedgerRepository.save(StockLedgerEntity.builder()
+                        .item(ingredient)
+                        .transactionType(trxType)
+                        .quantityChange(isDeduction ? totalNeed.negate() : totalNeed)
+                        .balanceBefore(balanceBefore)
+                        .balanceAfter(balanceAfter)
+                        .referenceNo(refNo)
+                        .notes("[BOM] " + ingredient.getName())
+                        .createdBy(actor)
+                        .build());
             }
         } else {
-            // MODE RETAIL: Fallback ke logika asli Bapak
-            int bB = item.getStock();
-            int bA = isDeduction ? bB - qty : bB + qty;
+            ItemEntity lockedItem = itemRepository.findByExternalIdForUpdate(incomingItem.getExternalId())
+                    .orElseThrow(() -> new RuntimeException("Produk tidak ditemukan!"));
 
-            if (isDeduction && bA < 0) throw new RuntimeException("Stok produk '" + item.getName() + "' habis!");
+            BigDecimal balanceBefore = lockedItem.getStock() != null ? lockedItem.getStock() : BigDecimal.ZERO;
+            BigDecimal balanceAfter = isDeduction ? balanceBefore.subtract(qtyToProcess) : balanceBefore.add(qtyToProcess);
 
-            item.setStock(bA);
-            itemRepository.save(item);
+            if (isDeduction && balanceAfter.compareTo(BigDecimal.ZERO) < 0) {
+                throw new RuntimeException("Gagal: Stok '" + lockedItem.getName() + "' habis!");
+            }
 
-            recordLedger(item.getItemId(), item.getName(), type, new BigDecimal(isDeduction ? -qty : qty), new BigDecimal(bB), new BigDecimal(bA), refNo, actor);
+            lockedItem.setStock(balanceAfter);
+            itemRepository.save(lockedItem);
+
+            stockLedgerRepository.save(StockLedgerEntity.builder()
+                    .item(lockedItem)
+                    .transactionType(trxType)
+                    .quantityChange(isDeduction ? qtyToProcess.negate() : qtyToProcess)
+                    .balanceBefore(balanceBefore)
+                    .balanceAfter(balanceAfter)
+                    .referenceNo(refNo)
+                    .notes(lockedItem.getName())
+                    .createdBy(actor)
+                    .build());
         }
-    }
-
-    private void recordLedger(String itemId, String itemName, String type, BigDecimal change, BigDecimal bB, BigDecimal bA, String ref, String actor) {
-        stockLedgerRepository.save(StockLedgerEntity.builder()
-                .itemId(itemId).itemName(itemName).transactionType(type)
-                .quantityChange(change).balanceBefore(bB).balanceAfter(bA)
-                .referenceNo(ref).createdBy(actor).build());
     }
 }
