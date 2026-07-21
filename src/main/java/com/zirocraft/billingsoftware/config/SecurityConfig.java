@@ -23,7 +23,6 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
-
 import java.util.Arrays;
 import java.util.List;
 
@@ -43,12 +42,16 @@ public class SecurityConfig {
                 .csrf(AbstractHttpConfigurer::disable)
                 .headers(headers -> headers
                         .addHeaderWriter((request, response) -> {
-                            response.setHeader("X-Powered-By", "Zirocraft-Engine-V1");
+                            response.setHeader("X-Powered-By", "Zirocraft-Omni-Engine");
+                            response.setHeader("X-Frame-Options", "DENY");
                         }))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/login", "/encode", "/uploads/**").permitAll()
+                        .requestMatchers("/login", "/util/encode", "/uploads/**", "/ws-ziro/**").permitAll()
                         .requestMatchers("/admin/audit-logs/**").hasAuthority("ROLE_OWNER")
+                        .requestMatchers(HttpMethod.PUT, "/admin/settings/**").hasAuthority("ROLE_OWNER")
                         .requestMatchers("/admin/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_OWNER")
+                        .requestMatchers("/orders/void/**", "/shifts/history").hasAnyAuthority("ROLE_SUPERVISOR", "ROLE_ADMIN", "ROLE_OWNER")
+                        .requestMatchers("/orders/**", "/shifts/**", "/items/**", "/categories/**", "/util/verify-supervisor").hasAnyAuthority("ROLE_KASIR", "ROLE_SUPERVISOR", "ROLE_ADMIN", "ROLE_OWNER")
                         .anyRequest().authenticated())
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authenticationProvider(authenticationProvider())
@@ -63,7 +66,7 @@ public class SecurityConfig {
     @Bean
     public AuthenticationProvider authenticationProvider() {
         DaoAuthenticationProvider authProvider = new DaoAuthenticationProvider();
-        authProvider.setUserDetailsService(appUserDetailService);
+        authProvider.setUserDetailsService(appUserDetailService); // Injeksi otomatis
         authProvider.setPasswordEncoder(passwordEncoder());
         return authProvider;
     }
@@ -80,6 +83,8 @@ public class SecurityConfig {
         config.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"));
         config.setAllowedHeaders(Arrays.asList("Authorization", "Content-Type", "Accept", "X-Requested-With", "X-Store-ID"));
         config.setAllowCredentials(true);
-        return new UrlBasedCorsConfigurationSource() {{ registerCorsConfiguration("/**", config); }};
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/**", config);
+        return source;
     }
 }

@@ -1,6 +1,7 @@
 package com.zirocraft.billingsoftware.filter;
 
 import com.zirocraft.billingsoftware.config.TenantConfig;
+import com.zirocraft.billingsoftware.util.JwtUtil;
 import jakarta.persistence.EntityManager;
 import jakarta.servlet.*;
 import jakarta.servlet.http.HttpServletRequest;
@@ -12,26 +13,43 @@ import java.io.IOException;
 @Component
 public class TenantFilter implements Filter {
 
-    @Autowired
-    private EntityManager entityManager;
+    @Autowired private EntityManager entityManager;
+    @Autowired private JwtUtil jwtUtil;
 
     @Override
     public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
             throws IOException, ServletException {
 
         HttpServletRequest req = (HttpServletRequest) request;
-        String tenantId = req.getHeader("X-Store-ID");
+        String path = req.getRequestURI();
 
-        if (tenantId == null || tenantId.isEmpty()) {
-            tenantId = "MAIN_STORE"; // Default fallback
+        // 1. BYPASS: Jangan filter path publik (PENTING!)
+        if (path.contains("/login") || path.contains("/util/encode") || path.contains("/uploads")) {
+            chain.doFilter(request, response);
+            return;
         }
 
-        // Set context untuk digunakan di Service
-        TenantConfig.setStoreId(tenantId);
+        String authHeader = req.getHeader("Authorization");
+        Long storeId = 1L; // DEFAULT v9.0 (Long)
 
-        // Aktifkan Hibernate Filter secara Global untuk request ini
+        if (authHeader != null && authHeader.startsWith("Bearer ")) {
+            try {
+                String token = authHeader.substring(7);
+                String extracted = jwtUtil.extractStoreId(token);
+                if (extracted != null && !extracted.isEmpty() && !extracted.equals("MAIN_STORE")) {
+                    storeId = Long.parseLong(extracted);
+                }
+            } catch (Exception e) {
+                // Jika token bermasalah, biarkan JwtRequestFilter yang menangani 401
+            }
+        }
+
+        TenantConfig.setStoreId(storeId);
+
+        // 2. SINKRONISASI HIBERNATE: Pastikan parameter adalah Long
         Session session = entityManager.unwrap(Session.class);
-        session.enableFilter("tenantFilter").setParameter("tenantId", tenantId);
+        session.enableFilter("tenantFilter").setParameter("tenantId", storeId);
+        session.enableFilter("deletedFilter");
 
         try {
             chain.doFilter(request, response);

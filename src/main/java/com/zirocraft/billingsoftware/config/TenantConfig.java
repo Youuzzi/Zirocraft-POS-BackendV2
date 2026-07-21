@@ -1,21 +1,18 @@
 package com.zirocraft.billingsoftware.config;
 
-import org.springframework.util.StringUtils;
-
 public class TenantConfig {
-    private static final ThreadLocal<String> currentTenant = new ThreadLocal<>();
+    private static final ThreadLocal<Long> currentStore = new ThreadLocal<>();
 
-    public static void setStoreId(String storeId) {
-        currentTenant.set(storeId);
+    public static void setStoreId(Long storeId) {
+        currentStore.set(storeId);
     }
 
-    public static String getStoreId() {
-        String storeId = currentTenant.get();
-        // Jika testing awal belum kirim Header, arahkan ke MAIN_STORE agar tidak crash
-        return StringUtils.hasText(storeId) ? storeId : "MAIN_STORE";
+    public static Long getStoreId() {
+        Long storeId = currentStore.get();
+        return storeId != null ? storeId : 1L;
     }
 
     public static void clear() {
-        currentTenant.remove();
+        currentStore.remove();
     }
 }
