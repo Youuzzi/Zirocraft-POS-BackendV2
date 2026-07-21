@@ -2,34 +2,29 @@ package com.zirocraft.billingsoftware.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
-import org.hibernate.annotations.CreationTimestamp;
-import org.hibernate.annotations.UpdateTimestamp;
-import java.sql.Timestamp;
+import lombok.experimental.SuperBuilder;
+import org.hibernate.annotations.SQLDelete;
 
 @Entity
 @Table(name = "tbl_category")
-@Data @Builder @NoArgsConstructor @AllArgsConstructor
-@EqualsAndHashCode(callSuper = true) // FIX: Sinkronisasi Lombok
-public class CategoryEntity extends BaseTenantEntity { // FIX: Isolasi SaaS
+@Data @SuperBuilder @NoArgsConstructor @AllArgsConstructor
+@EqualsAndHashCode(callSuper = true)
+@SQLDelete(sql = "UPDATE tbl_category SET deleted_at = ROUND(UNIX_TIMESTAMP(NOW(3)) * 1000) WHERE id = ?")
+public class CategoryEntity extends BaseTenantEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(unique = true)
-    private String categoryId;
-
-    @Column(unique = true)
+    @Column(nullable = false)
     private String name;
 
+    @Column(columnDefinition = "TEXT")
     private String description;
+
+    @Column(name = "bg_color")
     private String bgColor;
+
+    @Column(name = "img_url")
     private String imgUrl;
-
-    @CreationTimestamp
-    @Column(updatable = false)
-    private Timestamp createdAt;
-
-    @UpdateTimestamp
-    private Timestamp updatedAt;
 }

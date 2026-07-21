@@ -1,27 +1,37 @@
 package com.zirocraft.billingsoftware.repository;
 
 import com.zirocraft.billingsoftware.entity.OrderEntity;
+import com.zirocraft.billingsoftware.entity.enums.OrderStatus;
+import com.zirocraft.billingsoftware.entity.enums.PaymentStatus;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
-import java.sql.Timestamp;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import java.time.LocalDate;
 import java.util.List;
 
 public interface OrderRepository extends JpaRepository<OrderEntity, Long> {
 
-    boolean existsByShiftIdAndStatus(Long shiftId, String status);
+    // Menghitung jumlah nota berdasarkan tanggal bisnis & store (v9.0 standard)
+    @Query("SELECT COUNT(o) FROM OrderEntity o WHERE o.businessDate = :date AND o.storeId = :storeId")
+    Integer countOrdersByDate(@Param("date") LocalDate date, @Param("storeId") Long storeId);
 
-    List<OrderEntity> findByUserIdAndCreatedAtBetweenOrderByIdDesc(String userId, Timestamp start, Timestamp end, Pageable pageable);
+    // Pagination untuk laporan harian
+    Page<OrderEntity> findByCreatedAtBetweenAndDeletedAt(Long start, Long end, Long deletedAt, Pageable pageable);
 
-    List<OrderEntity> findByCreatedAtBetweenOrderByIdDesc(Timestamp start, Timestamp end);
+    // Menarik order yang sukses lunas untuk Dashboard
+    @Query("SELECT o FROM OrderEntity o WHERE o.createdAt >= :start AND o.paymentStatus = 'PAID' AND o.deletedAt = 0")
+    List<OrderEntity> findSuccessfulOrdersFrom(@Param("start") Long start);
 
-    boolean existsByIdempotencyKey(String idempotencyKey);
+    boolean existsByIdempotencyKeyAndStoreIdAndDeletedAt(String key, Long storeId, Long deletedAt);
 
-    // ==== LOGIC FIX: Menambah Filter Tanggal untuk Tab BILLS ====
-    List<OrderEntity> findByStatusAndCreatedAtBetweenOrderByIdDesc(String status, Timestamp start, Timestamp end);
+    // SINKRONISASI V9.0: Menggunakan orderStatus (bukan status)
+    List<OrderEntity> findByOrderStatusAndDeletedAtOrderByCreatedAtDesc(OrderStatus orderStatus, Long deletedAt);
 
-    List<OrderEntity> findByStatusOrderByIdDesc(String status);
+    List<OrderEntity> findByOrderNumberContainingIgnoreCaseAndDeletedAt(String query, Long deletedAt);
 
-    List<OrderEntity> findByOrderNumberContainingIgnoreCaseOrCustomerNameContainingIgnoreCaseOrderByIdDesc(String orderNum, String customerName);
-
-    List<OrderEntity> findByCreatedAtBetweenAndStatus(Timestamp start, Timestamp end, String status);
+    // Cek nota gantung sebelum tutup shift
+    boolean existsByShift_IdAndOrderStatusAndDeletedAt(Long shiftId, OrderStatus orderStatus, Long deletedAt);
 }

@@ -1,30 +1,52 @@
 package com.zirocraft.billingsoftware.entity;
 
+import com.zirocraft.billingsoftware.config.TenantConfig;
 import jakarta.persistence.*;
 import lombok.*;
-import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.Filter;
+import org.hibernate.annotations.SQLDelete;
+
 import java.math.BigDecimal;
-import java.sql.Timestamp;
 
 @Entity
 @Table(name = "tbl_expenses")
 @Data @Builder @NoArgsConstructor @AllArgsConstructor
-@EqualsAndHashCode(callSuper = true)
-public class ExpenseEntity extends BaseTenantEntity { // FIX: SaaS Isolation
+@Filter(name = "tenantFilter", condition = "store_id = :tenantId")
+@Filter(name = "deletedFilter", condition = "deleted_at = 0")
+@SQLDelete(sql = "UPDATE tbl_expenses SET deleted_at = ROUND(UNIX_TIMESTAMP(NOW(3)) * 1000) WHERE id = ?")
+public class ExpenseEntity {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private Long shiftId;
+    @Column(name = "store_id", nullable = false, updatable = false)
+    private Long storeId;
+
+    @ManyToOne(fetch = FetchType.LAZY) @JoinColumn(name = "shift_id", nullable = false)
+    private ShiftEntity shift;
+
+    @ManyToOne(fetch = FetchType.LAZY) @JoinColumn(name = "user_id", nullable = false)
+    private UserEntity user;
+
     private String description;
 
-    @Column(precision = 19, scale = 4) // FIX: Financial Integrity
+    @Column(precision = 19, scale = 4, nullable = false)
     private BigDecimal amount;
 
-    private String userId;
+    @Builder.Default @Column(name = "deleted_at", nullable = false)
+    private Long deletedAt = 0L;
 
-    @CreationTimestamp
-    @Column(updatable = false)
-    private Timestamp createdAt;
+    @Column(name = "created_at", updatable = false)
+    private Long createdAt;
+
+    @Column(name = "updated_at")
+    private Long updatedAt;
+
+    @PrePersist public void onPrePersist() {
+        if (this.storeId == null) this.storeId = TenantConfig.getStoreId();
+        if (this.deletedAt == null) this.deletedAt = 0L;
+        if (this.createdAt == null) this.createdAt = System.currentTimeMillis();
+    }
+
+    @PreUpdate public void onPreUpdate() { this.updatedAt = System.currentTimeMillis(); }
 }

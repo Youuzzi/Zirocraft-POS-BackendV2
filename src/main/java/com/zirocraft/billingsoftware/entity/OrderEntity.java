@@ -1,72 +1,95 @@
 package com.zirocraft.billingsoftware.entity;
 
+import com.zirocraft.billingsoftware.entity.enums.*;
 import jakarta.persistence.*;
 import lombok.*;
-import org.hibernate.annotations.CreationTimestamp;
+import lombok.experimental.SuperBuilder;
+import org.hibernate.annotations.SQLDelete;
 import java.math.BigDecimal;
-import java.sql.Timestamp;
+import java.time.LocalDate;
 import java.util.List;
 
 @Entity
 @Table(name = "tbl_orders")
-@Data @Builder @NoArgsConstructor @AllArgsConstructor
-@EqualsAndHashCode(callSuper = true) // FIX: Sinkronisasi Lombok
-public class OrderEntity extends BaseTenantEntity { // FIX: Isolasi SaaS
+@Data @SuperBuilder @NoArgsConstructor @AllArgsConstructor
+@EqualsAndHashCode(callSuper = true)
+@SQLDelete(sql = "UPDATE tbl_orders SET deleted_at = ROUND(UNIX_TIMESTAMP(NOW(3)) * 1000) WHERE id = ?")
+public class OrderEntity extends BaseTenantEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(unique = true, updatable = false)
-    private String externalId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "shift_id", nullable = false)
+    private ShiftEntity shift;
 
-    private String customerName;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "created_by") // Sinkron dengan DB: created_by
+    private UserEntity createdBy;
 
-    @Column(unique = true, nullable = false)
+    @Column(name = "order_number", nullable = false)
     private String orderNumber;
 
+    @Column(name = "business_date", nullable = false)
+    private LocalDate businessDate;
+
+    @Column(name = "customer_name")
+    private String customerName;
+
+    @Column(name = "table_number")
     private String tableNumber;
 
-    @Column(precision = 19, scale = 4)
+    @Column(name = "sub_total", precision = 19, scale = 4)
     private BigDecimal subTotal;
 
-    @Column(precision = 19, scale = 4)
-    private BigDecimal serviceCharge;
+    @Column(name = "discount_amount", precision = 19, scale = 4)
+    private BigDecimal discountAmount;
 
-    @Column(precision = 19, scale = 4)
+    @Column(name = "tax_amount", precision = 19, scale = 4)
     private BigDecimal taxAmount;
 
-    @Column(precision = 19, scale = 4)
-    private BigDecimal rounding;
+    @Column(name = "service_amount", precision = 19, scale = 4)
+    private BigDecimal serviceAmount;
 
-    @Column(precision = 19, scale = 4)
+    @Column(name = "rounding_amount", precision = 19, scale = 4)
+    private BigDecimal roundingAmount;
+
+    @Column(name = "total_amount", precision = 19, scale = 4, nullable = false)
     private BigDecimal totalAmount;
 
-    private String paymentType; // CASH, QRIS, PENDING
-    private String userId;      // Email operator
-    private Long shiftId;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "order_status")
+    private OrderStatus orderStatus;
 
-    @Column(nullable = false)
-    private String status;      // PENDING, COMPLETED, VOID
+    @Enumerated(EnumType.STRING)
+    @Column(name = "payment_status")
+    private PaymentStatus paymentStatus;
 
-    private Integer queueNumber;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "fulfillment_status")
+    private FulfillmentStatus fulfillmentStatus;
 
-    @Column(unique = true)
+    @Column(name = "idempotency_key")
     private String idempotencyKey;
 
-    private String terminalId;
-    private String created_by;
-    private String finalized_by;
+    @Column(name = "receipt_snapshot_json", columnDefinition = "JSON")
+    private String receiptSnapshotJson;
 
+    @Column(name = "void_reason")
     private String voidReason;
-    private String voidBy;
-    private Timestamp voidAt;
 
-    @CreationTimestamp
-    @Column(updatable = false)
-    private Timestamp createdAt;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "void_by")
+    private UserEntity voidBy;
 
-    // FIX: Tambah orphanRemoval=true agar saat item dibuang dari keranjang, langsung kehapus permanen dari DB
+    @Column(name = "void_at")
+    private Long voidAt;
+
+    @Version
+    @Builder.Default
+    private Long version = 0L;
+
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<OrderItemEntity> items;
 }

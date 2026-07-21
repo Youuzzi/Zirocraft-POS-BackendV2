@@ -2,8 +2,9 @@ package com.zirocraft.billingsoftware.repository;
 
 import com.zirocraft.billingsoftware.entity.SettingEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.stereotype.Repository;
+import java.util.Optional;
 
-@Repository
 public interface SettingRepository extends JpaRepository<SettingEntity, Long> {
+    // SINKRONISASI V9.0: Cari settingan berdasarkan ID Toko yang lagi login
+    Optional<SettingEntity> findByStoreId(Long storeId);
 }

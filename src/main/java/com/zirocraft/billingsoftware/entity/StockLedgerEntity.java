@@ -1,38 +1,61 @@
 package com.zirocraft.billingsoftware.entity;
 
+import com.zirocraft.billingsoftware.config.TenantConfig;
+import com.zirocraft.billingsoftware.entity.enums.TransactionType;
 import jakarta.persistence.*;
 import lombok.*;
-import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.Filter;
+
 import java.math.BigDecimal;
-import java.sql.Timestamp;
 
 @Entity
 @Table(name = "tbl_stock_ledger")
 @Data @Builder @NoArgsConstructor @AllArgsConstructor
-@EqualsAndHashCode(callSuper = true) // FIX: Sinkronisasi Lombok
-public class StockLedgerEntity extends BaseTenantEntity { // FIX: Isolasi SaaS
+@Filter(name = "tenantFilter", condition = "store_id = :tenantId")
+public class StockLedgerEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private String itemId;
-    private String itemName;
-    private String transactionType;
+    @Column(name = "store_id", nullable = false, updatable = false)
+    private Long storeId;
 
-    // Logic dari tahap sebelumnya sudah terpasang (Presisi BigDecimal)
-    @Column(precision = 19, scale = 4)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "item_id", nullable = false)
+    private ItemEntity item;
+
+    // HAPUS: itemName dihapus karena Redundant (Gak ada di DB v9.0)
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "transaction_type", nullable = false)
+    private TransactionType transactionType;
+
+    @Column(name = "quantity_change", precision = 19, scale = 4, nullable = false)
     private BigDecimal quantityChange;
 
-    @Column(precision = 19, scale = 4)
+    @Column(name = "balance_before", precision = 19, scale = 4, nullable = false)
     private BigDecimal balanceBefore;
 
-    @Column(precision = 19, scale = 4)
+    @Column(name = "balance_after", precision = 19, scale = 4, nullable = false)
     private BigDecimal balanceAfter;
 
+    @Column(name = "reference_no")
     private String referenceNo;
-    private String createdBy;
 
-    @CreationTimestamp
-    private Timestamp createdAt;
+    @Column(columnDefinition = "TEXT")
+    private String notes;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "created_by")
+    private UserEntity createdBy;
+
+    @Column(name = "created_at", updatable = false)
+    private Long createdAt;
+
+    @PrePersist
+    public void onPrePersist() {
+        if (this.storeId == null) this.storeId = TenantConfig.getStoreId();
+        if (this.createdAt == null) this.createdAt = System.currentTimeMillis();
+    }
 }

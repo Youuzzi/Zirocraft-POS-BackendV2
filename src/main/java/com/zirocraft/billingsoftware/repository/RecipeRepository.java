@@ -7,4 +7,5 @@ import java.util.List;
 
 public interface RecipeRepository extends JpaRepository<RecipeEntity, Long> {
     List<RecipeEntity> findByItem(ItemEntity item);
+    void deleteByItem(ItemEntity item);
 }
