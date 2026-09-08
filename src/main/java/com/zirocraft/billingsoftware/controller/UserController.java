@@ -1,5 +1,6 @@
 package com.zirocraft.billingsoftware.controller;
 
+import com.zirocraft.billingsoftware.io.PaginatedResponse;
 import com.zirocraft.billingsoftware.io.UserRequest;
 import com.zirocraft.billingsoftware.io.UserResponse;
 import com.zirocraft.billingsoftware.service.UserService;
@@ -7,8 +8,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
-
-import java.util.List;
 
 @RestController
 @RequiredArgsConstructor
@@ -30,8 +29,10 @@ public class UserController {
 
     // 2. READ ALL: GET ke /api/v1.0/admin/users
     @GetMapping
-    public List<UserResponse> readUsers() {
-        return userService.readUsers();
+    public PaginatedResponse<UserResponse> readUsers(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "50") int size) {
+        return userService.readUsers(page, size);
     }
 
     // 3. DELETE: DELETE ke /api/v1.0/admin/users/{id}
