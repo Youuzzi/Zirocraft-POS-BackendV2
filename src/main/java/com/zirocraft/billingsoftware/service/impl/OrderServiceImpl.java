@@ -1,13 +1,14 @@
 package com.zirocraft.billingsoftware.service.impl;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.zirocraft.billingsoftware.config.TenantConfig;
 import com.zirocraft.billingsoftware.engine.InventoryEngine;
 import com.zirocraft.billingsoftware.engine.PricingEngine;
 import com.zirocraft.billingsoftware.entity.*;
 import com.zirocraft.billingsoftware.entity.enums.*;
+import com.zirocraft.billingsoftware.event.OrderEvent;
 import com.zirocraft.billingsoftware.io.*;
 import com.zirocraft.billingsoftware.repository.*;
-import com.zirocraft.billingsoftware.event.OrderEvent;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
@@ -18,7 +19,6 @@ import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.sql.Timestamp;
 import java.time.*;
 import java.util.*;
@@ -27,6 +27,7 @@ import java.util.stream.Collectors;
 @Slf4j
 @Service
 @RequiredArgsConstructor
+@SuppressWarnings({"SpellCheckingInspection", "unused"})
 public class OrderServiceImpl {
 
     private final OrderRepository orderRepository;
@@ -36,22 +37,21 @@ public class OrderServiceImpl {
     private final PricingEngine pricingEngine;
     private final InventoryEngine inventoryEngine;
     private final ApplicationEventPublisher eventPublisher;
+    private final ObjectMapper objectMapper;
 
     private static final ZoneId JKT_ZONE = ZoneId.of("Asia/Jakarta");
 
     /**
-     * LOGIKA CREATE ORDER V9.0 (Immutable Snapshot)
+     * CREATE ORDER V9.0 (Immutable Snapshot)
      */
     @Transactional(isolation = Isolation.READ_COMMITTED, rollbackFor = Exception.class)
     public OrderEntity createOrder(OrderRequest request, String email, Long shiftId) {
         Long storeId = TenantConfig.getStoreId();
 
-        // 1. Idempotency Check (Anti-Double Click)
         if (request.getIdempotencyKey() != null && orderRepository.existsByIdempotencyKeyAndStoreIdAndDeletedAt(request.getIdempotencyKey(), storeId, 0L)) {
             throw new RuntimeException("Transaksi ini sedang diproses atau sudah selesai.");
         }
 
-        // 2. Shift Validation
         ShiftEntity shift = shiftRepository.findById(shiftId)
                 .orElseThrow(() -> new RuntimeException("Shift tidak ditemukan!"));
         if (shift.getStatus() != ShiftStatus.OPEN) throw new RuntimeException("Gagal: Shift sudah ditutup.");
@@ -59,29 +59,24 @@ public class OrderServiceImpl {
         UserEntity actor = userRepository.findByEmailAndDeletedAt(email, 0L)
                 .orElseThrow(() -> new RuntimeException("User tidak valid."));
 
-        // 3. Auto-Generate Order Number (Enterprise Standard)
         LocalDate bizDate = shift.getBusinessDate();
         String dateSuffix = bizDate.format(java.time.format.DateTimeFormatter.ofPattern("yyMMdd"));
 
-        // SINKRONISASI: Menggunakan countOrdersByDate yang sudah kita buat di Repository
         Integer count = orderRepository.countOrdersByDate(bizDate, storeId);
         String orderNum = String.format("ZIRO-%s-S%d-%04d", dateSuffix, shift.getId(), (count + 1));
 
         BigDecimal subTotalServer = BigDecimal.ZERO;
         List<OrderItemEntity> orderItems = new ArrayList<>();
 
-        // 4. Processing Items & Inventory Snapshot
         for (OrderRequest.CartItem reqItem : request.getItems()) {
             ItemEntity dbItem = itemRepository.findByExternalIdForUpdate(reqItem.getItemId())
                     .orElseThrow(() -> new RuntimeException("Produk '" + reqItem.getName() + "' hilang dari radar!"));
 
-            // Delta Inventory Logic: Kurangi Stok Langsung
             inventoryEngine.processStockMutation(dbItem, reqItem.getQty(), orderNum, email, "SALE");
 
             BigDecimal lineTotal = dbItem.getPrice().multiply(new BigDecimal(reqItem.getQty()));
             subTotalServer = subTotalServer.add(lineTotal);
 
-            // Create Snapshot Item (v9.0 Standard)
             orderItems.add(OrderItemEntity.builder()
                     .item(dbItem)
                     .itemNameSnapshot(dbItem.getName())
@@ -94,15 +89,12 @@ public class OrderServiceImpl {
                     .build());
         }
 
-        // 5. Pricing Engine Integration
         Map<String, BigDecimal> pricing = pricingEngine.calculate(subTotalServer);
 
-        // Tri-Status Initialization
         boolean isUnpaid = "PENDING".equalsIgnoreCase(request.getPaymentType());
         OrderStatus orderStatus = isUnpaid ? OrderStatus.ACTIVE : OrderStatus.COMPLETED;
         PaymentStatus paymentStatus = isUnpaid ? PaymentStatus.UNPAID : PaymentStatus.PAID;
 
-        // FIX SINKRONISASI: Menggunakan createdBy (Bukan user)
         OrderEntity order = OrderEntity.builder()
                 .createdBy(actor)
                 .shift(shift)
@@ -125,21 +117,19 @@ public class OrderServiceImpl {
         for (OrderItemEntity oi : orderItems) { oi.setOrder(order); }
         order.setItems(orderItems);
 
-        // 6. Update Shift Revenue if Paid
         if (order.getPaymentStatus() == PaymentStatus.PAID) {
             updateShiftRevenue(shift, order, "ADD", request.getPaymentType());
+            generateReceiptSnapshot(order);
         }
 
         OrderEntity savedOrder = orderRepository.save(order);
-
-        // Event Driven: Send to KDS/Audit
         eventPublisher.publishEvent(new OrderEvent(email, "CREATE_ORDER", orderNum, "Order Created Successfully", request.getTerminalId()));
 
         return savedOrder;
     }
 
     /**
-     * LOGIKA UPDATE ORDER (Delta Inventory & Calculation)
+     * UPDATE ORDER (Delta Inventory & Calculation)
      */
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public OrderEntity updateOrder(Long orderId, OrderRequest request) {
@@ -161,7 +151,6 @@ public class OrderServiceImpl {
             int oldQty = (existingOi != null) ? existingOi.getQuantity().intValue() : 0;
             int deltaQty = reqItem.getQty() - oldQty;
 
-            // Logika Delta: Menggunakan getCreatedBy()
             if (deltaQty != 0) {
                 String type = deltaQty > 0 ? "SALE_UPDATE_ADD" : "SALE_UPDATE_REDUCE";
                 inventoryEngine.processStockMutation(dbItem, deltaQty, order.getOrderNumber(), order.getCreatedBy().getEmail(), type);
@@ -198,11 +187,9 @@ public class OrderServiceImpl {
      */
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public OrderEntity payPendingOrder(Long orderId, String paymentType, String finalizedByEmail) {
-        // PHASE 2-1: Fetch order with pessimistic lock for atomicity
         OrderEntity order = orderRepository.findById(orderId)
                 .orElseThrow(() -> new RuntimeException("Nota tidak ditemukan!"));
 
-        // PHASE 2-2: DOUBLE PAYMENT GUARD — Prevent paying twice
         if (order.getPaymentStatus() == PaymentStatus.PAID) {
             throw new RuntimeException("Nota sudah lunas. Double payment tidak diizinkan.");
         }
@@ -211,27 +198,21 @@ public class OrderServiceImpl {
             throw new RuntimeException("Nota dalam status PARTIAL. Harap selesaikan sesuai aturan bisnis.");
         }
 
-        // PHASE 2-3: Validate shift is still OPEN before finalizing payment
         ShiftEntity shift = order.getShift();
         if (shift.getStatus() != ShiftStatus.OPEN) {
             throw new RuntimeException("Shift sudah ditutup. Tidak bisa finalisasi pembayaran.");
         }
 
-        // PHASE 2-4: Fetch shift with pessimistic lock for atomic revenue update
         ShiftEntity lockedShift = shiftRepository.findByIdForUpdate(shift.getId())
                 .orElseThrow(() -> new RuntimeException("Shift tidak ditemukan untuk lock!"));
 
-        // PHASE 2-5: Update order payment status
         order.setOrderStatus(OrderStatus.COMPLETED);
         order.setPaymentStatus(PaymentStatus.PAID);
 
-        // PHASE 2-6: Update shift revenue atomically (with pessimistic lock)
         updateShiftRevenue(lockedShift, order, "ADD", paymentType);
+        generateReceiptSnapshot(order);
 
-        // PHASE 2-7: Save order
         OrderEntity savedOrder = orderRepository.save(order);
-
-        // Event publishing for audit/KDS
         eventPublisher.publishEvent(new OrderEvent(finalizedByEmail, "PAY_ORDER", order.getOrderNumber(),
                 "Payment finalized via " + paymentType, "POS"));
 
@@ -253,31 +234,136 @@ public class OrderServiceImpl {
         UserEntity voidActor = userRepository.findByEmailAndDeletedAt(voidByEmail, 0L)
                 .orElseThrow(() -> new RuntimeException("User tidak valid untuk void order"));
 
-        // 1. Rollback Stok untuk semua item di nota
         for (OrderItemEntity oi : order.getItems()) {
             inventoryEngine.processStockMutation(oi.getItem(), -oi.getQuantity().intValue(), order.getOrderNumber(), voidByEmail, "VOID");
         }
 
-        // 2. Rollback Revenue dari Laci jika sebelumnya sudah lunas
         if (order.getPaymentStatus() == PaymentStatus.PAID) {
             updateShiftRevenue(order.getShift(), order, "SUBTRACT", "CASH");
         }
 
-        // 3. Tenant isolation check (already set in createOrder, verify here)
         order.setOrderStatus(OrderStatus.VOID);
         order.setVoidReason(reason);
-        order.setVoidBy(voidActor);  // PHASE 1: Set voidBy to authenticated user (was already doing this)
+        order.setVoidBy(voidActor);
         order.setVoidAt(System.currentTimeMillis());
 
         orderRepository.save(order);
         eventPublisher.publishEvent(new OrderEvent(voidByEmail, "VOID_ORDER", order.getOrderNumber(), "Reason: " + reason, "DASHBOARD"));
     }
 
+    /**
+     * UPDATE STATUS KITCHEN ITEM
+     */
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public OrderItemEntity updateOrderItemKitchenStatus(Long orderId, Long itemId, String newStatusStr) {
+        OrderEntity order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new RuntimeException("Nota tidak ditemukan!"));
+
+        if (order.getOrderStatus() != OrderStatus.ACTIVE) {
+            throw new RuntimeException("Hanya order ACTIVE yang bisa diupdate status dapur.");
+        }
+
+        KitchenStatus newStatus = KitchenStatus.valueOf(newStatusStr.toUpperCase());
+        OrderItemEntity item = order.getItems().stream()
+                .filter(oi -> oi.getId().equals(itemId))
+                .findFirst()
+                .orElseThrow(() -> new RuntimeException("Item tidak ditemukan di order ini!"));
+
+        KitchenStatus oldStatus = item.getKitchenStatus();
+        item.setKitchenStatus(newStatus);
+
+        String statusChange = String.format("%s → %s", oldStatus, newStatus);
+        eventPublisher.publishEvent(new OrderEvent(
+                item.getOrder().getCreatedBy().getEmail(),
+                "UPDATE_KITCHEN_STATUS",
+                order.getOrderNumber(),
+                "Item: " + item.getItemNameSnapshot() + " | " + statusChange,
+                "KDS"
+        ));
+        return item;
+    }
+
+    /**
+     * UPDATE STATUS FULFILLMENT ORDER
+     */
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public OrderEntity updateOrderFulfillmentStatus(Long orderId, String newStatusStr) {
+        OrderEntity order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new RuntimeException("Nota tidak ditemukan!"));
+
+        if (order.getOrderStatus() != OrderStatus.ACTIVE) {
+            throw new RuntimeException("Hanya order ACTIVE yang bisa diupdate fulfillment status.");
+        }
+
+        FulfillmentStatus newStatus = FulfillmentStatus.valueOf(newStatusStr.toUpperCase());
+        FulfillmentStatus oldStatus = order.getFulfillmentStatus();
+
+        if (newStatus.ordinal() < oldStatus.ordinal()) {
+            throw new RuntimeException("Status fulfillment tidak boleh mundur! " + oldStatus + " → " + newStatus);
+        }
+
+        order.setFulfillmentStatus(newStatus);
+
+        eventPublisher.publishEvent(new OrderEvent(
+                order.getCreatedBy().getEmail(),
+                "UPDATE_FULFILLMENT",
+                order.getOrderNumber(),
+                oldStatus + " → " + newStatus,
+                "DASHBOARD"
+        ));
+        return orderRepository.save(order);
+    }
+
+    /**
+     * GENERATE RECEIPT SNAPSHOT JSON
+     */
+    private void generateReceiptSnapshot(OrderEntity order) {
+        try {
+            Map<String, Object> receipt = new LinkedHashMap<>();
+            receipt.put("orderNumber", order.getOrderNumber());
+            receipt.put("businessDate", order.getBusinessDate());
+            receipt.put("customerName", order.getCustomerName());
+            receipt.put("tableNumber", order.getTableNumber());
+            receipt.put("createdAt", order.getCreatedAt());
+            receipt.put("createdBy", order.getCreatedBy() != null ? order.getCreatedBy().getName() : "System");
+            receipt.put("items", buildReceiptItemsList(order.getItems()));
+            receipt.put("subTotal", order.getSubTotal());
+            receipt.put("tax", order.getTaxAmount());
+            receipt.put("service", order.getServiceAmount());
+            receipt.put("discount", order.getDiscountAmount());
+            receipt.put("rounding", order.getRoundingAmount());
+            receipt.put("total", order.getTotalAmount());
+            receipt.put("paymentStatus", order.getPaymentStatus());
+            receipt.put("fulfillmentStatus", order.getFulfillmentStatus());
+            receipt.put("orderStatus", order.getOrderStatus());
+
+            String receiptJson = objectMapper.writeValueAsString(receipt);
+            order.setReceiptSnapshotJson(receiptJson);
+        } catch (Exception e) {
+            log.warn("Gagal membuat receipt snapshot untuk order {}: {}", order.getOrderNumber(), e.getMessage());
+        }
+    }
+
+    private List<Map<String, Object>> buildReceiptItemsList(List<OrderItemEntity> items) {
+        List<Map<String, Object>> itemsList = new ArrayList<>();
+        if (items != null) {
+            for (OrderItemEntity oi : items) {
+                Map<String, Object> itemData = new LinkedHashMap<>();
+                itemData.put("itemName", oi.getItemNameSnapshot());
+                itemData.put("qty", oi.getQuantity());
+                itemData.put("basePrice", oi.getBasePrice());
+                itemData.put("finalPrice", oi.getFinalPrice());
+                itemData.put("subTotal", oi.getSubTotal());
+                itemsList.add(itemData);
+            }
+        }
+        return itemsList;
+    }
+
     private void updateShiftRevenue(ShiftEntity shift, OrderEntity order, String action, String paymentMethod) {
         BigDecimal amount = order.getTotalAmount();
         boolean isAdd = action.equals("ADD");
 
-        // PHASE 2: Handle cash vs non-cash separately for reporting
         if ("CASH".equalsIgnoreCase(paymentMethod)) {
             BigDecimal cur = shift.getTotalSalesCash() != null ? shift.getTotalSalesCash() : BigDecimal.ZERO;
             shift.setTotalSalesCash(isAdd ? cur.add(amount) : cur.subtract(amount));
@@ -286,21 +372,23 @@ public class OrderServiceImpl {
             shift.setTotalSalesNonCash(isAdd ? cur.add(amount) : cur.subtract(amount));
         }
 
-        // PHASE 2: Update total sales
         BigDecimal tot = shift.getTotalSales() != null ? shift.getTotalSales() : BigDecimal.ZERO;
         shift.setTotalSales(isAdd ? tot.add(amount) : tot.subtract(amount));
 
-        // PHASE 2: Recalculate expected balance with proper scale
         BigDecimal expected = shift.getOpeningBalance()
                 .add(shift.getTotalSalesCash())
                 .subtract(shift.getTotalExpenses());
         shift.setExpectedBalance(expected);
 
-        // Save is atomic because shift was fetched with pessimistic lock
         shiftRepository.save(shift);
     }
 
     // --- QUERY METHODS ---
+
+    public List<OrderEntity> getOrdersByFulfillmentStatus(FulfillmentStatus status) {
+        return orderRepository.findByOrderStatusAndFulfillmentStatusAndDeletedAtOrderByCreatedAtDesc(
+                OrderStatus.ACTIVE, status, 0L);
+    }
 
     public List<OrderEntity> getOrdersByStatus(String statusStr) {
         return orderRepository.findByOrderStatusAndDeletedAtOrderByCreatedAtDesc(OrderStatus.valueOf(statusStr), 0L);
@@ -310,7 +398,7 @@ public class OrderServiceImpl {
         return orderRepository.findByOrderNumberContainingIgnoreCaseAndDeletedAt(query, 0L);
     }
 
-    public PaginatedResponse<OrderEntity> getRecentOrdersPaginated(String email, String role, int page, int size) {
+    public PaginatedResponse<OrderEntity> getRecentOrdersPaginated(int page, int size) {
         LocalDate today = LocalDate.now(JKT_ZONE);
         long start = today.atStartOfDay(JKT_ZONE).toInstant().toEpochMilli();
         long end = today.atTime(LocalTime.MAX).atZone(JKT_ZONE).toInstant().toEpochMilli();
@@ -331,7 +419,7 @@ public class OrderServiceImpl {
 
         return DashboardSummaryDTO.builder()
                 .totalSales(sls)
-                .totalOrders((long)list.size())
+                .totalOrders((long) list.size())
                 .totalProducts(itemRepository.count())
                 .totalUsers(userRepository.count())
                 .build();
