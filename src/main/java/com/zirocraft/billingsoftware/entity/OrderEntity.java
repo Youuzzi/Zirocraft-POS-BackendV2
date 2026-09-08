@@ -70,7 +70,7 @@ public class OrderEntity extends BaseTenantEntity {
     @Column(name = "fulfillment_status")
     private FulfillmentStatus fulfillmentStatus;
 
-    @Column(name = "idempotency_key")
+    @Column(name = "idempotency_key", unique = true)
     private String idempotencyKey;
 
     @Column(name = "receipt_snapshot_json", columnDefinition = "JSON")
