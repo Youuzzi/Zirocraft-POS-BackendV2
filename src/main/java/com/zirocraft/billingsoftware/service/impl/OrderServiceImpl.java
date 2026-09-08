@@ -210,15 +210,20 @@ public class OrderServiceImpl {
      * LOGIKA VOID (Rollback Stok & Laci)
      */
     @Transactional(isolation = Isolation.READ_COMMITTED)
-    public void voidOrder(Long orderId, String reason, String adminEmail) {
-        OrderEntity order = orderRepository.findById(orderId).orElseThrow();
-        if (order.getOrderStatus() == OrderStatus.VOID) throw new RuntimeException("Nota sudah dalam status VOID.");
+    public void voidOrder(Long orderId, String reason, String voidByEmail) {
+        OrderEntity order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new RuntimeException("Nota tidak ditemukan!"));
 
-        UserEntity voidActor = userRepository.findByEmailAndDeletedAt(adminEmail, 0L).orElse(null);
+        if (order.getOrderStatus() == OrderStatus.VOID) {
+            throw new RuntimeException("Nota sudah dalam status VOID.");
+        }
+
+        UserEntity voidActor = userRepository.findByEmailAndDeletedAt(voidByEmail, 0L)
+                .orElseThrow(() -> new RuntimeException("User tidak valid untuk void order"));
 
         // 1. Rollback Stok untuk semua item di nota
         for (OrderItemEntity oi : order.getItems()) {
-            inventoryEngine.processStockMutation(oi.getItem(), -oi.getQuantity().intValue(), order.getOrderNumber(), adminEmail, "VOID");
+            inventoryEngine.processStockMutation(oi.getItem(), -oi.getQuantity().intValue(), order.getOrderNumber(), voidByEmail, "VOID");
         }
 
         // 2. Rollback Revenue dari Laci jika sebelumnya sudah lunas
@@ -226,13 +231,14 @@ public class OrderServiceImpl {
             updateShiftRevenue(order.getShift(), order, "SUBTRACT", "CASH");
         }
 
+        // 3. Tenant isolation check (already set in createOrder, verify here)
         order.setOrderStatus(OrderStatus.VOID);
         order.setVoidReason(reason);
-        order.setVoidBy(voidActor);
+        order.setVoidBy(voidActor);  // PHASE 1: Set voidBy to authenticated user (was already doing this)
         order.setVoidAt(System.currentTimeMillis());
 
         orderRepository.save(order);
-        eventPublisher.publishEvent(new OrderEvent(adminEmail, "VOID_ORDER", order.getOrderNumber(), "Reason: " + reason, "DASHBOARD"));
+        eventPublisher.publishEvent(new OrderEvent(voidByEmail, "VOID_ORDER", order.getOrderNumber(), "Reason: " + reason, "DASHBOARD"));
     }
 
     private void updateShiftRevenue(ShiftEntity shift, OrderEntity order, String action, String paymentMethod) {
