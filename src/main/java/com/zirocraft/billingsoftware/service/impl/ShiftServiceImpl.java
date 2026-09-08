@@ -1,32 +1,36 @@
 package com.zirocraft.billingsoftware.service.impl;
 
-import com.zirocraft.billingsoftware.entity.*;
-import com.zirocraft.billingsoftware.entity.enums.*;
-import com.zirocraft.billingsoftware.repository.*;
+import com.zirocraft.billingsoftware.entity.ExpenseEntity;
+import com.zirocraft.billingsoftware.entity.ShiftEntity;
+import com.zirocraft.billingsoftware.entity.UserEntity;
+import com.zirocraft.billingsoftware.entity.enums.OrderStatus;
+import com.zirocraft.billingsoftware.entity.enums.ShiftStatus;
+import com.zirocraft.billingsoftware.repository.ExpenseRepository;
+import com.zirocraft.billingsoftware.repository.OrderRepository;
+import com.zirocraft.billingsoftware.repository.ShiftRepository;
+import com.zirocraft.billingsoftware.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
-@Slf4j
 @Service
 @RequiredArgsConstructor
 public class ShiftServiceImpl {
 
     private final ShiftRepository shiftRepository;
+    private final UserRepository userRepository;
     private final ExpenseRepository expenseRepository;
     private final OrderRepository orderRepository;
-    private final UserRepository userRepository;
 
-    public Optional<ShiftEntity> getCurrentShift(String email) {
-        return shiftRepository.findByUserEmailAndStatusAndDeletedAt(email, ShiftStatus.OPEN, 0L);
-    }
-
+    /**
+     * PHASE 1: openShift now sets openedBy to authenticated user
+     */
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public ShiftEntity openShift(String email, BigDecimal openingBalance) {
         UserEntity user = userRepository.findByEmailAndDeletedAt(email, 0L)
@@ -40,6 +44,8 @@ public class ShiftServiceImpl {
 
         ShiftEntity newShift = ShiftEntity.builder()
                 .user(user)
+                .openedBy(user)  // PHASE 1: Set openedBy to the authenticated user
+                .businessDate(LocalDate.now())
                 .openingBalance(openingBalance != null ? openingBalance : BigDecimal.ZERO)
                 .totalSales(BigDecimal.ZERO)
                 .totalSalesCash(BigDecimal.ZERO)
@@ -47,9 +53,14 @@ public class ShiftServiceImpl {
                 .totalExpenses(BigDecimal.ZERO)
                 .expectedBalance(openingBalance != null ? openingBalance : BigDecimal.ZERO)
                 .status(ShiftStatus.OPEN)
+                .startTime(System.currentTimeMillis())
                 .build();
 
         return shiftRepository.save(newShift);
+    }
+
+    public Optional<ShiftEntity> getCurrentShift(String email) {
+        return shiftRepository.findByUserEmailAndStatusAndDeletedAt(email, ShiftStatus.OPEN, 0L);
     }
 
     @Transactional(isolation = Isolation.READ_COMMITTED)
@@ -70,22 +81,29 @@ public class ShiftServiceImpl {
         expenseRepository.save(expense);
 
         shift.setTotalExpenses(shift.getTotalExpenses().add(amount));
-        BigDecimal expected = shift.getOpeningBalance().add(shift.getTotalSalesCash()).subtract(shift.getTotalExpenses());
+        BigDecimal expected = shift.getOpeningBalance()
+                .add(shift.getTotalSalesCash())
+                .subtract(shift.getTotalExpenses());
         shift.setExpectedBalance(expected);
         shiftRepository.save(shift);
 
         return expense;
     }
 
+    /**
+     * PHASE 1: closeShift now sets closedBy to authenticated user
+     */
     @Transactional(isolation = Isolation.READ_COMMITTED)
-    public ShiftEntity closeShift(Long shiftId, BigDecimal physicalCash) {
+    public ShiftEntity closeShift(Long shiftId, BigDecimal physicalCash, String email) {
         ShiftEntity shift = shiftRepository.findByIdForUpdate(shiftId)
                 .orElseThrow(() -> new RuntimeException("Shift not found!"));
 
-        // FIX SINKRONISASI: Pakai OrderStatus.ACTIVE!
         if (orderRepository.existsByShift_IdAndOrderStatusAndDeletedAt(shiftId, OrderStatus.ACTIVE, 0L)) {
             throw new RuntimeException("Dilarang tutup shift! Masih ada nota ACTIVE.");
         }
+
+        UserEntity closedByUser = userRepository.findByEmailAndDeletedAt(email, 0L)
+                .orElseThrow(() -> new RuntimeException("User tidak valid untuk menutup shift"));
 
         BigDecimal expected = shift.getOpeningBalance()
                 .add(shift.getTotalSalesCash())
@@ -95,6 +113,7 @@ public class ShiftServiceImpl {
         shift.setActualBalance(physicalCash);
         shift.setVariance(physicalCash.subtract(expected));
         shift.setEndTime(System.currentTimeMillis());
+        shift.setClosedBy(closedByUser);  // PHASE 1: Set closedBy to authenticated user
         shift.setStatus(ShiftStatus.CLOSED);
         return shiftRepository.save(shift);
     }
