@@ -21,8 +21,9 @@ public class OrderController {
 
     @PostMapping("/create")
     public OrderEntity checkout(@RequestBody OrderRequest request,
-                                @RequestParam String email,
-                                @RequestParam Long shiftId) {
+                                @RequestParam Long shiftId,
+                                Authentication auth) {
+        String email = auth.getName();
         return orderService.createOrder(request, email, shiftId);
     }
 
@@ -40,15 +41,20 @@ public class OrderController {
 
     @PostMapping("/pay/{orderId}")
     public ResponseEntity<OrderEntity> payOrder(@PathVariable Long orderId,
-                                                @RequestParam String paymentType) {
-        return ResponseEntity.ok(orderService.payPendingOrder(orderId, paymentType));
+                                                @RequestParam String paymentType,
+                                                Authentication auth) {
+        String finalizedByEmail = auth.getName();
+        return ResponseEntity.ok(orderService.payPendingOrder(orderId, paymentType, finalizedByEmail));
     }
 
     @GetMapping("/recent")
-    public List<OrderEntity> getRecentOrders(Authentication auth) {
+    public ResponseEntity<PaginatedResponse<OrderEntity>> getRecentOrders(
+            Authentication auth,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "5") int size) {
         String email = auth.getName();
         String role = auth.getAuthorities().iterator().next().getAuthority();
-        return orderService.getDashboardOrdersFiltered(email, role);
+        return ResponseEntity.ok(orderService.getRecentOrdersPaginated(email, role, page, size));
     }
 
     @GetMapping("/summary")
@@ -74,8 +80,9 @@ public class OrderController {
     @PreAuthorize("hasAnyAuthority('ROLE_OWNER', 'ROLE_ADMIN')")
     public ResponseEntity<String> voidOrder(@PathVariable Long orderId,
                                             @RequestParam String reason,
-                                            @RequestParam String adminEmail) {
-        orderService.voidOrder(orderId, reason, adminEmail);
+                                            Authentication auth) {
+        String voidByEmail = auth.getName();
+        orderService.voidOrder(orderId, reason, voidByEmail);
         return ResponseEntity.ok("VOID BERHASIL");
     }
 }
