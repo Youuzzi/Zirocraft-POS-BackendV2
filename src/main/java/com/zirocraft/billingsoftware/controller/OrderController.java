@@ -4,6 +4,8 @@ import com.zirocraft.billingsoftware.entity.OrderEntity;
 import com.zirocraft.billingsoftware.entity.OrderItemEntity;
 import com.zirocraft.billingsoftware.io.*;
 import com.zirocraft.billingsoftware.service.impl.OrderServiceImpl;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -13,6 +15,7 @@ import org.springframework.web.bind.annotation.*;
 import java.sql.Timestamp;
 import java.util.List;
 
+@Tag(name = "Orders", description = "Order Management - Creation, Payment, Fulfillment, and Void Operations")
 @RestController
 @RequestMapping("/orders")
 @RequiredArgsConstructor
@@ -23,6 +26,7 @@ public class OrderController {
     /**
      * Buat order / checkout baru
      */
+    @Operation(summary = "Create new order", description = "Checkout transaksi baru dengan idempotency & lock stok")
     @PostMapping("/create")
     public ResponseEntity<OrderEntity> checkout(@RequestBody OrderRequest request,
                                                 @RequestParam Long shiftId,
@@ -33,6 +37,7 @@ public class OrderController {
     /**
      * Update item/kuantitas order ACTIVE
      */
+    @Operation(summary = "Update order items", description = "Mengubah kuantitas atau item pada order bertipe ACTIVE")
     @PutMapping("/update/{orderId}")
     @PreAuthorize("hasAnyAuthority('ROLE_OWNER', 'ROLE_ADMIN', 'ROLE_USER')")
     public ResponseEntity<OrderEntity> updateOrder(@PathVariable Long orderId,
@@ -43,6 +48,7 @@ public class OrderController {
     /**
      * Ambil daftar order PENDING
      */
+    @Operation(summary = "Get pending orders", description = "Mengambil daftar order yang belum dilunasi")
     @GetMapping("/pending")
     public ResponseEntity<List<OrderEntity>> getPendingOrders() {
         return ResponseEntity.ok(orderService.getOrdersByStatus("PENDING"));
@@ -51,6 +57,7 @@ public class OrderController {
     /**
      * Finalisasi pelunasan order PENDING
      */
+    @Operation(summary = "Pay pending order", description = "Proses pelunasan transaksi pending")
     @PostMapping("/pay/{orderId}")
     public ResponseEntity<OrderEntity> payOrder(@PathVariable Long orderId,
                                                 @RequestParam String paymentType,
@@ -61,6 +68,7 @@ public class OrderController {
     /**
      * Riwayat order terbaru (paginated)
      */
+    @Operation(summary = "Get recent orders", description = "Mendapatkan riwayat order terbaru dengan pagination")
     @GetMapping("/recent")
     public ResponseEntity<PaginatedResponse<OrderEntity>> getRecentOrders(
             @RequestParam(defaultValue = "0") int page,
@@ -71,6 +79,7 @@ public class OrderController {
     /**
      * Ringkasan statistik dashboard
      */
+    @Operation(summary = "Get dashboard summary", description = "Statistik ringkasan penjualan sesuai role user")
     @GetMapping("/summary")
     public ResponseEntity<DashboardSummaryDTO> getSummary(Authentication auth) {
         String role = auth.getAuthorities().iterator().next().getAuthority();
@@ -80,6 +89,7 @@ public class OrderController {
     /**
      * Pencarian order berdasar nomor nota
      */
+    @Operation(summary = "Search orders", description = "Mencari order berdasarkan nomor nota/order number")
     @GetMapping("/search")
     public ResponseEntity<List<OrderEntity>> search(@RequestParam String query) {
         return ResponseEntity.ok(orderService.searchOrders(query));
@@ -88,6 +98,7 @@ public class OrderController {
     /**
      * Laporan produk terlaris
      */
+    @Operation(summary = "Get top products", description = "Laporan produk terlaris berdasarkan rentang tanggal")
     @GetMapping("/top-products")
     @PreAuthorize("hasAnyAuthority('ROLE_OWNER', 'ROLE_ADMIN')")
     public ResponseEntity<List<TopProductDTO>> getTopProducts(@RequestParam String start, @RequestParam String end) {
@@ -99,6 +110,7 @@ public class OrderController {
     /**
      * Pembatalan / Void order
      */
+    @Operation(summary = "Void order", description = "Membatalkan order dan mengembalikan stok barang")
     @DeleteMapping("/void/{orderId}")
     @PreAuthorize("hasAnyAuthority('ROLE_OWNER', 'ROLE_ADMIN')")
     public ResponseEntity<String> voidOrder(@PathVariable Long orderId,
@@ -111,6 +123,7 @@ public class OrderController {
     /**
      * Phase 3: Update status dapur per item (KDS)
      */
+    @Operation(summary = "Update kitchen status", description = "Update status dapur untuk item tertentu di KDS")
     @PutMapping("/{orderId}/items/{itemId}/kitchen-status")
     @PreAuthorize("hasAnyAuthority('ROLE_USER', 'ROLE_ADMIN', 'ROLE_OWNER')")
     public ResponseEntity<OrderItemEntity> updateItemKitchenStatus(
@@ -123,6 +136,7 @@ public class OrderController {
     /**
      * Phase 3: Update status fulfillment order
      */
+    @Operation(summary = "Update fulfillment status", description = "Update status pengiriman/penyajian order")
     @PutMapping("/{orderId}/fulfillment-status")
     @PreAuthorize("hasAnyAuthority('ROLE_USER', 'ROLE_ADMIN', 'ROLE_OWNER')")
     public ResponseEntity<OrderEntity> updateOrderFulfillmentStatus(

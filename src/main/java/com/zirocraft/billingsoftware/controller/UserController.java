@@ -4,6 +4,8 @@ import com.zirocraft.billingsoftware.io.PaginatedResponse;
 import com.zirocraft.billingsoftware.io.UserRequest;
 import com.zirocraft.billingsoftware.io.UserResponse;
 import com.zirocraft.billingsoftware.service.UserService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -12,11 +14,12 @@ import org.springframework.web.server.ResponseStatusException;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/admin/users")
+@Tag(name = "Users", description = "User management - CRUD operations")
 public class UserController {
 
     private final UserService userService;
 
-    // 1. REGISTER: POST ke /api/v1.0/admin/users/register
+    @Operation(summary = "Register User", description = "Membuat akun user/kasir/admin baru")
     @PostMapping("/register")
     @ResponseStatus(HttpStatus.CREATED)
     public UserResponse registerUser(@RequestBody UserRequest request) {
@@ -27,7 +30,7 @@ public class UserController {
         }
     }
 
-    // 2. READ ALL: GET ke /api/v1.0/admin/users
+    @Operation(summary = "Get All Users", description = "Mendapatkan daftar pengguna terdaftar dengan pagination")
     @GetMapping
     public PaginatedResponse<UserResponse> readUsers(
             @RequestParam(defaultValue = "0") int page,
@@ -35,7 +38,7 @@ public class UserController {
         return userService.readUsers(page, size);
     }
 
-    // 3. DELETE: DELETE ke /api/v1.0/admin/users/{id}
+    @Operation(summary = "Delete User", description = "Menghapus pengguna berdasarkan ID")
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteUser(@PathVariable String id) {

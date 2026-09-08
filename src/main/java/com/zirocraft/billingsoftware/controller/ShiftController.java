@@ -3,6 +3,8 @@ package com.zirocraft.billingsoftware.controller;
 import com.zirocraft.billingsoftware.entity.ExpenseEntity;
 import com.zirocraft.billingsoftware.entity.ShiftEntity;
 import com.zirocraft.billingsoftware.service.impl.ShiftServiceImpl;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -18,11 +20,12 @@ import java.util.Map;
 @RestController
 @RequestMapping("/shifts")
 @RequiredArgsConstructor
+@Tag(name = "Shifts", description = "Shift lifecycle - open, expense, close operations")
 public class ShiftController {
 
     private final ShiftServiceImpl shiftService;
 
-    // Bisa diakses oleh siapapun yang login, asalkan ID miliknya sendiri (Proteksi IDOR)
+    @Operation(summary = "Get Current Active Shift", description = "Mendapatkan shift aktif milik user terautentikasi")
     @GetMapping("/current/{userId}")
     public ShiftEntity getCurrent(@PathVariable String userId, Principal principal) {
         if (!userId.equals(principal.getName())) {
@@ -31,10 +34,7 @@ public class ShiftController {
         return shiftService.getCurrentShift(userId).orElse(null);
     }
 
-    /**
-     * PHASE 1: Extract authenticated user as shift opener
-     * Client TIDAK boleh supply userId untuk openShift
-     */
+    @Operation(summary = "Open Shift", description = "Membuka kasir/shift baru dengan saldo awal (opening balance)")
     @PostMapping("/open")
     public ShiftEntity open(@RequestBody Map<String, Object> payload,
                             Authentication auth) {
@@ -43,10 +43,7 @@ public class ShiftController {
         return shiftService.openShift(email, amount);
     }
 
-    /**
-     * PHASE 1: Extract authenticated user for expense creation
-     * Client TIDAK boleh supply userId untuk addExpense
-     */
+    @Operation(summary = "Add Expense", description = "Mencatat pengeluaran kas operasional saat shift berjalan")
     @PostMapping("/expense")
     public ExpenseEntity addExpense(@RequestBody Map<String, Object> payload,
                                     Authentication auth) {
@@ -58,10 +55,7 @@ public class ShiftController {
         return shiftService.addExpense(shiftId, desc, amount, email);
     }
 
-    /**
-     * PHASE 1: Extract authenticated user as shift closer
-     * Ensure closedBy is set to authenticated user
-     */
+    @Operation(summary = "Close Shift", description = "Menutup shift kasir beserta perhitungan fisik kas laci (actual balance)")
     @PostMapping("/close")
     public ShiftEntity close(@RequestBody Map<String, Object> payload,
                              Authentication auth) {
@@ -71,16 +65,15 @@ public class ShiftController {
         return shiftService.closeShift(shiftId, actualCash, email);
     }
 
-    // RIWAYAT SHIFT: Boleh diliat Manager (Admin) dan Owner
+    @Operation(summary = "Get Shift History", description = "Riwayat seluruh shift yang telah ditutup (Admin/Owner)")
     @GetMapping("/history")
     @PreAuthorize("hasAnyAuthority('ROLE_OWNER', 'ROLE_ADMIN')")
     public List<ShiftEntity> getShiftHistory() {
         return shiftService.getClosedShifts();
     }
 
-    // LOG PENGELUARAN: SEKARANG BISA DILIHAT OLEH USER/KASIR UNTUK KEBUTUHAN DASHBOARD
+    @Operation(summary = "Get All Shift Expenses", description = "Melihat log pengeluaran operasional toko")
     @GetMapping("/expenses/all")
-    // UPDATE LOGIKA: Menambahkan 'ROLE_USER' ke dalam list otoritas agar Access Denied hilang
     @PreAuthorize("hasAnyAuthority('ROLE_OWNER', 'ROLE_ADMIN', 'ROLE_USER')")
     public List<ExpenseEntity> getAllExpenses() {
         return shiftService.getAllExpenses();

@@ -5,6 +5,8 @@ import com.zirocraft.billingsoftware.io.ItemRequest;
 import com.zirocraft.billingsoftware.io.ItemResponse;
 import com.zirocraft.billingsoftware.io.PaginatedResponse;
 import com.zirocraft.billingsoftware.service.ItemService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -13,12 +15,12 @@ import org.springframework.web.multipart.MultipartFile;
 
 @RestController
 @RequiredArgsConstructor
+@Tag(name = "Items", description = "Product catalog and inventory")
 public class ItemController {
 
     private final ItemService itemService;
 
-    // 1. AMBIL SEMUA MENU (Bisa diakses Admin & Kasir)
-    // URL: /api/v1.0/items
+    @Operation(summary = "Get All Items", description = "Mendapatkan daftar produk dengan pagination")
     @GetMapping("/items")
     public ResponseEntity<PaginatedResponse<ItemResponse>> getAllItems(
             @RequestParam(defaultValue = "0") int page,
@@ -26,8 +28,7 @@ public class ItemController {
         return ResponseEntity.ok(itemService.fetchItems(page, size));
     }
 
-    // 2. TAMBAH MENU BARU (Hanya Admin)
-    // URL: /api/v1.0/admin/items
+    @Operation(summary = "Add New Item", description = "Menambah produk baru beserta upload gambar (Admin)")
     @PostMapping("/admin/items")
     public ResponseEntity<ItemResponse> addItem(
             @RequestPart("item") String itemString,
@@ -38,8 +39,7 @@ public class ItemController {
         return new ResponseEntity<>(itemService.add(request, file), HttpStatus.CREATED);
     }
 
-    // 3. UPDATE / RESTOK MENU (Hanya Admin)
-    // URL: /api/v1.0/admin/items/{itemId}
+    @Operation(summary = "Update Item", description = "Mengubah data atau gambar produk (Admin)")
     @PutMapping("/admin/items/{itemId}")
     public ResponseEntity<ItemResponse> updateItem(
             @PathVariable String itemId,
@@ -49,12 +49,10 @@ public class ItemController {
         ObjectMapper mapper = new ObjectMapper();
         ItemRequest request = mapper.readValue(itemString, ItemRequest.class);
 
-        // Memanggil logika update di service
         return ResponseEntity.ok(itemService.update(itemId, request, file));
     }
 
-    // 4. HAPUS MENU (Hanya Admin)
-    // URL: /api/v1.0/admin/items/{itemId}
+    @Operation(summary = "Delete Item", description = "Soft-delete produk dari katalog (Admin)")
     @DeleteMapping("/admin/items/{itemId}")
     public ResponseEntity<Void> deleteItem(@PathVariable String itemId) {
         itemService.deleteItem(itemId);
