@@ -26,6 +26,11 @@ public class AuthController {
     /**
      * LOGIN ENDPOINT: Gerbang masuk utama User, Admin, dan Owner.
      * Menggunakan Spring Security AuthenticationManager untuk verifikasi password.
+     *
+     * PHASE 0 FIX:
+     * - AUTH-001: Pass storeId ke JwtUtil.generateToken()
+     * - AUTH-002: Generate refreshToken dan rebuild AuthResponse dengan UserInfo nested
+     * - AUTH-003: Use findByEmailAndDeletedAt(email, 0L) untuk soft-delete compatibility
      */
     @PostMapping("/login")
     public AuthResponse login(@RequestBody AuthRequest request) {
@@ -51,18 +56,30 @@ public class AuthController {
 
         // 2. Jika Otentikasi Lolos, Generate JWT Token
         final UserDetails userDetails = appUserDetailService.loadUserByUsername(request.getEmail());
-        final String jwToken = jwtUtil.generateToken(userDetails);
 
-        // 3. Ambil Detail User dari database untuk response Frontend (Role & Name)
-        UserEntity user = userRepository.findByEmail(request.getEmail())
+        // 3. Ambil Detail User dari database untuk response Frontend
+        // AUTH-003: Use findByEmailAndDeletedAt dengan 0L untuk active records only
+        UserEntity user = userRepository.findByEmailAndDeletedAt(request.getEmail(), 0L)
                 .orElseThrow(() -> new RuntimeException("Data user hilang saat proses login."));
 
-        // 4. Kirim Payload Response ke React (Vite)
+        // AUTH-001: Pass storeId ke generateToken untuk multi-tenant JWT payload
+        final String jwToken = jwtUtil.generateToken(userDetails, user.getStoreId());
+
+        // AUTH-002: Generate refresh token untuk token refresh flow
+        final String refreshToken = jwtUtil.generateRefreshToken(userDetails);
+
+        // AUTH-002: Build proper AuthResponse dengan UserInfo nested structure
         return AuthResponse.builder()
-                .email(user.getEmail())
                 .token(jwToken)
-                .role(user.getRole())
-                .name(user.getName())
+                .refreshToken(refreshToken)
+                .expiresIn(3600L)
+                .user(AuthResponse.UserInfo.builder()
+                        .userId(user.getExternalId())
+                        .name(user.getName())
+                        .email(user.getEmail())
+                        .role(user.getRole())
+                        .storeId(user.getStoreId().toString())
+                        .build())
                 .build();
     }
 }
