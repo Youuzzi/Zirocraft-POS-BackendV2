@@ -41,9 +41,7 @@ public class OrderServiceImpl {
 
     private static final ZoneId JKT_ZONE = ZoneId.of("Asia/Jakarta");
 
-    /**
-     * CREATE ORDER V9.0 (Immutable Snapshot)
-     */
+    // Create Order V9.0 (Immutable Snapshot)
     @Transactional(isolation = Isolation.READ_COMMITTED, rollbackFor = Exception.class)
     public OrderEntity createOrder(OrderRequest request, String email, Long shiftId) {
         Long storeId = TenantConfig.getStoreId();
@@ -128,15 +126,13 @@ public class OrderServiceImpl {
         return savedOrder;
     }
 
-    /**
-     * UPDATE ORDER (Delta Inventory & Calculation)
-     */
+    // Update Order (Delta Inventory & Pessimistic Locking)
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public OrderEntity updateOrder(Long orderId, OrderRequest request) {
         OrderEntity order = orderRepository.findById(orderId)
                 .orElseThrow(() -> new RuntimeException("Nota tidak ditemukan!"));
 
-        if (order.getOrderStatus() != OrderStatus.ACTIVE) throw new RuntimeException("Gagal: Nota sudah final/lunas.");
+        if (order.getOrderStatus() != OrderStatus.ACTIVE) throw new RuntimeException("Gagal: Nota sudah final/lunas. Tidak bisa diupdate.");
 
         Map<String, OrderItemEntity> currentItemsMap = order.getItems().stream()
                 .collect(Collectors.toMap(oi -> oi.getItem().getExternalId(), oi -> oi));
@@ -145,7 +141,9 @@ public class OrderServiceImpl {
         List<OrderItemEntity> updatedList = new ArrayList<>(order.getItems());
 
         for (OrderRequest.CartItem reqItem : request.getItems()) {
-            ItemEntity dbItem = itemRepository.findByExternalIdForUpdate(reqItem.getItemId()).orElseThrow();
+            ItemEntity dbItem = itemRepository.findByExternalIdForUpdate(reqItem.getItemId())
+                    .orElseThrow(() -> new RuntimeException("Produk '" + reqItem.getName() + "' tidak ditemukan!"));
+
             OrderItemEntity existingOi = currentItemsMap.get(reqItem.getItemId());
 
             int oldQty = (existingOi != null) ? existingOi.getQuantity().intValue() : 0;
@@ -161,11 +159,16 @@ public class OrderServiceImpl {
                 existingOi.setSubTotal(dbItem.getPrice().multiply(new BigDecimal(reqItem.getQty())));
             } else {
                 OrderItemEntity newOi = OrderItemEntity.builder()
-                        .item(dbItem).itemNameSnapshot(dbItem.getName()).basePrice(dbItem.getPrice())
-                        .finalPrice(dbItem.getPrice()).costSnapshot(dbItem.getCost())
+                        .item(dbItem)
+                        .itemNameSnapshot(dbItem.getName())
+                        .basePrice(dbItem.getPrice())
+                        .finalPrice(dbItem.getPrice())
+                        .costSnapshot(dbItem.getCost() != null ? dbItem.getCost() : BigDecimal.ZERO)
                         .quantity(new BigDecimal(reqItem.getQty()))
                         .subTotal(dbItem.getPrice().multiply(new BigDecimal(reqItem.getQty())))
-                        .order(order).kitchenStatus(KitchenStatus.OPEN).build();
+                        .order(order)
+                        .kitchenStatus(KitchenStatus.OPEN)
+                        .build();
                 updatedList.add(newOi);
             }
             newSubTotal = newSubTotal.add(dbItem.getPrice().multiply(new BigDecimal(reqItem.getQty())));
@@ -182,9 +185,7 @@ public class OrderServiceImpl {
         return orderRepository.save(order);
     }
 
-    /**
-     * PELUNASAN NOTA PENDING
-     */
+    // Pelunasan Nota Pending
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public OrderEntity payPendingOrder(Long orderId, String paymentType, String finalizedByEmail) {
         OrderEntity order = orderRepository.findById(orderId)
@@ -219,9 +220,7 @@ public class OrderServiceImpl {
         return savedOrder;
     }
 
-    /**
-     * LOGIKA VOID (Rollback Stok & Laci)
-     */
+    // Logika Void (Rollback Stok & Laci)
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public void voidOrder(Long orderId, String reason, String voidByEmail) {
         OrderEntity order = orderRepository.findById(orderId)
@@ -251,9 +250,7 @@ public class OrderServiceImpl {
         eventPublisher.publishEvent(new OrderEvent(voidByEmail, "VOID_ORDER", order.getOrderNumber(), "Reason: " + reason, "DASHBOARD"));
     }
 
-    /**
-     * UPDATE STATUS KITCHEN ITEM
-     */
+    // Update Status Kitchen Item
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public OrderItemEntity updateOrderItemKitchenStatus(Long orderId, Long itemId, String newStatusStr) {
         OrderEntity order = orderRepository.findById(orderId)
@@ -283,9 +280,7 @@ public class OrderServiceImpl {
         return item;
     }
 
-    /**
-     * UPDATE STATUS FULFILLMENT ORDER
-     */
+    // Update Status Fulfillment Order
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public OrderEntity updateOrderFulfillmentStatus(Long orderId, String newStatusStr) {
         OrderEntity order = orderRepository.findById(orderId)
@@ -314,9 +309,7 @@ public class OrderServiceImpl {
         return orderRepository.save(order);
     }
 
-    /**
-     * GENERATE RECEIPT SNAPSHOT JSON
-     */
+    // Generate Receipt Snapshot JSON
     private void generateReceiptSnapshot(OrderEntity order) {
         try {
             Map<String, Object> receipt = new LinkedHashMap<>();
