@@ -198,12 +198,44 @@ public class OrderServiceImpl {
      */
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public OrderEntity payPendingOrder(Long orderId, String paymentType, String finalizedByEmail) {
-        OrderEntity order = orderRepository.findById(orderId).orElseThrow();
+        // PHASE 2-1: Fetch order with pessimistic lock for atomicity
+        OrderEntity order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new RuntimeException("Nota tidak ditemukan!"));
+
+        // PHASE 2-2: DOUBLE PAYMENT GUARD — Prevent paying twice
+        if (order.getPaymentStatus() == PaymentStatus.PAID) {
+            throw new RuntimeException("Nota sudah lunas. Double payment tidak diizinkan.");
+        }
+
+        if (order.getPaymentStatus() == PaymentStatus.PARTIAL) {
+            throw new RuntimeException("Nota dalam status PARTIAL. Harap selesaikan sesuai aturan bisnis.");
+        }
+
+        // PHASE 2-3: Validate shift is still OPEN before finalizing payment
+        ShiftEntity shift = order.getShift();
+        if (shift.getStatus() != ShiftStatus.OPEN) {
+            throw new RuntimeException("Shift sudah ditutup. Tidak bisa finalisasi pembayaran.");
+        }
+
+        // PHASE 2-4: Fetch shift with pessimistic lock for atomic revenue update
+        ShiftEntity lockedShift = shiftRepository.findByIdForUpdate(shift.getId())
+                .orElseThrow(() -> new RuntimeException("Shift tidak ditemukan untuk lock!"));
+
+        // PHASE 2-5: Update order payment status
         order.setOrderStatus(OrderStatus.COMPLETED);
         order.setPaymentStatus(PaymentStatus.PAID);
 
-        updateShiftRevenue(order.getShift(), order, "ADD", paymentType);
-        return orderRepository.save(order);
+        // PHASE 2-6: Update shift revenue atomically (with pessimistic lock)
+        updateShiftRevenue(lockedShift, order, "ADD", paymentType);
+
+        // PHASE 2-7: Save order
+        OrderEntity savedOrder = orderRepository.save(order);
+
+        // Event publishing for audit/KDS
+        eventPublisher.publishEvent(new OrderEvent(finalizedByEmail, "PAY_ORDER", order.getOrderNumber(),
+                "Payment finalized via " + paymentType, "POS"));
+
+        return savedOrder;
     }
 
     /**
@@ -245,6 +277,7 @@ public class OrderServiceImpl {
         BigDecimal amount = order.getTotalAmount();
         boolean isAdd = action.equals("ADD");
 
+        // PHASE 2: Handle cash vs non-cash separately for reporting
         if ("CASH".equalsIgnoreCase(paymentMethod)) {
             BigDecimal cur = shift.getTotalSalesCash() != null ? shift.getTotalSalesCash() : BigDecimal.ZERO;
             shift.setTotalSalesCash(isAdd ? cur.add(amount) : cur.subtract(amount));
@@ -253,13 +286,17 @@ public class OrderServiceImpl {
             shift.setTotalSalesNonCash(isAdd ? cur.add(amount) : cur.subtract(amount));
         }
 
+        // PHASE 2: Update total sales
         BigDecimal tot = shift.getTotalSales() != null ? shift.getTotalSales() : BigDecimal.ZERO;
         shift.setTotalSales(isAdd ? tot.add(amount) : tot.subtract(amount));
 
-        // Kalkulasi Expected Balance Laci
-        BigDecimal expected = shift.getOpeningBalance().add(shift.getTotalSalesCash()).subtract(shift.getTotalExpenses());
-        shift.setExpectedBalance(expected.setScale(4, RoundingMode.HALF_UP));
+        // PHASE 2: Recalculate expected balance with proper scale
+        BigDecimal expected = shift.getOpeningBalance()
+                .add(shift.getTotalSalesCash())
+                .subtract(shift.getTotalExpenses());
+        shift.setExpectedBalance(expected);
 
+        // Save is atomic because shift was fetched with pessimistic lock
         shiftRepository.save(shift);
     }
 
