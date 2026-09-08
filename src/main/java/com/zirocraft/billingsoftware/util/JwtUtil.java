@@ -1,11 +1,15 @@
 package com.zirocraft.billingsoftware.util;
 
+import com.zirocraft.billingsoftware.service.impl.AppUserDetailService;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Component;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.Date;
 import java.util.HashMap;
@@ -13,7 +17,10 @@ import java.util.Map;
 import java.util.function.Function;
 
 @Component
+@RequiredArgsConstructor
 public class JwtUtil {
+
+    private final AppUserDetailService appUserDetailService;
 
     @Value("${jwt.secret.key}")
     private String SECRET_KEY;
@@ -46,7 +53,6 @@ public class JwtUtil {
         return createToken(claims, userDetails.getUsername());
     }
 
-    // ← ADD METHOD INI (BARU):
     public String generateRefreshToken(UserDetails userDetails) {
         Map<String, Object> claims = new HashMap<>();
         claims.put("type", "refresh");
@@ -54,9 +60,24 @@ public class JwtUtil {
                 .setClaims(claims)
                 .setSubject(userDetails.getUsername())
                 .setIssuedAt(new Date())
-                .setExpiration(new Date(System.currentTimeMillis() + (7L * 24 * 60 * 60 * 1000))) // Tambah L di 7 agar aman dari batas max Integer
-                .signWith(SignatureAlgorithm.HS256, SECRET_KEY) // Pake cara yang sama seperti di createToken
+                .setExpiration(new Date(System.currentTimeMillis() + (7L * 24 * 60 * 60 * 1000))) // 7 Hari
+                .signWith(SignatureAlgorithm.HS256, SECRET_KEY)
                 .compact();
+    }
+
+    /**
+     * PHASE 6: Validasi Refresh Token dan kembalikan UserDetails
+     */
+    public UserDetails validateRefreshToken(String token) {
+        try {
+            if (isTokenExpired(token)) {
+                throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Refresh token telah kadaluwarsa");
+            }
+            String username = extractUsername(token);
+            return appUserDetailService.loadUserByUsername(username);
+        } catch (Exception e) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Refresh token tidak valid atau telah kadaluwarsa");
+        }
     }
 
     private String createToken(Map<String, Object> claims, String subject) {
