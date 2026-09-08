@@ -3,13 +3,13 @@ package com.zirocraft.billingsoftware.controller;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.zirocraft.billingsoftware.io.ItemRequest;
 import com.zirocraft.billingsoftware.io.ItemResponse;
+import com.zirocraft.billingsoftware.io.PaginatedResponse;
 import com.zirocraft.billingsoftware.service.ItemService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
-import java.util.List;
 
 @RestController
 @RequiredArgsConstructor
@@ -20,8 +20,10 @@ public class ItemController {
     // 1. AMBIL SEMUA MENU (Bisa diakses Admin & Kasir)
     // URL: /api/v1.0/items
     @GetMapping("/items")
-    public ResponseEntity<List<ItemResponse>> getAllItems() {
-        return ResponseEntity.ok(itemService.fetchItems());
+    public ResponseEntity<PaginatedResponse<ItemResponse>> getAllItems(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "50") int size) {
+        return ResponseEntity.ok(itemService.fetchItems(page, size));
     }
 
     // 2. TAMBAH MENU BARU (Hanya Admin)
