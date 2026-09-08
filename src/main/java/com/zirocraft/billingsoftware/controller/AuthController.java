@@ -10,10 +10,13 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.*;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
+
+import java.util.Map;
 
 @Slf4j
 @RestController
@@ -68,5 +71,40 @@ public class AuthController {
                         .storeId(user.getStoreId().toString())
                         .build())
                 .build();
+    }
+
+    /**
+     * PHASE 6: Refresh token endpoint for frontend token rotation
+     */
+    @Operation(summary = "Refresh Token", description = "Menerbitkan access token dan refresh token baru menggunakan refresh token yang valid")
+    @PostMapping("/refresh")
+    public ResponseEntity<AuthResponse> refreshToken(@RequestBody Map<String, String> payload) {
+        String refreshToken = payload.get("refreshToken");
+        if (refreshToken == null || refreshToken.isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Refresh token tidak valid");
+        }
+
+        // PHASE 6: Validate refresh token and issue new access token
+        UserDetails userDetails = jwtUtil.validateRefreshToken(refreshToken);
+        UserEntity user = userRepository.findByEmailAndDeletedAt(userDetails.getUsername(), 0L)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User tidak ditemukan"));
+
+        String newToken = jwtUtil.generateToken(userDetails, user.getStoreId());
+        String newRefreshToken = jwtUtil.generateRefreshToken(userDetails);
+
+        AuthResponse response = AuthResponse.builder()
+                .token(newToken)
+                .refreshToken(newRefreshToken)
+                .expiresIn(3600L)
+                .user(AuthResponse.UserInfo.builder()
+                        .userId(user.getExternalId())
+                        .name(user.getName())
+                        .email(user.getEmail())
+                        .role(user.getRole())
+                        .storeId(user.getStoreId().toString())
+                        .build())
+                .build();
+
+        return ResponseEntity.ok(response);
     }
 }
