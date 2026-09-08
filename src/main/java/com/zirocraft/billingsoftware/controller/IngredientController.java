@@ -1,29 +1,38 @@
 package com.zirocraft.billingsoftware.controller;
 
-import com.zirocraft.billingsoftware.entity.IngredientEntity;
-import com.zirocraft.billingsoftware.repository.IngredientRepository;
+import com.zirocraft.billingsoftware.io.ItemResponse;
+import com.zirocraft.billingsoftware.io.PaginatedResponse;
+import com.zirocraft.billingsoftware.service.ItemService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
-
+/**
+ * Controller legacy untuk /admin/ingredients.
+ * Deprecated: Gunakan /admin/items untuk kode produksi.
+ */
+@Deprecated
 @RestController
 @RequestMapping("/admin/ingredients")
 @RequiredArgsConstructor
 public class IngredientController {
 
-    private final IngredientRepository ingredientRepository;
+    private final ItemService itemService;
 
+    @Deprecated
     @PostMapping
     @PreAuthorize("hasAnyAuthority('ROLE_ADMIN', 'ROLE_OWNER')")
-    public IngredientEntity addIngredient(@RequestBody IngredientEntity ingredient) {
-        return ingredientRepository.save(ingredient);
+    public ItemResponse addIngredient(
+            @RequestParam String name,
+            @RequestParam String categoryId) {
+        throw new UnsupportedOperationException("Gunakan POST /admin/items dengan ItemRequest.");
     }
 
     @GetMapping
     @PreAuthorize("hasAnyAuthority('ROLE_ADMIN', 'ROLE_OWNER', 'ROLE_USER')")
-    public List<IngredientEntity> getAll() {
-        return ingredientRepository.findAll();
+    public PaginatedResponse<ItemResponse> getAll(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "100") int size) {
+        return itemService.fetchItems(page, size);
     }
 }
