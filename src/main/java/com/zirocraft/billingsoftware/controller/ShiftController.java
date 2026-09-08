@@ -6,6 +6,7 @@ import com.zirocraft.billingsoftware.service.impl.ShiftServiceImpl;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -30,31 +31,44 @@ public class ShiftController {
         return shiftService.getCurrentShift(userId).orElse(null);
     }
 
-    // Dibutuhkan oleh Kasir/Admin/Owner saat mulai jualan
+    /**
+     * PHASE 1: Extract authenticated user as shift opener
+     * Client TIDAK boleh supply userId untuk openShift
+     */
     @PostMapping("/open")
-    public ShiftEntity open(@RequestBody Map<String, Object> payload) {
-        String userId = payload.get("userId").toString();
+    public ShiftEntity open(@RequestBody Map<String, Object> payload,
+                            Authentication auth) {
+        String email = auth.getName();
         BigDecimal amount = new BigDecimal(payload.get("openingBalance").toString());
-        return shiftService.openShift(userId, amount);
+        return shiftService.openShift(email, amount);
     }
 
-    // Dibutuhkan untuk mencatat petty cash saat operasional
+    /**
+     * PHASE 1: Extract authenticated user for expense creation
+     * Client TIDAK boleh supply userId untuk addExpense
+     */
     @PostMapping("/expense")
-    public ExpenseEntity addExpense(@RequestBody Map<String, Object> payload) {
+    public ExpenseEntity addExpense(@RequestBody Map<String, Object> payload,
+                                    Authentication auth) {
         Long shiftId = Long.valueOf(payload.get("shiftId").toString());
         String desc = payload.get("description").toString();
         BigDecimal amount = new BigDecimal(payload.get("amount").toString());
-        String userId = payload.get("userId").toString();
+        String email = auth.getName();
 
-        return shiftService.addExpense(shiftId, desc, amount, userId);
+        return shiftService.addExpense(shiftId, desc, amount, email);
     }
 
-    // Dibutuhkan untuk tutup toko
+    /**
+     * PHASE 1: Extract authenticated user as shift closer
+     * Ensure closedBy is set to authenticated user
+     */
     @PostMapping("/close")
-    public ShiftEntity close(@RequestBody Map<String, Object> payload) {
+    public ShiftEntity close(@RequestBody Map<String, Object> payload,
+                             Authentication auth) {
         Long shiftId = Long.valueOf(payload.get("shiftId").toString());
         BigDecimal actualCash = new BigDecimal(payload.get("actualBalance").toString());
-        return shiftService.closeShift(shiftId, actualCash);
+        String email = auth.getName();
+        return shiftService.closeShift(shiftId, actualCash, email);
     }
 
     // RIWAYAT SHIFT: Boleh diliat Manager (Admin) dan Owner
