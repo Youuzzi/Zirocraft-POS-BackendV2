@@ -6,6 +6,7 @@ import com.zirocraft.billingsoftware.repository.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
@@ -22,7 +23,8 @@ public class InventoryEngine {
     private final StockLedgerRepository stockLedgerRepository;
     private final UserRepository userRepository;
 
-    @Transactional
+    // Mutasi stok atomic dengan proteksi locking dan audit ledger
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public void processStockMutation(ItemEntity incomingItem, int absoluteQty, String refNo, String email, String type) {
         BigDecimal qtyToProcess = BigDecimal.valueOf(Math.abs(absoluteQty));
         boolean isDeduction = type.equals("SALE") || type.equals("SALE_UPDATE_ADD");
