@@ -1,3 +1,15 @@
+# Database Freeze
+
+> **Current Database Authority**
+>
+> `db/schema.sql` is the current database snapshot exported after
+> Database Governance Step 3.1–3.5.
+>
+> This file is the authoritative database snapshot for the current
+> repository state.
+>
+> Historical schema versions must not be treated as current authority.
+
 tbl_audit_logs	InnoDB	utf8mb4_0900_ai_ci	0
 tbl_authorizations	InnoDB	utf8mb4_0900_ai_ci	0
 tbl_category	InnoDB	utf8mb4_0900_ai_ci	0
