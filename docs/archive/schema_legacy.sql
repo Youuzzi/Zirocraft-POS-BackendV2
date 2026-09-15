@@ -26,26 +26,22 @@ DROP TABLE IF EXISTS `tbl_audit_logs`;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `tbl_audit_logs` (
   `id` bigint unsigned NOT NULL AUTO_INCREMENT,
-  `store_id` bigint unsigned DEFAULT NULL,
+  `store_id` bigint unsigned NOT NULL,
   `user_id` bigint unsigned DEFAULT NULL,
-  `external_id` varchar(255) NOT NULL,
-  `action_type` varchar(255) DEFAULT NULL,
+  `external_id` varchar(100) NOT NULL,
+  `action_type` varchar(100) NOT NULL,
   `severity` enum('LOW','MEDIUM','HIGH','CRITICAL') DEFAULT 'LOW',
   `target_name` varchar(255) DEFAULT NULL,
   `details` text,
   `before_data` json DEFAULT NULL,
   `after_data` json DEFAULT NULL,
-  `terminal_id` varchar(255) DEFAULT NULL,
-  `ip_address` varchar(255) DEFAULT NULL,
+  `terminal_id` varchar(100) DEFAULT NULL,
+  `ip_address` varchar(45) DEFAULT NULL,
   `device_info` text,
-  `created_at` bigint DEFAULT NULL,
-  `actor_email` varchar(255) DEFAULT NULL,
+  `created_at` bigint NOT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `external_id` (`external_id`),
-  KEY `idx_audit_lookup` (`store_id`,`action_type`,`created_at`),
-  KEY `fk_audit_logs_user` (`user_id`),
-  CONSTRAINT `fk_audit_logs_store` FOREIGN KEY (`store_id`) REFERENCES `tbl_stores` (`id`),
-  CONSTRAINT `fk_audit_logs_user` FOREIGN KEY (`user_id`) REFERENCES `tbl_users` (`id`)
+  KEY `idx_audit_lookup` (`store_id`,`action_type`,`created_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -83,18 +79,16 @@ DROP TABLE IF EXISTS `tbl_category`;
 CREATE TABLE `tbl_category` (
   `id` bigint unsigned NOT NULL AUTO_INCREMENT,
   `store_id` bigint unsigned NOT NULL,
-  `external_id` varchar(255) NOT NULL,
-  `name` varchar(255) DEFAULT NULL,
-  `description` varchar(255) DEFAULT NULL,
-  `bg_color` varchar(255) DEFAULT NULL,
+  `external_id` varchar(100) NOT NULL,
+  `name` varchar(150) NOT NULL,
+  `description` text,
+  `bg_color` varchar(50) DEFAULT NULL,
   `img_url` varchar(255) DEFAULT NULL,
-  `created_at` bigint DEFAULT NULL,
+  `created_at` bigint NOT NULL,
   `updated_at` bigint DEFAULT NULL,
   `deleted_at` bigint DEFAULT NULL,
-  `category_id` varchar(255) DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `external_id` (`external_id`),
-  UNIQUE KEY `UK6tqm19rficylm9e18oxdvr350` (`category_id`),
   KEY `fk_category_store` (`store_id`),
   CONSTRAINT `fk_category_store` FOREIGN KEY (`store_id`) REFERENCES `tbl_stores` (`id`) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
@@ -186,7 +180,7 @@ CREATE TABLE `tbl_expenses` (
   `user_id` bigint unsigned NOT NULL,
   `description` varchar(255) DEFAULT NULL,
   `amount` decimal(19,4) NOT NULL,
-  `created_at` bigint DEFAULT NULL,
+  `created_at` bigint NOT NULL,
   `updated_at` bigint DEFAULT NULL,
   `deleted_at` bigint DEFAULT NULL,
   PRIMARY KEY (`id`),
@@ -222,24 +216,6 @@ CREATE TABLE `tbl_feature_flags` (
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
--- Table structure for table `tbl_ingredients`
---
-
-DROP TABLE IF EXISTS `tbl_ingredients`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `tbl_ingredients` (
-  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
-  `store_id` bigint unsigned NOT NULL,
-  `min_stock_level` decimal(19,4) DEFAULT NULL,
-  `name` varchar(255) NOT NULL,
-  `stock_quantity` decimal(19,4) DEFAULT NULL,
-  `unit` varchar(255) DEFAULT NULL,
-  PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
 -- Table structure for table `tbl_items`
 --
 
@@ -250,26 +226,21 @@ CREATE TABLE `tbl_items` (
   `id` bigint unsigned NOT NULL AUTO_INCREMENT,
   `store_id` bigint unsigned NOT NULL,
   `category_id` bigint unsigned NOT NULL,
-  `external_id` varchar(255) NOT NULL,
-  `name` varchar(255) DEFAULT NULL,
-  `sku` varchar(255) DEFAULT NULL,
-  `barcode` varchar(255) DEFAULT NULL,
+  `external_id` varchar(100) NOT NULL,
+  `name` varchar(150) NOT NULL,
+  `sku` varchar(50) DEFAULT NULL,
+  `barcode` varchar(100) DEFAULT NULL,
   `price` decimal(19,4) NOT NULL,
   `cost` decimal(19,4) DEFAULT '0.0000',
-  `stock` decimal(19,4) DEFAULT NULL,
-  `description` varchar(255) DEFAULT NULL,
+  `stock` decimal(19,4) DEFAULT '0.0000',
+  `description` text,
   `img_url` varchar(255) DEFAULT NULL,
   `version` bigint DEFAULT '0',
-  `created_at` bigint DEFAULT NULL,
+  `created_at` bigint NOT NULL,
   `updated_at` bigint DEFAULT NULL,
   `deleted_at` bigint DEFAULT NULL,
-  `item_id` varchar(255) NOT NULL,
-  `update_at` datetime(6) DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `external_id` (`external_id`),
-  UNIQUE KEY `UKbbx9gl7bt5u3ktguqkw59ehhf` (`item_id`),
-  UNIQUE KEY `uk_item_sku_store` (`store_id`,`sku`),
-  UNIQUE KEY `uk_item_barcode_store` (`store_id`,`barcode`),
   KEY `idx_item_lookup` (`store_id`,`category_id`,`deleted_at`),
   KEY `fk_item_category` (`category_id`),
   CONSTRAINT `fk_item_category` FOREIGN KEY (`category_id`) REFERENCES `tbl_category` (`id`) ON DELETE RESTRICT,
@@ -288,7 +259,7 @@ CREATE TABLE `tbl_order_items` (
   `id` bigint unsigned NOT NULL AUTO_INCREMENT,
   `order_id` bigint unsigned NOT NULL,
   `item_id` bigint unsigned NOT NULL,
-  `item_name_snapshot` varchar(255) NOT NULL,
+  `item_name_snapshot` varchar(150) NOT NULL,
   `base_price` decimal(19,4) NOT NULL DEFAULT '0.0000',
   `final_price` decimal(19,4) NOT NULL DEFAULT '0.0000',
   `cost_snapshot` decimal(19,4) NOT NULL DEFAULT '0.0000',
@@ -299,14 +270,12 @@ CREATE TABLE `tbl_order_items` (
   `quantity` decimal(19,4) NOT NULL,
   `sub_total` decimal(19,4) NOT NULL,
   `kitchen_status` enum('OPEN','PREPARING','READY','SERVED','VOID') DEFAULT 'OPEN',
-  `station_name` varchar(255) DEFAULT NULL,
+  `station_name` varchar(100) DEFAULT NULL,
   `is_void` tinyint(1) DEFAULT '0',
   `void_reason` text,
   `notes` text,
   `created_at` bigint NOT NULL,
   `updated_at` bigint DEFAULT NULL,
-  `item_name` varchar(255) DEFAULT NULL,
-  `price` decimal(19,4) DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `idx_order_item_kitchen` (`order_id`,`kitchen_status`),
   KEY `fk_order_item_master` (`item_id`),
@@ -354,12 +323,12 @@ CREATE TABLE `tbl_orders` (
   `store_id` bigint unsigned NOT NULL,
   `shift_id` bigint unsigned NOT NULL,
   `customer_id` bigint unsigned DEFAULT NULL,
-  `external_id` varchar(255) DEFAULT NULL,
-  `order_number` varchar(255) NOT NULL,
+  `external_id` varchar(100) NOT NULL,
+  `order_number` varchar(50) NOT NULL,
   `business_date` date NOT NULL,
   `timezone` varchar(100) DEFAULT 'Asia/Jakarta',
   `customer_name` varchar(255) DEFAULT NULL,
-  `table_number` varchar(255) DEFAULT NULL,
+  `table_number` varchar(50) DEFAULT NULL,
   `sub_total` decimal(19,4) DEFAULT '0.0000',
   `discount_amount` decimal(19,4) DEFAULT '0.0000',
   `tax_amount` decimal(19,4) DEFAULT '0.0000',
@@ -381,34 +350,21 @@ CREATE TABLE `tbl_orders` (
   `void_reason` varchar(255) DEFAULT NULL,
   `delete_reason` varchar(255) DEFAULT NULL,
   `offline_created_at` bigint DEFAULT NULL,
-  `created_at` bigint DEFAULT NULL,
+  `created_at` bigint NOT NULL,
   `updated_at` bigint DEFAULT NULL,
   `void_at` bigint DEFAULT NULL,
   `deleted_at` bigint DEFAULT NULL,
   `version` bigint DEFAULT '0',
-  `finalized_by` varchar(255) DEFAULT NULL,
-  `payment_type` varchar(255) DEFAULT NULL,
-  `queue_number` int DEFAULT NULL,
-  `rounding` decimal(19,4) DEFAULT NULL,
-  `service_charge` decimal(19,4) DEFAULT NULL,
-  `status` varchar(255) NOT NULL,
-  `terminal_id` varchar(255) DEFAULT NULL,
-  `user_id` varchar(255) DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `external_id` (`external_id`),
-  UNIQUE KEY `uk_idempotency_key_store` (`idempotency_key`,`store_id`),
   KEY `idx_orders_status` (`store_id`,`order_status`,`payment_status`),
   KEY `idx_orders_business` (`store_id`,`business_date`),
   KEY `idx_orders_created` (`created_at`),
   KEY `fk_order_shift` (`shift_id`),
   KEY `fk_order_customer` (`customer_id`),
-  KEY `fk_orders_created_by` (`created_by`),
-  KEY `fk_orders_void_by` (`void_by`),
   CONSTRAINT `fk_order_customer` FOREIGN KEY (`customer_id`) REFERENCES `tbl_customers` (`id`) ON DELETE SET NULL,
   CONSTRAINT `fk_order_shift` FOREIGN KEY (`shift_id`) REFERENCES `tbl_shifts` (`id`) ON DELETE RESTRICT,
-  CONSTRAINT `fk_order_store` FOREIGN KEY (`store_id`) REFERENCES `tbl_stores` (`id`) ON DELETE RESTRICT,
-  CONSTRAINT `fk_orders_created_by` FOREIGN KEY (`created_by`) REFERENCES `tbl_users` (`id`),
-  CONSTRAINT `fk_orders_void_by` FOREIGN KEY (`void_by`) REFERENCES `tbl_users` (`id`)
+  CONSTRAINT `fk_order_store` FOREIGN KEY (`store_id`) REFERENCES `tbl_stores` (`id`) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -428,16 +384,13 @@ CREATE TABLE `tbl_recipes` (
   `unit` varchar(20) DEFAULT NULL,
   `created_at` bigint NOT NULL,
   `updated_at` bigint DEFAULT NULL,
-  `ingredient_id` bigint unsigned NOT NULL,
   PRIMARY KEY (`id`),
   KEY `fk_recipe_store` (`store_id`),
   KEY `fk_recipe_item` (`item_id`),
   KEY `fk_recipe_ingredient` (`ingredient_item_id`),
-  KEY `FKafdeft5ff3iif2h52e0yfyxci` (`ingredient_id`),
   CONSTRAINT `fk_recipe_ingredient` FOREIGN KEY (`ingredient_item_id`) REFERENCES `tbl_items` (`id`) ON DELETE RESTRICT,
   CONSTRAINT `fk_recipe_item` FOREIGN KEY (`item_id`) REFERENCES `tbl_items` (`id`) ON DELETE CASCADE,
-  CONSTRAINT `fk_recipe_store` FOREIGN KEY (`store_id`) REFERENCES `tbl_stores` (`id`) ON DELETE RESTRICT,
-  CONSTRAINT `FKafdeft5ff3iif2h52e0yfyxci` FOREIGN KEY (`ingredient_id`) REFERENCES `tbl_ingredients` (`id`)
+  CONSTRAINT `fk_recipe_store` FOREIGN KEY (`store_id`) REFERENCES `tbl_stores` (`id`) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -521,11 +474,11 @@ DROP TABLE IF EXISTS `tbl_settings`;
 CREATE TABLE `tbl_settings` (
   `id` bigint unsigned NOT NULL AUTO_INCREMENT,
   `store_id` bigint unsigned NOT NULL,
-  `store_name` varchar(255) DEFAULT NULL,
-  `currency_symbol` varchar(10) DEFAULT NULL,
+  `store_name` varchar(150) DEFAULT NULL,
+  `currency_symbol` varchar(10) DEFAULT 'Rp',
   `tax_rate` decimal(5,2) DEFAULT '11.00',
   `service_rate` decimal(5,2) DEFAULT '5.00',
-  `default_float_amount` decimal(19,4) DEFAULT NULL,
+  `default_float_amount` decimal(19,4) DEFAULT '0.0000',
   `day_close_hour` time DEFAULT '03:00:00',
   `created_at` bigint NOT NULL,
   `updated_at` bigint DEFAULT NULL,
@@ -568,7 +521,7 @@ DROP TABLE IF EXISTS `tbl_shift_sessions`;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `tbl_shift_sessions` (
   `id` bigint unsigned NOT NULL AUTO_INCREMENT,
-  `user_id` bigint unsigned DEFAULT NULL,
+  `user_id` bigint unsigned NOT NULL,
   `terminal_id` bigint unsigned NOT NULL,
   `session_token` varchar(255) DEFAULT NULL,
   `refresh_token` varchar(255) DEFAULT NULL,
@@ -579,10 +532,10 @@ CREATE TABLE `tbl_shift_sessions` (
   `is_active` tinyint(1) DEFAULT '1',
   PRIMARY KEY (`id`),
   KEY `idx_session_token` (`session_token`),
+  KEY `fk_session_user` (`user_id`),
   KEY `fk_session_terminal` (`terminal_id`),
-  KEY `fk_shift_sessions_user` (`user_id`),
   CONSTRAINT `fk_session_terminal` FOREIGN KEY (`terminal_id`) REFERENCES `tbl_terminals` (`id`) ON DELETE CASCADE,
-  CONSTRAINT `fk_shift_sessions_user` FOREIGN KEY (`user_id`) REFERENCES `tbl_users` (`id`)
+  CONSTRAINT `fk_session_user` FOREIGN KEY (`user_id`) REFERENCES `tbl_users` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -607,12 +560,12 @@ CREATE TABLE `tbl_shifts` (
   `expected_balance` decimal(19,4) DEFAULT '0.0000',
   `actual_balance` decimal(19,4) DEFAULT NULL,
   `variance` decimal(19,4) DEFAULT NULL,
-  `status` varchar(255) DEFAULT NULL,
-  `start_time` bigint DEFAULT NULL,
+  `status` enum('OPEN','CLOSED') DEFAULT 'OPEN',
+  `start_time` bigint NOT NULL,
   `end_time` bigint DEFAULT NULL,
   `opened_by` bigint unsigned NOT NULL,
   `closed_by` bigint unsigned DEFAULT NULL,
-  `created_at` bigint DEFAULT NULL,
+  `created_at` bigint NOT NULL,
   `updated_at` bigint DEFAULT NULL,
   `deleted_at` bigint DEFAULT NULL,
   PRIMARY KEY (`id`),
@@ -626,7 +579,7 @@ CREATE TABLE `tbl_shifts` (
   CONSTRAINT `fk_shift_store` FOREIGN KEY (`store_id`) REFERENCES `tbl_stores` (`id`) ON DELETE RESTRICT,
   CONSTRAINT `fk_shift_terminal` FOREIGN KEY (`terminal_id`) REFERENCES `tbl_terminals` (`id`) ON DELETE RESTRICT,
   CONSTRAINT `fk_shift_user` FOREIGN KEY (`user_id`) REFERENCES `tbl_users` (`id`) ON DELETE RESTRICT
-) ENGINE=InnoDB AUTO_INCREMENT=1003 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -640,21 +593,18 @@ CREATE TABLE `tbl_stock_ledger` (
   `id` bigint unsigned NOT NULL AUTO_INCREMENT,
   `store_id` bigint unsigned NOT NULL,
   `item_id` bigint unsigned NOT NULL,
-  `transaction_type` varchar(255) DEFAULT NULL,
+  `transaction_type` enum('IN','OUT','ADJUSTMENT','WASTE') NOT NULL,
   `quantity_change` decimal(19,4) NOT NULL,
   `balance_before` decimal(19,4) NOT NULL,
   `balance_after` decimal(19,4) NOT NULL,
-  `reference_no` varchar(255) DEFAULT NULL,
+  `reference_no` varchar(100) DEFAULT NULL,
   `notes` text,
   `created_by` bigint unsigned DEFAULT NULL,
-  `created_at` bigint DEFAULT NULL,
-  `item_name` varchar(255) DEFAULT NULL,
+  `created_at` bigint NOT NULL,
   PRIMARY KEY (`id`),
   KEY `idx_stock_item` (`store_id`,`item_id`,`created_at`),
   KEY `fk_stock_item` (`item_id`),
-  KEY `fk_stock_ledger_created_by` (`created_by`),
   CONSTRAINT `fk_stock_item` FOREIGN KEY (`item_id`) REFERENCES `tbl_items` (`id`) ON DELETE RESTRICT,
-  CONSTRAINT `fk_stock_ledger_created_by` FOREIGN KEY (`created_by`) REFERENCES `tbl_users` (`id`),
   CONSTRAINT `fk_stock_store` FOREIGN KEY (`store_id`) REFERENCES `tbl_stores` (`id`) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
@@ -673,13 +623,13 @@ CREATE TABLE `tbl_stores` (
   `name` varchar(150) NOT NULL,
   `address` text,
   `phone` varchar(30) DEFAULT NULL,
-  `created_at` bigint DEFAULT NULL,
+  `created_at` bigint NOT NULL,
   `updated_at` bigint DEFAULT NULL,
   `deleted_at` bigint DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `external_id` (`external_id`),
   KEY `idx_store_tenant` (`tenant_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -793,25 +743,23 @@ DROP TABLE IF EXISTS `tbl_users`;
 CREATE TABLE `tbl_users` (
   `id` bigint unsigned NOT NULL AUTO_INCREMENT,
   `store_id` bigint unsigned NOT NULL,
-  `external_id` varchar(255) NOT NULL,
-  `name` varchar(255) DEFAULT NULL,
-  `email` varchar(255) DEFAULT NULL,
-  `phone` varchar(255) DEFAULT NULL,
+  `external_id` varchar(100) NOT NULL,
+  `name` varchar(150) NOT NULL,
+  `email` varchar(150) NOT NULL,
+  `phone` varchar(30) DEFAULT NULL,
   `password` varchar(255) NOT NULL,
   `pin` varchar(255) NOT NULL,
   `pin_attempts` int DEFAULT '0',
   `pin_locked_until` bigint DEFAULT NULL,
-  `role` varchar(255) DEFAULT NULL,
+  `role` varchar(50) NOT NULL,
   `status` enum('ACTIVE','INACTIVE','SUSPENDED') DEFAULT 'ACTIVE',
   `last_login` bigint DEFAULT NULL,
-  `created_at` bigint DEFAULT NULL,
+  `created_at` bigint NOT NULL,
   `updated_at` bigint DEFAULT NULL,
   `deleted_at` bigint DEFAULT NULL,
-  `user_id` varchar(255) DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `external_id` (`external_id`),
   UNIQUE KEY `uk_user_email` (`store_id`,`email`),
-  UNIQUE KEY `UKmjbs9x9gfunub398pfm26lmnd` (`user_id`),
   CONSTRAINT `fk_user_store` FOREIGN KEY (`store_id`) REFERENCES `tbl_stores` (`id`) ON DELETE RESTRICT
 ) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
@@ -825,4 +773,4 @@ CREATE TABLE `tbl_users` (
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-09-15 17:41:18
+-- Dump completed on 2026-08-31 13:35:25
