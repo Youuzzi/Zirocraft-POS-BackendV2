@@ -20,16 +20,52 @@ class BillingsoftwareApplicationTests {
 					.withPassword("test");
 
 	@DynamicPropertySource
-	static void configureDatabase(DynamicPropertyRegistry registry) {
-		registry.add("spring.datasource.url", MYSQL::getJdbcUrl);
-		registry.add("spring.datasource.username", MYSQL::getUsername);
-		registry.add("spring.datasource.password", MYSQL::getPassword);
-		registry.add("spring.datasource.driver-class-name", MYSQL::getDriverClassName);
+	static void configureProperties(DynamicPropertyRegistry registry) {
+
+		// Database
+		registry.add(
+				"spring.datasource.url",
+				MYSQL::getJdbcUrl
+		);
+
+		registry.add(
+				"spring.datasource.username",
+				MYSQL::getUsername
+		);
+
+		registry.add(
+				"spring.datasource.password",
+				MYSQL::getPassword
+		);
+
+		registry.add(
+				"spring.datasource.driver-class-name",
+				MYSQL::getDriverClassName
+		);
+
+		// JPA
+		registry.add(
+				"spring.jpa.hibernate.ddl-auto",
+				() -> "create-drop"
+		);
+
+		// JWT
+		// JwtUtil membutuhkan property:
+		// jwt.secret.key
+		registry.add(
+				"jwt.secret.key",
+				() -> "ZirocraftStudioGokilStandardTestSecretKey2026!@#"
+		);
 	}
 
 	@Test
 	void contextLoads() {
-		// Verifies that the Spring application context can start
-		// against a real MySQL database running inside Testcontainers.
+		System.out.println("========================================");
+		System.out.println("ZIROCRAFT POS SPRING CONTEXT TEST");
+		System.out.println("========================================");
+		System.out.println("MySQL running : " + MYSQL.isRunning());
+		System.out.println("JDBC URL      : " + MYSQL.getJdbcUrl());
+		System.out.println("Database      : " + MYSQL.getDatabaseName());
+		System.out.println("========================================");
 	}
 }
