@@ -2,17 +2,34 @@ package com.zirocraft.billingsoftware;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import org.testcontainers.containers.MySQLContainer;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
 
 @SpringBootTest
-@ActiveProfiles("test") // Manggil settingan H2 dari application-test.properties
+@Testcontainers
 class BillingsoftwareApplicationTests {
+
+	@Container
+	static final MySQLContainer<?> MYSQL =
+			new MySQLContainer<>("mysql:8.4")
+					.withDatabaseName("ziropos_test")
+					.withUsername("test")
+					.withPassword("test");
+
+	@DynamicPropertySource
+	static void configureDatabase(DynamicPropertyRegistry registry) {
+		registry.add("spring.datasource.url", MYSQL::getJdbcUrl);
+		registry.add("spring.datasource.username", MYSQL::getUsername);
+		registry.add("spring.datasource.password", MYSQL::getPassword);
+		registry.add("spring.datasource.driver-class-name", MYSQL::getDriverClassName);
+	}
 
 	@Test
 	void contextLoads() {
-		// Test ini memastikan jantung aplikasi ZiroPOS bisa berdetak normal
-		// tanpa perlu koneksi ke database MySQL asli.
-		System.out.println(">>> Zirocraft POS Audit: System Engine is Stable! ✅");
+		// Verifies that the Spring application context can start
+		// against a real MySQL database running inside Testcontainers.
 	}
-
 }
