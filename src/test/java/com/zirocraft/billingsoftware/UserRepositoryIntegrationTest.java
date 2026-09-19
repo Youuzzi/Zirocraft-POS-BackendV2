@@ -244,4 +244,42 @@ class UserRepositoryIntegrationTest {
 
         assertThat(exists).isFalse();
     }
+
+    @Test
+    void shouldNotFindPinFromSoftDeletedUser() {
+
+        UserEntity user = UserEntity.builder()
+                .storeId(1L)
+                .externalId("TEST-USER-007")
+                .name("Soft Deleted PIN User")
+                .email("soft.deleted.pin@zirocraft.test")
+                .phone("080000000007")
+                .password("hashed-password")
+                .pin("4321")
+                .role("ROLE_CASHIER")
+                .build();
+
+        userRepository.saveAndFlush(user);
+
+        boolean activeExists =
+                userRepository.existsByPinAndStoreIdAndDeletedAt(
+                        "4321",
+                        1L,
+                        0L
+                );
+
+        assertThat(activeExists).isTrue();
+
+        userRepository.delete(user);
+        userRepository.flush();
+
+        boolean deletedExists =
+                userRepository.existsByPinAndStoreIdAndDeletedAt(
+                        "4321",
+                        1L,
+                        0L
+                );
+
+        assertThat(deletedExists).isFalse();
+    }
 }
