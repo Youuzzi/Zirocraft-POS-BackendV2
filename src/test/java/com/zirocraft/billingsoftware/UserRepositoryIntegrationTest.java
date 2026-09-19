@@ -166,4 +166,30 @@ class UserRepositoryIntegrationTest {
         assertThat(foundUser.getDeletedAt())
                 .isEqualTo(0L);
     }
+
+    @Test
+    void shouldCheckPinExistsForStore() {
+
+        UserEntity user = UserEntity.builder()
+                .storeId(1L)
+                .externalId("TEST-USER-004")
+                .name("PIN User")
+                .email("pin.user@zirocraft.test")
+                .phone("080000000004")
+                .password("hashed-password")
+                .pin("1234")
+                .role("ROLE_CASHIER")
+                .build();
+
+        userRepository.saveAndFlush(user);
+
+        boolean exists =
+                userRepository.existsByPinAndStoreIdAndDeletedAt(
+                        "1234",
+                        1L,
+                        0L
+                );
+
+        assertThat(exists).isTrue();
+    }
 }
