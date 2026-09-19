@@ -218,4 +218,30 @@ class UserRepositoryIntegrationTest {
 
         assertThat(exists).isFalse();
     }
+
+    @Test
+    void shouldNotFindPinFromAnotherStore() {
+
+        UserEntity user = UserEntity.builder()
+                .storeId(1L)
+                .externalId("TEST-USER-006")
+                .name("Another Store User")
+                .email("another.store@zirocraft.test")
+                .phone("080000000006")
+                .password("hashed-password")
+                .pin("1234")
+                .role("ROLE_CASHIER")
+                .build();
+
+        userRepository.saveAndFlush(user);
+
+        boolean exists =
+                userRepository.existsByPinAndStoreIdAndDeletedAt(
+                        "1234",
+                        2L,
+                        0L
+                );
+
+        assertThat(exists).isFalse();
+    }
 }
