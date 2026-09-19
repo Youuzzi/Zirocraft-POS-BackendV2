@@ -1,0 +1,91 @@
+package com.zirocraft.billingsoftware;
+
+import com.zirocraft.billingsoftware.entity.UserEntity;
+import com.zirocraft.billingsoftware.repository.UserRepository;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import org.testcontainers.containers.MySQLContainer;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
+
+import java.util.Optional;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+@SpringBootTest
+@Testcontainers
+class UserRepositoryIntegrationTest {
+
+    @Container
+    static final MySQLContainer<?> MYSQL =
+            new MySQLContainer<>("mysql:8.4")
+                    .withDatabaseName("ziropos_test")
+                    .withUsername("test")
+                    .withPassword("test");
+
+    @Autowired
+    private UserRepository userRepository;
+
+    @DynamicPropertySource
+    static void configureProperties(DynamicPropertyRegistry registry) {
+        registry.add("spring.datasource.url", MYSQL::getJdbcUrl);
+        registry.add("spring.datasource.username", MYSQL::getUsername);
+        registry.add("spring.datasource.password", MYSQL::getPassword);
+        registry.add(
+                "spring.datasource.driver-class-name",
+                MYSQL::getDriverClassName
+        );
+
+        registry.add(
+                "spring.jpa.hibernate.ddl-auto",
+                () -> "create-drop"
+        );
+
+        registry.add(
+                "jwt.secret.key",
+                () -> "ZirocraftStudioGokilStandardTestSecretKey2026!@#"
+        );
+    }
+
+    @Test
+    void shouldSaveAndFindUserByEmail() {
+
+        UserEntity user = UserEntity.builder()
+                .storeId(1L)
+                .externalId("TEST-USER-001")
+                .name("Test User")
+                .email("test.user@zirocraft.test")
+                .phone("080000000001")
+                .password("hashed-password")
+                .pin("1234")
+                .role("ROLE_CASHIER")
+                .build();
+
+        userRepository.saveAndFlush(user);
+
+        Optional<UserEntity> result =
+                userRepository.findByEmailAndDeletedAt(
+                        "test.user@zirocraft.test",
+                        0L
+                );
+
+        assertThat(result).isPresent();
+
+        UserEntity foundUser = result.get();
+
+        assertThat(foundUser.getId()).isNotNull();
+        assertThat(foundUser.getExternalId())
+                .isEqualTo("TEST-USER-001");
+        assertThat(foundUser.getName())
+                .isEqualTo("Test User");
+        assertThat(foundUser.getEmail())
+                .isEqualTo("test.user@zirocraft.test");
+        assertThat(foundUser.getStoreId())
+                .isEqualTo(1L);
+        assertThat(foundUser.getDeletedAt())
+                .isEqualTo(0L);
+    }
+}
