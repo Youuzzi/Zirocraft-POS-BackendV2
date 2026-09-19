@@ -282,4 +282,42 @@ class UserRepositoryIntegrationTest {
 
         assertThat(deletedExists).isFalse();
     }
+
+    @Test
+    void shouldVerifySupervisorOnlyForAllowedRoles() {
+
+        UserEntity supervisor = UserEntity.builder()
+                .storeId(1L)
+                .externalId("TEST-USER-008")
+                .name("Supervisor User")
+                .email("supervisor.test@zirocraft.test")
+                .phone("080000000008")
+                .password("hashed-password")
+                .pin("1111")
+                .role("ROLE_SUPERVISOR")
+                .build();
+
+        UserEntity cashier = UserEntity.builder()
+                .storeId(1L)
+                .externalId("TEST-USER-009")
+                .name("Cashier User")
+                .email("cashier.test@zirocraft.test")
+                .phone("080000000009")
+                .password("hashed-password")
+                .pin("2222")
+                .role("ROLE_CASHIER")
+                .build();
+
+        userRepository.saveAndFlush(supervisor);
+        userRepository.saveAndFlush(cashier);
+
+        boolean supervisorResult =
+                userRepository.verifySupervisor("1111", 1L);
+
+        boolean cashierResult =
+                userRepository.verifySupervisor("2222", 1L);
+
+        assertThat(supervisorResult).isTrue();
+        assertThat(cashierResult).isFalse();
+    }
 }
