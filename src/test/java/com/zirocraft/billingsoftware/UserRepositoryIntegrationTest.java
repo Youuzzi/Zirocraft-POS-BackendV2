@@ -88,4 +88,43 @@ class UserRepositoryIntegrationTest {
         assertThat(foundUser.getDeletedAt())
                 .isEqualTo(0L);
     }
+
+    @Test
+    void shouldNotFindSoftDeletedUser() {
+
+        UserEntity user = UserEntity.builder()
+                .storeId(1L)
+                .externalId("TEST-USER-002")
+                .name("Deleted User")
+                .email("deleted.user@zirocraft.test")
+                .phone("080000000002")
+                .password("hashed-password")
+                .pin("5678")
+                .role("ROLE_CASHIER")
+                .build();
+
+        userRepository.saveAndFlush(user);
+
+        // Pastikan user awalnya masih aktif
+        Optional<UserEntity> activeUser =
+                userRepository.findByEmailAndDeletedAt(
+                        "deleted.user@zirocraft.test",
+                        0L
+                );
+
+        assertThat(activeUser).isPresent();
+
+        // Soft delete menggunakan mekanisme repository/JPA
+        userRepository.delete(user);
+        userRepository.flush();
+
+        // Setelah soft delete, deleted_at bukan lagi 0
+        Optional<UserEntity> deletedUser =
+                userRepository.findByEmailAndDeletedAt(
+                        "deleted.user@zirocraft.test",
+                        0L
+                );
+
+        assertThat(deletedUser).isEmpty();
+    }
 }
