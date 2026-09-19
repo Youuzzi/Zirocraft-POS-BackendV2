@@ -127,4 +127,43 @@ class UserRepositoryIntegrationTest {
 
         assertThat(deletedUser).isEmpty();
     }
+
+    @Test
+    void shouldFindUserByExternalId() {
+
+        UserEntity user = UserEntity.builder()
+                .storeId(1L)
+                .externalId("TEST-USER-003")
+                .name("External ID User")
+                .email("external.id@zirocraft.test")
+                .phone("080000000003")
+                .password("hashed-password")
+                .pin("7890")
+                .role("ROLE_CASHIER")
+                .build();
+
+        userRepository.saveAndFlush(user);
+
+        Optional<UserEntity> result =
+                userRepository.findByExternalIdAndDeletedAt(
+                        "TEST-USER-003",
+                        0L
+                );
+
+        assertThat(result).isPresent();
+
+        UserEntity foundUser = result.get();
+
+        assertThat(foundUser.getExternalId())
+                .isEqualTo("TEST-USER-003");
+
+        assertThat(foundUser.getEmail())
+                .isEqualTo("external.id@zirocraft.test");
+
+        assertThat(foundUser.getStoreId())
+                .isEqualTo(1L);
+
+        assertThat(foundUser.getDeletedAt())
+                .isEqualTo(0L);
+    }
 }
