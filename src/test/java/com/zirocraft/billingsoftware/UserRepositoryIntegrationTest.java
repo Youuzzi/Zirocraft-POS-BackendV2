@@ -192,4 +192,30 @@ class UserRepositoryIntegrationTest {
 
         assertThat(exists).isTrue();
     }
+
+    @Test
+    void shouldReturnFalseForWrongPin() {
+
+        UserEntity user = UserEntity.builder()
+                .storeId(1L)
+                .externalId("TEST-USER-005")
+                .name("Wrong PIN User")
+                .email("wrong.pin@zirocraft.test")
+                .phone("080000000005")
+                .password("hashed-password")
+                .pin("1234")
+                .role("ROLE_CASHIER")
+                .build();
+
+        userRepository.saveAndFlush(user);
+
+        boolean exists =
+                userRepository.existsByPinAndStoreIdAndDeletedAt(
+                        "9999",
+                        1L,
+                        0L
+                );
+
+        assertThat(exists).isFalse();
+    }
 }
