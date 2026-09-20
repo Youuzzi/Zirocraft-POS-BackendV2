@@ -27,34 +27,34 @@ PS C:\Users\HP\Documents\SpringBootPOSV2\backend> .\mvnw.cmd -Dtest=TenantFilter
 [WARNING] The parameter forkCount should likely not be 0. Forking a JVM for tests improves test accuracy. Ensure to have a <forkCount> >= 1.
 [INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
 [INFO] Running com.zirocraft.billingsoftware.TenantFilterSessionLifecycleDiagnosticTest
-18:50:14.852 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.zirocraft.billingsoftware.TenantFilterSessionLifecycleDiagnosticTest]: TenantFilterSessionLifecycleDiagnosticTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
-18:50:15.219 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.zirocraft.billingsoftware.BillingsoftwareApplication for test class com.zirocraft.billingsoftware.TenantFilterSessionLifecycleDiagnosticTest
-18:50:15.484 [main] INFO org.testcontainers.images.PullPolicy -- Image pull policy will be performed by: DefaultPullPolicy()
-18:50:15.489 [main] INFO org.testcontainers.utility.ImageNameSubstitutor -- Image name substitution will be performed by: DefaultImageNameSubstitutor (composite of 'ConfigurationFileImageNameSubstitutor' and 'PrefixingImageNameSubstitutor')
-18:50:15.538 [main] INFO org.testcontainers.DockerClientFactory -- Testcontainers version: 2.0.5
-18:50:15.885 [main] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Loaded org.testcontainers.dockerclient.NpipeSocketClientProviderStrategy from ~/.testcontainers.properties, will try it first
-18:50:16.595 [main] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Found Docker environment with local Npipe socket (npipe:////./pipe/docker_engine)
-18:50:16.597 [main] INFO org.testcontainers.DockerClientFactory -- Docker host IP address is localhost
-18:50:16.626 [main] INFO org.testcontainers.DockerClientFactory -- Connected to docker:
+18:54:44.359 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.zirocraft.billingsoftware.TenantFilterSessionLifecycleDiagnosticTest]: TenantFilterSessionLifecycleDiagnosticTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+18:54:44.647 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.zirocraft.billingsoftware.BillingsoftwareApplication for test class com.zirocraft.billingsoftware.TenantFilterSessionLifecycleDiagnosticTest
+18:54:44.835 [main] INFO org.testcontainers.images.PullPolicy -- Image pull policy will be performed by: DefaultPullPolicy()
+18:54:44.841 [main] INFO org.testcontainers.utility.ImageNameSubstitutor -- Image name substitution will be performed by: DefaultImageNameSubstitutor (composite of 'ConfigurationFileImageNameSubstitutor' and 'PrefixingImageNameSubstitutor')
+18:54:44.875 [main] INFO org.testcontainers.DockerClientFactory -- Testcontainers version: 2.0.5
+18:54:45.193 [main] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Loaded org.testcontainers.dockerclient.NpipeSocketClientProviderStrategy from ~/.testcontainers.properties, will try it first
+18:54:45.779 [main] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Found Docker environment with local Npipe socket (npipe:////./pipe/docker_engine)
+18:54:45.780 [main] INFO org.testcontainers.DockerClientFactory -- Docker host IP address is localhost
+18:54:45.807 [main] INFO org.testcontainers.DockerClientFactory -- Connected to docker:
 Server Version: 29.8.0
 API Version: 1.56
 Operating System: Docker Desktop
 Total Memory: 7766 MB
 Labels:
 com.docker.desktop.address=npipe://\\.\pipe\docker_cli
-18:50:16.720 [main] INFO tc.testcontainers/ryuk:0.14.0 -- Creating container for image: testcontainers/ryuk:0.14.0
-18:50:16.941 [main] INFO org.testcontainers.utility.RegistryAuthLocator -- Credential helper/store (docker-credential-desktop) does not have credentials for https://index.docker.io/v1/
-18:50:17.221 [main] INFO tc.testcontainers/ryuk:0.14.0 -- Container testcontainers/ryuk:0.14.0 is starting: cb3e6383d7fa120167065d895ed6cae77cbbba47593a1e7374bc54d80adfa06d
-18:50:17.715 [main] INFO tc.testcontainers/ryuk:0.14.0 -- Container testcontainers/ryuk:0.14.0 started in PT0.9946451S
-18:50:17.726 [main] INFO org.testcontainers.utility.RyukResourceReaper -- Ryuk started - will monitor and terminate Testcontainers containers on JVM exit
-18:50:17.726 [main] INFO org.testcontainers.DockerClientFactory -- Checking the system...
-18:50:17.727 [main] INFO org.testcontainers.DockerClientFactory -- Γ£ö∩╕Ä Docker server version should be at least 1.6.0
-18:50:17.733 [main] INFO tc.mysql:8.4 -- Creating container for image: mysql:8.4
-18:50:18.084 [main] INFO tc.mysql:8.4 -- Container mysql:8.4 is starting: 2203f8089c01b93904a78e9e14445c5c6c24796cf822a1a4951d7bd168b2bfc1
-18:50:18.456 [main] INFO tc.mysql:8.4 -- Waiting for database connection to become available at jdbc:mysql://localhost:64453/ziropos_test using query 'SELECT 1'
-18:50:37.330 [main] INFO tc.mysql:8.4 -- Container mysql:8.4 started in PT19.5971492S
-18:50:37.330 [main] INFO tc.mysql:8.4 -- Container is started (JDBC URL: jdbc:mysql://localhost:64453/ziropos_test)
-18:50:37.406 [main] INFO org.springframework.boot.devtools.restart.RestartApplicationListener -- Restart disabled due to context in which it is running
+18:54:45.893 [main] INFO tc.testcontainers/ryuk:0.14.0 -- Creating container for image: testcontainers/ryuk:0.14.0
+18:54:46.121 [main] INFO org.testcontainers.utility.RegistryAuthLocator -- Credential helper/store (docker-credential-desktop) does not have credentials for https://index.docker.io/v1/
+18:54:46.354 [main] INFO tc.testcontainers/ryuk:0.14.0 -- Container testcontainers/ryuk:0.14.0 is starting: 40488c4a19a6bac5aa13d730e8396fd33a999dcc2e91c865dd4a37374cc28dee
+18:54:46.834 [main] INFO tc.testcontainers/ryuk:0.14.0 -- Container testcontainers/ryuk:0.14.0 started in PT0.9408326S
+18:54:46.842 [main] INFO org.testcontainers.utility.RyukResourceReaper -- Ryuk started - will monitor and terminate Testcontainers containers on JVM exit
+18:54:46.842 [main] INFO org.testcontainers.DockerClientFactory -- Checking the system...
+18:54:46.843 [main] INFO org.testcontainers.DockerClientFactory -- Γ£ö∩╕Ä Docker server version should be at least 1.6.0
+18:54:46.847 [main] INFO tc.mysql:8.4 -- Creating container for image: mysql:8.4
+18:54:47.098 [main] INFO tc.mysql:8.4 -- Container mysql:8.4 is starting: 779bfb8a03756b25e3adae72304af8a322d07e31e77be2847966b5f8687a2dab
+18:54:47.445 [main] INFO tc.mysql:8.4 -- Waiting for database connection to become available at jdbc:mysql://localhost:52206/ziropos_test using query 'SELECT 1'
+18:55:01.725 [main] INFO tc.mysql:8.4 -- Container mysql:8.4 started in PT14.8782141S
+18:55:01.725 [main] INFO tc.mysql:8.4 -- Container is started (JDBC URL: jdbc:mysql://localhost:52206/ziropos_test)
+18:55:01.801 [main] INFO org.springframework.boot.devtools.restart.RestartApplicationListener -- Restart disabled due to context in which it is running
 
   ______ _____ _____   ____   _____ _____          ______ _______
 |___  |_   _|  __ \ / __ \ / ____|  __ \   /\   |  ____|__   __|
@@ -66,18 +66,18 @@ com.docker.desktop.address=npipe://\\.\pipe\docker_cli
 < Z > ZIROCRAFT LOGISTICS ENGINE v3.1 (Industrial Standard)
 Running on Spring Boot 3.5.9
 Lead Architect: Yozi Heru Maulana
-2026-09-20T18:50:37.837+07:00  INFO 5148 --- [           main] nantFilterSessionLifecycleDiagnosticTest : Starting TenantFilterSessionLifecycleDiagnosticTest using Java 21.0.6 with PID 5148 (started by HP in C:\Users\HP\Documents\SpringBootPOSV2\backend)
-2026-09-20T18:50:37.839+07:00  INFO 5148 --- [           main] nantFilterSessionLifecycleDiagnosticTest : No active profile set, falling back to 1 default profile: "default"
-2026-09-20T18:50:39.514+07:00  INFO 5148 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
-2026-09-20T18:50:39.680+07:00  INFO 5148 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 144 ms. Found 10 JPA repository interfaces.
-2026-09-20T18:50:40.749+07:00  INFO 5148 --- [           main] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
-2026-09-20T18:50:40.851+07:00  INFO 5148 --- [           main] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 6.6.39.Final
-2026-09-20T18:50:40.894+07:00  INFO 5148 --- [           main] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
-2026-09-20T18:50:41.287+07:00  INFO 5148 --- [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
-2026-09-20T18:50:41.326+07:00  INFO 5148 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
-2026-09-20T18:50:41.655+07:00  INFO 5148 --- [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection com.mysql.cj.jdbc.ConnectionImpl@1b00f13
-2026-09-20T18:50:41.658+07:00  INFO 5148 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
-2026-09-20T18:50:41.850+07:00  INFO 5148 --- [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+2026-09-20T18:55:02.189+07:00  INFO 12300 --- [           main] nantFilterSessionLifecycleDiagnosticTest : Starting TenantFilterSessionLifecycleDiagnosticTest using Java 21.0.6 with PID 12300 (started by HP in C:\Users\HP\Documents\SpringBootPOSV2\backend)
+2026-09-20T18:55:02.191+07:00  INFO 12300 --- [           main] nantFilterSessionLifecycleDiagnosticTest : No active profile set, falling back to 1 default profile: "default"
+2026-09-20T18:55:03.732+07:00  INFO 12300 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-09-20T18:55:03.887+07:00  INFO 12300 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 136 ms. Found 10 JPA repository interfaces.
+2026-09-20T18:55:04.945+07:00  INFO 12300 --- [           main] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-09-20T18:55:05.067+07:00  INFO 12300 --- [           main] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 6.6.39.Final
+2026-09-20T18:55:05.126+07:00  INFO 12300 --- [           main] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2026-09-20T18:55:05.513+07:00  INFO 12300 --- [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-09-20T18:55:05.565+07:00  INFO 12300 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-09-20T18:55:05.824+07:00  INFO 12300 --- [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection com.mysql.cj.jdbc.ConnectionImpl@6d82d1bc
+2026-09-20T18:55:05.826+07:00  INFO 12300 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-09-20T18:55:05.976+07:00  INFO 12300 --- [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
 Database JDBC URL [Connecting through datasource 'HikariDataSource (HikariPool-1)']
 Database driver: undefined/unknown
 Database version: 8.4.11
@@ -85,10 +85,10 @@ Autocommit mode: undefined/unknown
 Isolation level: undefined/unknown
 Minimum pool size: undefined/unknown
 Maximum pool size: undefined/unknown
-2026-09-20T18:50:43.712+07:00  INFO 5148 --- [           main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
-2026-09-20T18:50:43.737+07:00 DEBUG 5148 --- [           main] org.hibernate.SQL                        : alter table tbl_audit_logs drop foreign key FKqsc3t1bw4tlvtahmx7l7exgtm
+2026-09-20T18:55:07.675+07:00  INFO 12300 --- [           main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-09-20T18:55:07.700+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : alter table tbl_audit_logs drop foreign key FKqsc3t1bw4tlvtahmx7l7exgtm
 Hibernate: alter table tbl_audit_logs drop foreign key FKqsc3t1bw4tlvtahmx7l7exgtm
-2026-09-20T18:50:44.090+07:00  WARN 5148 --- [           main] o.h.t.s.i.ExceptionHandlerLoggedImpl     : GenerationTarget encountered exception accepting command : Error executing DDL "alter table tbl_audit_logs drop foreign key FKqsc3t1bw4tlvtahmx7l7exgtm" via JDBC [Table 'ziropos_test.tbl_audit_logs' doesn't exist]
+2026-09-20T18:55:08.130+07:00  WARN 12300 --- [           main] o.h.t.s.i.ExceptionHandlerLoggedImpl     : GenerationTarget encountered exception accepting command : Error executing DDL "alter table tbl_audit_logs drop foreign key FKqsc3t1bw4tlvtahmx7l7exgtm" via JDBC [Table 'ziropos_test.tbl_audit_logs' doesn't exist]
 
 org.hibernate.tool.schema.spi.CommandAcceptanceException: Error executing DDL "alter table tbl_audit_logs drop foreign key FKqsc3t1bw4tlvtahmx7l7exgtm" via JDBC [Table 'ziropos_test.tbl_audit_logs' doesn't exist]
 at org.hibernate.tool.schema.internal.exec.GenerationTargetToDatabase.accept(GenerationTargetToDatabase.java:94) ~[hibernate-core-6.6.39.Final.jar:6.6.39.Final]
@@ -256,9 +256,9 @@ at com.zaxxer.hikari.pool.HikariProxyStatement.execute(HikariProxyStatement.java
 at org.hibernate.tool.schema.internal.exec.GenerationTargetToDatabase.accept(GenerationTargetToDatabase.java:80) ~[hibernate-core-6.6.39.Final.jar:6.6.39.Final]
 ... 154 common frames omitted
 
-2026-09-20T18:50:44.105+07:00 DEBUG 5148 --- [           main] org.hibernate.SQL                        : alter table tbl_expenses drop foreign key FKs3pdsh4287iejiqoo03413ghs
+2026-09-20T18:55:08.150+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : alter table tbl_expenses drop foreign key FKs3pdsh4287iejiqoo03413ghs
 Hibernate: alter table tbl_expenses drop foreign key FKs3pdsh4287iejiqoo03413ghs
-2026-09-20T18:50:44.113+07:00  WARN 5148 --- [           main] o.h.t.s.i.ExceptionHandlerLoggedImpl     : GenerationTarget encountered exception accepting command : Error executing DDL "alter table tbl_expenses drop foreign key FKs3pdsh4287iejiqoo03413ghs" via JDBC [Table 'ziropos_test.tbl_expenses' doesn't exist]
+2026-09-20T18:55:08.155+07:00  WARN 12300 --- [           main] o.h.t.s.i.ExceptionHandlerLoggedImpl     : GenerationTarget encountered exception accepting command : Error executing DDL "alter table tbl_expenses drop foreign key FKs3pdsh4287iejiqoo03413ghs" via JDBC [Table 'ziropos_test.tbl_expenses' doesn't exist]
 
 org.hibernate.tool.schema.spi.CommandAcceptanceException: Error executing DDL "alter table tbl_expenses drop foreign key FKs3pdsh4287iejiqoo03413ghs" via JDBC [Table 'ziropos_test.tbl_expenses' doesn't exist]
 at org.hibernate.tool.schema.internal.exec.GenerationTargetToDatabase.accept(GenerationTargetToDatabase.java:94) ~[hibernate-core-6.6.39.Final.jar:6.6.39.Final]
@@ -426,9 +426,9 @@ at com.zaxxer.hikari.pool.HikariProxyStatement.execute(HikariProxyStatement.java
 at org.hibernate.tool.schema.internal.exec.GenerationTargetToDatabase.accept(GenerationTargetToDatabase.java:80) ~[hibernate-core-6.6.39.Final.jar:6.6.39.Final]
 ... 154 common frames omitted
 
-2026-09-20T18:50:44.124+07:00 DEBUG 5148 --- [           main] org.hibernate.SQL                        : alter table tbl_expenses drop foreign key FKaogtcbm8nm6qdgq36q29m947v
+2026-09-20T18:55:08.168+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : alter table tbl_expenses drop foreign key FKaogtcbm8nm6qdgq36q29m947v
 Hibernate: alter table tbl_expenses drop foreign key FKaogtcbm8nm6qdgq36q29m947v
-2026-09-20T18:50:44.130+07:00  WARN 5148 --- [           main] o.h.t.s.i.ExceptionHandlerLoggedImpl     : GenerationTarget encountered exception accepting command : Error executing DDL "alter table tbl_expenses drop foreign key FKaogtcbm8nm6qdgq36q29m947v" via JDBC [Table 'ziropos_test.tbl_expenses' doesn't exist]
+2026-09-20T18:55:08.173+07:00  WARN 12300 --- [           main] o.h.t.s.i.ExceptionHandlerLoggedImpl     : GenerationTarget encountered exception accepting command : Error executing DDL "alter table tbl_expenses drop foreign key FKaogtcbm8nm6qdgq36q29m947v" via JDBC [Table 'ziropos_test.tbl_expenses' doesn't exist]
 
 org.hibernate.tool.schema.spi.CommandAcceptanceException: Error executing DDL "alter table tbl_expenses drop foreign key FKaogtcbm8nm6qdgq36q29m947v" via JDBC [Table 'ziropos_test.tbl_expenses' doesn't exist]
 at org.hibernate.tool.schema.internal.exec.GenerationTargetToDatabase.accept(GenerationTargetToDatabase.java:94) ~[hibernate-core-6.6.39.Final.jar:6.6.39.Final]
@@ -596,9 +596,9 @@ at com.zaxxer.hikari.pool.HikariProxyStatement.execute(HikariProxyStatement.java
 at org.hibernate.tool.schema.internal.exec.GenerationTargetToDatabase.accept(GenerationTargetToDatabase.java:80) ~[hibernate-core-6.6.39.Final.jar:6.6.39.Final]
 ... 154 common frames omitted
 
-2026-09-20T18:50:44.146+07:00 DEBUG 5148 --- [           main] org.hibernate.SQL                        : alter table tbl_items drop foreign key FKrxxi38a9m21eltievg2qhhk2n
+2026-09-20T18:55:08.186+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : alter table tbl_items drop foreign key FKrxxi38a9m21eltievg2qhhk2n
 Hibernate: alter table tbl_items drop foreign key FKrxxi38a9m21eltievg2qhhk2n
-2026-09-20T18:50:44.152+07:00  WARN 5148 --- [           main] o.h.t.s.i.ExceptionHandlerLoggedImpl     : GenerationTarget encountered exception accepting command : Error executing DDL "alter table tbl_items drop foreign key FKrxxi38a9m21eltievg2qhhk2n" via JDBC [Table 'ziropos_test.tbl_items' doesn't exist]
+2026-09-20T18:55:08.192+07:00  WARN 12300 --- [           main] o.h.t.s.i.ExceptionHandlerLoggedImpl     : GenerationTarget encountered exception accepting command : Error executing DDL "alter table tbl_items drop foreign key FKrxxi38a9m21eltievg2qhhk2n" via JDBC [Table 'ziropos_test.tbl_items' doesn't exist]
 
 org.hibernate.tool.schema.spi.CommandAcceptanceException: Error executing DDL "alter table tbl_items drop foreign key FKrxxi38a9m21eltievg2qhhk2n" via JDBC [Table 'ziropos_test.tbl_items' doesn't exist]
 at org.hibernate.tool.schema.internal.exec.GenerationTargetToDatabase.accept(GenerationTargetToDatabase.java:94) ~[hibernate-core-6.6.39.Final.jar:6.6.39.Final]
@@ -766,9 +766,9 @@ at com.zaxxer.hikari.pool.HikariProxyStatement.execute(HikariProxyStatement.java
 at org.hibernate.tool.schema.internal.exec.GenerationTargetToDatabase.accept(GenerationTargetToDatabase.java:80) ~[hibernate-core-6.6.39.Final.jar:6.6.39.Final]
 ... 154 common frames omitted
 
-2026-09-20T18:50:44.168+07:00 DEBUG 5148 --- [           main] org.hibernate.SQL                        : alter table tbl_order_items drop foreign key FKkhqqdunyb34744t209jpi1lcj
+2026-09-20T18:55:08.205+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : alter table tbl_order_items drop foreign key FKkhqqdunyb34744t209jpi1lcj
 Hibernate: alter table tbl_order_items drop foreign key FKkhqqdunyb34744t209jpi1lcj
-2026-09-20T18:50:44.174+07:00  WARN 5148 --- [           main] o.h.t.s.i.ExceptionHandlerLoggedImpl     : GenerationTarget encountered exception accepting command : Error executing DDL "alter table tbl_order_items drop foreign key FKkhqqdunyb34744t209jpi1lcj" via JDBC [Table 'ziropos_test.tbl_order_items' doesn't exist]
+2026-09-20T18:55:08.212+07:00  WARN 12300 --- [           main] o.h.t.s.i.ExceptionHandlerLoggedImpl     : GenerationTarget encountered exception accepting command : Error executing DDL "alter table tbl_order_items drop foreign key FKkhqqdunyb34744t209jpi1lcj" via JDBC [Table 'ziropos_test.tbl_order_items' doesn't exist]
 
 org.hibernate.tool.schema.spi.CommandAcceptanceException: Error executing DDL "alter table tbl_order_items drop foreign key FKkhqqdunyb34744t209jpi1lcj" via JDBC [Table 'ziropos_test.tbl_order_items' doesn't exist]
 at org.hibernate.tool.schema.internal.exec.GenerationTargetToDatabase.accept(GenerationTargetToDatabase.java:94) ~[hibernate-core-6.6.39.Final.jar:6.6.39.Final]
@@ -936,9 +936,9 @@ at com.zaxxer.hikari.pool.HikariProxyStatement.execute(HikariProxyStatement.java
 at org.hibernate.tool.schema.internal.exec.GenerationTargetToDatabase.accept(GenerationTargetToDatabase.java:80) ~[hibernate-core-6.6.39.Final.jar:6.6.39.Final]
 ... 154 common frames omitted
 
-2026-09-20T18:50:44.199+07:00 DEBUG 5148 --- [           main] org.hibernate.SQL                        : alter table tbl_order_items drop foreign key FKi5qvuwu0gqfww50julf2kq3d7
+2026-09-20T18:55:08.226+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : alter table tbl_order_items drop foreign key FKi5qvuwu0gqfww50julf2kq3d7
 Hibernate: alter table tbl_order_items drop foreign key FKi5qvuwu0gqfww50julf2kq3d7
-2026-09-20T18:50:44.204+07:00  WARN 5148 --- [           main] o.h.t.s.i.ExceptionHandlerLoggedImpl     : GenerationTarget encountered exception accepting command : Error executing DDL "alter table tbl_order_items drop foreign key FKi5qvuwu0gqfww50julf2kq3d7" via JDBC [Table 'ziropos_test.tbl_order_items' doesn't exist]
+2026-09-20T18:55:08.233+07:00  WARN 12300 --- [           main] o.h.t.s.i.ExceptionHandlerLoggedImpl     : GenerationTarget encountered exception accepting command : Error executing DDL "alter table tbl_order_items drop foreign key FKi5qvuwu0gqfww50julf2kq3d7" via JDBC [Table 'ziropos_test.tbl_order_items' doesn't exist]
 
 org.hibernate.tool.schema.spi.CommandAcceptanceException: Error executing DDL "alter table tbl_order_items drop foreign key FKi5qvuwu0gqfww50julf2kq3d7" via JDBC [Table 'ziropos_test.tbl_order_items' doesn't exist]
 at org.hibernate.tool.schema.internal.exec.GenerationTargetToDatabase.accept(GenerationTargetToDatabase.java:94) ~[hibernate-core-6.6.39.Final.jar:6.6.39.Final]
@@ -1106,9 +1106,9 @@ at com.zaxxer.hikari.pool.HikariProxyStatement.execute(HikariProxyStatement.java
 at org.hibernate.tool.schema.internal.exec.GenerationTargetToDatabase.accept(GenerationTargetToDatabase.java:80) ~[hibernate-core-6.6.39.Final.jar:6.6.39.Final]
 ... 154 common frames omitted
 
-2026-09-20T18:50:44.217+07:00 DEBUG 5148 --- [           main] org.hibernate.SQL                        : alter table tbl_orders drop foreign key FKayme707wtn5k9py5x6smwn3vh
+2026-09-20T18:55:08.244+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : alter table tbl_orders drop foreign key FKayme707wtn5k9py5x6smwn3vh
 Hibernate: alter table tbl_orders drop foreign key FKayme707wtn5k9py5x6smwn3vh
-2026-09-20T18:50:44.223+07:00  WARN 5148 --- [           main] o.h.t.s.i.ExceptionHandlerLoggedImpl     : GenerationTarget encountered exception accepting command : Error executing DDL "alter table tbl_orders drop foreign key FKayme707wtn5k9py5x6smwn3vh" via JDBC [Table 'ziropos_test.tbl_orders' doesn't exist]
+2026-09-20T18:55:08.251+07:00  WARN 12300 --- [           main] o.h.t.s.i.ExceptionHandlerLoggedImpl     : GenerationTarget encountered exception accepting command : Error executing DDL "alter table tbl_orders drop foreign key FKayme707wtn5k9py5x6smwn3vh" via JDBC [Table 'ziropos_test.tbl_orders' doesn't exist]
 
 org.hibernate.tool.schema.spi.CommandAcceptanceException: Error executing DDL "alter table tbl_orders drop foreign key FKayme707wtn5k9py5x6smwn3vh" via JDBC [Table 'ziropos_test.tbl_orders' doesn't exist]
 at org.hibernate.tool.schema.internal.exec.GenerationTargetToDatabase.accept(GenerationTargetToDatabase.java:94) ~[hibernate-core-6.6.39.Final.jar:6.6.39.Final]
@@ -1276,9 +1276,9 @@ at com.zaxxer.hikari.pool.HikariProxyStatement.execute(HikariProxyStatement.java
 at org.hibernate.tool.schema.internal.exec.GenerationTargetToDatabase.accept(GenerationTargetToDatabase.java:80) ~[hibernate-core-6.6.39.Final.jar:6.6.39.Final]
 ... 154 common frames omitted
 
-2026-09-20T18:50:44.234+07:00 DEBUG 5148 --- [           main] org.hibernate.SQL                        : alter table tbl_orders drop foreign key FK3rcatrj58j60o858lpt6bvjf0
+2026-09-20T18:55:08.263+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : alter table tbl_orders drop foreign key FK3rcatrj58j60o858lpt6bvjf0
 Hibernate: alter table tbl_orders drop foreign key FK3rcatrj58j60o858lpt6bvjf0
-2026-09-20T18:50:44.239+07:00  WARN 5148 --- [           main] o.h.t.s.i.ExceptionHandlerLoggedImpl     : GenerationTarget encountered exception accepting command : Error executing DDL "alter table tbl_orders drop foreign key FK3rcatrj58j60o858lpt6bvjf0" via JDBC [Table 'ziropos_test.tbl_orders' doesn't exist]
+2026-09-20T18:55:08.270+07:00  WARN 12300 --- [           main] o.h.t.s.i.ExceptionHandlerLoggedImpl     : GenerationTarget encountered exception accepting command : Error executing DDL "alter table tbl_orders drop foreign key FK3rcatrj58j60o858lpt6bvjf0" via JDBC [Table 'ziropos_test.tbl_orders' doesn't exist]
 
 org.hibernate.tool.schema.spi.CommandAcceptanceException: Error executing DDL "alter table tbl_orders drop foreign key FK3rcatrj58j60o858lpt6bvjf0" via JDBC [Table 'ziropos_test.tbl_orders' doesn't exist]
 at org.hibernate.tool.schema.internal.exec.GenerationTargetToDatabase.accept(GenerationTargetToDatabase.java:94) ~[hibernate-core-6.6.39.Final.jar:6.6.39.Final]
@@ -1446,9 +1446,9 @@ at com.zaxxer.hikari.pool.HikariProxyStatement.execute(HikariProxyStatement.java
 at org.hibernate.tool.schema.internal.exec.GenerationTargetToDatabase.accept(GenerationTargetToDatabase.java:80) ~[hibernate-core-6.6.39.Final.jar:6.6.39.Final]
 ... 154 common frames omitted
 
-2026-09-20T18:50:44.250+07:00 DEBUG 5148 --- [           main] org.hibernate.SQL                        : alter table tbl_orders drop foreign key FKqdfg5kwqqkvxj6gsb33qpxqn1
+2026-09-20T18:55:08.292+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : alter table tbl_orders drop foreign key FKqdfg5kwqqkvxj6gsb33qpxqn1
 Hibernate: alter table tbl_orders drop foreign key FKqdfg5kwqqkvxj6gsb33qpxqn1
-2026-09-20T18:50:44.258+07:00  WARN 5148 --- [           main] o.h.t.s.i.ExceptionHandlerLoggedImpl     : GenerationTarget encountered exception accepting command : Error executing DDL "alter table tbl_orders drop foreign key FKqdfg5kwqqkvxj6gsb33qpxqn1" via JDBC [Table 'ziropos_test.tbl_orders' doesn't exist]
+2026-09-20T18:55:08.299+07:00  WARN 12300 --- [           main] o.h.t.s.i.ExceptionHandlerLoggedImpl     : GenerationTarget encountered exception accepting command : Error executing DDL "alter table tbl_orders drop foreign key FKqdfg5kwqqkvxj6gsb33qpxqn1" via JDBC [Table 'ziropos_test.tbl_orders' doesn't exist]
 
 org.hibernate.tool.schema.spi.CommandAcceptanceException: Error executing DDL "alter table tbl_orders drop foreign key FKqdfg5kwqqkvxj6gsb33qpxqn1" via JDBC [Table 'ziropos_test.tbl_orders' doesn't exist]
 at org.hibernate.tool.schema.internal.exec.GenerationTargetToDatabase.accept(GenerationTargetToDatabase.java:94) ~[hibernate-core-6.6.39.Final.jar:6.6.39.Final]
@@ -1616,9 +1616,9 @@ at com.zaxxer.hikari.pool.HikariProxyStatement.execute(HikariProxyStatement.java
 at org.hibernate.tool.schema.internal.exec.GenerationTargetToDatabase.accept(GenerationTargetToDatabase.java:80) ~[hibernate-core-6.6.39.Final.jar:6.6.39.Final]
 ... 154 common frames omitted
 
-2026-09-20T18:50:44.272+07:00 DEBUG 5148 --- [           main] org.hibernate.SQL                        : alter table tbl_recipes drop foreign key FKqrpxfowwtb7cn6a4vc2ehsyms
+2026-09-20T18:55:08.310+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : alter table tbl_recipes drop foreign key FKqrpxfowwtb7cn6a4vc2ehsyms
 Hibernate: alter table tbl_recipes drop foreign key FKqrpxfowwtb7cn6a4vc2ehsyms
-2026-09-20T18:50:44.278+07:00  WARN 5148 --- [           main] o.h.t.s.i.ExceptionHandlerLoggedImpl     : GenerationTarget encountered exception accepting command : Error executing DDL "alter table tbl_recipes drop foreign key FKqrpxfowwtb7cn6a4vc2ehsyms" via JDBC [Table 'ziropos_test.tbl_recipes' doesn't exist]
+2026-09-20T18:55:08.317+07:00  WARN 12300 --- [           main] o.h.t.s.i.ExceptionHandlerLoggedImpl     : GenerationTarget encountered exception accepting command : Error executing DDL "alter table tbl_recipes drop foreign key FKqrpxfowwtb7cn6a4vc2ehsyms" via JDBC [Table 'ziropos_test.tbl_recipes' doesn't exist]
 
 org.hibernate.tool.schema.spi.CommandAcceptanceException: Error executing DDL "alter table tbl_recipes drop foreign key FKqrpxfowwtb7cn6a4vc2ehsyms" via JDBC [Table 'ziropos_test.tbl_recipes' doesn't exist]
 at org.hibernate.tool.schema.internal.exec.GenerationTargetToDatabase.accept(GenerationTargetToDatabase.java:94) ~[hibernate-core-6.6.39.Final.jar:6.6.39.Final]
@@ -1786,9 +1786,9 @@ at com.zaxxer.hikari.pool.HikariProxyStatement.execute(HikariProxyStatement.java
 at org.hibernate.tool.schema.internal.exec.GenerationTargetToDatabase.accept(GenerationTargetToDatabase.java:80) ~[hibernate-core-6.6.39.Final.jar:6.6.39.Final]
 ... 154 common frames omitted
 
-2026-09-20T18:50:44.289+07:00 DEBUG 5148 --- [           main] org.hibernate.SQL                        : alter table tbl_recipes drop foreign key FKcp30aemh8xv7ndon0efvfkgio
+2026-09-20T18:55:08.329+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : alter table tbl_recipes drop foreign key FKcp30aemh8xv7ndon0efvfkgio
 Hibernate: alter table tbl_recipes drop foreign key FKcp30aemh8xv7ndon0efvfkgio
-2026-09-20T18:50:44.294+07:00  WARN 5148 --- [           main] o.h.t.s.i.ExceptionHandlerLoggedImpl     : GenerationTarget encountered exception accepting command : Error executing DDL "alter table tbl_recipes drop foreign key FKcp30aemh8xv7ndon0efvfkgio" via JDBC [Table 'ziropos_test.tbl_recipes' doesn't exist]
+2026-09-20T18:55:08.334+07:00  WARN 12300 --- [           main] o.h.t.s.i.ExceptionHandlerLoggedImpl     : GenerationTarget encountered exception accepting command : Error executing DDL "alter table tbl_recipes drop foreign key FKcp30aemh8xv7ndon0efvfkgio" via JDBC [Table 'ziropos_test.tbl_recipes' doesn't exist]
 
 org.hibernate.tool.schema.spi.CommandAcceptanceException: Error executing DDL "alter table tbl_recipes drop foreign key FKcp30aemh8xv7ndon0efvfkgio" via JDBC [Table 'ziropos_test.tbl_recipes' doesn't exist]
 at org.hibernate.tool.schema.internal.exec.GenerationTargetToDatabase.accept(GenerationTargetToDatabase.java:94) ~[hibernate-core-6.6.39.Final.jar:6.6.39.Final]
@@ -1956,9 +1956,9 @@ at com.zaxxer.hikari.pool.HikariProxyStatement.execute(HikariProxyStatement.java
 at org.hibernate.tool.schema.internal.exec.GenerationTargetToDatabase.accept(GenerationTargetToDatabase.java:80) ~[hibernate-core-6.6.39.Final.jar:6.6.39.Final]
 ... 154 common frames omitted
 
-2026-09-20T18:50:44.306+07:00 DEBUG 5148 --- [           main] org.hibernate.SQL                        : alter table tbl_shifts drop foreign key FK9by8a5wl7wstvfa9ta1j9u2xq
+2026-09-20T18:55:08.346+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : alter table tbl_shifts drop foreign key FK9by8a5wl7wstvfa9ta1j9u2xq
 Hibernate: alter table tbl_shifts drop foreign key FK9by8a5wl7wstvfa9ta1j9u2xq
-2026-09-20T18:50:44.311+07:00  WARN 5148 --- [           main] o.h.t.s.i.ExceptionHandlerLoggedImpl     : GenerationTarget encountered exception accepting command : Error executing DDL "alter table tbl_shifts drop foreign key FK9by8a5wl7wstvfa9ta1j9u2xq" via JDBC [Table 'ziropos_test.tbl_shifts' doesn't exist]
+2026-09-20T18:55:08.352+07:00  WARN 12300 --- [           main] o.h.t.s.i.ExceptionHandlerLoggedImpl     : GenerationTarget encountered exception accepting command : Error executing DDL "alter table tbl_shifts drop foreign key FK9by8a5wl7wstvfa9ta1j9u2xq" via JDBC [Table 'ziropos_test.tbl_shifts' doesn't exist]
 
 org.hibernate.tool.schema.spi.CommandAcceptanceException: Error executing DDL "alter table tbl_shifts drop foreign key FK9by8a5wl7wstvfa9ta1j9u2xq" via JDBC [Table 'ziropos_test.tbl_shifts' doesn't exist]
 at org.hibernate.tool.schema.internal.exec.GenerationTargetToDatabase.accept(GenerationTargetToDatabase.java:94) ~[hibernate-core-6.6.39.Final.jar:6.6.39.Final]
@@ -2126,9 +2126,9 @@ at com.zaxxer.hikari.pool.HikariProxyStatement.execute(HikariProxyStatement.java
 at org.hibernate.tool.schema.internal.exec.GenerationTargetToDatabase.accept(GenerationTargetToDatabase.java:80) ~[hibernate-core-6.6.39.Final.jar:6.6.39.Final]
 ... 154 common frames omitted
 
-2026-09-20T18:50:44.323+07:00 DEBUG 5148 --- [           main] org.hibernate.SQL                        : alter table tbl_shifts drop foreign key FKkgyja5qi6sewhbujmm11qttox
+2026-09-20T18:55:08.364+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : alter table tbl_shifts drop foreign key FKkgyja5qi6sewhbujmm11qttox
 Hibernate: alter table tbl_shifts drop foreign key FKkgyja5qi6sewhbujmm11qttox
-2026-09-20T18:50:44.329+07:00  WARN 5148 --- [           main] o.h.t.s.i.ExceptionHandlerLoggedImpl     : GenerationTarget encountered exception accepting command : Error executing DDL "alter table tbl_shifts drop foreign key FKkgyja5qi6sewhbujmm11qttox" via JDBC [Table 'ziropos_test.tbl_shifts' doesn't exist]
+2026-09-20T18:55:08.370+07:00  WARN 12300 --- [           main] o.h.t.s.i.ExceptionHandlerLoggedImpl     : GenerationTarget encountered exception accepting command : Error executing DDL "alter table tbl_shifts drop foreign key FKkgyja5qi6sewhbujmm11qttox" via JDBC [Table 'ziropos_test.tbl_shifts' doesn't exist]
 
 org.hibernate.tool.schema.spi.CommandAcceptanceException: Error executing DDL "alter table tbl_shifts drop foreign key FKkgyja5qi6sewhbujmm11qttox" via JDBC [Table 'ziropos_test.tbl_shifts' doesn't exist]
 at org.hibernate.tool.schema.internal.exec.GenerationTargetToDatabase.accept(GenerationTargetToDatabase.java:94) ~[hibernate-core-6.6.39.Final.jar:6.6.39.Final]
@@ -2296,9 +2296,9 @@ at com.zaxxer.hikari.pool.HikariProxyStatement.execute(HikariProxyStatement.java
 at org.hibernate.tool.schema.internal.exec.GenerationTargetToDatabase.accept(GenerationTargetToDatabase.java:80) ~[hibernate-core-6.6.39.Final.jar:6.6.39.Final]
 ... 154 common frames omitted
 
-2026-09-20T18:50:44.339+07:00 DEBUG 5148 --- [           main] org.hibernate.SQL                        : alter table tbl_shifts drop foreign key FK3vxva3pgvfrqgtnf2x1ew4whn
+2026-09-20T18:55:08.382+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : alter table tbl_shifts drop foreign key FK3vxva3pgvfrqgtnf2x1ew4whn
 Hibernate: alter table tbl_shifts drop foreign key FK3vxva3pgvfrqgtnf2x1ew4whn
-2026-09-20T18:50:44.344+07:00  WARN 5148 --- [           main] o.h.t.s.i.ExceptionHandlerLoggedImpl     : GenerationTarget encountered exception accepting command : Error executing DDL "alter table tbl_shifts drop foreign key FK3vxva3pgvfrqgtnf2x1ew4whn" via JDBC [Table 'ziropos_test.tbl_shifts' doesn't exist]
+2026-09-20T18:55:08.388+07:00  WARN 12300 --- [           main] o.h.t.s.i.ExceptionHandlerLoggedImpl     : GenerationTarget encountered exception accepting command : Error executing DDL "alter table tbl_shifts drop foreign key FK3vxva3pgvfrqgtnf2x1ew4whn" via JDBC [Table 'ziropos_test.tbl_shifts' doesn't exist]
 
 org.hibernate.tool.schema.spi.CommandAcceptanceException: Error executing DDL "alter table tbl_shifts drop foreign key FK3vxva3pgvfrqgtnf2x1ew4whn" via JDBC [Table 'ziropos_test.tbl_shifts' doesn't exist]
 at org.hibernate.tool.schema.internal.exec.GenerationTargetToDatabase.accept(GenerationTargetToDatabase.java:94) ~[hibernate-core-6.6.39.Final.jar:6.6.39.Final]
@@ -2466,9 +2466,9 @@ at com.zaxxer.hikari.pool.HikariProxyStatement.execute(HikariProxyStatement.java
 at org.hibernate.tool.schema.internal.exec.GenerationTargetToDatabase.accept(GenerationTargetToDatabase.java:80) ~[hibernate-core-6.6.39.Final.jar:6.6.39.Final]
 ... 154 common frames omitted
 
-2026-09-20T18:50:44.354+07:00 DEBUG 5148 --- [           main] org.hibernate.SQL                        : alter table tbl_stock_ledger drop foreign key FKpm4wd1udm5gaoo9lwxrxwg2l4
+2026-09-20T18:55:08.399+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : alter table tbl_stock_ledger drop foreign key FKpm4wd1udm5gaoo9lwxrxwg2l4
 Hibernate: alter table tbl_stock_ledger drop foreign key FKpm4wd1udm5gaoo9lwxrxwg2l4
-2026-09-20T18:50:44.360+07:00  WARN 5148 --- [           main] o.h.t.s.i.ExceptionHandlerLoggedImpl     : GenerationTarget encountered exception accepting command : Error executing DDL "alter table tbl_stock_ledger drop foreign key FKpm4wd1udm5gaoo9lwxrxwg2l4" via JDBC [Table 'ziropos_test.tbl_stock_ledger' doesn't exist]
+2026-09-20T18:55:08.406+07:00  WARN 12300 --- [           main] o.h.t.s.i.ExceptionHandlerLoggedImpl     : GenerationTarget encountered exception accepting command : Error executing DDL "alter table tbl_stock_ledger drop foreign key FKpm4wd1udm5gaoo9lwxrxwg2l4" via JDBC [Table 'ziropos_test.tbl_stock_ledger' doesn't exist]
 
 org.hibernate.tool.schema.spi.CommandAcceptanceException: Error executing DDL "alter table tbl_stock_ledger drop foreign key FKpm4wd1udm5gaoo9lwxrxwg2l4" via JDBC [Table 'ziropos_test.tbl_stock_ledger' doesn't exist]
 at org.hibernate.tool.schema.internal.exec.GenerationTargetToDatabase.accept(GenerationTargetToDatabase.java:94) ~[hibernate-core-6.6.39.Final.jar:6.6.39.Final]
@@ -2636,9 +2636,9 @@ at com.zaxxer.hikari.pool.HikariProxyStatement.execute(HikariProxyStatement.java
 at org.hibernate.tool.schema.internal.exec.GenerationTargetToDatabase.accept(GenerationTargetToDatabase.java:80) ~[hibernate-core-6.6.39.Final.jar:6.6.39.Final]
 ... 154 common frames omitted
 
-2026-09-20T18:50:44.374+07:00 DEBUG 5148 --- [           main] org.hibernate.SQL                        : alter table tbl_stock_ledger drop foreign key FKlw0tb99ycihs4135bwkdnttuo
+2026-09-20T18:55:08.418+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : alter table tbl_stock_ledger drop foreign key FKlw0tb99ycihs4135bwkdnttuo
 Hibernate: alter table tbl_stock_ledger drop foreign key FKlw0tb99ycihs4135bwkdnttuo
-2026-09-20T18:50:44.380+07:00  WARN 5148 --- [           main] o.h.t.s.i.ExceptionHandlerLoggedImpl     : GenerationTarget encountered exception accepting command : Error executing DDL "alter table tbl_stock_ledger drop foreign key FKlw0tb99ycihs4135bwkdnttuo" via JDBC [Table 'ziropos_test.tbl_stock_ledger' doesn't exist]
+2026-09-20T18:55:08.424+07:00  WARN 12300 --- [           main] o.h.t.s.i.ExceptionHandlerLoggedImpl     : GenerationTarget encountered exception accepting command : Error executing DDL "alter table tbl_stock_ledger drop foreign key FKlw0tb99ycihs4135bwkdnttuo" via JDBC [Table 'ziropos_test.tbl_stock_ledger' doesn't exist]
 
 org.hibernate.tool.schema.spi.CommandAcceptanceException: Error executing DDL "alter table tbl_stock_ledger drop foreign key FKlw0tb99ycihs4135bwkdnttuo" via JDBC [Table 'ziropos_test.tbl_stock_ledger' doesn't exist]
 at org.hibernate.tool.schema.internal.exec.GenerationTargetToDatabase.accept(GenerationTargetToDatabase.java:94) ~[hibernate-core-6.6.39.Final.jar:6.6.39.Final]
@@ -2806,128 +2806,128 @@ at com.zaxxer.hikari.pool.HikariProxyStatement.execute(HikariProxyStatement.java
 at org.hibernate.tool.schema.internal.exec.GenerationTargetToDatabase.accept(GenerationTargetToDatabase.java:80) ~[hibernate-core-6.6.39.Final.jar:6.6.39.Final]
 ... 154 common frames omitted
 
-2026-09-20T18:50:44.391+07:00 DEBUG 5148 --- [           main] org.hibernate.SQL                        : drop table if exists tbl_audit_logs
+2026-09-20T18:55:08.436+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : drop table if exists tbl_audit_logs
 Hibernate: drop table if exists tbl_audit_logs
-2026-09-20T18:50:44.410+07:00 DEBUG 5148 --- [           main] org.hibernate.SQL                        : drop table if exists tbl_category
+2026-09-20T18:55:08.453+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : drop table if exists tbl_category
 Hibernate: drop table if exists tbl_category
-2026-09-20T18:50:44.426+07:00 DEBUG 5148 --- [           main] org.hibernate.SQL                        : drop table if exists tbl_expenses
+2026-09-20T18:55:08.467+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : drop table if exists tbl_expenses
 Hibernate: drop table if exists tbl_expenses
-2026-09-20T18:50:44.441+07:00 DEBUG 5148 --- [           main] org.hibernate.SQL                        : drop table if exists tbl_items
+2026-09-20T18:55:08.480+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : drop table if exists tbl_items
 Hibernate: drop table if exists tbl_items
-2026-09-20T18:50:44.457+07:00 DEBUG 5148 --- [           main] org.hibernate.SQL                        : drop table if exists tbl_order_items
+2026-09-20T18:55:08.493+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : drop table if exists tbl_order_items
 Hibernate: drop table if exists tbl_order_items
-2026-09-20T18:50:44.471+07:00 DEBUG 5148 --- [           main] org.hibernate.SQL                        : drop table if exists tbl_orders
+2026-09-20T18:55:08.509+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : drop table if exists tbl_orders
 Hibernate: drop table if exists tbl_orders
-2026-09-20T18:50:44.487+07:00 DEBUG 5148 --- [           main] org.hibernate.SQL                        : drop table if exists tbl_recipes
+2026-09-20T18:55:08.524+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : drop table if exists tbl_recipes
 Hibernate: drop table if exists tbl_recipes
-2026-09-20T18:50:44.502+07:00 DEBUG 5148 --- [           main] org.hibernate.SQL                        : drop table if exists tbl_settings
+2026-09-20T18:55:08.538+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : drop table if exists tbl_settings
 Hibernate: drop table if exists tbl_settings
-2026-09-20T18:50:44.517+07:00 DEBUG 5148 --- [           main] org.hibernate.SQL                        : drop table if exists tbl_shifts
+2026-09-20T18:55:08.550+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : drop table if exists tbl_shifts
 Hibernate: drop table if exists tbl_shifts
-2026-09-20T18:50:44.532+07:00 DEBUG 5148 --- [           main] org.hibernate.SQL                        : drop table if exists tbl_stock_ledger
+2026-09-20T18:55:08.570+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : drop table if exists tbl_stock_ledger
 Hibernate: drop table if exists tbl_stock_ledger
-2026-09-20T18:50:44.556+07:00 DEBUG 5148 --- [           main] org.hibernate.SQL                        : drop table if exists tbl_users
+2026-09-20T18:55:08.589+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : drop table if exists tbl_users
 Hibernate: drop table if exists tbl_users
-2026-09-20T18:50:44.586+07:00 DEBUG 5148 --- [           main] org.hibernate.SQL                        : create table tbl_audit_logs (created_at bigint, id bigint not null auto_increment, store_id bigint not null, user_id bigint, action_type varchar(255) not null, after_data JSON, before_data JSON, details TEXT, device_info TEXT, external_id varchar(255) not null, ip_address varchar(255), target_name varchar(255), terminal_id varchar(255), severity enum ('CRITICAL','HIGH','LOW','MEDIUM'), primary key (id)) engine=InnoDB
+2026-09-20T18:55:08.613+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : create table tbl_audit_logs (created_at bigint, id bigint not null auto_increment, store_id bigint not null, user_id bigint, action_type varchar(255) not null, after_data JSON, before_data JSON, details TEXT, device_info TEXT, external_id varchar(255) not null, ip_address varchar(255), target_name varchar(255), terminal_id varchar(255), severity enum ('CRITICAL','HIGH','LOW','MEDIUM'), primary key (id)) engine=InnoDB
 Hibernate: create table tbl_audit_logs (created_at bigint, id bigint not null auto_increment, store_id bigint not null, user_id bigint, action_type varchar(255) not null, after_data JSON, before_data JSON, details TEXT, device_info TEXT, external_id varchar(255) not null, ip_address varchar(255), target_name varchar(255), terminal_id varchar(255), severity enum ('CRITICAL','HIGH','LOW','MEDIUM'), primary key (id)) engine=InnoDB
-2026-09-20T18:50:44.710+07:00 DEBUG 5148 --- [           main] org.hibernate.SQL                        : create table tbl_category (created_at bigint, deleted_at bigint, id bigint not null auto_increment, store_id bigint not null, updated_at bigint, bg_color varchar(255), description TEXT, external_id varchar(255) not null, img_url varchar(255), name varchar(255) not null, primary key (id)) engine=InnoDB
+2026-09-20T18:55:08.737+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : create table tbl_category (created_at bigint, deleted_at bigint, id bigint not null auto_increment, store_id bigint not null, updated_at bigint, bg_color varchar(255), description TEXT, external_id varchar(255) not null, img_url varchar(255), name varchar(255) not null, primary key (id)) engine=InnoDB
 Hibernate: create table tbl_category (created_at bigint, deleted_at bigint, id bigint not null auto_increment, store_id bigint not null, updated_at bigint, bg_color varchar(255), description TEXT, external_id varchar(255) not null, img_url varchar(255), name varchar(255) not null, primary key (id)) engine=InnoDB
-2026-09-20T18:50:44.835+07:00 DEBUG 5148 --- [           main] org.hibernate.SQL                        : create table tbl_expenses (amount decimal(19,4) not null, created_at bigint, deleted_at bigint not null, id bigint not null auto_increment, shift_id bigint not null, store_id bigint not null, updated_at bigint, user_id bigint not null, description varchar(255), primary key (id)) engine=InnoDB
+2026-09-20T18:55:08.857+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : create table tbl_expenses (amount decimal(19,4) not null, created_at bigint, deleted_at bigint not null, id bigint not null auto_increment, shift_id bigint not null, store_id bigint not null, updated_at bigint, user_id bigint not null, description varchar(255), primary key (id)) engine=InnoDB
 Hibernate: create table tbl_expenses (amount decimal(19,4) not null, created_at bigint, deleted_at bigint not null, id bigint not null auto_increment, shift_id bigint not null, store_id bigint not null, updated_at bigint, user_id bigint not null, description varchar(255), primary key (id)) engine=InnoDB
-2026-09-20T18:50:44.930+07:00 DEBUG 5148 --- [           main] org.hibernate.SQL                        : create table tbl_items (cost decimal(19,4), price decimal(19,4) not null, stock decimal(19,4), category_id bigint not null, created_at bigint, deleted_at bigint, id bigint not null auto_increment, store_id bigint not null, updated_at bigint, version bigint, barcode varchar(255), description TEXT, external_id varchar(255) not null, img_url varchar(255), name varchar(255) not null, sku varchar(255), primary key (id)) engine=InnoDB
+2026-09-20T18:55:08.978+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : create table tbl_items (cost decimal(19,4), price decimal(19,4) not null, stock decimal(19,4), category_id bigint not null, created_at bigint, deleted_at bigint, id bigint not null auto_increment, store_id bigint not null, updated_at bigint, version bigint, barcode varchar(255), description TEXT, external_id varchar(255) not null, img_url varchar(255), name varchar(255) not null, sku varchar(255), primary key (id)) engine=InnoDB
 Hibernate: create table tbl_items (cost decimal(19,4), price decimal(19,4) not null, stock decimal(19,4), category_id bigint not null, created_at bigint, deleted_at bigint, id bigint not null auto_increment, store_id bigint not null, updated_at bigint, version bigint, barcode varchar(255), description TEXT, external_id varchar(255) not null, img_url varchar(255), name varchar(255) not null, sku varchar(255), primary key (id)) engine=InnoDB
-2026-09-20T18:50:45.032+07:00 DEBUG 5148 --- [           main] org.hibernate.SQL                        : create table tbl_order_items (base_price decimal(19,4) not null, cost_snapshot decimal(19,4) not null, discount_snapshot decimal(19,4), final_price decimal(19,4) not null, is_void bit, quantity decimal(19,4) not null, service_snapshot decimal(19,4), sub_total decimal(19,4) not null, tax_snapshot decimal(19,4), created_at bigint, id bigint not null auto_increment, item_id bigint not null, order_id bigint not null, updated_at bigint, item_name_snapshot varchar(255) not null, modifier_snapshot JSON, notes TEXT, station_name varchar(255), void_reason TEXT, kitchen_status enum ('OPEN','PREPARING','READY','SERVED','VOID'), primary key (id)) engine=InnoDB
+2026-09-20T18:55:09.097+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : create table tbl_order_items (base_price decimal(19,4) not null, cost_snapshot decimal(19,4) not null, discount_snapshot decimal(19,4), final_price decimal(19,4) not null, is_void bit, quantity decimal(19,4) not null, service_snapshot decimal(19,4), sub_total decimal(19,4) not null, tax_snapshot decimal(19,4), created_at bigint, id bigint not null auto_increment, item_id bigint not null, order_id bigint not null, updated_at bigint, item_name_snapshot varchar(255) not null, modifier_snapshot JSON, notes TEXT, station_name varchar(255), void_reason TEXT, kitchen_status enum ('OPEN','PREPARING','READY','SERVED','VOID'), primary key (id)) engine=InnoDB
 Hibernate: create table tbl_order_items (base_price decimal(19,4) not null, cost_snapshot decimal(19,4) not null, discount_snapshot decimal(19,4), final_price decimal(19,4) not null, is_void bit, quantity decimal(19,4) not null, service_snapshot decimal(19,4), sub_total decimal(19,4) not null, tax_snapshot decimal(19,4), created_at bigint, id bigint not null auto_increment, item_id bigint not null, order_id bigint not null, updated_at bigint, item_name_snapshot varchar(255) not null, modifier_snapshot JSON, notes TEXT, station_name varchar(255), void_reason TEXT, kitchen_status enum ('OPEN','PREPARING','READY','SERVED','VOID'), primary key (id)) engine=InnoDB
-2026-09-20T18:50:45.150+07:00 DEBUG 5148 --- [           main] org.hibernate.SQL                        : create table tbl_orders (business_date date not null, discount_amount decimal(19,4), rounding_amount decimal(19,4), service_amount decimal(19,4), sub_total decimal(19,4), tax_amount decimal(19,4), total_amount decimal(19,4) not null, created_at bigint, created_by bigint, deleted_at bigint, id bigint not null auto_increment, shift_id bigint not null, store_id bigint not null, updated_at bigint, version bigint, void_at bigint, void_by bigint, customer_name varchar(255), external_id varchar(255) not null, idempotency_key varchar(255), order_number varchar(255) not null, receipt_snapshot_json JSON, table_number varchar(255), void_reason varchar(255), fulfillment_status enum ('COMPLETED','OPEN','PREPARING','READY','SERVED'), order_status enum ('ACTIVE','CANCELLED','COMPLETED','VOID'), payment_status enum ('PAID','PARTIAL','REFUNDED','UNPAID'), primary key (id)) engine=InnoDB
+2026-09-20T18:55:09.227+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : create table tbl_orders (business_date date not null, discount_amount decimal(19,4), rounding_amount decimal(19,4), service_amount decimal(19,4), sub_total decimal(19,4), tax_amount decimal(19,4), total_amount decimal(19,4) not null, created_at bigint, created_by bigint, deleted_at bigint, id bigint not null auto_increment, shift_id bigint not null, store_id bigint not null, updated_at bigint, version bigint, void_at bigint, void_by bigint, customer_name varchar(255), external_id varchar(255) not null, idempotency_key varchar(255), order_number varchar(255) not null, receipt_snapshot_json JSON, table_number varchar(255), void_reason varchar(255), fulfillment_status enum ('COMPLETED','OPEN','PREPARING','READY','SERVED'), order_status enum ('ACTIVE','CANCELLED','COMPLETED','VOID'), payment_status enum ('PAID','PARTIAL','REFUNDED','UNPAID'), primary key (id)) engine=InnoDB
 Hibernate: create table tbl_orders (business_date date not null, discount_amount decimal(19,4), rounding_amount decimal(19,4), service_amount decimal(19,4), sub_total decimal(19,4), tax_amount decimal(19,4), total_amount decimal(19,4) not null, created_at bigint, created_by bigint, deleted_at bigint, id bigint not null auto_increment, shift_id bigint not null, store_id bigint not null, updated_at bigint, version bigint, void_at bigint, void_by bigint, customer_name varchar(255), external_id varchar(255) not null, idempotency_key varchar(255), order_number varchar(255) not null, receipt_snapshot_json JSON, table_number varchar(255), void_reason varchar(255), fulfillment_status enum ('COMPLETED','OPEN','PREPARING','READY','SERVED'), order_status enum ('ACTIVE','CANCELLED','COMPLETED','VOID'), payment_status enum ('PAID','PARTIAL','REFUNDED','UNPAID'), primary key (id)) engine=InnoDB
-2026-09-20T18:50:45.260+07:00 DEBUG 5148 --- [           main] org.hibernate.SQL                        : create table tbl_recipes (quantity_required decimal(19,4) not null, created_at bigint, id bigint not null auto_increment, ingredient_item_id bigint not null, item_id bigint not null, store_id bigint not null, updated_at bigint, unit varchar(20), primary key (id)) engine=InnoDB
+2026-09-20T18:55:09.357+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : create table tbl_recipes (quantity_required decimal(19,4) not null, created_at bigint, id bigint not null auto_increment, ingredient_item_id bigint not null, item_id bigint not null, store_id bigint not null, updated_at bigint, unit varchar(20), primary key (id)) engine=InnoDB
 Hibernate: create table tbl_recipes (quantity_required decimal(19,4) not null, created_at bigint, id bigint not null auto_increment, ingredient_item_id bigint not null, item_id bigint not null, store_id bigint not null, updated_at bigint, unit varchar(20), primary key (id)) engine=InnoDB
-2026-09-20T18:50:45.395+07:00 DEBUG 5148 --- [           main] org.hibernate.SQL                        : create table tbl_settings (day_close_hour time(6), default_float_amount decimal(19,4), service_rate decimal(5,2), tax_rate decimal(5,2), created_at bigint, id bigint not null auto_increment, store_id bigint not null, updated_at bigint, currency_symbol varchar(10), store_name varchar(255), primary key (id)) engine=InnoDB
+2026-09-20T18:55:09.482+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : create table tbl_settings (day_close_hour time(6), default_float_amount decimal(19,4), service_rate decimal(5,2), tax_rate decimal(5,2), created_at bigint, id bigint not null auto_increment, store_id bigint not null, updated_at bigint, currency_symbol varchar(10), store_name varchar(255), primary key (id)) engine=InnoDB
 Hibernate: create table tbl_settings (day_close_hour time(6), default_float_amount decimal(19,4), service_rate decimal(5,2), tax_rate decimal(5,2), created_at bigint, id bigint not null auto_increment, store_id bigint not null, updated_at bigint, currency_symbol varchar(10), store_name varchar(255), primary key (id)) engine=InnoDB
-2026-09-20T18:50:45.505+07:00 DEBUG 5148 --- [           main] org.hibernate.SQL                        : create table tbl_shifts (actual_balance decimal(19,4), business_date date not null, expected_balance decimal(19,4), opening_balance decimal(19,4), total_expenses decimal(19,4), total_sales decimal(19,4), total_sales_cash decimal(19,4), total_sales_non_cash decimal(19,4), variance decimal(19,4), closed_by bigint, created_at bigint, deleted_at bigint not null, end_time bigint, id bigint not null auto_increment, opened_by bigint not null, start_time bigint, store_id bigint not null, updated_at bigint, user_id bigint not null, status enum ('CLOSED','OPEN') not null, primary key (id)) engine=InnoDB
+2026-09-20T18:55:09.602+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : create table tbl_shifts (actual_balance decimal(19,4), business_date date not null, expected_balance decimal(19,4), opening_balance decimal(19,4), total_expenses decimal(19,4), total_sales decimal(19,4), total_sales_cash decimal(19,4), total_sales_non_cash decimal(19,4), variance decimal(19,4), closed_by bigint, created_at bigint, deleted_at bigint not null, end_time bigint, id bigint not null auto_increment, opened_by bigint not null, start_time bigint, store_id bigint not null, updated_at bigint, user_id bigint not null, status enum ('CLOSED','OPEN') not null, primary key (id)) engine=InnoDB
 Hibernate: create table tbl_shifts (actual_balance decimal(19,4), business_date date not null, expected_balance decimal(19,4), opening_balance decimal(19,4), total_expenses decimal(19,4), total_sales decimal(19,4), total_sales_cash decimal(19,4), total_sales_non_cash decimal(19,4), variance decimal(19,4), closed_by bigint, created_at bigint, deleted_at bigint not null, end_time bigint, id bigint not null auto_increment, opened_by bigint not null, start_time bigint, store_id bigint not null, updated_at bigint, user_id bigint not null, status enum ('CLOSED','OPEN') not null, primary key (id)) engine=InnoDB
-2026-09-20T18:50:45.625+07:00 DEBUG 5148 --- [           main] org.hibernate.SQL                        : create table tbl_stock_ledger (balance_after decimal(19,4) not null, balance_before decimal(19,4) not null, quantity_change decimal(19,4) not null, created_at bigint, created_by bigint, id bigint not null auto_increment, item_id bigint not null, store_id bigint not null, notes TEXT, reference_no varchar(255), transaction_type enum ('ADJUSTMENT','IN','OUT','WASTE') not null, primary key (id)) engine=InnoDB
+2026-09-20T18:55:09.727+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : create table tbl_stock_ledger (balance_after decimal(19,4) not null, balance_before decimal(19,4) not null, quantity_change decimal(19,4) not null, created_at bigint, created_by bigint, id bigint not null auto_increment, item_id bigint not null, store_id bigint not null, notes TEXT, reference_no varchar(255), transaction_type enum ('ADJUSTMENT','IN','OUT','WASTE') not null, primary key (id)) engine=InnoDB
 Hibernate: create table tbl_stock_ledger (balance_after decimal(19,4) not null, balance_before decimal(19,4) not null, quantity_change decimal(19,4) not null, created_at bigint, created_by bigint, id bigint not null auto_increment, item_id bigint not null, store_id bigint not null, notes TEXT, reference_no varchar(255), transaction_type enum ('ADJUSTMENT','IN','OUT','WASTE') not null, primary key (id)) engine=InnoDB
-2026-09-20T18:50:45.751+07:00 DEBUG 5148 --- [           main] org.hibernate.SQL                        : create table tbl_users (pin_attempts integer, created_at bigint, deleted_at bigint, id bigint not null auto_increment, last_login bigint, pin_locked_until bigint, store_id bigint not null, updated_at bigint, email varchar(255) not null, external_id varchar(255) not null, name varchar(255) not null, password varchar(255) not null, phone varchar(255), pin varchar(255) not null, role varchar(255) not null, status enum ('ACTIVE','INACTIVE','SUSPENDED') not null, primary key (id)) engine=InnoDB
+2026-09-20T18:55:09.932+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : create table tbl_users (pin_attempts integer, created_at bigint, deleted_at bigint, id bigint not null auto_increment, last_login bigint, pin_locked_until bigint, store_id bigint not null, updated_at bigint, email varchar(255) not null, external_id varchar(255) not null, name varchar(255) not null, password varchar(255) not null, phone varchar(255), pin varchar(255) not null, role varchar(255) not null, status enum ('ACTIVE','INACTIVE','SUSPENDED') not null, primary key (id)) engine=InnoDB
 Hibernate: create table tbl_users (pin_attempts integer, created_at bigint, deleted_at bigint, id bigint not null auto_increment, last_login bigint, pin_locked_until bigint, store_id bigint not null, updated_at bigint, email varchar(255) not null, external_id varchar(255) not null, name varchar(255) not null, password varchar(255) not null, phone varchar(255), pin varchar(255) not null, role varchar(255) not null, status enum ('ACTIVE','INACTIVE','SUSPENDED') not null, primary key (id)) engine=InnoDB
-2026-09-20T18:50:45.950+07:00 DEBUG 5148 --- [           main] org.hibernate.SQL                        : alter table tbl_audit_logs add constraint UK9mtqx4ekdlys3sts46pq2kck2 unique (external_id)
+2026-09-20T18:55:10.072+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : alter table tbl_audit_logs add constraint UK9mtqx4ekdlys3sts46pq2kck2 unique (external_id)
 Hibernate: alter table tbl_audit_logs add constraint UK9mtqx4ekdlys3sts46pq2kck2 unique (external_id)
-2026-09-20T18:50:46.033+07:00 DEBUG 5148 --- [           main] org.hibernate.SQL                        : alter table tbl_category add constraint UK92ehmyi99dwssgdjs00wgxb1d unique (external_id)
+2026-09-20T18:55:10.158+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : alter table tbl_category add constraint UK92ehmyi99dwssgdjs00wgxb1d unique (external_id)
 Hibernate: alter table tbl_category add constraint UK92ehmyi99dwssgdjs00wgxb1d unique (external_id)
-2026-09-20T18:50:46.091+07:00 DEBUG 5148 --- [           main] org.hibernate.SQL                        : alter table tbl_items add constraint UKmpgmeuyvr7gce8vb4enjc0k31 unique (external_id)
+2026-09-20T18:55:10.227+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : alter table tbl_items add constraint UKmpgmeuyvr7gce8vb4enjc0k31 unique (external_id)
 Hibernate: alter table tbl_items add constraint UKmpgmeuyvr7gce8vb4enjc0k31 unique (external_id)
-2026-09-20T18:50:46.170+07:00 DEBUG 5148 --- [           main] org.hibernate.SQL                        : alter table tbl_orders add constraint UKjfpyy5ybrwt9d6dwujr9gi6dh unique (external_id)
+2026-09-20T18:55:10.310+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : alter table tbl_orders add constraint UKjfpyy5ybrwt9d6dwujr9gi6dh unique (external_id)
 Hibernate: alter table tbl_orders add constraint UKjfpyy5ybrwt9d6dwujr9gi6dh unique (external_id)
-2026-09-20T18:50:46.245+07:00 DEBUG 5148 --- [           main] org.hibernate.SQL                        : alter table tbl_orders add constraint UK7ykiami6gdhqe70f4qx5udyq5 unique (idempotency_key)
+2026-09-20T18:55:10.397+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : alter table tbl_orders add constraint UK7ykiami6gdhqe70f4qx5udyq5 unique (idempotency_key)
 Hibernate: alter table tbl_orders add constraint UK7ykiami6gdhqe70f4qx5udyq5 unique (idempotency_key)
-2026-09-20T18:50:46.316+07:00 DEBUG 5148 --- [           main] org.hibernate.SQL                        : alter table tbl_users add constraint UK4ayam9v7he5la6bl5gogok139 unique (external_id)
+2026-09-20T18:55:10.478+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : alter table tbl_users add constraint UK4ayam9v7he5la6bl5gogok139 unique (external_id)
 Hibernate: alter table tbl_users add constraint UK4ayam9v7he5la6bl5gogok139 unique (external_id)
-2026-09-20T18:50:46.385+07:00 DEBUG 5148 --- [           main] org.hibernate.SQL                        : alter table tbl_audit_logs add constraint FKqsc3t1bw4tlvtahmx7l7exgtm foreign key (user_id) references tbl_users (id)
+2026-09-20T18:55:10.568+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : alter table tbl_audit_logs add constraint FKqsc3t1bw4tlvtahmx7l7exgtm foreign key (user_id) references tbl_users (id)
 Hibernate: alter table tbl_audit_logs add constraint FKqsc3t1bw4tlvtahmx7l7exgtm foreign key (user_id) references tbl_users (id)
-2026-09-20T18:50:46.706+07:00 DEBUG 5148 --- [           main] org.hibernate.SQL                        : alter table tbl_expenses add constraint FKs3pdsh4287iejiqoo03413ghs foreign key (shift_id) references tbl_shifts (id)
+2026-09-20T18:55:11.034+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : alter table tbl_expenses add constraint FKs3pdsh4287iejiqoo03413ghs foreign key (shift_id) references tbl_shifts (id)
 Hibernate: alter table tbl_expenses add constraint FKs3pdsh4287iejiqoo03413ghs foreign key (shift_id) references tbl_shifts (id)
-2026-09-20T18:50:47.031+07:00 DEBUG 5148 --- [           main] org.hibernate.SQL                        : alter table tbl_expenses add constraint FKaogtcbm8nm6qdgq36q29m947v foreign key (user_id) references tbl_users (id)
+2026-09-20T18:55:11.340+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : alter table tbl_expenses add constraint FKaogtcbm8nm6qdgq36q29m947v foreign key (user_id) references tbl_users (id)
 Hibernate: alter table tbl_expenses add constraint FKaogtcbm8nm6qdgq36q29m947v foreign key (user_id) references tbl_users (id)
-2026-09-20T18:50:47.365+07:00 DEBUG 5148 --- [           main] org.hibernate.SQL                        : alter table tbl_items add constraint FKrxxi38a9m21eltievg2qhhk2n foreign key (category_id) references tbl_category (id) on delete restrict
+2026-09-20T18:55:11.710+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : alter table tbl_items add constraint FKrxxi38a9m21eltievg2qhhk2n foreign key (category_id) references tbl_category (id) on delete restrict
 Hibernate: alter table tbl_items add constraint FKrxxi38a9m21eltievg2qhhk2n foreign key (category_id) references tbl_category (id) on delete restrict
-2026-09-20T18:50:47.658+07:00 DEBUG 5148 --- [           main] org.hibernate.SQL                        : alter table tbl_order_items add constraint FKkhqqdunyb34744t209jpi1lcj foreign key (item_id) references tbl_items (id)
+2026-09-20T18:55:12.153+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : alter table tbl_order_items add constraint FKkhqqdunyb34744t209jpi1lcj foreign key (item_id) references tbl_items (id)
 Hibernate: alter table tbl_order_items add constraint FKkhqqdunyb34744t209jpi1lcj foreign key (item_id) references tbl_items (id)
-2026-09-20T18:50:48.017+07:00 DEBUG 5148 --- [           main] org.hibernate.SQL                        : alter table tbl_order_items add constraint FKi5qvuwu0gqfww50julf2kq3d7 foreign key (order_id) references tbl_orders (id)
+2026-09-20T18:55:12.489+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : alter table tbl_order_items add constraint FKi5qvuwu0gqfww50julf2kq3d7 foreign key (order_id) references tbl_orders (id)
 Hibernate: alter table tbl_order_items add constraint FKi5qvuwu0gqfww50julf2kq3d7 foreign key (order_id) references tbl_orders (id)
-2026-09-20T18:50:48.368+07:00 DEBUG 5148 --- [           main] org.hibernate.SQL                        : alter table tbl_orders add constraint FKayme707wtn5k9py5x6smwn3vh foreign key (created_by) references tbl_users (id)
+2026-09-20T18:55:12.891+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : alter table tbl_orders add constraint FKayme707wtn5k9py5x6smwn3vh foreign key (created_by) references tbl_users (id)
 Hibernate: alter table tbl_orders add constraint FKayme707wtn5k9py5x6smwn3vh foreign key (created_by) references tbl_users (id)
-2026-09-20T18:50:48.745+07:00 DEBUG 5148 --- [           main] org.hibernate.SQL                        : alter table tbl_orders add constraint FK3rcatrj58j60o858lpt6bvjf0 foreign key (shift_id) references tbl_shifts (id)
+2026-09-20T18:55:16.381+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : alter table tbl_orders add constraint FK3rcatrj58j60o858lpt6bvjf0 foreign key (shift_id) references tbl_shifts (id)
 Hibernate: alter table tbl_orders add constraint FK3rcatrj58j60o858lpt6bvjf0 foreign key (shift_id) references tbl_shifts (id)
-2026-09-20T18:50:49.189+07:00 DEBUG 5148 --- [           main] org.hibernate.SQL                        : alter table tbl_orders add constraint FKqdfg5kwqqkvxj6gsb33qpxqn1 foreign key (void_by) references tbl_users (id)
+2026-09-20T18:55:18.741+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : alter table tbl_orders add constraint FKqdfg5kwqqkvxj6gsb33qpxqn1 foreign key (void_by) references tbl_users (id)
 Hibernate: alter table tbl_orders add constraint FKqdfg5kwqqkvxj6gsb33qpxqn1 foreign key (void_by) references tbl_users (id)
-2026-09-20T18:50:49.597+07:00 DEBUG 5148 --- [           main] org.hibernate.SQL                        : alter table tbl_recipes add constraint FKqrpxfowwtb7cn6a4vc2ehsyms foreign key (ingredient_item_id) references tbl_items (id)
+2026-09-20T18:55:19.172+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : alter table tbl_recipes add constraint FKqrpxfowwtb7cn6a4vc2ehsyms foreign key (ingredient_item_id) references tbl_items (id)
 Hibernate: alter table tbl_recipes add constraint FKqrpxfowwtb7cn6a4vc2ehsyms foreign key (ingredient_item_id) references tbl_items (id)
-2026-09-20T18:50:49.927+07:00 DEBUG 5148 --- [           main] org.hibernate.SQL                        : alter table tbl_recipes add constraint FKcp30aemh8xv7ndon0efvfkgio foreign key (item_id) references tbl_items (id)
+2026-09-20T18:55:19.531+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : alter table tbl_recipes add constraint FKcp30aemh8xv7ndon0efvfkgio foreign key (item_id) references tbl_items (id)
 Hibernate: alter table tbl_recipes add constraint FKcp30aemh8xv7ndon0efvfkgio foreign key (item_id) references tbl_items (id)
-2026-09-20T18:50:50.276+07:00 DEBUG 5148 --- [           main] org.hibernate.SQL                        : alter table tbl_shifts add constraint FK9by8a5wl7wstvfa9ta1j9u2xq foreign key (closed_by) references tbl_users (id)
+2026-09-20T18:55:19.851+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : alter table tbl_shifts add constraint FK9by8a5wl7wstvfa9ta1j9u2xq foreign key (closed_by) references tbl_users (id)
 Hibernate: alter table tbl_shifts add constraint FK9by8a5wl7wstvfa9ta1j9u2xq foreign key (closed_by) references tbl_users (id)
-2026-09-20T18:50:50.592+07:00 DEBUG 5148 --- [           main] org.hibernate.SQL                        : alter table tbl_shifts add constraint FKkgyja5qi6sewhbujmm11qttox foreign key (opened_by) references tbl_users (id)
+2026-09-20T18:55:20.157+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : alter table tbl_shifts add constraint FKkgyja5qi6sewhbujmm11qttox foreign key (opened_by) references tbl_users (id)
 Hibernate: alter table tbl_shifts add constraint FKkgyja5qi6sewhbujmm11qttox foreign key (opened_by) references tbl_users (id)
-2026-09-20T18:50:50.972+07:00 DEBUG 5148 --- [           main] org.hibernate.SQL                        : alter table tbl_shifts add constraint FK3vxva3pgvfrqgtnf2x1ew4whn foreign key (user_id) references tbl_users (id)
+2026-09-20T18:55:20.521+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : alter table tbl_shifts add constraint FK3vxva3pgvfrqgtnf2x1ew4whn foreign key (user_id) references tbl_users (id)
 Hibernate: alter table tbl_shifts add constraint FK3vxva3pgvfrqgtnf2x1ew4whn foreign key (user_id) references tbl_users (id)
-2026-09-20T18:50:51.333+07:00 DEBUG 5148 --- [           main] org.hibernate.SQL                        : alter table tbl_stock_ledger add constraint FKpm4wd1udm5gaoo9lwxrxwg2l4 foreign key (created_by) references tbl_users (id)
+2026-09-20T18:55:20.897+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : alter table tbl_stock_ledger add constraint FKpm4wd1udm5gaoo9lwxrxwg2l4 foreign key (created_by) references tbl_users (id)
 Hibernate: alter table tbl_stock_ledger add constraint FKpm4wd1udm5gaoo9lwxrxwg2l4 foreign key (created_by) references tbl_users (id)
-2026-09-20T18:50:51.642+07:00 DEBUG 5148 --- [           main] org.hibernate.SQL                        : alter table tbl_stock_ledger add constraint FKlw0tb99ycihs4135bwkdnttuo foreign key (item_id) references tbl_items (id)
+2026-09-20T18:55:21.226+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : alter table tbl_stock_ledger add constraint FKlw0tb99ycihs4135bwkdnttuo foreign key (item_id) references tbl_items (id)
 Hibernate: alter table tbl_stock_ledger add constraint FKlw0tb99ycihs4135bwkdnttuo foreign key (item_id) references tbl_items (id)
-2026-09-20T18:50:52.099+07:00  INFO 5148 --- [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
-2026-09-20T18:50:52.483+07:00  INFO 5148 --- [           main] o.s.d.j.r.query.QueryEnhancerFactory     : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-09-20T18:55:21.572+07:00  INFO 12300 --- [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-09-20T18:55:21.899+07:00  INFO 12300 --- [           main] o.s.d.j.r.query.QueryEnhancerFactory     : Hibernate is in classpath; If applicable, HQL parser will be used.
 Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
 WARNING: A Java agent has been loaded dynamically (C:\Users\HP\.m2\repository\net\bytebuddy\byte-buddy-agent\1.17.8\byte-buddy-agent-1.17.8.jar)
 WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
 WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
 WARNING: Dynamic loading of agents will be disallowed by default in a future release
 OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
-2026-09-20T18:50:55.027+07:00  INFO 5148 --- [           main] eAuthenticationProviderManagerConfigurer : Global AuthenticationManager configured with AuthenticationProvider bean with name authenticationProvider
-2026-09-20T18:50:55.027+07:00  WARN 5148 --- [           main] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with an AuthenticationProvider bean. UserDetailsService beans will not be used by Spring Security for automatically configuring username/password login. Consider removing the AuthenticationProvider bean. Alternatively, consider using the UserDetailsService in a manually instantiated DaoAuthenticationProvider. If the current configuration is intentional, to turn off this warning, increase the logging level of 'org.springframework.security.config.annotation.authentication.configuration.InitializeUserDetailsBeanManagerConfigurer' to ERROR
-2026-09-20T18:50:57.678+07:00  WARN 5148 --- [           main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
-2026-09-20T18:51:01.432+07:00  INFO 5148 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
-2026-09-20T18:51:01.433+07:00  INFO 5148 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
-2026-09-20T18:51:01.436+07:00  INFO 5148 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
-2026-09-20T18:51:01.492+07:00  INFO 5148 --- [           main] o.s.m.s.b.SimpleBrokerMessageHandler     : Starting...
-2026-09-20T18:51:01.494+07:00  INFO 5148 --- [           main] o.s.m.s.b.SimpleBrokerMessageHandler     : BrokerAvailabilityEvent[available=true, SimpleBrokerMessageHandler [org.springframework.messaging.simp.broker.DefaultSubscriptionRegistry@1e8492be]]
-2026-09-20T18:51:01.497+07:00  INFO 5148 --- [           main] o.s.m.s.b.SimpleBrokerMessageHandler     : Started.
-2026-09-20T18:51:01.538+07:00  INFO 5148 --- [           main] nantFilterSessionLifecycleDiagnosticTest : Started TenantFilterSessionLifecycleDiagnosticTest in 24.145 seconds (process running for 56.422)
-2026-09-20T18:51:01.857+07:00 DEBUG 5148 --- [           main] org.hibernate.SQL                        : insert into tbl_users (created_at,deleted_at,email,external_id,last_login,name,password,phone,pin,pin_attempts,pin_locked_until,role,status,store_id,updated_at) values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+2026-09-20T18:55:23.770+07:00  INFO 12300 --- [           main] eAuthenticationProviderManagerConfigurer : Global AuthenticationManager configured with AuthenticationProvider bean with name authenticationProvider
+2026-09-20T18:55:23.771+07:00  WARN 12300 --- [           main] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with an AuthenticationProvider bean. UserDetailsService beans will not be used by Spring Security for automatically configuring username/password login. Consider removing the AuthenticationProvider bean. Alternatively, consider using the UserDetailsService in a manually instantiated DaoAuthenticationProvider. If the current configuration is intentional, to turn off this warning, increase the logging level of 'org.springframework.security.config.annotation.authentication.configuration.InitializeUserDetailsBeanManagerConfigurer' to ERROR
+2026-09-20T18:55:25.925+07:00  WARN 12300 --- [           main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-09-20T18:55:29.290+07:00  INFO 12300 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-09-20T18:55:29.291+07:00  INFO 12300 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-09-20T18:55:29.293+07:00  INFO 12300 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
+2026-09-20T18:55:29.359+07:00  INFO 12300 --- [           main] o.s.m.s.b.SimpleBrokerMessageHandler     : Starting...
+2026-09-20T18:55:29.360+07:00  INFO 12300 --- [           main] o.s.m.s.b.SimpleBrokerMessageHandler     : BrokerAvailabilityEvent[available=true, SimpleBrokerMessageHandler [org.springframework.messaging.simp.broker.DefaultSubscriptionRegistry@42c693f2]]
+2026-09-20T18:55:29.364+07:00  INFO 12300 --- [           main] o.s.m.s.b.SimpleBrokerMessageHandler     : Started.
+2026-09-20T18:55:29.396+07:00  INFO 12300 --- [           main] nantFilterSessionLifecycleDiagnosticTest : Started TenantFilterSessionLifecycleDiagnosticTest in 27.611 seconds (process running for 53.66)
+2026-09-20T18:55:29.702+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : insert into tbl_users (created_at,deleted_at,email,external_id,last_login,name,password,phone,pin,pin_attempts,pin_locked_until,role,status,store_id,updated_at) values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
 Hibernate: insert into tbl_users (created_at,deleted_at,email,external_id,last_login,name,password,phone,pin,pin_attempts,pin_locked_until,role,status,store_id,updated_at) values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
-2026-09-20T18:51:17.791+07:00 DEBUG 5148 --- [           main] org.hibernate.SQL                        : select ue1_0.id,ue1_0.created_at,ue1_0.deleted_at,ue1_0.email,ue1_0.external_id,ue1_0.last_login,ue1_0.name,ue1_0.password,ue1_0.phone,ue1_0.pin,ue1_0.pin_attempts,ue1_0.pin_locked_until,ue1_0.role,ue1_0.status,ue1_0.store_id,ue1_0.updated_at from tbl_users ue1_0 where ue1_0.email=? and ue1_0.deleted_at=?
+2026-09-20T18:55:30.605+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : select ue1_0.id,ue1_0.created_at,ue1_0.deleted_at,ue1_0.email,ue1_0.external_id,ue1_0.last_login,ue1_0.name,ue1_0.password,ue1_0.phone,ue1_0.pin,ue1_0.pin_attempts,ue1_0.pin_locked_until,ue1_0.role,ue1_0.status,ue1_0.store_id,ue1_0.updated_at from tbl_users ue1_0 where ue1_0.email=? and ue1_0.deleted_at=?
 Hibernate: select ue1_0.id,ue1_0.created_at,ue1_0.deleted_at,ue1_0.email,ue1_0.external_id,ue1_0.last_login,ue1_0.name,ue1_0.password,ue1_0.phone,ue1_0.pin,ue1_0.pin_attempts,ue1_0.pin_locked_until,ue1_0.role,ue1_0.status,ue1_0.store_id,ue1_0.updated_at from tbl_users ue1_0 where ue1_0.email=? and ue1_0.deleted_at=?
 ========================================
 9C-5 TENANT FILTER
-Session identity: 1389260948
+Session identity: 1988131831
 Transaction active: false
 tenantFilter enabled BEFORE real filter: false
 ========================================
 9C-5 USER REPOSITORY
-Session identity: 1389260948
+Session identity: 1988131831
 Transaction active: false
 tenantFilter enabled in repository: false
 ========================================
-2026-09-20T18:51:17.921+07:00 ERROR 5148 --- [           main] c.z.b.exception.GlobalExceptionHandler   : [ZIRO-LOG ERROR] Logika gagal di /admin/users:
+2026-09-20T18:55:30.769+07:00 ERROR 12300 --- [           main] c.z.b.exception.GlobalExceptionHandler   : [ZIRO-LOG ERROR] Logika gagal di /admin/users:
 Cannot call abstract real method on java object!
 Calling real methods is only possible when mocking non abstract method.
 //correct example:
@@ -2936,12 +2936,12 @@ tenantFilter enabled AFTER real filter: false
 ========================================
 ========================================
 9C-5 FINAL COMPARISON
-TenantFilter Session: 1389260948
-Repository Session: 1389260948
+TenantFilter Session: 1988131831
+Repository Session: 1988131831
 TenantFilter transaction: false
 Repository transaction: false
 ========================================
-[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 64.23 s -- in com.zirocraft.billingsoftware.TenantFilterSessionLifecycleDiagnosticTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 47.74 s -- in com.zirocraft.billingsoftware.TenantFilterSessionLifecycleDiagnosticTest
 [INFO]
 [INFO] Results:
 [INFO]
@@ -2950,31 +2950,31 @@ Repository transaction: false
 [INFO] ------------------------------------------------------------------------
 [INFO] BUILD SUCCESS
 [INFO] ------------------------------------------------------------------------
-[INFO] Total time:  01:11 min
-[INFO] Finished at: 2026-09-20T18:51:18+07:00
+[INFO] Total time:  54.367 s
+[INFO] Finished at: 2026-09-20T18:55:31+07:00
 [INFO] ------------------------------------------------------------------------
-2026-09-20T18:51:18.919+07:00  INFO 5148 --- [ionShutdownHook] o.s.m.s.b.SimpleBrokerMessageHandler     : Stopping...
-2026-09-20T18:51:18.920+07:00  INFO 5148 --- [ionShutdownHook] o.s.m.s.b.SimpleBrokerMessageHandler     : BrokerAvailabilityEvent[available=false, SimpleBrokerMessageHandler [org.springframework.messaging.simp.broker.DefaultSubscriptionRegistry@1e8492be]]
-2026-09-20T18:51:18.920+07:00  INFO 5148 --- [ionShutdownHook] o.s.m.s.b.SimpleBrokerMessageHandler     : Stopped.
-2026-09-20T18:51:18.932+07:00  INFO 5148 --- [ionShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
-2026-09-20T18:51:18.937+07:00 DEBUG 5148 --- [ionShutdownHook] org.hibernate.SQL                        : alter table tbl_audit_logs drop foreign key FKqsc3t1bw4tlvtahmx7l7exgtm
+2026-09-20T18:55:31.949+07:00  INFO 12300 --- [ionShutdownHook] o.s.m.s.b.SimpleBrokerMessageHandler     : Stopping...
+2026-09-20T18:55:31.949+07:00  INFO 12300 --- [ionShutdownHook] o.s.m.s.b.SimpleBrokerMessageHandler     : BrokerAvailabilityEvent[available=false, SimpleBrokerMessageHandler [org.springframework.messaging.simp.broker.DefaultSubscriptionRegistry@42c693f2]]
+2026-09-20T18:55:31.950+07:00  INFO 12300 --- [ionShutdownHook] o.s.m.s.b.SimpleBrokerMessageHandler     : Stopped.
+2026-09-20T18:55:31.954+07:00  INFO 12300 --- [ionShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-09-20T18:55:31.957+07:00 DEBUG 12300 --- [ionShutdownHook] org.hibernate.SQL                        : alter table tbl_audit_logs drop foreign key FKqsc3t1bw4tlvtahmx7l7exgtm
 Hibernate: alter table tbl_audit_logs drop foreign key FKqsc3t1bw4tlvtahmx7l7exgtm
-2026-09-20T18:51:18.947+07:00  WARN 5148 --- [ionShutdownHook] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@1b00f13 (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
-2026-09-20T18:51:18.953+07:00  WARN 5148 --- [ionShutdownHook] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@4e45305 (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
-2026-09-20T18:51:18.957+07:00  WARN 5148 --- [ionShutdownHook] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@656d2513 (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
-2026-09-20T18:51:18.960+07:00  WARN 5148 --- [ionShutdownHook] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@592413d9 (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
-2026-09-20T18:51:18.963+07:00  WARN 5148 --- [ionShutdownHook] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@521e1503 (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
-2026-09-20T18:51:18.967+07:00  WARN 5148 --- [ionShutdownHook] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@24761a67 (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
-2026-09-20T18:51:18.970+07:00  WARN 5148 --- [ionShutdownHook] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@67e707e0 (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
-2026-09-20T18:51:18.974+07:00  WARN 5148 --- [ionShutdownHook] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@5134546 (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
-2026-09-20T18:51:18.977+07:00  WARN 5148 --- [ionShutdownHook] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@21d64c4 (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
-2026-09-20T18:51:18.981+07:00  WARN 5148 --- [ionShutdownHook] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@1a9f73dc (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
-2026-09-20T18:51:48.956+07:00  WARN 5148 --- [ionShutdownHook] o.h.engine.jdbc.spi.SqlExceptionHelper   : SQL Error: 0, SQLState: 08S01
-2026-09-20T18:51:48.956+07:00 ERROR 5148 --- [ionShutdownHook] o.h.engine.jdbc.spi.SqlExceptionHelper   : HikariPool-1 - Connection is not available, request timed out after 30014ms (total=0, active=0, idle=0, waiting=0)
-2026-09-20T18:51:48.956+07:00 ERROR 5148 --- [ionShutdownHook] o.h.engine.jdbc.spi.SqlExceptionHelper   : Communications link failure
+2026-09-20T18:55:31.965+07:00  WARN 12300 --- [ionShutdownHook] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@6d82d1bc (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
+2026-09-20T18:55:31.970+07:00  WARN 12300 --- [ionShutdownHook] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@5c34c97f (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
+2026-09-20T18:55:31.972+07:00  WARN 12300 --- [ionShutdownHook] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@2c2d43f6 (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
+2026-09-20T18:55:31.974+07:00  WARN 12300 --- [ionShutdownHook] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@ba9b29a (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
+2026-09-20T18:55:31.976+07:00  WARN 12300 --- [ionShutdownHook] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@8237236 (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
+2026-09-20T18:55:31.978+07:00  WARN 12300 --- [ionShutdownHook] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@58f56e00 (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
+2026-09-20T18:55:31.980+07:00  WARN 12300 --- [ionShutdownHook] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@38a77281 (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
+2026-09-20T18:55:31.981+07:00  WARN 12300 --- [ionShutdownHook] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@242171c2 (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
+2026-09-20T18:55:31.985+07:00  WARN 12300 --- [ionShutdownHook] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@3c34aae7 (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
+2026-09-20T18:55:31.987+07:00  WARN 12300 --- [ionShutdownHook] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@788a8cd5 (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
+2026-09-20T18:56:01.974+07:00  WARN 12300 --- [ionShutdownHook] o.h.engine.jdbc.spi.SqlExceptionHelper   : SQL Error: 0, SQLState: 08S01
+2026-09-20T18:56:01.974+07:00 ERROR 12300 --- [ionShutdownHook] o.h.engine.jdbc.spi.SqlExceptionHelper   : HikariPool-1 - Connection is not available, request timed out after 30013ms (total=0, active=0, idle=0, waiting=0)
+2026-09-20T18:56:01.974+07:00 ERROR 12300 --- [ionShutdownHook] o.h.engine.jdbc.spi.SqlExceptionHelper   : Communications link failure
 
 The last packet sent successfully to the server was 0 milliseconds ago. The driver has not received any packets from the server.
-2026-09-20T18:51:48.957+07:00  WARN 5148 --- [ionShutdownHook] o.s.b.f.support.DisposableBeanAdapter    : Invocation of destroy method failed on bean with name 'entityManagerFactory': org.hibernate.exception.JDBCConnectionException: Unable to open JDBC Connection for DDL execution [HikariPool-1 - Connection is not available, request timed out after 30014ms (total=0, active=0, idle=0, waiting=0)] [n/a]
-2026-09-20T18:51:48.958+07:00  INFO 5148 --- [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
-2026-09-20T18:51:49.402+07:00  INFO 5148 --- [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
+2026-09-20T18:56:01.975+07:00  WARN 12300 --- [ionShutdownHook] o.s.b.f.support.DisposableBeanAdapter    : Invocation of destroy method failed on bean with name 'entityManagerFactory': org.hibernate.exception.JDBCConnectionException: Unable to open JDBC Connection for DDL execution [HikariPool-1 - Connection is not available, request timed out after 30013ms (total=0, active=0, idle=0, waiting=0)] [n/a]
+2026-09-20T18:56:01.976+07:00  INFO 12300 --- [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+2026-09-20T18:56:02.393+07:00  INFO 12300 --- [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
 PS C:\Users\HP\Documents\SpringBootPOSV2\backend> 
