@@ -335,6 +335,7 @@ class UserRepositoryIntegrationTest {
         UserEntity storeOneUser = UserEntity.builder()
                 .name("Store One User")
                 .email(email)
+                .externalId("TEST-TENANT-FILTER-001")
                 .password("password")
                 .pin("123456")
                 .role("ROLE_CASHIER")
