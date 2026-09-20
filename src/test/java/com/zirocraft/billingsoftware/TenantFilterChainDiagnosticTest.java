@@ -1,6 +1,5 @@
 package com.zirocraft.billingsoftware;
 
-import com.zirocraft.billingsoftware.filter.TenantFilter;
 import jakarta.servlet.Filter;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -46,52 +45,63 @@ class TenantFilterChainDiagnosticTest {
     }
 
     @Test
-    void shouldInspectMockMvcFilterChain() throws Exception {
+    void shouldInspectActualMockMvcFilters() throws Exception {
 
         MvcResult result = mockMvc.perform(
                 get("/admin/users")
         ).andReturn();
 
         System.out.println("========================================");
-        System.out.println("TENANT FILTER CHAIN DIAGNOSTIC");
+        System.out.println("TENANT FILTER CHAIN DIAGNOSTIC 9C-2B");
         System.out.println("========================================");
         System.out.println("HTTP status: " + result.getResponse().getStatus());
 
-        Field field = mockMvc.getClass()
+        Field filtersField = mockMvc.getClass()
                 .getDeclaredField("filters");
 
-        field.setAccessible(true);
+        filtersField.setAccessible(true);
 
-        Object filtersObject = field.get(mockMvc);
+        Object filtersObject = filtersField.get(mockMvc);
 
         assertThat(filtersObject)
                 .as("MockMvc filters should not be null")
                 .isNotNull();
 
-        System.out.println("Filter collection type: "
-                + filtersObject.getClass().getName());
-
         assertThat(filtersObject)
-                .as("MockMvc filters should be a Filter[]")
+                .as("MockMvc filters should be Filter[]")
                 .isInstanceOf(Filter[].class);
 
         Filter[] filters = (Filter[]) filtersObject;
 
         System.out.println("Filter count: " + filters.length);
 
-        boolean tenantFilterPresent = false;
+        boolean tenantFilterFound = false;
 
         for (int i = 0; i < filters.length; i++) {
 
-            Filter filter = filters[i];
+            Object decorator = filters[i];
+
+            System.out.println();
+            System.out.println("[" + i + "] Wrapper:");
+            System.out.println("    " + decorator.getClass().getName());
+
+            Object actualFilter = findWrappedFilter(decorator);
+
+            if (actualFilter == null) {
+                System.out.println("    Actual filter: NOT FOUND");
+                continue;
+            }
 
             System.out.println(
-                    "[" + i + "] "
-                            + filter.getClass().getName()
+                    "    Actual filter: "
+                            + actualFilter.getClass().getName()
             );
 
-            if (filter instanceof TenantFilter) {
-                tenantFilterPresent = true;
+            if (actualFilter.getClass()
+                    .getName()
+                    .equals("com.zirocraft.billingsoftware.filter.TenantFilter")) {
+
+                tenantFilterFound = true;
 
                 System.out.println(
                         "    >>> TENANT FILTER FOUND AT INDEX "
@@ -100,11 +110,40 @@ class TenantFilterChainDiagnosticTest {
             }
         }
 
-        System.out.println("TenantFilter present: " + tenantFilterPresent);
+        System.out.println();
+        System.out.println("TenantFilter found: " + tenantFilterFound);
         System.out.println("========================================");
 
-        assertThat(tenantFilterPresent)
-                .as("TenantFilter should be present in MockMvc filter chain")
+        assertThat(tenantFilterFound)
+                .as("TenantFilter should exist inside MockMvc filter chain")
                 .isTrue();
+    }
+
+    private Object findWrappedFilter(Object decorator) {
+
+        Class<?> currentClass = decorator.getClass();
+
+        while (currentClass != null) {
+
+            for (Field field : currentClass.getDeclaredFields()) {
+
+                try {
+                    field.setAccessible(true);
+
+                    Object value = field.get(decorator);
+
+                    if (value instanceof Filter) {
+                        return value;
+                    }
+
+                } catch (IllegalAccessException ignored) {
+                    // Continue searching other fields/classes.
+                }
+            }
+
+            currentClass = currentClass.getSuperclass();
+        }
+
+        return null;
     }
 }
