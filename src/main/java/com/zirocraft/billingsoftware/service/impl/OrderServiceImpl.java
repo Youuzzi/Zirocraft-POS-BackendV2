@@ -1,6 +1,7 @@
 package com.zirocraft.billingsoftware.service.impl;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.zirocraft.billingsoftware.config.StoreContext;
 import com.zirocraft.billingsoftware.config.TenantConfig;
 import com.zirocraft.billingsoftware.engine.InventoryEngine;
 import com.zirocraft.billingsoftware.engine.PricingEngine;
@@ -121,7 +122,8 @@ public class OrderServiceImpl {
         }
 
         OrderEntity savedOrder = orderRepository.save(order);
-        eventPublisher.publishEvent(new OrderEvent(email, "CREATE_ORDER", orderNum, "Order Created Successfully", request.getTerminalId()));
+        // Phase 1 DD-04: Pass storeId to event for async context propagation
+        eventPublisher.publishEvent(new OrderEvent(email, "CREATE_ORDER", orderNum, "Order Created Successfully", request.getTerminalId(), storeId));
 
         return savedOrder;
     }
@@ -214,8 +216,10 @@ public class OrderServiceImpl {
         generateReceiptSnapshot(order);
 
         OrderEntity savedOrder = orderRepository.save(order);
+        // Phase 1 DD-04: Pass storeId to event for async context propagation
+        Long storeId = StoreContext.getStoreId();
         eventPublisher.publishEvent(new OrderEvent(finalizedByEmail, "PAY_ORDER", order.getOrderNumber(),
-                "Payment finalized via " + paymentType, "POS"));
+                "Payment finalized via " + paymentType, "POS", storeId));
 
         return savedOrder;
     }
@@ -247,7 +251,9 @@ public class OrderServiceImpl {
         order.setVoidAt(System.currentTimeMillis());
 
         orderRepository.save(order);
-        eventPublisher.publishEvent(new OrderEvent(voidByEmail, "VOID_ORDER", order.getOrderNumber(), "Reason: " + reason, "DASHBOARD"));
+        // Phase 1 DD-04: Pass storeId to event for async context propagation
+        Long storeId = StoreContext.getStoreId();
+        eventPublisher.publishEvent(new OrderEvent(voidByEmail, "VOID_ORDER", order.getOrderNumber(), "Reason: " + reason, "DASHBOARD", storeId));
     }
 
     // Update Status Kitchen Item
@@ -270,12 +276,15 @@ public class OrderServiceImpl {
         item.setKitchenStatus(newStatus);
 
         String statusChange = String.format("%s → %s", oldStatus, newStatus);
+        // Phase 1 DD-04: Pass storeId to event for async context propagation
+        Long storeId = StoreContext.getStoreId();
         eventPublisher.publishEvent(new OrderEvent(
                 item.getOrder().getCreatedBy().getEmail(),
                 "UPDATE_KITCHEN_STATUS",
                 order.getOrderNumber(),
                 "Item: " + item.getItemNameSnapshot() + " | " + statusChange,
-                "KDS"
+                "KDS",
+                storeId
         ));
         return item;
     }
@@ -299,12 +308,15 @@ public class OrderServiceImpl {
 
         order.setFulfillmentStatus(newStatus);
 
+        // Phase 1 DD-04: Pass storeId to event for async context propagation
+        Long storeId = StoreContext.getStoreId();
         eventPublisher.publishEvent(new OrderEvent(
                 order.getCreatedBy().getEmail(),
                 "UPDATE_FULFILLMENT",
                 order.getOrderNumber(),
                 oldStatus + " → " + newStatus,
-                "DASHBOARD"
+                "DASHBOARD",
+                storeId
         ));
         return orderRepository.save(order);
     }
