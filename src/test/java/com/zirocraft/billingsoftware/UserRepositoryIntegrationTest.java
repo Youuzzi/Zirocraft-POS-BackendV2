@@ -358,4 +358,35 @@ class UserRepositoryIntegrationTest {
 
         assertThat(result).isEmpty();
     }
+
+    @Test
+    @Transactional
+    void shouldSeeUserFromAnotherStoreWhenTenantFilterIsDisabled() {
+        String email = "tenant-filter-disabled@zirocraft.test";
+
+        UserEntity storeOneUser = UserEntity.builder()
+                .name("Store One User")
+                .email(email)
+                .externalId("TEST-TENANT-FILTER-002")
+                .password("password")
+                .pin("123456")
+                .role("ROLE_CASHIER")
+                .storeId(1L)
+                .build();
+
+        userRepository.saveAndFlush(storeOneUser);
+
+        entityManager.clear();
+
+        Session session = entityManager.unwrap(Session.class);
+
+        session.disableFilter("tenantFilter");
+        session.enableFilter("deletedFilter");
+
+        Optional<UserEntity> result =
+                userRepository.findByEmailAndDeletedAt(email, 0L);
+
+        assertThat(result).isPresent();
+        assertThat(result.get().getStoreId()).isEqualTo(1L);
+    }
 }
