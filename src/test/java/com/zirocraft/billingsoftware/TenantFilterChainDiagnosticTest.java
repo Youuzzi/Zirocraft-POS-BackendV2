@@ -1,6 +1,7 @@
 package com.zirocraft.billingsoftware;
 
 import com.zirocraft.billingsoftware.filter.TenantFilter;
+import jakarta.servlet.Filter;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -13,9 +14,7 @@ import org.testcontainers.containers.MySQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
-import jakarta.servlet.Filter;
 import java.lang.reflect.Field;
-import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -65,51 +64,47 @@ class TenantFilterChainDiagnosticTest {
 
         Object filtersObject = field.get(mockMvc);
 
+        assertThat(filtersObject)
+                .as("MockMvc filters should not be null")
+                .isNotNull();
+
         System.out.println("Filter collection type: "
-                + (filtersObject == null
-                ? "null"
-                : filtersObject.getClass().getName()));
+                + filtersObject.getClass().getName());
 
-        if (filtersObject instanceof List<?> filters) {
+        assertThat(filtersObject)
+                .as("MockMvc filters should be a Filter[]")
+                .isInstanceOf(Filter[].class);
 
-            System.out.println("Filter count: " + filters.size());
+        Filter[] filters = (Filter[]) filtersObject;
 
-            for (int i = 0; i < filters.size(); i++) {
+        System.out.println("Filter count: " + filters.length);
 
-                Object filter = filters.get(i);
+        boolean tenantFilterPresent = false;
+
+        for (int i = 0; i < filters.length; i++) {
+
+            Filter filter = filters[i];
+
+            System.out.println(
+                    "[" + i + "] "
+                            + filter.getClass().getName()
+            );
+
+            if (filter instanceof TenantFilter) {
+                tenantFilterPresent = true;
 
                 System.out.println(
-                        "[" + i + "] "
-                                + filter.getClass().getName()
+                        "    >>> TENANT FILTER FOUND AT INDEX "
+                                + i
                 );
-
-                if (filter instanceof Filter) {
-                    System.out.println(
-                            "    Filter interface: "
-                                    + filter.getClass().getInterfaces().length
-                    );
-                }
-
-                if (filter.getClass().getName()
-                        .contains("TenantFilter")) {
-
-                    System.out.println(
-                            "    >>> TENANT FILTER FOUND AT INDEX "
-                                    + i
-                    );
-                }
             }
-
-            boolean tenantFilterPresent = filters.stream()
-                    .anyMatch(filter ->
-                            filter.getClass().getName()
-                                    .contains("TenantFilter"));
-
-            assertThat(tenantFilterPresent)
-                    .as("TenantFilter should be present in MockMvc filter chain")
-                    .isTrue();
         }
 
+        System.out.println("TenantFilter present: " + tenantFilterPresent);
         System.out.println("========================================");
+
+        assertThat(tenantFilterPresent)
+                .as("TenantFilter should be present in MockMvc filter chain")
+                .isTrue();
     }
 }
