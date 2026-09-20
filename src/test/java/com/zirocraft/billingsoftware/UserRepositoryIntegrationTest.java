@@ -2,11 +2,14 @@ package com.zirocraft.billingsoftware;
 
 import com.zirocraft.billingsoftware.entity.UserEntity;
 import com.zirocraft.billingsoftware.repository.UserRepository;
+import jakarta.persistence.EntityManager;
+import org.hibernate.Session;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.transaction.annotation.Transactional;
 import org.testcontainers.containers.MySQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
@@ -28,6 +31,9 @@ class UserRepositoryIntegrationTest {
 
     @Autowired
     private UserRepository userRepository;
+
+    @Autowired
+    private EntityManager entityManager;
 
     @DynamicPropertySource
     static void configureProperties(DynamicPropertyRegistry registry) {
@@ -319,5 +325,36 @@ class UserRepositoryIntegrationTest {
 
         assertThat(supervisorResult).isTrue();
         assertThat(cashierResult).isFalse();
+    }
+
+    @Test
+    @Transactional
+    void shouldHideUserFromAnotherStoreWhenTenantFilterIsEnabled() {
+        String email = "tenant-filter@zirocraft.test";
+
+        UserEntity storeOneUser = UserEntity.builder()
+                .name("Store One User")
+                .email(email)
+                .password("password")
+                .pin("123456")
+                .role("ROLE_CASHIER")
+                .storeId(1L)
+                .build();
+
+        userRepository.saveAndFlush(storeOneUser);
+
+        entityManager.clear();
+
+        Session session = entityManager.unwrap(Session.class);
+
+        session.enableFilter("tenantFilter")
+                .setParameter("tenantId", 2L);
+
+        session.enableFilter("deletedFilter");
+
+        Optional<UserEntity> result =
+                userRepository.findByEmailAndDeletedAt(email, 0L);
+
+        assertThat(result).isEmpty();
     }
 }
