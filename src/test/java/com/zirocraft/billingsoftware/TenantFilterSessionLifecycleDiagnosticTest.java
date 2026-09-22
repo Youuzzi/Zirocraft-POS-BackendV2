@@ -1,10 +1,13 @@
 package com.zirocraft.billingsoftware;
 
+import com.zirocraft.billingsoftware.entity.StoreEntity;
 import com.zirocraft.billingsoftware.entity.UserEntity;
 import com.zirocraft.billingsoftware.filter.TenantFilter;
+import com.zirocraft.billingsoftware.repository.StoreRepository;
 import com.zirocraft.billingsoftware.repository.UserRepository;
 import com.zirocraft.billingsoftware.util.JwtUtil;
 import jakarta.persistence.EntityManager;
+import org.assertj.core.api.Assertions;
 import org.hibernate.Session;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,10 +25,11 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 
 import java.util.concurrent.atomic.AtomicReference;
 
-import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.atLeastOnce;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 
 @SpringBootTest
@@ -45,6 +49,9 @@ class TenantFilterSessionLifecycleDiagnosticTest {
 
     @Autowired
     private JwtUtil jwtUtil;
+
+    @Autowired
+    private StoreRepository storeRepository;
 
     @Autowired
     private UserRepository userRepository;
@@ -96,10 +103,31 @@ class TenantFilterSessionLifecycleDiagnosticTest {
     void shouldCompareTenantFilterAndRepositorySessionLifecycle()
             throws Exception {
 
+        // =========================================================
+        // CREATE REAL STORE
+        // =========================================================
+
+        StoreEntity storeTwo = StoreEntity.builder()
+                .tenantId("TENANT-TEST-2")
+                .externalId("TEST-9C5-STORE-2")
+                .name("Test Store Two")
+                .address("Address Store Two")
+                .phone("080000000002")
+                .build();
+
+        storeTwo = storeRepository.saveAndFlush(storeTwo);
+
+        Assertions.assertThat(storeTwo.getId())
+                .isNotNull();
+
+        // =========================================================
+        // CREATE OWNER
+        // =========================================================
+
         UserEntity storeTwoOwner =
                 UserEntity.builder()
-                        .storeId(2L)
-                        .externalId("TEST-9C5-STORE-2")
+                        .storeId(storeTwo.getId())
+                        .externalId("TEST-9C5-USER-STORE-2")
                         .name("Store Two Owner")
                         .email("tenant.lifecycle@zirocraft.test")
                         .phone("080000000002")
@@ -109,6 +137,10 @@ class TenantFilterSessionLifecycleDiagnosticTest {
                         .build();
 
         userRepository.saveAndFlush(storeTwoOwner);
+
+        // =========================================================
+        // JWT
+        // =========================================================
 
         UserDetails ownerDetails =
                 org.springframework.security.core.userdetails.User
@@ -120,86 +152,25 @@ class TenantFilterSessionLifecycleDiagnosticTest {
         String token =
                 jwtUtil.generateToken(
                         ownerDetails,
-                        2L
+                        storeTwo.getId()
                 );
 
-        AtomicReference<Integer> tenantFilterSession =
-                new AtomicReference<>();
+        // =========================================================
+        // DIAGNOSTIC REFERENCES
+        // =========================================================
 
         AtomicReference<Integer> repositorySession =
-                new AtomicReference<>();
-
-        AtomicReference<Boolean> tenantFilterTransaction =
                 new AtomicReference<>();
 
         AtomicReference<Boolean> repositoryTransaction =
                 new AtomicReference<>();
 
-        doAnswer(invocation -> {
+        AtomicReference<Boolean> repositoryTenantFilter =
+                new AtomicReference<>();
 
-            Session session =
-                    entityManager.unwrap(Session.class);
-
-            tenantFilterSession.set(
-                    System.identityHashCode(session)
-            );
-
-            tenantFilterTransaction.set(
-                    TransactionSynchronizationManager
-                            .isActualTransactionActive()
-            );
-
-            System.out.println(
-                    "========================================"
-            );
-
-            System.out.println(
-                    "9C-5 TENANT FILTER"
-            );
-
-            System.out.println(
-                    "Session identity: "
-                            + System.identityHashCode(session)
-            );
-
-            System.out.println(
-                    "Transaction active: "
-                            + TransactionSynchronizationManager
-                            .isActualTransactionActive()
-            );
-
-            System.out.println(
-                    "tenantFilter enabled BEFORE real filter: "
-                            + (
-                            session.getEnabledFilter(
-                                    "tenantFilter"
-                            ) != null
-                    )
-            );
-
-            Object result =
-                    invocation.callRealMethod();
-
-            Session afterSession =
-                    entityManager.unwrap(Session.class);
-
-            System.out.println(
-                    "tenantFilter enabled AFTER real filter: "
-                            + (
-                            afterSession.getEnabledFilter(
-                                    "tenantFilter"
-                            ) != null
-                    )
-            );
-
-            System.out.println(
-                    "========================================"
-            );
-
-            return result;
-
-        }).when(tenantFilter)
-                .doFilter(any(), any(), any());
+        // =========================================================
+        // OBSERVE REAL REPOSITORY EXECUTION
+        // =========================================================
 
         doAnswer(invocation -> {
 
@@ -215,37 +186,26 @@ class TenantFilterSessionLifecycleDiagnosticTest {
                             .isActualTransactionActive()
             );
 
-            System.out.println(
-                    "========================================"
+            repositoryTenantFilter.set(
+                    session.getEnabledFilter("tenantFilter") != null
             );
 
+            System.out.println("========================================");
+            System.out.println("TENANT SESSION LIFECYCLE DIAGNOSTIC");
+            System.out.println("========================================");
             System.out.println(
-                    "9C-5 USER REPOSITORY"
-            );
-
-            System.out.println(
-                    "Session identity: "
+                    "Repository Session identity: "
                             + System.identityHashCode(session)
             );
-
             System.out.println(
-                    "Transaction active: "
-                            + TransactionSynchronizationManager
-                            .isActualTransactionActive()
+                    "Repository transaction active: "
+                            + repositoryTransaction.get()
             );
-
             System.out.println(
                     "tenantFilter enabled in repository: "
-                            + (
-                            session.getEnabledFilter(
-                                    "tenantFilter"
-                            ) != null
-                    )
+                            + repositoryTenantFilter.get()
             );
-
-            System.out.println(
-                    "========================================"
-            );
+            System.out.println("========================================");
 
             return invocation.callRealMethod();
 
@@ -255,6 +215,10 @@ class TenantFilterSessionLifecycleDiagnosticTest {
                         any()
                 );
 
+        // =========================================================
+        // REAL HTTP REQUEST
+        // =========================================================
+
         mockMvc.perform(
                 get("/admin/users")
                         .header(
@@ -263,42 +227,41 @@ class TenantFilterSessionLifecycleDiagnosticTest {
                         )
         ).andReturn();
 
-        System.out.println(
-                "========================================"
-        );
+        // =========================================================
+        // VERIFY TENANT FILTER WAS ACTUALLY INVOKED
+        // =========================================================
 
-        System.out.println(
-                "9C-5 FINAL COMPARISON"
-        );
+        verify(tenantFilter, atLeastOnce())
+                .doFilter(any(), any(), any());
 
-        System.out.println(
-                "TenantFilter Session: "
-                        + tenantFilterSession.get()
-        );
+        // =========================================================
+        // FINAL DIAGNOSTIC
+        // =========================================================
 
+        System.out.println("========================================");
+        System.out.println("FINAL SESSION DIAGNOSTIC");
+        System.out.println("========================================");
         System.out.println(
                 "Repository Session: "
                         + repositorySession.get()
         );
-
-        System.out.println(
-                "TenantFilter transaction: "
-                        + tenantFilterTransaction.get()
-        );
-
         System.out.println(
                 "Repository transaction: "
                         + repositoryTransaction.get()
         );
-
         System.out.println(
-                "========================================"
+                "Repository tenantFilter enabled: "
+                        + repositoryTenantFilter.get()
         );
+        System.out.println("========================================");
 
-        assertThat(tenantFilterSession)
+        Assertions.assertThat(repositorySession.get())
                 .isNotNull();
 
-        assertThat(repositorySession)
+        Assertions.assertThat(repositoryTransaction.get())
+                .isNotNull();
+
+        Assertions.assertThat(repositoryTenantFilter.get())
                 .isNotNull();
     }
 }

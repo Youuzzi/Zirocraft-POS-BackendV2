@@ -1,15 +1,19 @@
 package com.zirocraft.billingsoftware;
 
+import com.zirocraft.billingsoftware.entity.StoreEntity;
 import com.zirocraft.billingsoftware.entity.UserEntity;
 import com.zirocraft.billingsoftware.filter.TenantFilter;
+import com.zirocraft.billingsoftware.repository.StoreRepository;
 import com.zirocraft.billingsoftware.repository.UserRepository;
 import com.zirocraft.billingsoftware.util.JwtUtil;
 import jakarta.persistence.EntityManager;
+import org.assertj.core.api.Assertions;
 import org.hibernate.Session;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
@@ -17,9 +21,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.testcontainers.containers.MySQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
-import org.springframework.security.core.userdetails.UserDetails;
 
-import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 
 @SpringBootTest
@@ -39,6 +41,9 @@ class TenantFilterStateDiagnosticTest {
 
     @Autowired
     private JwtUtil jwtUtil;
+
+    @Autowired
+    private StoreRepository storeRepository;
 
     @Autowired
     private UserRepository userRepository;
@@ -87,10 +92,31 @@ class TenantFilterStateDiagnosticTest {
     void shouldInspectHibernateTenantFilterState()
             throws Exception {
 
+        // =========================================================
+        // CREATE REAL STORE
+        // =========================================================
+
+        StoreEntity storeTwo = StoreEntity.builder()
+                .tenantId("TENANT-TEST-2")
+                .externalId("TEST-9C4-STORE-2")
+                .name("Test Store Two")
+                .address("Address Store Two")
+                .phone("080000000002")
+                .build();
+
+        storeTwo = storeRepository.saveAndFlush(storeTwo);
+
+        Assertions.assertThat(storeTwo.getId())
+                .isNotNull();
+
+        // =========================================================
+        // CREATE OWNER
+        // =========================================================
+
         UserEntity storeTwoOwner =
                 UserEntity.builder()
-                        .storeId(2L)
-                        .externalId("TEST-9C4-STORE-2")
+                        .storeId(storeTwo.getId())
+                        .externalId("TEST-9C4-USER-STORE-2")
                         .name("Store Two Owner")
                         .email("tenant.state@zirocraft.test")
                         .phone("080000000002")
@@ -100,6 +126,10 @@ class TenantFilterStateDiagnosticTest {
                         .build();
 
         userRepository.saveAndFlush(storeTwoOwner);
+
+        // =========================================================
+        // JWT
+        // =========================================================
 
         UserDetails ownerDetails =
                 org.springframework.security.core.userdetails.User
@@ -111,8 +141,12 @@ class TenantFilterStateDiagnosticTest {
         String token =
                 jwtUtil.generateToken(
                         ownerDetails,
-                        2L
+                        storeTwo.getId()
                 );
+
+        // =========================================================
+        // HTTP REQUEST
+        // =========================================================
 
         mockMvc.perform(
                 get("/admin/users")
@@ -122,9 +156,9 @@ class TenantFilterStateDiagnosticTest {
                         )
         ).andReturn();
 
-        System.out.println("========================================");
-        System.out.println("TENANT FILTER STATE DIAGNOSTIC 9C-4");
-        System.out.println("========================================");
+        // =========================================================
+        // DIAGNOSTIC
+        // =========================================================
 
         Session session =
                 entityManager.unwrap(Session.class);
@@ -132,14 +166,20 @@ class TenantFilterStateDiagnosticTest {
         boolean tenantFilterEnabled =
                 session.getEnabledFilter("tenantFilter") != null;
 
+        System.out.println("========================================");
+        System.out.println("TENANT FILTER STATE DIAGNOSTIC");
+        System.out.println("========================================");
+        System.out.println(
+                "Store ID used by JWT: "
+                        + storeTwo.getId()
+        );
         System.out.println(
                 "Hibernate tenantFilter enabled: "
                         + tenantFilterEnabled
         );
-
         System.out.println("========================================");
 
-        assertThat(tenantFilterEnabled)
+        Assertions.assertThat(tenantFilterEnabled)
                 .isTrue();
     }
 }

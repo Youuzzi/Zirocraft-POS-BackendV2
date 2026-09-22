@@ -1,6 +1,8 @@
 package com.zirocraft.billingsoftware;
 
+import com.zirocraft.billingsoftware.entity.StoreEntity;
 import com.zirocraft.billingsoftware.entity.UserEntity;
+import com.zirocraft.billingsoftware.repository.StoreRepository;
 import com.zirocraft.billingsoftware.repository.UserRepository;
 import com.zirocraft.billingsoftware.util.JwtUtil;
 import org.junit.jupiter.api.Test;
@@ -8,17 +10,19 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.testcontainers.containers.MySQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
-import org.springframework.security.core.userdetails.UserDetails;
 
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -31,6 +35,9 @@ class TenantIsolationHttpIntegrationTest {
                     .withDatabaseName("ziropos_test")
                     .withUsername("test")
                     .withPassword("test");
+
+    @Autowired
+    private StoreRepository storeRepository;
 
     @Autowired
     private UserRepository userRepository;
@@ -65,13 +72,50 @@ class TenantIsolationHttpIntegrationTest {
     @Test
     void shouldReturnOnlyUsersFromAuthenticatedStore() throws Exception {
 
-        // ==============================
-        // STORE 1 USER
-        // ==============================
+        // =========================================================
+        // CREATE STORE 1
+        // =========================================================
+
+        StoreEntity storeOne = StoreEntity.builder()
+                .tenantId("TENANT-TEST-1")
+                .externalId("TEST-9C-STORE-1")
+                .name("Test Store One")
+                .address("Address Store One")
+                .phone("080000000001")
+                .build();
+
+        // =========================================================
+        // CREATE STORE 2
+        // =========================================================
+
+        StoreEntity storeTwo = StoreEntity.builder()
+                .tenantId("TENANT-TEST-2")
+                .externalId("TEST-9C-STORE-2")
+                .name("Test Store Two")
+                .address("Address Store Two")
+                .phone("080000000002")
+                .build();
+
+        storeOne = storeRepository.saveAndFlush(storeOne);
+        storeTwo = storeRepository.saveAndFlush(storeTwo);
+
+        // =========================================================
+        // VERIFY STORE IDS WERE GENERATED
+        // =========================================================
+
+        org.assertj.core.api.Assertions.assertThat(storeOne.getId())
+                .isNotNull();
+
+        org.assertj.core.api.Assertions.assertThat(storeTwo.getId())
+                .isNotNull();
+
+        // =========================================================
+        // CREATE USER FOR STORE 1
+        // =========================================================
 
         UserEntity storeOneUser = UserEntity.builder()
-                .storeId(1L)
-                .externalId("TEST-9C-STORE-1")
+                .storeId(storeOne.getId())
+                .externalId("TEST-9C-USER-STORE-1")
                 .name("Store One User")
                 .email("store.one@zirocraft.test")
                 .phone("080000000001")
@@ -80,13 +124,13 @@ class TenantIsolationHttpIntegrationTest {
                 .role("ROLE_CASHIER")
                 .build();
 
-        // ==============================
-        // STORE 2 OWNER
-        // ==============================
+        // =========================================================
+        // CREATE OWNER FOR STORE 2
+        // =========================================================
 
         UserEntity storeTwoOwner = UserEntity.builder()
-                .storeId(2L)
-                .externalId("TEST-9C-STORE-2")
+                .storeId(storeTwo.getId())
+                .externalId("TEST-9C-USER-STORE-2")
                 .name("Store Two Owner")
                 .email("store.two.owner@zirocraft.test")
                 .phone("080000000002")
@@ -98,9 +142,9 @@ class TenantIsolationHttpIntegrationTest {
         userRepository.saveAndFlush(storeOneUser);
         userRepository.saveAndFlush(storeTwoOwner);
 
-        // ==============================
-        // JWT MILIK STORE 2
-        // ==============================
+        // =========================================================
+        // JWT BELONGS TO STORE 2
+        // =========================================================
 
         UserDetails ownerDetails =
                 org.springframework.security.core.userdetails.User
@@ -110,11 +154,14 @@ class TenantIsolationHttpIntegrationTest {
                         .build();
 
         String token =
-                jwtUtil.generateToken(ownerDetails, 2L);
+                jwtUtil.generateToken(
+                        ownerDetails,
+                        storeTwo.getId()
+                );
 
-        // ==============================
-        // REQUEST NYATA KE ENDPOINT
-        // ==============================
+        // =========================================================
+        // REAL HTTP REQUEST
+        // =========================================================
 
         mockMvc.perform(
                         get("/admin/users")
@@ -126,13 +173,13 @@ class TenantIsolationHttpIntegrationTest {
                 )
                 .andExpect(status().isOk())
                 .andExpect(content().string(
-                        org.hamcrest.Matchers.containsString(
+                        containsString(
                                 "store.two.owner@zirocraft.test"
                         )
                 ))
                 .andExpect(content().string(
-                        org.hamcrest.Matchers.not(
-                                org.hamcrest.Matchers.containsString(
+                        not(
+                                containsString(
                                         "store.one@zirocraft.test"
                                 )
                         )
