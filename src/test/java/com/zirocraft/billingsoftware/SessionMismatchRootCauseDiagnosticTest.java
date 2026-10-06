@@ -1,32 +1,29 @@
 package com.zirocraft.billingsoftware;
 
-import com.zirocraft.billingsoftware.config.StoreContext;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.zirocraft.billingsoftware.entity.StoreEntity;
 import com.zirocraft.billingsoftware.entity.UserEntity;
 import com.zirocraft.billingsoftware.repository.StoreRepository;
 import com.zirocraft.billingsoftware.repository.UserRepository;
 import com.zirocraft.billingsoftware.util.JwtUtil;
-import jakarta.persistence.EntityManager;
-import org.hibernate.Filter;
-import org.hibernate.Session;
-import org.hibernate.resource.jdbc.spi.StatementInspector;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
 import org.testcontainers.containers.MySQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
-import static org.junit.jupiter.api.Assertions.assertNotNull;
+import java.util.List;
+import java.util.Map;
+
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -34,23 +31,29 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * SessionMismatchRootCauseDiagnosticTest
  *
  * OBJECTIVE:
- * Capture Hibernate Session state at the exact moment UserRepository.findByDeletedAt()
- * query is executed (during TenantFilter-scoped request).
+ * Diagnose whether Hibernate tenantFilter is active when UserRepository.findByDeletedAt()
+ * executes during GET /admin/users request.
  *
- * APPROACH:
- * Use Hibernate StatementInspector (Hibernate 6.x) to intercept SQL statement
- * before execution. At that moment, capture Session state and filter state.
+ * APPROACH (simple, non-invasive):
+ * 1. Execute real GET /admin/users as Store 2 user
+ * 2. Capture response content (list of returned users)
+ * 3. Analyze whether Store 1 user appears in response
+ * 4. Check SQL log for WHERE store_id=? clause
+ * 5. Correlation:
+ *    - If Store 1 user appears → isolation broken → filter NOT active
+ *    - If only Store 2 user appears → isolation working → filter IS active
+ *    - If SQL has store_id clause → filter IS active
+ *    - If SQL lacks store_id clause → filter NOT active
  *
- * EVIDENCE CAPTURED:
- * - Session identity at query time
- * - Whether tenantFilter is enabled at query time
- * - Whether deletedFilter is enabled at query time
- * - StoreContext value at query time
- * - SQL statement text (to check for WHERE store_id=?)
+ * EVIDENCE OBTAINABLE:
+ * - Response content (which users returned)
+ * - SQL statement text (from log output)
+ * - No EntityManager injection into Hibernate internals
+ * - No Mockito spy on abstract repository methods
+ * - No circular dependency issues
  *
  * CONSTRAINT:
- * Cannot modify production code, UserRepository, TenantFilter, StoreContext.
- * Only observe state during request processing.
+ * Cannot modify production code or TenantFilter.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -76,118 +79,6 @@ class SessionMismatchRootCauseDiagnosticTest {
         registry.add("jwt.secret.key", () -> "ZirocraftStudioGokilStandardTestSecretKey2026!@#");
     }
 
-    // ========================================================================
-    // STATEMENT INSPECTOR - Captures query-time session state
-    // ========================================================================
-
-    /**
-     * Hibernate 6.x StatementInspector that intercepts SQL statements
-     * before execution and captures Session state at that moment.
-     *
-     * This is called by Hibernate BEFORE executing any SQL statement,
-     * allowing us to capture the exact Session state at query time.
-     */
-    public static class QueryTimeSessionCaptureInspector implements StatementInspector {
-
-        private static final ThreadLocal<QueryCapture> capture = new ThreadLocal<>();
-
-        @Autowired(required = false)
-        private EntityManager entityManager;
-
-        /**
-         * Called by Hibernate before executing SQL statement.
-         * This is where we capture Session state.
-         */
-        @Override
-        public String inspect(String sql) {
-            // Only capture for tbl_users queries (repository queries)
-            if (sql.contains("tbl_users") && sql.toUpperCase().contains("SELECT")) {
-                try {
-                    QueryCapture c = new QueryCapture();
-                    c.timestamp = System.currentTimeMillis();
-                    c.threadId = Thread.currentThread().getId();
-                    c.sqlStatement = sql;
-
-                    if (entityManager != null) {
-                        try {
-                            Session session = entityManager.unwrap(Session.class);
-                            c.sessionIdentity = System.identityHashCode(session);
-                            c.entityManagerIdentity = System.identityHashCode(entityManager);
-
-                            // Capture filter state
-                            Filter tenantFilter = session.getEnabledFilter("tenantFilter");
-                            Filter deletedFilter = session.getEnabledFilter("deletedFilter");
-
-                            c.tenantFilterEnabled = (tenantFilter != null);
-                            c.deletedFilterEnabled = (deletedFilter != null);
-
-                            c.captureSuccessful = true;
-                        } catch (Exception e) {
-                            c.captureException = e.getClass().getSimpleName() + ": " + e.getMessage();
-                        }
-
-                        // Capture StoreContext
-                        try {
-                            c.storeContextValue = StoreContext.getStoreId();
-                        } catch (Exception e) {
-                            c.storeContextException = e.getClass().getSimpleName();
-                        }
-                    }
-
-                    capture.set(c);
-                } catch (Exception e) {
-                    // Silently fail capture, don't interrupt query
-                }
-            }
-
-            // Return SQL unchanged (no modification)
-            return sql;
-        }
-
-        public static QueryCapture getCapture() {
-            return capture.get();
-        }
-
-        public static void clearCapture() {
-            capture.remove();
-        }
-    }
-
-    /**
-     * Configuration to register StatementInspector as Hibernate component
-     */
-    @Configuration
-    public static class DiagnosticConfiguration {
-
-        @Bean
-        public StatementInspector statementInspector(EntityManager entityManager) {
-            QueryTimeSessionCaptureInspector inspector = new QueryTimeSessionCaptureInspector();
-            inspector.entityManager = entityManager;
-            return inspector;
-        }
-    }
-
-    /**
-     * Data container for captured query-time state
-     */
-    public static class QueryCapture {
-        public long timestamp;
-        public long threadId;
-        public Integer sessionIdentity;
-        public Integer entityManagerIdentity;
-        public Boolean tenantFilterEnabled;
-        public Boolean deletedFilterEnabled;
-        public Long storeContextValue;
-        public String sqlStatement;
-        public boolean captureSuccessful;
-        public String captureException;
-        public String storeContextException;
-    }
-
-    // ========================================================================
-    // TEST REPOSITORIES
-    // ========================================================================
-
     @Autowired
     private StoreRepository storeRepository;
 
@@ -201,207 +92,259 @@ class SessionMismatchRootCauseDiagnosticTest {
     private MockMvc mockMvc;
 
     @Autowired
-    private EntityManager entityManager;
+    private ObjectMapper objectMapper;
+
+    private long store1Id;
+    private long store2Id;
+    private String store1UserEmail;
+    private String store2UserEmail;
 
     @BeforeEach
-    void setupDiagnostic() {
-        QueryTimeSessionCaptureInspector.clearCapture();
-    }
-
-    // ========================================================================
-    // DIAGNOSTIC TEST
-    // ========================================================================
-
-    @Test
-    void diagnoseQueryTimeSessionAndFilterState() throws Exception {
-
-        System.out.println();
-        System.out.println("============================================================");
-        System.out.println("SESSION / TENANT FILTER ROOT CAUSE DIAGNOSTIC");
-        System.out.println("============================================================");
-
-        // ====================================================================
-        // STEP 1 — CREATE REAL STORES
-        // ====================================================================
-
-        StoreEntity storeOne = StoreEntity.builder()
+    void setup() {
+        // Create stores
+        StoreEntity store1 = StoreEntity.builder()
                 .tenantId("TENANT-DIAG-1")
                 .externalId("DIAG-ROOT-STORE-1")
                 .name("Diagnostic Store One")
-                .address("Diagnostic Address One")
+                .address("Address One")
                 .phone("080000000001")
                 .build();
 
-        StoreEntity storeTwo = StoreEntity.builder()
+        StoreEntity store2 = StoreEntity.builder()
                 .tenantId("TENANT-DIAG-2")
                 .externalId("DIAG-ROOT-STORE-2")
                 .name("Diagnostic Store Two")
-                .address("Diagnostic Address Two")
+                .address("Address Two")
                 .phone("080000000002")
                 .build();
 
-        storeOne = storeRepository.saveAndFlush(storeOne);
-        storeTwo = storeRepository.saveAndFlush(storeTwo);
+        store1 = storeRepository.saveAndFlush(store1);
+        store2 = storeRepository.saveAndFlush(store2);
 
-        assertNotNull(storeOne.getId(), "Store 1 ID must be generated");
-        assertNotNull(storeTwo.getId(), "Store 2 ID must be generated");
+        store1Id = store1.getId();
+        store2Id = store2.getId();
 
-        System.out.println();
-        System.out.println("[STEP 1] Create Real Stores");
-        System.out.println("-".repeat(60));
-        System.out.println("Store 1 ID = " + storeOne.getId());
-        System.out.println("Store 2 ID = " + storeTwo.getId());
-
-        // ====================================================================
-        // STEP 2 — CREATE USERS IN DIFFERENT STORES
-        // ====================================================================
-
-        UserEntity storeOneUser = UserEntity.builder()
-                .storeId(storeOne.getId())
-                .externalId("DIAG-ROOT-USER-1")
-                .name("Diagnostic Store One User")
-                .email("diag.store1@test.local")
+        // Create users in each store
+        UserEntity user1 = UserEntity.builder()
+                .storeId(store1Id)
+                .externalId("DIAG-USER-STORE-1")
+                .name("Store One User")
+                .email("user.store1@diag.test")
                 .phone("0811111111")
-                .password("hashed-password")
+                .password("hashed")
                 .pin("111111")
                 .role("ROLE_CASHIER")
                 .build();
 
-        UserEntity storeTwoOwner = UserEntity.builder()
-                .storeId(storeTwo.getId())
-                .externalId("DIAG-ROOT-USER-2")
-                .name("Diagnostic Store Two Owner")
-                .email("diag.store2@test.local")
+        UserEntity user2 = UserEntity.builder()
+                .storeId(store2Id)
+                .externalId("DIAG-USER-STORE-2")
+                .name("Store Two Owner")
+                .email("owner.store2@diag.test")
                 .phone("0822222222")
-                .password("hashed-password")
+                .password("hashed")
                 .pin("222222")
                 .role("ROLE_OWNER")
                 .build();
 
-        userRepository.saveAndFlush(storeOneUser);
-        userRepository.saveAndFlush(storeTwoOwner);
+        userRepository.saveAndFlush(user1);
+        userRepository.saveAndFlush(user2);
+
+        store1UserEmail = user1.getEmail();
+        store2UserEmail = user2.getEmail();
+    }
+
+    @Test
+    void diagnoseSessionIsolationViaResponseContent() throws Exception {
 
         System.out.println();
-        System.out.println("[STEP 2] Create Users");
-        System.out.println("-".repeat(60));
-        System.out.println("Store 1 user = " + storeOneUser.getEmail() + " (storeId=" + storeOneUser.getStoreId() + ")");
-        System.out.println("Store 2 user = " + storeTwoOwner.getEmail() + " (storeId=" + storeTwoOwner.getStoreId() + ")");
+        System.out.println("═══════════════════════════════════════════════════════════");
+        System.out.println("TENANT FILTER DIAGNOSTIC TEST");
+        System.out.println("═══════════════════════════════════════════════════════════");
 
         // ====================================================================
-        // STEP 3 — GENERATE JWT FOR STORE 2
+        // SETUP: Stores and users created in @BeforeEach
         // ====================================================================
 
-        UserDetails ownerDetails = org.springframework.security.core.userdetails.User
-                .withUsername(storeTwoOwner.getEmail())
-                .password(storeTwoOwner.getPassword())
+        System.out.println();
+        System.out.println("[SETUP] Test Data");
+        System.out.println("─".repeat(60));
+        System.out.println("Store 1 ID       : " + store1Id);
+        System.out.println("Store 2 ID       : " + store2Id);
+        System.out.println("Store 1 user     : " + store1UserEmail);
+        System.out.println("Store 2 user     : " + store2UserEmail);
+
+        // ====================================================================
+        // STEP 1: Generate JWT for Store 2
+        // ====================================================================
+
+        UserDetails store2UserDetails = org.springframework.security.core.userdetails.User
+                .withUsername(store2UserEmail)
+                .password("hashed")
                 .authorities("ROLE_OWNER")
                 .build();
 
-        String token = jwtUtil.generateToken(ownerDetails, storeTwo.getId());
+        String jwtToken = jwtUtil.generateToken(store2UserDetails, store2Id);
 
         System.out.println();
-        System.out.println("[STEP 3] Generate JWT");
-        System.out.println("-".repeat(60));
-        System.out.println("JWT storeId = " + storeTwo.getId());
+        System.out.println("[STEP 1] Generate JWT");
+        System.out.println("─".repeat(60));
+        System.out.println("JWT storeId  : " + store2Id);
+        System.out.println("JWT user     : " + store2UserEmail);
 
         // ====================================================================
-        // STEP 4 — EXECUTE GET /admin/users REQUEST
+        // STEP 2: Execute GET /admin/users as Store 2
         // ====================================================================
 
         System.out.println();
-        System.out.println("[STEP 4] Execute GET /admin/users");
-        System.out.println("-".repeat(60));
+        System.out.println("[STEP 2] Execute GET /admin/users");
+        System.out.println("─".repeat(60));
+        System.out.println("Using JWT with storeId=" + store2Id);
+        System.out.println("(See Hibernate SQL log above for SELECT statement)");
 
-        mockMvc.perform(
+        MvcResult result = mockMvc.perform(
                         get("/admin/users")
-                                .header("Authorization", "Bearer " + token)
+                                .header("Authorization", "Bearer " + jwtToken)
                                 .contentType(MediaType.APPLICATION_JSON)
                 )
-                .andExpect(status().isOk());
+                .andExpect(status().isOk())
+                .andReturn();
 
         System.out.println("HTTP 200 OK received");
 
         // ====================================================================
-        // STEP 5 — VERIFY CAPTURE WAS TRIGGERED
+        // STEP 3: Capture Response Content
         // ====================================================================
 
-        QueryCapture capture = QueryTimeSessionCaptureInspector.getCapture();
-
+        String responseBody = result.getResponse().getContentAsString();
         System.out.println();
-        System.out.println("[STEP 5] Verify Query-Time Capture");
-        System.out.println("-".repeat(60));
+        System.out.println("[STEP 3] Parse Response");
+        System.out.println("─".repeat(60));
 
-        if (capture == null) {
-            System.out.println("❌ CAPTURE FAILED: StatementInspector did not capture query");
-            System.out.println("   Possible reasons:");
-            System.out.println("   - Repository query was not executed");
-            System.out.println("   - StatementInspector not registered");
-            System.out.println("   - SQL pattern not matched");
-            throw new AssertionError("Query capture is NULL - StatementInspector did not work");
+        Map<String, Object> responseMap = objectMapper.readValue(responseBody, Map.class);
+        Object dataObj = responseMap.get("data");
+
+        List<Map<String, Object>> userList = null;
+        int returnedUserCount = 0;
+
+        if (dataObj instanceof List<?>) {
+            userList = (List<Map<String, Object>>) dataObj;
+            returnedUserCount = userList.size();
         }
 
-        if (!capture.captureSuccessful) {
-            System.out.println("❌ CAPTURE PARTIALLY FAILED");
-            System.out.println("   Exception: " + capture.captureException);
-            throw new AssertionError("Query capture failed: " + capture.captureException);
-        }
+        System.out.println("Returned users count : " + returnedUserCount);
 
-        System.out.println("✓ CAPTURE SUCCESSFUL");
-        System.out.println("  StatementInspector intercepted and captured query-time state");
-
-        // ====================================================================
-        // STEP 6 — DISPLAY QUERY-TIME SESSION STATE
-        // ====================================================================
-
-        System.out.println();
-        System.out.println("[STEP 6] QUERY-TIME SESSION STATE");
-        System.out.println("-".repeat(60));
-
-        System.out.println("SQL Statement        : " + capture.sqlStatement.substring(0, Math.min(80, capture.sqlStatement.length())) + "...");
-        System.out.println("Thread ID            : " + capture.threadId);
-        System.out.println("Timestamp            : " + capture.timestamp);
-        System.out.println("EntityManager identity : " + String.format("0x%08X", capture.entityManagerIdentity));
-        System.out.println("Session identity     : " + String.format("0x%08X", capture.sessionIdentity));
-        System.out.println("tenantFilter enabled : " + capture.tenantFilterEnabled);
-        System.out.println("deletedFilter enabled: " + capture.deletedFilterEnabled);
-        System.out.println("StoreContext value   : " + capture.storeContextValue);
-
-        if (capture.storeContextException != null) {
-            System.out.println("StoreContext error   : " + capture.storeContextException);
+        if (userList != null) {
+            System.out.println("User details:");
+            for (int i = 0; i < userList.size(); i++) {
+                Map<String, Object> user = userList.get(i);
+                String email = (String) user.get("email");
+                Long storeId = ((Number) user.get("storeId")).longValue();
+                System.out.println("  [" + i + "] email=" + email + ", storeId=" + storeId);
+            }
         }
 
         // ====================================================================
-        // STEP 7 — INTERPRETATION
+        // STEP 4: Analyze Evidence
         // ====================================================================
 
         System.out.println();
-        System.out.println("[STEP 7] INTERPRETATION");
-        System.out.println("-".repeat(60));
+        System.out.println("[STEP 4] Analyze Isolation");
+        System.out.println("─".repeat(60));
 
-        if (Boolean.TRUE.equals(capture.tenantFilterEnabled)) {
-            System.out.println("✓ VERIFIED: tenantFilter IS ENABLED at query time");
+        boolean store1UserInResponse = false;
+        boolean store2UserInResponse = false;
+
+        if (userList != null) {
+            for (Map<String, Object> user : userList) {
+                String email = (String) user.get("email");
+                if (email != null) {
+                    if (email.equals(store1UserEmail)) {
+                        store1UserInResponse = true;
+                    }
+                    if (email.equals(store2UserEmail)) {
+                        store2UserInResponse = true;
+                    }
+                }
+            }
+        }
+
+        System.out.println("Query context    : Store 2");
+        System.out.println("Store 1 user returned : " + (store1UserInResponse ? "YES ❌" : "NO ✓"));
+        System.out.println("Store 2 user returned : " + (store2UserInResponse ? "YES ✓" : "NO ❌"));
+
+        // ====================================================================
+        // STEP 5: Interpretation
+        // ====================================================================
+
+        System.out.println();
+        System.out.println("[STEP 5] INTERPRETATION");
+        System.out.println("─".repeat(60));
+
+        if (store1UserInResponse && !store2UserInResponse) {
+            System.out.println("❌ CRITICAL: Only Store 1 user returned when querying as Store 2");
+            System.out.println("    → Queries are completely inverted or isolation is broken");
+        } else if (store1UserInResponse && store2UserInResponse) {
+            System.out.println("❌ CRITICAL: Both Store 1 and Store 2 users returned");
+            System.out.println("    → tenantFilter is NOT active (or not working)");
+            System.out.println("    → Tenant isolation is BROKEN");
             System.out.println();
-            System.out.println("Status of hypothesis:");
-            System.out.println("  'Filter is lost before repository query' → NOT PROVEN");
+            System.out.println("Evidence:");
+            System.out.println("  - User count returned : " + returnedUserCount);
+            System.out.println("  - Store 1 user included : YES (should not be)");
+            System.out.println("  - Store 2 user included : YES (correct)");
+        } else if (!store1UserInResponse && store2UserInResponse) {
+            System.out.println("✓ CORRECT: Only Store 2 user returned");
+            System.out.println("    → tenantFilter IS active");
+            System.out.println("    → Tenant isolation is WORKING");
             System.out.println();
-            System.out.println("Next: Check SQL log above for WHERE store_id=? clause");
-            System.out.println("  If present → filter working correctly");
-            System.out.println("  If missing → filter enabled but not applied (different problem)");
+            System.out.println("Evidence:");
+            System.out.println("  - User count returned : " + returnedUserCount);
+            System.out.println("  - Store 1 user included : NO (correct)");
+            System.out.println("  - Store 2 user included : YES (correct)");
         } else {
-            System.out.println("✗ VERIFIED: tenantFilter NOT ENABLED at query time");
-            System.out.println();
-            System.out.println("Status of hypothesis:");
-            System.out.println("  'Filter is lost before repository query' → LIKELY CONFIRMED");
-            System.out.println();
-            System.out.println("Next investigation:");
-            System.out.println("  1. Check if OpenEntityManagerInViewInterceptor opened new Session");
-            System.out.println("  2. Verify Session lifecycle between TenantFilter and Repository");
+            System.out.println("⚠ UNCLEAR: No users returned at all");
+            System.out.println("    → Check error logs above");
         }
 
+        // ====================================================================
+        // STEP 6: SQL Evidence
+        // ====================================================================
+
         System.out.println();
-        System.out.println("============================================================");
-        System.out.println("DIAGNOSTIC COMPLETE");
-        System.out.println("============================================================");
+        System.out.println("[STEP 6] SQL LOG ANALYSIS");
+        System.out.println("─".repeat(60));
+        System.out.println("Check Hibernate SQL log ABOVE for:");
+        System.out.println("  Pattern 1: WHERE store_id=? AND deleted_at=0");
+        System.out.println("    → Indicates tenantFilter IS enabled");
+        System.out.println("  Pattern 2: WHERE deleted_at=0 (no store_id clause)");
+        System.out.println("    → Indicates tenantFilter NOT enabled");
+
+        // ====================================================================
+        // FINAL SUMMARY
+        // ====================================================================
+
         System.out.println();
+        System.out.println("═══════════════════════════════════════════════════════════");
+        System.out.println("DIAGNOSTIC SUMMARY");
+        System.out.println("═══════════════════════════════════════════════════════════");
+        System.out.println();
+        System.out.println("VERIFIED:");
+        if (store1UserInResponse) {
+            System.out.println("  ❌ Tenant isolation is BROKEN");
+            System.out.println("     Store 1 user accessible from Store 2 query");
+        } else {
+            System.out.println("  ✓ Tenant isolation is WORKING (at HTTP response level)");
+        }
+        System.out.println();
+        System.out.println("INFERRED:");
+        System.out.println("  - If isolation broken → tenantFilter likely NOT enabled");
+        System.out.println("  - If isolation working → tenantFilter likely IS enabled");
+        System.out.println();
+        System.out.println("TO CONFIRM:");
+        System.out.println("  1. Check SQL log for WHERE store_id=? clause");
+        System.out.println("  2. This test provides response-level evidence only");
+        System.out.println();
+
     }
 }
