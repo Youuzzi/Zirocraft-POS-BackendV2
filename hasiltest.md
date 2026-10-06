@@ -1,4 +1,4 @@
-PS C:\Users\HP\Documents\SpringBootPOSV2\backend> .\mvnw.cmd -Dtest=TenantFilterSessionLifecycleDiagnosticTest -DforkCount=0 test
+PS C:\Users\HP\Documents\SpringBootPOSV2\backend> .\mvnw.cmd -Dtest=SessionMismatchRootCauseDiagnosticTest test
 [INFO] Scanning for projects...
 [INFO]
 [INFO] -------------------< com.zirocraft:billingsoftware >--------------------
@@ -18,43 +18,45 @@ PS C:\Users\HP\Documents\SpringBootPOSV2\backend> .\mvnw.cmd -Dtest=TenantFilter
 [INFO]
 [INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ billingsoftware ---
 [INFO] Recompiling the module because of changed source code.
-[INFO] Compiling 10 source files with javac [debug parameters release 21] to target\test-classes
+[INFO] Compiling 11 source files with javac [debug parameters release 21] to target\test-classes
 [INFO] /C:/Users/HP/Documents/SpringBootPOSV2/backend/src/test/java/com/zirocraft/billingsoftware/BillingsoftwareApplicationTests.java: Some input files use or override a deprecated API.
 [INFO] /C:/Users/HP/Documents/SpringBootPOSV2/backend/src/test/java/com/zirocraft/billingsoftware/BillingsoftwareApplicationTests.java: Recompile with -Xlint:deprecation for details.
 [INFO]
 [INFO] --- surefire:3.5.4:test (default-test) @ billingsoftware ---
-[WARNING] useSystemClassLoader setting has no effect when not forking
-[WARNING] The parameter forkCount should likely not be 0. Forking a JVM for tests improves test accuracy. Ensure to have a <forkCount> >= 1.
 [INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
-[INFO] Running com.zirocraft.billingsoftware.TenantFilterSessionLifecycleDiagnosticTest
-18:54:44.359 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.zirocraft.billingsoftware.TenantFilterSessionLifecycleDiagnosticTest]: TenantFilterSessionLifecycleDiagnosticTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
-18:54:44.647 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.zirocraft.billingsoftware.BillingsoftwareApplication for test class com.zirocraft.billingsoftware.TenantFilterSessionLifecycleDiagnosticTest
-18:54:44.835 [main] INFO org.testcontainers.images.PullPolicy -- Image pull policy will be performed by: DefaultPullPolicy()
-18:54:44.841 [main] INFO org.testcontainers.utility.ImageNameSubstitutor -- Image name substitution will be performed by: DefaultImageNameSubstitutor (composite of 'ConfigurationFileImageNameSubstitutor' and 'PrefixingImageNameSubstitutor')
-18:54:44.875 [main] INFO org.testcontainers.DockerClientFactory -- Testcontainers version: 2.0.5
-18:54:45.193 [main] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Loaded org.testcontainers.dockerclient.NpipeSocketClientProviderStrategy from ~/.testcontainers.properties, will try it first
-18:54:45.779 [main] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Found Docker environment with local Npipe socket (npipe:////./pipe/docker_engine)
-18:54:45.780 [main] INFO org.testcontainers.DockerClientFactory -- Docker host IP address is localhost
-18:54:45.807 [main] INFO org.testcontainers.DockerClientFactory -- Connected to docker:
+[INFO]
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.zirocraft.billingsoftware.SessionMismatchRootCauseDiagnosticTest
+13:30:44.392 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.zirocraft.billingsoftware.SessionMismatchRootCauseDiagnosticTest]: SessionMismatchRootCauseDiagnosticTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+13:30:44.754 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.zirocraft.billingsoftware.BillingsoftwareApplication for test class com.zirocraft.billingsoftware.SessionMismatchRootCauseDiagnosticTest
+13:30:45.056 [main] INFO org.testcontainers.images.PullPolicy -- Image pull policy will be performed by: DefaultPullPolicy()
+13:30:45.063 [main] INFO org.testcontainers.utility.ImageNameSubstitutor -- Image name substitution will be performed by: DefaultImageNameSubstitutor (composite of 'ConfigurationFileImageNameSubstitutor' and 'PrefixingImageNameSubstitutor')
+13:30:45.149 [main] INFO org.testcontainers.DockerClientFactory -- Testcontainers version: 2.0.5
+13:30:45.620 [main] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Loaded org.testcontainers.dockerclient.NpipeSocketClientProviderStrategy from ~/.testcontainers.properties, will try it first
+13:30:46.604 [main] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Found Docker environment with local Npipe socket (npipe:////./pipe/docker_engine)
+13:30:46.605 [main] INFO org.testcontainers.DockerClientFactory -- Docker host IP address is localhost
+13:30:46.632 [main] INFO org.testcontainers.DockerClientFactory -- Connected to docker:
 Server Version: 29.8.0
 API Version: 1.56
 Operating System: Docker Desktop
 Total Memory: 7766 MB
 Labels:
 com.docker.desktop.address=npipe://\\.\pipe\docker_cli
-18:54:45.893 [main] INFO tc.testcontainers/ryuk:0.14.0 -- Creating container for image: testcontainers/ryuk:0.14.0
-18:54:46.121 [main] INFO org.testcontainers.utility.RegistryAuthLocator -- Credential helper/store (docker-credential-desktop) does not have credentials for https://index.docker.io/v1/
-18:54:46.354 [main] INFO tc.testcontainers/ryuk:0.14.0 -- Container testcontainers/ryuk:0.14.0 is starting: 40488c4a19a6bac5aa13d730e8396fd33a999dcc2e91c865dd4a37374cc28dee
-18:54:46.834 [main] INFO tc.testcontainers/ryuk:0.14.0 -- Container testcontainers/ryuk:0.14.0 started in PT0.9408326S
-18:54:46.842 [main] INFO org.testcontainers.utility.RyukResourceReaper -- Ryuk started - will monitor and terminate Testcontainers containers on JVM exit
-18:54:46.842 [main] INFO org.testcontainers.DockerClientFactory -- Checking the system...
-18:54:46.843 [main] INFO org.testcontainers.DockerClientFactory -- Γ£ö∩╕Ä Docker server version should be at least 1.6.0
-18:54:46.847 [main] INFO tc.mysql:8.4 -- Creating container for image: mysql:8.4
-18:54:47.098 [main] INFO tc.mysql:8.4 -- Container mysql:8.4 is starting: 779bfb8a03756b25e3adae72304af8a322d07e31e77be2847966b5f8687a2dab
-18:54:47.445 [main] INFO tc.mysql:8.4 -- Waiting for database connection to become available at jdbc:mysql://localhost:52206/ziropos_test using query 'SELECT 1'
-18:55:01.725 [main] INFO tc.mysql:8.4 -- Container mysql:8.4 started in PT14.8782141S
-18:55:01.725 [main] INFO tc.mysql:8.4 -- Container is started (JDBC URL: jdbc:mysql://localhost:52206/ziropos_test)
-18:55:01.801 [main] INFO org.springframework.boot.devtools.restart.RestartApplicationListener -- Restart disabled due to context in which it is running
+13:30:46.805 [main] INFO tc.testcontainers/ryuk:0.14.0 -- Creating container for image: testcontainers/ryuk:0.14.0
+13:30:47.147 [main] INFO org.testcontainers.utility.RegistryAuthLocator -- Credential helper/store (docker-credential-desktop) does not have credentials for https://index.docker.io/v1/
+13:30:47.583 [main] INFO tc.testcontainers/ryuk:0.14.0 -- Container testcontainers/ryuk:0.14.0 is starting: 48cd2721fb9cfbd1228e1caf0e278711fa3835552a9cf142085153ef290f3edd
+13:30:48.475 [main] INFO tc.testcontainers/ryuk:0.14.0 -- Container testcontainers/ryuk:0.14.0 started in PT1.6705091S
+13:30:48.488 [main] INFO org.testcontainers.utility.RyukResourceReaper -- Ryuk started - will monitor and terminate Testcontainers containers on JVM exit
+13:30:48.488 [main] INFO org.testcontainers.DockerClientFactory -- Checking the system...
+13:30:48.489 [main] INFO org.testcontainers.DockerClientFactory -- Γ£ö∩╕Ä Docker server version should be at least 1.6.0
+13:30:48.494 [main] INFO tc.mysql:8.4 -- Creating container for image: mysql:8.4
+13:30:48.863 [main] INFO tc.mysql:8.4 -- Container mysql:8.4 is starting: 41624e15420a239fb0771ca6df48f2fd8b53ce84986a662edca327720e09d19e
+13:30:49.379 [main] INFO tc.mysql:8.4 -- Waiting for database connection to become available at jdbc:mysql://localhost:63505/ziropos_rootcause_diag using query 'SELECT 1'
+13:31:10.791 [main] INFO tc.mysql:8.4 -- Container mysql:8.4 started in PT22.2967928S
+13:31:10.791 [main] INFO tc.mysql:8.4 -- Container is started (JDBC URL: jdbc:mysql://localhost:63505/ziropos_rootcause_diag)
+13:31:10.906 [main] INFO org.springframework.boot.devtools.restart.RestartApplicationListener -- Restart disabled due to context in which it is running
 
   ______ _____ _____   ____   _____ _____          ______ _______
 |___  |_   _|  __ \ / __ \ / ____|  __ \   /\   |  ____|__   __|
@@ -66,18 +68,18 @@ com.docker.desktop.address=npipe://\\.\pipe\docker_cli
 < Z > ZIROCRAFT LOGISTICS ENGINE v3.1 (Industrial Standard)
 Running on Spring Boot 3.5.9
 Lead Architect: Yozi Heru Maulana
-2026-09-20T18:55:02.189+07:00  INFO 12300 --- [           main] nantFilterSessionLifecycleDiagnosticTest : Starting TenantFilterSessionLifecycleDiagnosticTest using Java 21.0.6 with PID 12300 (started by HP in C:\Users\HP\Documents\SpringBootPOSV2\backend)
-2026-09-20T18:55:02.191+07:00  INFO 12300 --- [           main] nantFilterSessionLifecycleDiagnosticTest : No active profile set, falling back to 1 default profile: "default"
-2026-09-20T18:55:03.732+07:00  INFO 12300 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
-2026-09-20T18:55:03.887+07:00  INFO 12300 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 136 ms. Found 10 JPA repository interfaces.
-2026-09-20T18:55:04.945+07:00  INFO 12300 --- [           main] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
-2026-09-20T18:55:05.067+07:00  INFO 12300 --- [           main] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 6.6.39.Final
-2026-09-20T18:55:05.126+07:00  INFO 12300 --- [           main] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
-2026-09-20T18:55:05.513+07:00  INFO 12300 --- [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
-2026-09-20T18:55:05.565+07:00  INFO 12300 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
-2026-09-20T18:55:05.824+07:00  INFO 12300 --- [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection com.mysql.cj.jdbc.ConnectionImpl@6d82d1bc
-2026-09-20T18:55:05.826+07:00  INFO 12300 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
-2026-09-20T18:55:05.976+07:00  INFO 12300 --- [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+2026-10-04T13:31:11.455+07:00  INFO 484 --- [           main] b.SessionMismatchRootCauseDiagnosticTest : Starting SessionMismatchRootCauseDiagnosticTest using Java 21.0.6 with PID 484 (started by HP in C:\Users\HP\Documents\SpringBootPOSV2\backend)
+2026-10-04T13:31:11.456+07:00  INFO 484 --- [           main] b.SessionMismatchRootCauseDiagnosticTest : No active profile set, falling back to 1 default profile: "default"
+2026-10-04T13:31:13.531+07:00  INFO 484 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-10-04T13:31:13.751+07:00  INFO 484 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 200 ms. Found 11 JPA repository interfaces.
+2026-10-04T13:31:14.889+07:00  INFO 484 --- [           main] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-10-04T13:31:15.072+07:00  INFO 484 --- [           main] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 6.6.39.Final
+2026-10-04T13:31:15.154+07:00  INFO 484 --- [           main] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2026-10-04T13:31:15.726+07:00  INFO 484 --- [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-10-04T13:31:15.779+07:00  INFO 484 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-10-04T13:31:16.124+07:00  INFO 484 --- [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection com.mysql.cj.jdbc.ConnectionImpl@2b55ea4d
+2026-10-04T13:31:16.126+07:00  INFO 484 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-10-04T13:31:16.289+07:00  INFO 484 --- [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
 Database JDBC URL [Connecting through datasource 'HikariDataSource (HikariPool-1)']
 Database driver: undefined/unknown
 Database version: 8.4.11
@@ -85,12 +87,12 @@ Autocommit mode: undefined/unknown
 Isolation level: undefined/unknown
 Minimum pool size: undefined/unknown
 Maximum pool size: undefined/unknown
-2026-09-20T18:55:07.675+07:00  INFO 12300 --- [           main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
-2026-09-20T18:55:07.700+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : alter table tbl_audit_logs drop foreign key FKqsc3t1bw4tlvtahmx7l7exgtm
+2026-10-04T13:31:18.400+07:00  INFO 484 --- [           main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-10-04T13:31:18.434+07:00 DEBUG 484 --- [           main] org.hibernate.SQL                        : alter table tbl_audit_logs drop foreign key FKqsc3t1bw4tlvtahmx7l7exgtm
 Hibernate: alter table tbl_audit_logs drop foreign key FKqsc3t1bw4tlvtahmx7l7exgtm
-2026-09-20T18:55:08.130+07:00  WARN 12300 --- [           main] o.h.t.s.i.ExceptionHandlerLoggedImpl     : GenerationTarget encountered exception accepting command : Error executing DDL "alter table tbl_audit_logs drop foreign key FKqsc3t1bw4tlvtahmx7l7exgtm" via JDBC [Table 'ziropos_test.tbl_audit_logs' doesn't exist]
+2026-10-04T13:31:18.933+07:00  WARN 484 --- [           main] o.h.t.s.i.ExceptionHandlerLoggedImpl     : GenerationTarget encountered exception accepting command : Error executing DDL "alter table tbl_audit_logs drop foreign key FKqsc3t1bw4tlvtahmx7l7exgtm" via JDBC [Table 'ziropos_rootcause_diag.tbl_audit_logs' doesn't exist]
 
-org.hibernate.tool.schema.spi.CommandAcceptanceException: Error executing DDL "alter table tbl_audit_logs drop foreign key FKqsc3t1bw4tlvtahmx7l7exgtm" via JDBC [Table 'ziropos_test.tbl_audit_logs' doesn't exist]
+org.hibernate.tool.schema.spi.CommandAcceptanceException: Error executing DDL "alter table tbl_audit_logs drop foreign key FKqsc3t1bw4tlvtahmx7l7exgtm" via JDBC [Table 'ziropos_rootcause_diag.tbl_audit_logs' doesn't exist]
 at org.hibernate.tool.schema.internal.exec.GenerationTargetToDatabase.accept(GenerationTargetToDatabase.java:94) ~[hibernate-core-6.6.39.Final.jar:6.6.39.Final]
 at org.hibernate.tool.schema.internal.Helper.applySqlString(Helper.java:233) ~[hibernate-core-6.6.39.Final.jar:6.6.39.Final]
 at org.hibernate.tool.schema.internal.Helper.applySqlStrings(Helper.java:217) ~[hibernate-core-6.6.39.Final.jar:6.6.39.Final]
@@ -212,41 +214,11 @@ at org.apache.maven.surefire.junitplatform.LauncherAdapter.execute(LauncherAdapt
 at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.execute(JUnitPlatformProvider.java:203) ~[surefire-junit-platform-3.5.4.jar:3.5.4]
 at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invokeAllTests(JUnitPlatformProvider.java:168) ~[surefire-junit-platform-3.5.4.jar:3.5.4]
 at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invoke(JUnitPlatformProvider.java:136) ~[surefire-junit-platform-3.5.4.jar:3.5.4]
-at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[na:na]
-at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[na:na]
-at org.apache.maven.surefire.api.util.ReflectionUtils.invokeMethodWithArray2(ReflectionUtils.java:137) ~[surefire-api-3.5.4.jar:3.5.4]
-at org.apache.maven.surefire.booter.ProviderFactory$ProviderProxy.invoke(ProviderFactory.java:148) ~[surefire-booter-3.5.4.jar:3.5.4]
-at org.apache.maven.surefire.booter.ProviderFactory.invokeProvider(ProviderFactory.java:88) ~[surefire-booter-3.5.4.jar:3.5.4]
-at org.apache.maven.plugin.surefire.InPluginVMSurefireStarter.runSuitesInProcess(InPluginVMSurefireStarter.java:91) ~[maven-surefire-common-3.5.4.jar:3.5.4]
-at org.apache.maven.plugin.surefire.AbstractSurefireMojo.executeProvider(AbstractSurefireMojo.java:1308) ~[na:na]
-at org.apache.maven.plugin.surefire.AbstractSurefireMojo.executeAfterPreconditionsChecked(AbstractSurefireMojo.java:1135) ~[na:na]
-at org.apache.maven.plugin.surefire.AbstractSurefireMojo.execute(AbstractSurefireMojo.java:969) ~[na:na]
-at org.apache.maven.plugin.DefaultBuildPluginManager.executeMojo(DefaultBuildPluginManager.java:126) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute2(MojoExecutor.java:328) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute(MojoExecutor.java:316) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor.execute(MojoExecutor.java:212) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor.execute(MojoExecutor.java:174) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor.access$000(MojoExecutor.java:75) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor$1.run(MojoExecutor.java:162) ~[na:na]
-at org.apache.maven.plugin.DefaultMojosExecutionStrategy.execute(DefaultMojosExecutionStrategy.java:39) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor.execute(MojoExecutor.java:159) ~[na:na]
-at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject(LifecycleModuleBuilder.java:105) ~[na:na]
-at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject(LifecycleModuleBuilder.java:73) ~[na:na]
-at org.apache.maven.lifecycle.internal.builder.singlethreaded.SingleThreadedBuilder.build(SingleThreadedBuilder.java:53) ~[na:na]
-at org.apache.maven.lifecycle.internal.LifecycleStarter.execute(LifecycleStarter.java:118) ~[na:na]
-at org.apache.maven.DefaultMaven.doExecute(DefaultMaven.java:261) ~[na:na]
-at org.apache.maven.DefaultMaven.doExecute(DefaultMaven.java:173) ~[na:na]
-at org.apache.maven.DefaultMaven.execute(DefaultMaven.java:101) ~[na:na]
-at org.apache.maven.cli.MavenCli.execute(MavenCli.java:906) ~[na:na]
-at org.apache.maven.cli.MavenCli.doMain(MavenCli.java:283) ~[na:na]
-at org.apache.maven.cli.MavenCli.main(MavenCli.java:206) ~[na:na]
-at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[na:na]
-at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[na:na]
-at org.codehaus.plexus.classworlds.launcher.Launcher.launchEnhanced(Launcher.java:283) ~[na:na]
-at org.codehaus.plexus.classworlds.launcher.Launcher.launch(Launcher.java:226) ~[na:na]
-at org.codehaus.plexus.classworlds.launcher.Launcher.mainWithExitCode(Launcher.java:407) ~[na:na]
-at org.codehaus.plexus.classworlds.launcher.Launcher.main(Launcher.java:348) ~[na:na]
-Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_audit_logs' doesn't exist
+at org.apache.maven.surefire.booter.ForkedBooter.runSuitesInProcess(ForkedBooter.java:385) ~[surefire-booter-3.5.4.jar:3.5.4]
+at org.apache.maven.surefire.booter.ForkedBooter.execute(ForkedBooter.java:162) ~[surefire-booter-3.5.4.jar:3.5.4]
+at org.apache.maven.surefire.booter.ForkedBooter.run(ForkedBooter.java:507) ~[surefire-booter-3.5.4.jar:3.5.4]
+at org.apache.maven.surefire.booter.ForkedBooter.main(ForkedBooter.java:495) ~[surefire-booter-3.5.4.jar:3.5.4]
+Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_rootcause_diag.tbl_audit_logs' doesn't exist
 at com.mysql.cj.jdbc.exceptions.SQLError.createSQLException(SQLError.java:112) ~[mysql-connector-j-9.5.0.jar:9.5.0]
 at com.mysql.cj.jdbc.exceptions.SQLExceptionsMapping.translateException(SQLExceptionsMapping.java:114) ~[mysql-connector-j-9.5.0.jar:9.5.0]
 at com.mysql.cj.jdbc.StatementImpl.executeInternal(StatementImpl.java:837) ~[mysql-connector-j-9.5.0.jar:9.5.0]
@@ -254,13 +226,13 @@ at com.mysql.cj.jdbc.StatementImpl.execute(StatementImpl.java:685) ~[mysql-conne
 at com.zaxxer.hikari.pool.ProxyStatement.execute(ProxyStatement.java:95) ~[HikariCP-6.3.3.jar:na]
 at com.zaxxer.hikari.pool.HikariProxyStatement.execute(HikariProxyStatement.java) ~[HikariCP-6.3.3.jar:na]
 at org.hibernate.tool.schema.internal.exec.GenerationTargetToDatabase.accept(GenerationTargetToDatabase.java:80) ~[hibernate-core-6.6.39.Final.jar:6.6.39.Final]
-... 154 common frames omitted
+... 124 common frames omitted
 
-2026-09-20T18:55:08.150+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : alter table tbl_expenses drop foreign key FKs3pdsh4287iejiqoo03413ghs
+2026-10-04T13:31:18.945+07:00 DEBUG 484 --- [           main] org.hibernate.SQL                        : alter table tbl_expenses drop foreign key FKs3pdsh4287iejiqoo03413ghs
 Hibernate: alter table tbl_expenses drop foreign key FKs3pdsh4287iejiqoo03413ghs
-2026-09-20T18:55:08.155+07:00  WARN 12300 --- [           main] o.h.t.s.i.ExceptionHandlerLoggedImpl     : GenerationTarget encountered exception accepting command : Error executing DDL "alter table tbl_expenses drop foreign key FKs3pdsh4287iejiqoo03413ghs" via JDBC [Table 'ziropos_test.tbl_expenses' doesn't exist]
+2026-10-04T13:31:18.950+07:00  WARN 484 --- [           main] o.h.t.s.i.ExceptionHandlerLoggedImpl     : GenerationTarget encountered exception accepting command : Error executing DDL "alter table tbl_expenses drop foreign key FKs3pdsh4287iejiqoo03413ghs" via JDBC [Table 'ziropos_rootcause_diag.tbl_expenses' doesn't exist]
 
-org.hibernate.tool.schema.spi.CommandAcceptanceException: Error executing DDL "alter table tbl_expenses drop foreign key FKs3pdsh4287iejiqoo03413ghs" via JDBC [Table 'ziropos_test.tbl_expenses' doesn't exist]
+org.hibernate.tool.schema.spi.CommandAcceptanceException: Error executing DDL "alter table tbl_expenses drop foreign key FKs3pdsh4287iejiqoo03413ghs" via JDBC [Table 'ziropos_rootcause_diag.tbl_expenses' doesn't exist]
 at org.hibernate.tool.schema.internal.exec.GenerationTargetToDatabase.accept(GenerationTargetToDatabase.java:94) ~[hibernate-core-6.6.39.Final.jar:6.6.39.Final]
 at org.hibernate.tool.schema.internal.Helper.applySqlString(Helper.java:233) ~[hibernate-core-6.6.39.Final.jar:6.6.39.Final]
 at org.hibernate.tool.schema.internal.Helper.applySqlStrings(Helper.java:217) ~[hibernate-core-6.6.39.Final.jar:6.6.39.Final]
@@ -382,41 +354,11 @@ at org.apache.maven.surefire.junitplatform.LauncherAdapter.execute(LauncherAdapt
 at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.execute(JUnitPlatformProvider.java:203) ~[surefire-junit-platform-3.5.4.jar:3.5.4]
 at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invokeAllTests(JUnitPlatformProvider.java:168) ~[surefire-junit-platform-3.5.4.jar:3.5.4]
 at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invoke(JUnitPlatformProvider.java:136) ~[surefire-junit-platform-3.5.4.jar:3.5.4]
-at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[na:na]
-at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[na:na]
-at org.apache.maven.surefire.api.util.ReflectionUtils.invokeMethodWithArray2(ReflectionUtils.java:137) ~[surefire-api-3.5.4.jar:3.5.4]
-at org.apache.maven.surefire.booter.ProviderFactory$ProviderProxy.invoke(ProviderFactory.java:148) ~[surefire-booter-3.5.4.jar:3.5.4]
-at org.apache.maven.surefire.booter.ProviderFactory.invokeProvider(ProviderFactory.java:88) ~[surefire-booter-3.5.4.jar:3.5.4]
-at org.apache.maven.plugin.surefire.InPluginVMSurefireStarter.runSuitesInProcess(InPluginVMSurefireStarter.java:91) ~[maven-surefire-common-3.5.4.jar:3.5.4]
-at org.apache.maven.plugin.surefire.AbstractSurefireMojo.executeProvider(AbstractSurefireMojo.java:1308) ~[na:na]
-at org.apache.maven.plugin.surefire.AbstractSurefireMojo.executeAfterPreconditionsChecked(AbstractSurefireMojo.java:1135) ~[na:na]
-at org.apache.maven.plugin.surefire.AbstractSurefireMojo.execute(AbstractSurefireMojo.java:969) ~[na:na]
-at org.apache.maven.plugin.DefaultBuildPluginManager.executeMojo(DefaultBuildPluginManager.java:126) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute2(MojoExecutor.java:328) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute(MojoExecutor.java:316) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor.execute(MojoExecutor.java:212) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor.execute(MojoExecutor.java:174) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor.access$000(MojoExecutor.java:75) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor$1.run(MojoExecutor.java:162) ~[na:na]
-at org.apache.maven.plugin.DefaultMojosExecutionStrategy.execute(DefaultMojosExecutionStrategy.java:39) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor.execute(MojoExecutor.java:159) ~[na:na]
-at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject(LifecycleModuleBuilder.java:105) ~[na:na]
-at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject(LifecycleModuleBuilder.java:73) ~[na:na]
-at org.apache.maven.lifecycle.internal.builder.singlethreaded.SingleThreadedBuilder.build(SingleThreadedBuilder.java:53) ~[na:na]
-at org.apache.maven.lifecycle.internal.LifecycleStarter.execute(LifecycleStarter.java:118) ~[na:na]
-at org.apache.maven.DefaultMaven.doExecute(DefaultMaven.java:261) ~[na:na]
-at org.apache.maven.DefaultMaven.doExecute(DefaultMaven.java:173) ~[na:na]
-at org.apache.maven.DefaultMaven.execute(DefaultMaven.java:101) ~[na:na]
-at org.apache.maven.cli.MavenCli.execute(MavenCli.java:906) ~[na:na]
-at org.apache.maven.cli.MavenCli.doMain(MavenCli.java:283) ~[na:na]
-at org.apache.maven.cli.MavenCli.main(MavenCli.java:206) ~[na:na]
-at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[na:na]
-at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[na:na]
-at org.codehaus.plexus.classworlds.launcher.Launcher.launchEnhanced(Launcher.java:283) ~[na:na]
-at org.codehaus.plexus.classworlds.launcher.Launcher.launch(Launcher.java:226) ~[na:na]
-at org.codehaus.plexus.classworlds.launcher.Launcher.mainWithExitCode(Launcher.java:407) ~[na:na]
-at org.codehaus.plexus.classworlds.launcher.Launcher.main(Launcher.java:348) ~[na:na]
-Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_expenses' doesn't exist
+at org.apache.maven.surefire.booter.ForkedBooter.runSuitesInProcess(ForkedBooter.java:385) ~[surefire-booter-3.5.4.jar:3.5.4]
+at org.apache.maven.surefire.booter.ForkedBooter.execute(ForkedBooter.java:162) ~[surefire-booter-3.5.4.jar:3.5.4]
+at org.apache.maven.surefire.booter.ForkedBooter.run(ForkedBooter.java:507) ~[surefire-booter-3.5.4.jar:3.5.4]
+at org.apache.maven.surefire.booter.ForkedBooter.main(ForkedBooter.java:495) ~[surefire-booter-3.5.4.jar:3.5.4]
+Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_rootcause_diag.tbl_expenses' doesn't exist
 at com.mysql.cj.jdbc.exceptions.SQLError.createSQLException(SQLError.java:112) ~[mysql-connector-j-9.5.0.jar:9.5.0]
 at com.mysql.cj.jdbc.exceptions.SQLExceptionsMapping.translateException(SQLExceptionsMapping.java:114) ~[mysql-connector-j-9.5.0.jar:9.5.0]
 at com.mysql.cj.jdbc.StatementImpl.executeInternal(StatementImpl.java:837) ~[mysql-connector-j-9.5.0.jar:9.5.0]
@@ -424,13 +366,13 @@ at com.mysql.cj.jdbc.StatementImpl.execute(StatementImpl.java:685) ~[mysql-conne
 at com.zaxxer.hikari.pool.ProxyStatement.execute(ProxyStatement.java:95) ~[HikariCP-6.3.3.jar:na]
 at com.zaxxer.hikari.pool.HikariProxyStatement.execute(HikariProxyStatement.java) ~[HikariCP-6.3.3.jar:na]
 at org.hibernate.tool.schema.internal.exec.GenerationTargetToDatabase.accept(GenerationTargetToDatabase.java:80) ~[hibernate-core-6.6.39.Final.jar:6.6.39.Final]
-... 154 common frames omitted
+... 124 common frames omitted
 
-2026-09-20T18:55:08.168+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : alter table tbl_expenses drop foreign key FKaogtcbm8nm6qdgq36q29m947v
+2026-10-04T13:31:18.954+07:00 DEBUG 484 --- [           main] org.hibernate.SQL                        : alter table tbl_expenses drop foreign key FKaogtcbm8nm6qdgq36q29m947v
 Hibernate: alter table tbl_expenses drop foreign key FKaogtcbm8nm6qdgq36q29m947v
-2026-09-20T18:55:08.173+07:00  WARN 12300 --- [           main] o.h.t.s.i.ExceptionHandlerLoggedImpl     : GenerationTarget encountered exception accepting command : Error executing DDL "alter table tbl_expenses drop foreign key FKaogtcbm8nm6qdgq36q29m947v" via JDBC [Table 'ziropos_test.tbl_expenses' doesn't exist]
+2026-10-04T13:31:18.961+07:00  WARN 484 --- [           main] o.h.t.s.i.ExceptionHandlerLoggedImpl     : GenerationTarget encountered exception accepting command : Error executing DDL "alter table tbl_expenses drop foreign key FKaogtcbm8nm6qdgq36q29m947v" via JDBC [Table 'ziropos_rootcause_diag.tbl_expenses' doesn't exist]
 
-org.hibernate.tool.schema.spi.CommandAcceptanceException: Error executing DDL "alter table tbl_expenses drop foreign key FKaogtcbm8nm6qdgq36q29m947v" via JDBC [Table 'ziropos_test.tbl_expenses' doesn't exist]
+org.hibernate.tool.schema.spi.CommandAcceptanceException: Error executing DDL "alter table tbl_expenses drop foreign key FKaogtcbm8nm6qdgq36q29m947v" via JDBC [Table 'ziropos_rootcause_diag.tbl_expenses' doesn't exist]
 at org.hibernate.tool.schema.internal.exec.GenerationTargetToDatabase.accept(GenerationTargetToDatabase.java:94) ~[hibernate-core-6.6.39.Final.jar:6.6.39.Final]
 at org.hibernate.tool.schema.internal.Helper.applySqlString(Helper.java:233) ~[hibernate-core-6.6.39.Final.jar:6.6.39.Final]
 at org.hibernate.tool.schema.internal.Helper.applySqlStrings(Helper.java:217) ~[hibernate-core-6.6.39.Final.jar:6.6.39.Final]
@@ -552,41 +494,11 @@ at org.apache.maven.surefire.junitplatform.LauncherAdapter.execute(LauncherAdapt
 at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.execute(JUnitPlatformProvider.java:203) ~[surefire-junit-platform-3.5.4.jar:3.5.4]
 at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invokeAllTests(JUnitPlatformProvider.java:168) ~[surefire-junit-platform-3.5.4.jar:3.5.4]
 at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invoke(JUnitPlatformProvider.java:136) ~[surefire-junit-platform-3.5.4.jar:3.5.4]
-at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[na:na]
-at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[na:na]
-at org.apache.maven.surefire.api.util.ReflectionUtils.invokeMethodWithArray2(ReflectionUtils.java:137) ~[surefire-api-3.5.4.jar:3.5.4]
-at org.apache.maven.surefire.booter.ProviderFactory$ProviderProxy.invoke(ProviderFactory.java:148) ~[surefire-booter-3.5.4.jar:3.5.4]
-at org.apache.maven.surefire.booter.ProviderFactory.invokeProvider(ProviderFactory.java:88) ~[surefire-booter-3.5.4.jar:3.5.4]
-at org.apache.maven.plugin.surefire.InPluginVMSurefireStarter.runSuitesInProcess(InPluginVMSurefireStarter.java:91) ~[maven-surefire-common-3.5.4.jar:3.5.4]
-at org.apache.maven.plugin.surefire.AbstractSurefireMojo.executeProvider(AbstractSurefireMojo.java:1308) ~[na:na]
-at org.apache.maven.plugin.surefire.AbstractSurefireMojo.executeAfterPreconditionsChecked(AbstractSurefireMojo.java:1135) ~[na:na]
-at org.apache.maven.plugin.surefire.AbstractSurefireMojo.execute(AbstractSurefireMojo.java:969) ~[na:na]
-at org.apache.maven.plugin.DefaultBuildPluginManager.executeMojo(DefaultBuildPluginManager.java:126) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute2(MojoExecutor.java:328) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute(MojoExecutor.java:316) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor.execute(MojoExecutor.java:212) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor.execute(MojoExecutor.java:174) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor.access$000(MojoExecutor.java:75) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor$1.run(MojoExecutor.java:162) ~[na:na]
-at org.apache.maven.plugin.DefaultMojosExecutionStrategy.execute(DefaultMojosExecutionStrategy.java:39) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor.execute(MojoExecutor.java:159) ~[na:na]
-at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject(LifecycleModuleBuilder.java:105) ~[na:na]
-at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject(LifecycleModuleBuilder.java:73) ~[na:na]
-at org.apache.maven.lifecycle.internal.builder.singlethreaded.SingleThreadedBuilder.build(SingleThreadedBuilder.java:53) ~[na:na]
-at org.apache.maven.lifecycle.internal.LifecycleStarter.execute(LifecycleStarter.java:118) ~[na:na]
-at org.apache.maven.DefaultMaven.doExecute(DefaultMaven.java:261) ~[na:na]
-at org.apache.maven.DefaultMaven.doExecute(DefaultMaven.java:173) ~[na:na]
-at org.apache.maven.DefaultMaven.execute(DefaultMaven.java:101) ~[na:na]
-at org.apache.maven.cli.MavenCli.execute(MavenCli.java:906) ~[na:na]
-at org.apache.maven.cli.MavenCli.doMain(MavenCli.java:283) ~[na:na]
-at org.apache.maven.cli.MavenCli.main(MavenCli.java:206) ~[na:na]
-at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[na:na]
-at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[na:na]
-at org.codehaus.plexus.classworlds.launcher.Launcher.launchEnhanced(Launcher.java:283) ~[na:na]
-at org.codehaus.plexus.classworlds.launcher.Launcher.launch(Launcher.java:226) ~[na:na]
-at org.codehaus.plexus.classworlds.launcher.Launcher.mainWithExitCode(Launcher.java:407) ~[na:na]
-at org.codehaus.plexus.classworlds.launcher.Launcher.main(Launcher.java:348) ~[na:na]
-Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_expenses' doesn't exist
+at org.apache.maven.surefire.booter.ForkedBooter.runSuitesInProcess(ForkedBooter.java:385) ~[surefire-booter-3.5.4.jar:3.5.4]
+at org.apache.maven.surefire.booter.ForkedBooter.execute(ForkedBooter.java:162) ~[surefire-booter-3.5.4.jar:3.5.4]
+at org.apache.maven.surefire.booter.ForkedBooter.run(ForkedBooter.java:507) ~[surefire-booter-3.5.4.jar:3.5.4]
+at org.apache.maven.surefire.booter.ForkedBooter.main(ForkedBooter.java:495) ~[surefire-booter-3.5.4.jar:3.5.4]
+Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_rootcause_diag.tbl_expenses' doesn't exist
 at com.mysql.cj.jdbc.exceptions.SQLError.createSQLException(SQLError.java:112) ~[mysql-connector-j-9.5.0.jar:9.5.0]
 at com.mysql.cj.jdbc.exceptions.SQLExceptionsMapping.translateException(SQLExceptionsMapping.java:114) ~[mysql-connector-j-9.5.0.jar:9.5.0]
 at com.mysql.cj.jdbc.StatementImpl.executeInternal(StatementImpl.java:837) ~[mysql-connector-j-9.5.0.jar:9.5.0]
@@ -594,13 +506,13 @@ at com.mysql.cj.jdbc.StatementImpl.execute(StatementImpl.java:685) ~[mysql-conne
 at com.zaxxer.hikari.pool.ProxyStatement.execute(ProxyStatement.java:95) ~[HikariCP-6.3.3.jar:na]
 at com.zaxxer.hikari.pool.HikariProxyStatement.execute(HikariProxyStatement.java) ~[HikariCP-6.3.3.jar:na]
 at org.hibernate.tool.schema.internal.exec.GenerationTargetToDatabase.accept(GenerationTargetToDatabase.java:80) ~[hibernate-core-6.6.39.Final.jar:6.6.39.Final]
-... 154 common frames omitted
+... 124 common frames omitted
 
-2026-09-20T18:55:08.186+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : alter table tbl_items drop foreign key FKrxxi38a9m21eltievg2qhhk2n
+2026-10-04T13:31:18.966+07:00 DEBUG 484 --- [           main] org.hibernate.SQL                        : alter table tbl_items drop foreign key FKrxxi38a9m21eltievg2qhhk2n
 Hibernate: alter table tbl_items drop foreign key FKrxxi38a9m21eltievg2qhhk2n
-2026-09-20T18:55:08.192+07:00  WARN 12300 --- [           main] o.h.t.s.i.ExceptionHandlerLoggedImpl     : GenerationTarget encountered exception accepting command : Error executing DDL "alter table tbl_items drop foreign key FKrxxi38a9m21eltievg2qhhk2n" via JDBC [Table 'ziropos_test.tbl_items' doesn't exist]
+2026-10-04T13:31:18.973+07:00  WARN 484 --- [           main] o.h.t.s.i.ExceptionHandlerLoggedImpl     : GenerationTarget encountered exception accepting command : Error executing DDL "alter table tbl_items drop foreign key FKrxxi38a9m21eltievg2qhhk2n" via JDBC [Table 'ziropos_rootcause_diag.tbl_items' doesn't exist]
 
-org.hibernate.tool.schema.spi.CommandAcceptanceException: Error executing DDL "alter table tbl_items drop foreign key FKrxxi38a9m21eltievg2qhhk2n" via JDBC [Table 'ziropos_test.tbl_items' doesn't exist]
+org.hibernate.tool.schema.spi.CommandAcceptanceException: Error executing DDL "alter table tbl_items drop foreign key FKrxxi38a9m21eltievg2qhhk2n" via JDBC [Table 'ziropos_rootcause_diag.tbl_items' doesn't exist]
 at org.hibernate.tool.schema.internal.exec.GenerationTargetToDatabase.accept(GenerationTargetToDatabase.java:94) ~[hibernate-core-6.6.39.Final.jar:6.6.39.Final]
 at org.hibernate.tool.schema.internal.Helper.applySqlString(Helper.java:233) ~[hibernate-core-6.6.39.Final.jar:6.6.39.Final]
 at org.hibernate.tool.schema.internal.Helper.applySqlStrings(Helper.java:217) ~[hibernate-core-6.6.39.Final.jar:6.6.39.Final]
@@ -722,41 +634,11 @@ at org.apache.maven.surefire.junitplatform.LauncherAdapter.execute(LauncherAdapt
 at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.execute(JUnitPlatformProvider.java:203) ~[surefire-junit-platform-3.5.4.jar:3.5.4]
 at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invokeAllTests(JUnitPlatformProvider.java:168) ~[surefire-junit-platform-3.5.4.jar:3.5.4]
 at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invoke(JUnitPlatformProvider.java:136) ~[surefire-junit-platform-3.5.4.jar:3.5.4]
-at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[na:na]
-at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[na:na]
-at org.apache.maven.surefire.api.util.ReflectionUtils.invokeMethodWithArray2(ReflectionUtils.java:137) ~[surefire-api-3.5.4.jar:3.5.4]
-at org.apache.maven.surefire.booter.ProviderFactory$ProviderProxy.invoke(ProviderFactory.java:148) ~[surefire-booter-3.5.4.jar:3.5.4]
-at org.apache.maven.surefire.booter.ProviderFactory.invokeProvider(ProviderFactory.java:88) ~[surefire-booter-3.5.4.jar:3.5.4]
-at org.apache.maven.plugin.surefire.InPluginVMSurefireStarter.runSuitesInProcess(InPluginVMSurefireStarter.java:91) ~[maven-surefire-common-3.5.4.jar:3.5.4]
-at org.apache.maven.plugin.surefire.AbstractSurefireMojo.executeProvider(AbstractSurefireMojo.java:1308) ~[na:na]
-at org.apache.maven.plugin.surefire.AbstractSurefireMojo.executeAfterPreconditionsChecked(AbstractSurefireMojo.java:1135) ~[na:na]
-at org.apache.maven.plugin.surefire.AbstractSurefireMojo.execute(AbstractSurefireMojo.java:969) ~[na:na]
-at org.apache.maven.plugin.DefaultBuildPluginManager.executeMojo(DefaultBuildPluginManager.java:126) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute2(MojoExecutor.java:328) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute(MojoExecutor.java:316) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor.execute(MojoExecutor.java:212) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor.execute(MojoExecutor.java:174) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor.access$000(MojoExecutor.java:75) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor$1.run(MojoExecutor.java:162) ~[na:na]
-at org.apache.maven.plugin.DefaultMojosExecutionStrategy.execute(DefaultMojosExecutionStrategy.java:39) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor.execute(MojoExecutor.java:159) ~[na:na]
-at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject(LifecycleModuleBuilder.java:105) ~[na:na]
-at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject(LifecycleModuleBuilder.java:73) ~[na:na]
-at org.apache.maven.lifecycle.internal.builder.singlethreaded.SingleThreadedBuilder.build(SingleThreadedBuilder.java:53) ~[na:na]
-at org.apache.maven.lifecycle.internal.LifecycleStarter.execute(LifecycleStarter.java:118) ~[na:na]
-at org.apache.maven.DefaultMaven.doExecute(DefaultMaven.java:261) ~[na:na]
-at org.apache.maven.DefaultMaven.doExecute(DefaultMaven.java:173) ~[na:na]
-at org.apache.maven.DefaultMaven.execute(DefaultMaven.java:101) ~[na:na]
-at org.apache.maven.cli.MavenCli.execute(MavenCli.java:906) ~[na:na]
-at org.apache.maven.cli.MavenCli.doMain(MavenCli.java:283) ~[na:na]
-at org.apache.maven.cli.MavenCli.main(MavenCli.java:206) ~[na:na]
-at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[na:na]
-at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[na:na]
-at org.codehaus.plexus.classworlds.launcher.Launcher.launchEnhanced(Launcher.java:283) ~[na:na]
-at org.codehaus.plexus.classworlds.launcher.Launcher.launch(Launcher.java:226) ~[na:na]
-at org.codehaus.plexus.classworlds.launcher.Launcher.mainWithExitCode(Launcher.java:407) ~[na:na]
-at org.codehaus.plexus.classworlds.launcher.Launcher.main(Launcher.java:348) ~[na:na]
-Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_items' doesn't exist
+at org.apache.maven.surefire.booter.ForkedBooter.runSuitesInProcess(ForkedBooter.java:385) ~[surefire-booter-3.5.4.jar:3.5.4]
+at org.apache.maven.surefire.booter.ForkedBooter.execute(ForkedBooter.java:162) ~[surefire-booter-3.5.4.jar:3.5.4]
+at org.apache.maven.surefire.booter.ForkedBooter.run(ForkedBooter.java:507) ~[surefire-booter-3.5.4.jar:3.5.4]
+at org.apache.maven.surefire.booter.ForkedBooter.main(ForkedBooter.java:495) ~[surefire-booter-3.5.4.jar:3.5.4]
+Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_rootcause_diag.tbl_items' doesn't exist
 at com.mysql.cj.jdbc.exceptions.SQLError.createSQLException(SQLError.java:112) ~[mysql-connector-j-9.5.0.jar:9.5.0]
 at com.mysql.cj.jdbc.exceptions.SQLExceptionsMapping.translateException(SQLExceptionsMapping.java:114) ~[mysql-connector-j-9.5.0.jar:9.5.0]
 at com.mysql.cj.jdbc.StatementImpl.executeInternal(StatementImpl.java:837) ~[mysql-connector-j-9.5.0.jar:9.5.0]
@@ -764,13 +646,13 @@ at com.mysql.cj.jdbc.StatementImpl.execute(StatementImpl.java:685) ~[mysql-conne
 at com.zaxxer.hikari.pool.ProxyStatement.execute(ProxyStatement.java:95) ~[HikariCP-6.3.3.jar:na]
 at com.zaxxer.hikari.pool.HikariProxyStatement.execute(HikariProxyStatement.java) ~[HikariCP-6.3.3.jar:na]
 at org.hibernate.tool.schema.internal.exec.GenerationTargetToDatabase.accept(GenerationTargetToDatabase.java:80) ~[hibernate-core-6.6.39.Final.jar:6.6.39.Final]
-... 154 common frames omitted
+... 124 common frames omitted
 
-2026-09-20T18:55:08.205+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : alter table tbl_order_items drop foreign key FKkhqqdunyb34744t209jpi1lcj
+2026-10-04T13:31:18.975+07:00 DEBUG 484 --- [           main] org.hibernate.SQL                        : alter table tbl_order_items drop foreign key FKkhqqdunyb34744t209jpi1lcj
 Hibernate: alter table tbl_order_items drop foreign key FKkhqqdunyb34744t209jpi1lcj
-2026-09-20T18:55:08.212+07:00  WARN 12300 --- [           main] o.h.t.s.i.ExceptionHandlerLoggedImpl     : GenerationTarget encountered exception accepting command : Error executing DDL "alter table tbl_order_items drop foreign key FKkhqqdunyb34744t209jpi1lcj" via JDBC [Table 'ziropos_test.tbl_order_items' doesn't exist]
+2026-10-04T13:31:18.981+07:00  WARN 484 --- [           main] o.h.t.s.i.ExceptionHandlerLoggedImpl     : GenerationTarget encountered exception accepting command : Error executing DDL "alter table tbl_order_items drop foreign key FKkhqqdunyb34744t209jpi1lcj" via JDBC [Table 'ziropos_rootcause_diag.tbl_order_items' doesn't exist]
 
-org.hibernate.tool.schema.spi.CommandAcceptanceException: Error executing DDL "alter table tbl_order_items drop foreign key FKkhqqdunyb34744t209jpi1lcj" via JDBC [Table 'ziropos_test.tbl_order_items' doesn't exist]
+org.hibernate.tool.schema.spi.CommandAcceptanceException: Error executing DDL "alter table tbl_order_items drop foreign key FKkhqqdunyb34744t209jpi1lcj" via JDBC [Table 'ziropos_rootcause_diag.tbl_order_items' doesn't exist]
 at org.hibernate.tool.schema.internal.exec.GenerationTargetToDatabase.accept(GenerationTargetToDatabase.java:94) ~[hibernate-core-6.6.39.Final.jar:6.6.39.Final]
 at org.hibernate.tool.schema.internal.Helper.applySqlString(Helper.java:233) ~[hibernate-core-6.6.39.Final.jar:6.6.39.Final]
 at org.hibernate.tool.schema.internal.Helper.applySqlStrings(Helper.java:217) ~[hibernate-core-6.6.39.Final.jar:6.6.39.Final]
@@ -892,41 +774,11 @@ at org.apache.maven.surefire.junitplatform.LauncherAdapter.execute(LauncherAdapt
 at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.execute(JUnitPlatformProvider.java:203) ~[surefire-junit-platform-3.5.4.jar:3.5.4]
 at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invokeAllTests(JUnitPlatformProvider.java:168) ~[surefire-junit-platform-3.5.4.jar:3.5.4]
 at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invoke(JUnitPlatformProvider.java:136) ~[surefire-junit-platform-3.5.4.jar:3.5.4]
-at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[na:na]
-at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[na:na]
-at org.apache.maven.surefire.api.util.ReflectionUtils.invokeMethodWithArray2(ReflectionUtils.java:137) ~[surefire-api-3.5.4.jar:3.5.4]
-at org.apache.maven.surefire.booter.ProviderFactory$ProviderProxy.invoke(ProviderFactory.java:148) ~[surefire-booter-3.5.4.jar:3.5.4]
-at org.apache.maven.surefire.booter.ProviderFactory.invokeProvider(ProviderFactory.java:88) ~[surefire-booter-3.5.4.jar:3.5.4]
-at org.apache.maven.plugin.surefire.InPluginVMSurefireStarter.runSuitesInProcess(InPluginVMSurefireStarter.java:91) ~[maven-surefire-common-3.5.4.jar:3.5.4]
-at org.apache.maven.plugin.surefire.AbstractSurefireMojo.executeProvider(AbstractSurefireMojo.java:1308) ~[na:na]
-at org.apache.maven.plugin.surefire.AbstractSurefireMojo.executeAfterPreconditionsChecked(AbstractSurefireMojo.java:1135) ~[na:na]
-at org.apache.maven.plugin.surefire.AbstractSurefireMojo.execute(AbstractSurefireMojo.java:969) ~[na:na]
-at org.apache.maven.plugin.DefaultBuildPluginManager.executeMojo(DefaultBuildPluginManager.java:126) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute2(MojoExecutor.java:328) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute(MojoExecutor.java:316) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor.execute(MojoExecutor.java:212) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor.execute(MojoExecutor.java:174) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor.access$000(MojoExecutor.java:75) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor$1.run(MojoExecutor.java:162) ~[na:na]
-at org.apache.maven.plugin.DefaultMojosExecutionStrategy.execute(DefaultMojosExecutionStrategy.java:39) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor.execute(MojoExecutor.java:159) ~[na:na]
-at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject(LifecycleModuleBuilder.java:105) ~[na:na]
-at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject(LifecycleModuleBuilder.java:73) ~[na:na]
-at org.apache.maven.lifecycle.internal.builder.singlethreaded.SingleThreadedBuilder.build(SingleThreadedBuilder.java:53) ~[na:na]
-at org.apache.maven.lifecycle.internal.LifecycleStarter.execute(LifecycleStarter.java:118) ~[na:na]
-at org.apache.maven.DefaultMaven.doExecute(DefaultMaven.java:261) ~[na:na]
-at org.apache.maven.DefaultMaven.doExecute(DefaultMaven.java:173) ~[na:na]
-at org.apache.maven.DefaultMaven.execute(DefaultMaven.java:101) ~[na:na]
-at org.apache.maven.cli.MavenCli.execute(MavenCli.java:906) ~[na:na]
-at org.apache.maven.cli.MavenCli.doMain(MavenCli.java:283) ~[na:na]
-at org.apache.maven.cli.MavenCli.main(MavenCli.java:206) ~[na:na]
-at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[na:na]
-at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[na:na]
-at org.codehaus.plexus.classworlds.launcher.Launcher.launchEnhanced(Launcher.java:283) ~[na:na]
-at org.codehaus.plexus.classworlds.launcher.Launcher.launch(Launcher.java:226) ~[na:na]
-at org.codehaus.plexus.classworlds.launcher.Launcher.mainWithExitCode(Launcher.java:407) ~[na:na]
-at org.codehaus.plexus.classworlds.launcher.Launcher.main(Launcher.java:348) ~[na:na]
-Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_order_items' doesn't exist
+at org.apache.maven.surefire.booter.ForkedBooter.runSuitesInProcess(ForkedBooter.java:385) ~[surefire-booter-3.5.4.jar:3.5.4]
+at org.apache.maven.surefire.booter.ForkedBooter.execute(ForkedBooter.java:162) ~[surefire-booter-3.5.4.jar:3.5.4]
+at org.apache.maven.surefire.booter.ForkedBooter.run(ForkedBooter.java:507) ~[surefire-booter-3.5.4.jar:3.5.4]
+at org.apache.maven.surefire.booter.ForkedBooter.main(ForkedBooter.java:495) ~[surefire-booter-3.5.4.jar:3.5.4]
+Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_rootcause_diag.tbl_order_items' doesn't exist
 at com.mysql.cj.jdbc.exceptions.SQLError.createSQLException(SQLError.java:112) ~[mysql-connector-j-9.5.0.jar:9.5.0]
 at com.mysql.cj.jdbc.exceptions.SQLExceptionsMapping.translateException(SQLExceptionsMapping.java:114) ~[mysql-connector-j-9.5.0.jar:9.5.0]
 at com.mysql.cj.jdbc.StatementImpl.executeInternal(StatementImpl.java:837) ~[mysql-connector-j-9.5.0.jar:9.5.0]
@@ -934,13 +786,13 @@ at com.mysql.cj.jdbc.StatementImpl.execute(StatementImpl.java:685) ~[mysql-conne
 at com.zaxxer.hikari.pool.ProxyStatement.execute(ProxyStatement.java:95) ~[HikariCP-6.3.3.jar:na]
 at com.zaxxer.hikari.pool.HikariProxyStatement.execute(HikariProxyStatement.java) ~[HikariCP-6.3.3.jar:na]
 at org.hibernate.tool.schema.internal.exec.GenerationTargetToDatabase.accept(GenerationTargetToDatabase.java:80) ~[hibernate-core-6.6.39.Final.jar:6.6.39.Final]
-... 154 common frames omitted
+... 124 common frames omitted
 
-2026-09-20T18:55:08.226+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : alter table tbl_order_items drop foreign key FKi5qvuwu0gqfww50julf2kq3d7
+2026-10-04T13:31:18.983+07:00 DEBUG 484 --- [           main] org.hibernate.SQL                        : alter table tbl_order_items drop foreign key FKi5qvuwu0gqfww50julf2kq3d7
 Hibernate: alter table tbl_order_items drop foreign key FKi5qvuwu0gqfww50julf2kq3d7
-2026-09-20T18:55:08.233+07:00  WARN 12300 --- [           main] o.h.t.s.i.ExceptionHandlerLoggedImpl     : GenerationTarget encountered exception accepting command : Error executing DDL "alter table tbl_order_items drop foreign key FKi5qvuwu0gqfww50julf2kq3d7" via JDBC [Table 'ziropos_test.tbl_order_items' doesn't exist]
+2026-10-04T13:31:18.991+07:00  WARN 484 --- [           main] o.h.t.s.i.ExceptionHandlerLoggedImpl     : GenerationTarget encountered exception accepting command : Error executing DDL "alter table tbl_order_items drop foreign key FKi5qvuwu0gqfww50julf2kq3d7" via JDBC [Table 'ziropos_rootcause_diag.tbl_order_items' doesn't exist]
 
-org.hibernate.tool.schema.spi.CommandAcceptanceException: Error executing DDL "alter table tbl_order_items drop foreign key FKi5qvuwu0gqfww50julf2kq3d7" via JDBC [Table 'ziropos_test.tbl_order_items' doesn't exist]
+org.hibernate.tool.schema.spi.CommandAcceptanceException: Error executing DDL "alter table tbl_order_items drop foreign key FKi5qvuwu0gqfww50julf2kq3d7" via JDBC [Table 'ziropos_rootcause_diag.tbl_order_items' doesn't exist]
 at org.hibernate.tool.schema.internal.exec.GenerationTargetToDatabase.accept(GenerationTargetToDatabase.java:94) ~[hibernate-core-6.6.39.Final.jar:6.6.39.Final]
 at org.hibernate.tool.schema.internal.Helper.applySqlString(Helper.java:233) ~[hibernate-core-6.6.39.Final.jar:6.6.39.Final]
 at org.hibernate.tool.schema.internal.Helper.applySqlStrings(Helper.java:217) ~[hibernate-core-6.6.39.Final.jar:6.6.39.Final]
@@ -1062,41 +914,11 @@ at org.apache.maven.surefire.junitplatform.LauncherAdapter.execute(LauncherAdapt
 at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.execute(JUnitPlatformProvider.java:203) ~[surefire-junit-platform-3.5.4.jar:3.5.4]
 at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invokeAllTests(JUnitPlatformProvider.java:168) ~[surefire-junit-platform-3.5.4.jar:3.5.4]
 at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invoke(JUnitPlatformProvider.java:136) ~[surefire-junit-platform-3.5.4.jar:3.5.4]
-at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[na:na]
-at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[na:na]
-at org.apache.maven.surefire.api.util.ReflectionUtils.invokeMethodWithArray2(ReflectionUtils.java:137) ~[surefire-api-3.5.4.jar:3.5.4]
-at org.apache.maven.surefire.booter.ProviderFactory$ProviderProxy.invoke(ProviderFactory.java:148) ~[surefire-booter-3.5.4.jar:3.5.4]
-at org.apache.maven.surefire.booter.ProviderFactory.invokeProvider(ProviderFactory.java:88) ~[surefire-booter-3.5.4.jar:3.5.4]
-at org.apache.maven.plugin.surefire.InPluginVMSurefireStarter.runSuitesInProcess(InPluginVMSurefireStarter.java:91) ~[maven-surefire-common-3.5.4.jar:3.5.4]
-at org.apache.maven.plugin.surefire.AbstractSurefireMojo.executeProvider(AbstractSurefireMojo.java:1308) ~[na:na]
-at org.apache.maven.plugin.surefire.AbstractSurefireMojo.executeAfterPreconditionsChecked(AbstractSurefireMojo.java:1135) ~[na:na]
-at org.apache.maven.plugin.surefire.AbstractSurefireMojo.execute(AbstractSurefireMojo.java:969) ~[na:na]
-at org.apache.maven.plugin.DefaultBuildPluginManager.executeMojo(DefaultBuildPluginManager.java:126) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute2(MojoExecutor.java:328) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute(MojoExecutor.java:316) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor.execute(MojoExecutor.java:212) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor.execute(MojoExecutor.java:174) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor.access$000(MojoExecutor.java:75) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor$1.run(MojoExecutor.java:162) ~[na:na]
-at org.apache.maven.plugin.DefaultMojosExecutionStrategy.execute(DefaultMojosExecutionStrategy.java:39) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor.execute(MojoExecutor.java:159) ~[na:na]
-at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject(LifecycleModuleBuilder.java:105) ~[na:na]
-at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject(LifecycleModuleBuilder.java:73) ~[na:na]
-at org.apache.maven.lifecycle.internal.builder.singlethreaded.SingleThreadedBuilder.build(SingleThreadedBuilder.java:53) ~[na:na]
-at org.apache.maven.lifecycle.internal.LifecycleStarter.execute(LifecycleStarter.java:118) ~[na:na]
-at org.apache.maven.DefaultMaven.doExecute(DefaultMaven.java:261) ~[na:na]
-at org.apache.maven.DefaultMaven.doExecute(DefaultMaven.java:173) ~[na:na]
-at org.apache.maven.DefaultMaven.execute(DefaultMaven.java:101) ~[na:na]
-at org.apache.maven.cli.MavenCli.execute(MavenCli.java:906) ~[na:na]
-at org.apache.maven.cli.MavenCli.doMain(MavenCli.java:283) ~[na:na]
-at org.apache.maven.cli.MavenCli.main(MavenCli.java:206) ~[na:na]
-at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[na:na]
-at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[na:na]
-at org.codehaus.plexus.classworlds.launcher.Launcher.launchEnhanced(Launcher.java:283) ~[na:na]
-at org.codehaus.plexus.classworlds.launcher.Launcher.launch(Launcher.java:226) ~[na:na]
-at org.codehaus.plexus.classworlds.launcher.Launcher.mainWithExitCode(Launcher.java:407) ~[na:na]
-at org.codehaus.plexus.classworlds.launcher.Launcher.main(Launcher.java:348) ~[na:na]
-Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_order_items' doesn't exist
+at org.apache.maven.surefire.booter.ForkedBooter.runSuitesInProcess(ForkedBooter.java:385) ~[surefire-booter-3.5.4.jar:3.5.4]
+at org.apache.maven.surefire.booter.ForkedBooter.execute(ForkedBooter.java:162) ~[surefire-booter-3.5.4.jar:3.5.4]
+at org.apache.maven.surefire.booter.ForkedBooter.run(ForkedBooter.java:507) ~[surefire-booter-3.5.4.jar:3.5.4]
+at org.apache.maven.surefire.booter.ForkedBooter.main(ForkedBooter.java:495) ~[surefire-booter-3.5.4.jar:3.5.4]
+Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_rootcause_diag.tbl_order_items' doesn't exist
 at com.mysql.cj.jdbc.exceptions.SQLError.createSQLException(SQLError.java:112) ~[mysql-connector-j-9.5.0.jar:9.5.0]
 at com.mysql.cj.jdbc.exceptions.SQLExceptionsMapping.translateException(SQLExceptionsMapping.java:114) ~[mysql-connector-j-9.5.0.jar:9.5.0]
 at com.mysql.cj.jdbc.StatementImpl.executeInternal(StatementImpl.java:837) ~[mysql-connector-j-9.5.0.jar:9.5.0]
@@ -1104,13 +926,13 @@ at com.mysql.cj.jdbc.StatementImpl.execute(StatementImpl.java:685) ~[mysql-conne
 at com.zaxxer.hikari.pool.ProxyStatement.execute(ProxyStatement.java:95) ~[HikariCP-6.3.3.jar:na]
 at com.zaxxer.hikari.pool.HikariProxyStatement.execute(HikariProxyStatement.java) ~[HikariCP-6.3.3.jar:na]
 at org.hibernate.tool.schema.internal.exec.GenerationTargetToDatabase.accept(GenerationTargetToDatabase.java:80) ~[hibernate-core-6.6.39.Final.jar:6.6.39.Final]
-... 154 common frames omitted
+... 124 common frames omitted
 
-2026-09-20T18:55:08.244+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : alter table tbl_orders drop foreign key FKayme707wtn5k9py5x6smwn3vh
+2026-10-04T13:31:18.994+07:00 DEBUG 484 --- [           main] org.hibernate.SQL                        : alter table tbl_orders drop foreign key FKayme707wtn5k9py5x6smwn3vh
 Hibernate: alter table tbl_orders drop foreign key FKayme707wtn5k9py5x6smwn3vh
-2026-09-20T18:55:08.251+07:00  WARN 12300 --- [           main] o.h.t.s.i.ExceptionHandlerLoggedImpl     : GenerationTarget encountered exception accepting command : Error executing DDL "alter table tbl_orders drop foreign key FKayme707wtn5k9py5x6smwn3vh" via JDBC [Table 'ziropos_test.tbl_orders' doesn't exist]
+2026-10-04T13:31:19.001+07:00  WARN 484 --- [           main] o.h.t.s.i.ExceptionHandlerLoggedImpl     : GenerationTarget encountered exception accepting command : Error executing DDL "alter table tbl_orders drop foreign key FKayme707wtn5k9py5x6smwn3vh" via JDBC [Table 'ziropos_rootcause_diag.tbl_orders' doesn't exist]
 
-org.hibernate.tool.schema.spi.CommandAcceptanceException: Error executing DDL "alter table tbl_orders drop foreign key FKayme707wtn5k9py5x6smwn3vh" via JDBC [Table 'ziropos_test.tbl_orders' doesn't exist]
+org.hibernate.tool.schema.spi.CommandAcceptanceException: Error executing DDL "alter table tbl_orders drop foreign key FKayme707wtn5k9py5x6smwn3vh" via JDBC [Table 'ziropos_rootcause_diag.tbl_orders' doesn't exist]
 at org.hibernate.tool.schema.internal.exec.GenerationTargetToDatabase.accept(GenerationTargetToDatabase.java:94) ~[hibernate-core-6.6.39.Final.jar:6.6.39.Final]
 at org.hibernate.tool.schema.internal.Helper.applySqlString(Helper.java:233) ~[hibernate-core-6.6.39.Final.jar:6.6.39.Final]
 at org.hibernate.tool.schema.internal.Helper.applySqlStrings(Helper.java:217) ~[hibernate-core-6.6.39.Final.jar:6.6.39.Final]
@@ -1232,41 +1054,11 @@ at org.apache.maven.surefire.junitplatform.LauncherAdapter.execute(LauncherAdapt
 at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.execute(JUnitPlatformProvider.java:203) ~[surefire-junit-platform-3.5.4.jar:3.5.4]
 at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invokeAllTests(JUnitPlatformProvider.java:168) ~[surefire-junit-platform-3.5.4.jar:3.5.4]
 at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invoke(JUnitPlatformProvider.java:136) ~[surefire-junit-platform-3.5.4.jar:3.5.4]
-at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[na:na]
-at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[na:na]
-at org.apache.maven.surefire.api.util.ReflectionUtils.invokeMethodWithArray2(ReflectionUtils.java:137) ~[surefire-api-3.5.4.jar:3.5.4]
-at org.apache.maven.surefire.booter.ProviderFactory$ProviderProxy.invoke(ProviderFactory.java:148) ~[surefire-booter-3.5.4.jar:3.5.4]
-at org.apache.maven.surefire.booter.ProviderFactory.invokeProvider(ProviderFactory.java:88) ~[surefire-booter-3.5.4.jar:3.5.4]
-at org.apache.maven.plugin.surefire.InPluginVMSurefireStarter.runSuitesInProcess(InPluginVMSurefireStarter.java:91) ~[maven-surefire-common-3.5.4.jar:3.5.4]
-at org.apache.maven.plugin.surefire.AbstractSurefireMojo.executeProvider(AbstractSurefireMojo.java:1308) ~[na:na]
-at org.apache.maven.plugin.surefire.AbstractSurefireMojo.executeAfterPreconditionsChecked(AbstractSurefireMojo.java:1135) ~[na:na]
-at org.apache.maven.plugin.surefire.AbstractSurefireMojo.execute(AbstractSurefireMojo.java:969) ~[na:na]
-at org.apache.maven.plugin.DefaultBuildPluginManager.executeMojo(DefaultBuildPluginManager.java:126) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute2(MojoExecutor.java:328) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute(MojoExecutor.java:316) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor.execute(MojoExecutor.java:212) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor.execute(MojoExecutor.java:174) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor.access$000(MojoExecutor.java:75) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor$1.run(MojoExecutor.java:162) ~[na:na]
-at org.apache.maven.plugin.DefaultMojosExecutionStrategy.execute(DefaultMojosExecutionStrategy.java:39) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor.execute(MojoExecutor.java:159) ~[na:na]
-at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject(LifecycleModuleBuilder.java:105) ~[na:na]
-at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject(LifecycleModuleBuilder.java:73) ~[na:na]
-at org.apache.maven.lifecycle.internal.builder.singlethreaded.SingleThreadedBuilder.build(SingleThreadedBuilder.java:53) ~[na:na]
-at org.apache.maven.lifecycle.internal.LifecycleStarter.execute(LifecycleStarter.java:118) ~[na:na]
-at org.apache.maven.DefaultMaven.doExecute(DefaultMaven.java:261) ~[na:na]
-at org.apache.maven.DefaultMaven.doExecute(DefaultMaven.java:173) ~[na:na]
-at org.apache.maven.DefaultMaven.execute(DefaultMaven.java:101) ~[na:na]
-at org.apache.maven.cli.MavenCli.execute(MavenCli.java:906) ~[na:na]
-at org.apache.maven.cli.MavenCli.doMain(MavenCli.java:283) ~[na:na]
-at org.apache.maven.cli.MavenCli.main(MavenCli.java:206) ~[na:na]
-at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[na:na]
-at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[na:na]
-at org.codehaus.plexus.classworlds.launcher.Launcher.launchEnhanced(Launcher.java:283) ~[na:na]
-at org.codehaus.plexus.classworlds.launcher.Launcher.launch(Launcher.java:226) ~[na:na]
-at org.codehaus.plexus.classworlds.launcher.Launcher.mainWithExitCode(Launcher.java:407) ~[na:na]
-at org.codehaus.plexus.classworlds.launcher.Launcher.main(Launcher.java:348) ~[na:na]
-Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_orders' doesn't exist
+at org.apache.maven.surefire.booter.ForkedBooter.runSuitesInProcess(ForkedBooter.java:385) ~[surefire-booter-3.5.4.jar:3.5.4]
+at org.apache.maven.surefire.booter.ForkedBooter.execute(ForkedBooter.java:162) ~[surefire-booter-3.5.4.jar:3.5.4]
+at org.apache.maven.surefire.booter.ForkedBooter.run(ForkedBooter.java:507) ~[surefire-booter-3.5.4.jar:3.5.4]
+at org.apache.maven.surefire.booter.ForkedBooter.main(ForkedBooter.java:495) ~[surefire-booter-3.5.4.jar:3.5.4]
+Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_rootcause_diag.tbl_orders' doesn't exist
 at com.mysql.cj.jdbc.exceptions.SQLError.createSQLException(SQLError.java:112) ~[mysql-connector-j-9.5.0.jar:9.5.0]
 at com.mysql.cj.jdbc.exceptions.SQLExceptionsMapping.translateException(SQLExceptionsMapping.java:114) ~[mysql-connector-j-9.5.0.jar:9.5.0]
 at com.mysql.cj.jdbc.StatementImpl.executeInternal(StatementImpl.java:837) ~[mysql-connector-j-9.5.0.jar:9.5.0]
@@ -1274,13 +1066,13 @@ at com.mysql.cj.jdbc.StatementImpl.execute(StatementImpl.java:685) ~[mysql-conne
 at com.zaxxer.hikari.pool.ProxyStatement.execute(ProxyStatement.java:95) ~[HikariCP-6.3.3.jar:na]
 at com.zaxxer.hikari.pool.HikariProxyStatement.execute(HikariProxyStatement.java) ~[HikariCP-6.3.3.jar:na]
 at org.hibernate.tool.schema.internal.exec.GenerationTargetToDatabase.accept(GenerationTargetToDatabase.java:80) ~[hibernate-core-6.6.39.Final.jar:6.6.39.Final]
-... 154 common frames omitted
+... 124 common frames omitted
 
-2026-09-20T18:55:08.263+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : alter table tbl_orders drop foreign key FK3rcatrj58j60o858lpt6bvjf0
+2026-10-04T13:31:19.003+07:00 DEBUG 484 --- [           main] org.hibernate.SQL                        : alter table tbl_orders drop foreign key FK3rcatrj58j60o858lpt6bvjf0
 Hibernate: alter table tbl_orders drop foreign key FK3rcatrj58j60o858lpt6bvjf0
-2026-09-20T18:55:08.270+07:00  WARN 12300 --- [           main] o.h.t.s.i.ExceptionHandlerLoggedImpl     : GenerationTarget encountered exception accepting command : Error executing DDL "alter table tbl_orders drop foreign key FK3rcatrj58j60o858lpt6bvjf0" via JDBC [Table 'ziropos_test.tbl_orders' doesn't exist]
+2026-10-04T13:31:19.011+07:00  WARN 484 --- [           main] o.h.t.s.i.ExceptionHandlerLoggedImpl     : GenerationTarget encountered exception accepting command : Error executing DDL "alter table tbl_orders drop foreign key FK3rcatrj58j60o858lpt6bvjf0" via JDBC [Table 'ziropos_rootcause_diag.tbl_orders' doesn't exist]
 
-org.hibernate.tool.schema.spi.CommandAcceptanceException: Error executing DDL "alter table tbl_orders drop foreign key FK3rcatrj58j60o858lpt6bvjf0" via JDBC [Table 'ziropos_test.tbl_orders' doesn't exist]
+org.hibernate.tool.schema.spi.CommandAcceptanceException: Error executing DDL "alter table tbl_orders drop foreign key FK3rcatrj58j60o858lpt6bvjf0" via JDBC [Table 'ziropos_rootcause_diag.tbl_orders' doesn't exist]
 at org.hibernate.tool.schema.internal.exec.GenerationTargetToDatabase.accept(GenerationTargetToDatabase.java:94) ~[hibernate-core-6.6.39.Final.jar:6.6.39.Final]
 at org.hibernate.tool.schema.internal.Helper.applySqlString(Helper.java:233) ~[hibernate-core-6.6.39.Final.jar:6.6.39.Final]
 at org.hibernate.tool.schema.internal.Helper.applySqlStrings(Helper.java:217) ~[hibernate-core-6.6.39.Final.jar:6.6.39.Final]
@@ -1402,41 +1194,11 @@ at org.apache.maven.surefire.junitplatform.LauncherAdapter.execute(LauncherAdapt
 at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.execute(JUnitPlatformProvider.java:203) ~[surefire-junit-platform-3.5.4.jar:3.5.4]
 at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invokeAllTests(JUnitPlatformProvider.java:168) ~[surefire-junit-platform-3.5.4.jar:3.5.4]
 at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invoke(JUnitPlatformProvider.java:136) ~[surefire-junit-platform-3.5.4.jar:3.5.4]
-at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[na:na]
-at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[na:na]
-at org.apache.maven.surefire.api.util.ReflectionUtils.invokeMethodWithArray2(ReflectionUtils.java:137) ~[surefire-api-3.5.4.jar:3.5.4]
-at org.apache.maven.surefire.booter.ProviderFactory$ProviderProxy.invoke(ProviderFactory.java:148) ~[surefire-booter-3.5.4.jar:3.5.4]
-at org.apache.maven.surefire.booter.ProviderFactory.invokeProvider(ProviderFactory.java:88) ~[surefire-booter-3.5.4.jar:3.5.4]
-at org.apache.maven.plugin.surefire.InPluginVMSurefireStarter.runSuitesInProcess(InPluginVMSurefireStarter.java:91) ~[maven-surefire-common-3.5.4.jar:3.5.4]
-at org.apache.maven.plugin.surefire.AbstractSurefireMojo.executeProvider(AbstractSurefireMojo.java:1308) ~[na:na]
-at org.apache.maven.plugin.surefire.AbstractSurefireMojo.executeAfterPreconditionsChecked(AbstractSurefireMojo.java:1135) ~[na:na]
-at org.apache.maven.plugin.surefire.AbstractSurefireMojo.execute(AbstractSurefireMojo.java:969) ~[na:na]
-at org.apache.maven.plugin.DefaultBuildPluginManager.executeMojo(DefaultBuildPluginManager.java:126) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute2(MojoExecutor.java:328) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute(MojoExecutor.java:316) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor.execute(MojoExecutor.java:212) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor.execute(MojoExecutor.java:174) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor.access$000(MojoExecutor.java:75) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor$1.run(MojoExecutor.java:162) ~[na:na]
-at org.apache.maven.plugin.DefaultMojosExecutionStrategy.execute(DefaultMojosExecutionStrategy.java:39) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor.execute(MojoExecutor.java:159) ~[na:na]
-at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject(LifecycleModuleBuilder.java:105) ~[na:na]
-at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject(LifecycleModuleBuilder.java:73) ~[na:na]
-at org.apache.maven.lifecycle.internal.builder.singlethreaded.SingleThreadedBuilder.build(SingleThreadedBuilder.java:53) ~[na:na]
-at org.apache.maven.lifecycle.internal.LifecycleStarter.execute(LifecycleStarter.java:118) ~[na:na]
-at org.apache.maven.DefaultMaven.doExecute(DefaultMaven.java:261) ~[na:na]
-at org.apache.maven.DefaultMaven.doExecute(DefaultMaven.java:173) ~[na:na]
-at org.apache.maven.DefaultMaven.execute(DefaultMaven.java:101) ~[na:na]
-at org.apache.maven.cli.MavenCli.execute(MavenCli.java:906) ~[na:na]
-at org.apache.maven.cli.MavenCli.doMain(MavenCli.java:283) ~[na:na]
-at org.apache.maven.cli.MavenCli.main(MavenCli.java:206) ~[na:na]
-at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[na:na]
-at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[na:na]
-at org.codehaus.plexus.classworlds.launcher.Launcher.launchEnhanced(Launcher.java:283) ~[na:na]
-at org.codehaus.plexus.classworlds.launcher.Launcher.launch(Launcher.java:226) ~[na:na]
-at org.codehaus.plexus.classworlds.launcher.Launcher.mainWithExitCode(Launcher.java:407) ~[na:na]
-at org.codehaus.plexus.classworlds.launcher.Launcher.main(Launcher.java:348) ~[na:na]
-Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_orders' doesn't exist
+at org.apache.maven.surefire.booter.ForkedBooter.runSuitesInProcess(ForkedBooter.java:385) ~[surefire-booter-3.5.4.jar:3.5.4]
+at org.apache.maven.surefire.booter.ForkedBooter.execute(ForkedBooter.java:162) ~[surefire-booter-3.5.4.jar:3.5.4]
+at org.apache.maven.surefire.booter.ForkedBooter.run(ForkedBooter.java:507) ~[surefire-booter-3.5.4.jar:3.5.4]
+at org.apache.maven.surefire.booter.ForkedBooter.main(ForkedBooter.java:495) ~[surefire-booter-3.5.4.jar:3.5.4]
+Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_rootcause_diag.tbl_orders' doesn't exist
 at com.mysql.cj.jdbc.exceptions.SQLError.createSQLException(SQLError.java:112) ~[mysql-connector-j-9.5.0.jar:9.5.0]
 at com.mysql.cj.jdbc.exceptions.SQLExceptionsMapping.translateException(SQLExceptionsMapping.java:114) ~[mysql-connector-j-9.5.0.jar:9.5.0]
 at com.mysql.cj.jdbc.StatementImpl.executeInternal(StatementImpl.java:837) ~[mysql-connector-j-9.5.0.jar:9.5.0]
@@ -1444,13 +1206,13 @@ at com.mysql.cj.jdbc.StatementImpl.execute(StatementImpl.java:685) ~[mysql-conne
 at com.zaxxer.hikari.pool.ProxyStatement.execute(ProxyStatement.java:95) ~[HikariCP-6.3.3.jar:na]
 at com.zaxxer.hikari.pool.HikariProxyStatement.execute(HikariProxyStatement.java) ~[HikariCP-6.3.3.jar:na]
 at org.hibernate.tool.schema.internal.exec.GenerationTargetToDatabase.accept(GenerationTargetToDatabase.java:80) ~[hibernate-core-6.6.39.Final.jar:6.6.39.Final]
-... 154 common frames omitted
+... 124 common frames omitted
 
-2026-09-20T18:55:08.292+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : alter table tbl_orders drop foreign key FKqdfg5kwqqkvxj6gsb33qpxqn1
+2026-10-04T13:31:19.013+07:00 DEBUG 484 --- [           main] org.hibernate.SQL                        : alter table tbl_orders drop foreign key FKqdfg5kwqqkvxj6gsb33qpxqn1
 Hibernate: alter table tbl_orders drop foreign key FKqdfg5kwqqkvxj6gsb33qpxqn1
-2026-09-20T18:55:08.299+07:00  WARN 12300 --- [           main] o.h.t.s.i.ExceptionHandlerLoggedImpl     : GenerationTarget encountered exception accepting command : Error executing DDL "alter table tbl_orders drop foreign key FKqdfg5kwqqkvxj6gsb33qpxqn1" via JDBC [Table 'ziropos_test.tbl_orders' doesn't exist]
+2026-10-04T13:31:19.021+07:00  WARN 484 --- [           main] o.h.t.s.i.ExceptionHandlerLoggedImpl     : GenerationTarget encountered exception accepting command : Error executing DDL "alter table tbl_orders drop foreign key FKqdfg5kwqqkvxj6gsb33qpxqn1" via JDBC [Table 'ziropos_rootcause_diag.tbl_orders' doesn't exist]
 
-org.hibernate.tool.schema.spi.CommandAcceptanceException: Error executing DDL "alter table tbl_orders drop foreign key FKqdfg5kwqqkvxj6gsb33qpxqn1" via JDBC [Table 'ziropos_test.tbl_orders' doesn't exist]
+org.hibernate.tool.schema.spi.CommandAcceptanceException: Error executing DDL "alter table tbl_orders drop foreign key FKqdfg5kwqqkvxj6gsb33qpxqn1" via JDBC [Table 'ziropos_rootcause_diag.tbl_orders' doesn't exist]
 at org.hibernate.tool.schema.internal.exec.GenerationTargetToDatabase.accept(GenerationTargetToDatabase.java:94) ~[hibernate-core-6.6.39.Final.jar:6.6.39.Final]
 at org.hibernate.tool.schema.internal.Helper.applySqlString(Helper.java:233) ~[hibernate-core-6.6.39.Final.jar:6.6.39.Final]
 at org.hibernate.tool.schema.internal.Helper.applySqlStrings(Helper.java:217) ~[hibernate-core-6.6.39.Final.jar:6.6.39.Final]
@@ -1572,41 +1334,11 @@ at org.apache.maven.surefire.junitplatform.LauncherAdapter.execute(LauncherAdapt
 at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.execute(JUnitPlatformProvider.java:203) ~[surefire-junit-platform-3.5.4.jar:3.5.4]
 at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invokeAllTests(JUnitPlatformProvider.java:168) ~[surefire-junit-platform-3.5.4.jar:3.5.4]
 at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invoke(JUnitPlatformProvider.java:136) ~[surefire-junit-platform-3.5.4.jar:3.5.4]
-at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[na:na]
-at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[na:na]
-at org.apache.maven.surefire.api.util.ReflectionUtils.invokeMethodWithArray2(ReflectionUtils.java:137) ~[surefire-api-3.5.4.jar:3.5.4]
-at org.apache.maven.surefire.booter.ProviderFactory$ProviderProxy.invoke(ProviderFactory.java:148) ~[surefire-booter-3.5.4.jar:3.5.4]
-at org.apache.maven.surefire.booter.ProviderFactory.invokeProvider(ProviderFactory.java:88) ~[surefire-booter-3.5.4.jar:3.5.4]
-at org.apache.maven.plugin.surefire.InPluginVMSurefireStarter.runSuitesInProcess(InPluginVMSurefireStarter.java:91) ~[maven-surefire-common-3.5.4.jar:3.5.4]
-at org.apache.maven.plugin.surefire.AbstractSurefireMojo.executeProvider(AbstractSurefireMojo.java:1308) ~[na:na]
-at org.apache.maven.plugin.surefire.AbstractSurefireMojo.executeAfterPreconditionsChecked(AbstractSurefireMojo.java:1135) ~[na:na]
-at org.apache.maven.plugin.surefire.AbstractSurefireMojo.execute(AbstractSurefireMojo.java:969) ~[na:na]
-at org.apache.maven.plugin.DefaultBuildPluginManager.executeMojo(DefaultBuildPluginManager.java:126) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute2(MojoExecutor.java:328) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute(MojoExecutor.java:316) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor.execute(MojoExecutor.java:212) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor.execute(MojoExecutor.java:174) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor.access$000(MojoExecutor.java:75) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor$1.run(MojoExecutor.java:162) ~[na:na]
-at org.apache.maven.plugin.DefaultMojosExecutionStrategy.execute(DefaultMojosExecutionStrategy.java:39) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor.execute(MojoExecutor.java:159) ~[na:na]
-at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject(LifecycleModuleBuilder.java:105) ~[na:na]
-at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject(LifecycleModuleBuilder.java:73) ~[na:na]
-at org.apache.maven.lifecycle.internal.builder.singlethreaded.SingleThreadedBuilder.build(SingleThreadedBuilder.java:53) ~[na:na]
-at org.apache.maven.lifecycle.internal.LifecycleStarter.execute(LifecycleStarter.java:118) ~[na:na]
-at org.apache.maven.DefaultMaven.doExecute(DefaultMaven.java:261) ~[na:na]
-at org.apache.maven.DefaultMaven.doExecute(DefaultMaven.java:173) ~[na:na]
-at org.apache.maven.DefaultMaven.execute(DefaultMaven.java:101) ~[na:na]
-at org.apache.maven.cli.MavenCli.execute(MavenCli.java:906) ~[na:na]
-at org.apache.maven.cli.MavenCli.doMain(MavenCli.java:283) ~[na:na]
-at org.apache.maven.cli.MavenCli.main(MavenCli.java:206) ~[na:na]
-at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[na:na]
-at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[na:na]
-at org.codehaus.plexus.classworlds.launcher.Launcher.launchEnhanced(Launcher.java:283) ~[na:na]
-at org.codehaus.plexus.classworlds.launcher.Launcher.launch(Launcher.java:226) ~[na:na]
-at org.codehaus.plexus.classworlds.launcher.Launcher.mainWithExitCode(Launcher.java:407) ~[na:na]
-at org.codehaus.plexus.classworlds.launcher.Launcher.main(Launcher.java:348) ~[na:na]
-Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_orders' doesn't exist
+at org.apache.maven.surefire.booter.ForkedBooter.runSuitesInProcess(ForkedBooter.java:385) ~[surefire-booter-3.5.4.jar:3.5.4]
+at org.apache.maven.surefire.booter.ForkedBooter.execute(ForkedBooter.java:162) ~[surefire-booter-3.5.4.jar:3.5.4]
+at org.apache.maven.surefire.booter.ForkedBooter.run(ForkedBooter.java:507) ~[surefire-booter-3.5.4.jar:3.5.4]
+at org.apache.maven.surefire.booter.ForkedBooter.main(ForkedBooter.java:495) ~[surefire-booter-3.5.4.jar:3.5.4]
+Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_rootcause_diag.tbl_orders' doesn't exist
 at com.mysql.cj.jdbc.exceptions.SQLError.createSQLException(SQLError.java:112) ~[mysql-connector-j-9.5.0.jar:9.5.0]
 at com.mysql.cj.jdbc.exceptions.SQLExceptionsMapping.translateException(SQLExceptionsMapping.java:114) ~[mysql-connector-j-9.5.0.jar:9.5.0]
 at com.mysql.cj.jdbc.StatementImpl.executeInternal(StatementImpl.java:837) ~[mysql-connector-j-9.5.0.jar:9.5.0]
@@ -1614,13 +1346,13 @@ at com.mysql.cj.jdbc.StatementImpl.execute(StatementImpl.java:685) ~[mysql-conne
 at com.zaxxer.hikari.pool.ProxyStatement.execute(ProxyStatement.java:95) ~[HikariCP-6.3.3.jar:na]
 at com.zaxxer.hikari.pool.HikariProxyStatement.execute(HikariProxyStatement.java) ~[HikariCP-6.3.3.jar:na]
 at org.hibernate.tool.schema.internal.exec.GenerationTargetToDatabase.accept(GenerationTargetToDatabase.java:80) ~[hibernate-core-6.6.39.Final.jar:6.6.39.Final]
-... 154 common frames omitted
+... 124 common frames omitted
 
-2026-09-20T18:55:08.310+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : alter table tbl_recipes drop foreign key FKqrpxfowwtb7cn6a4vc2ehsyms
+2026-10-04T13:31:19.023+07:00 DEBUG 484 --- [           main] org.hibernate.SQL                        : alter table tbl_recipes drop foreign key FKqrpxfowwtb7cn6a4vc2ehsyms
 Hibernate: alter table tbl_recipes drop foreign key FKqrpxfowwtb7cn6a4vc2ehsyms
-2026-09-20T18:55:08.317+07:00  WARN 12300 --- [           main] o.h.t.s.i.ExceptionHandlerLoggedImpl     : GenerationTarget encountered exception accepting command : Error executing DDL "alter table tbl_recipes drop foreign key FKqrpxfowwtb7cn6a4vc2ehsyms" via JDBC [Table 'ziropos_test.tbl_recipes' doesn't exist]
+2026-10-04T13:31:19.030+07:00  WARN 484 --- [           main] o.h.t.s.i.ExceptionHandlerLoggedImpl     : GenerationTarget encountered exception accepting command : Error executing DDL "alter table tbl_recipes drop foreign key FKqrpxfowwtb7cn6a4vc2ehsyms" via JDBC [Table 'ziropos_rootcause_diag.tbl_recipes' doesn't exist]
 
-org.hibernate.tool.schema.spi.CommandAcceptanceException: Error executing DDL "alter table tbl_recipes drop foreign key FKqrpxfowwtb7cn6a4vc2ehsyms" via JDBC [Table 'ziropos_test.tbl_recipes' doesn't exist]
+org.hibernate.tool.schema.spi.CommandAcceptanceException: Error executing DDL "alter table tbl_recipes drop foreign key FKqrpxfowwtb7cn6a4vc2ehsyms" via JDBC [Table 'ziropos_rootcause_diag.tbl_recipes' doesn't exist]
 at org.hibernate.tool.schema.internal.exec.GenerationTargetToDatabase.accept(GenerationTargetToDatabase.java:94) ~[hibernate-core-6.6.39.Final.jar:6.6.39.Final]
 at org.hibernate.tool.schema.internal.Helper.applySqlString(Helper.java:233) ~[hibernate-core-6.6.39.Final.jar:6.6.39.Final]
 at org.hibernate.tool.schema.internal.Helper.applySqlStrings(Helper.java:217) ~[hibernate-core-6.6.39.Final.jar:6.6.39.Final]
@@ -1742,41 +1474,11 @@ at org.apache.maven.surefire.junitplatform.LauncherAdapter.execute(LauncherAdapt
 at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.execute(JUnitPlatformProvider.java:203) ~[surefire-junit-platform-3.5.4.jar:3.5.4]
 at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invokeAllTests(JUnitPlatformProvider.java:168) ~[surefire-junit-platform-3.5.4.jar:3.5.4]
 at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invoke(JUnitPlatformProvider.java:136) ~[surefire-junit-platform-3.5.4.jar:3.5.4]
-at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[na:na]
-at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[na:na]
-at org.apache.maven.surefire.api.util.ReflectionUtils.invokeMethodWithArray2(ReflectionUtils.java:137) ~[surefire-api-3.5.4.jar:3.5.4]
-at org.apache.maven.surefire.booter.ProviderFactory$ProviderProxy.invoke(ProviderFactory.java:148) ~[surefire-booter-3.5.4.jar:3.5.4]
-at org.apache.maven.surefire.booter.ProviderFactory.invokeProvider(ProviderFactory.java:88) ~[surefire-booter-3.5.4.jar:3.5.4]
-at org.apache.maven.plugin.surefire.InPluginVMSurefireStarter.runSuitesInProcess(InPluginVMSurefireStarter.java:91) ~[maven-surefire-common-3.5.4.jar:3.5.4]
-at org.apache.maven.plugin.surefire.AbstractSurefireMojo.executeProvider(AbstractSurefireMojo.java:1308) ~[na:na]
-at org.apache.maven.plugin.surefire.AbstractSurefireMojo.executeAfterPreconditionsChecked(AbstractSurefireMojo.java:1135) ~[na:na]
-at org.apache.maven.plugin.surefire.AbstractSurefireMojo.execute(AbstractSurefireMojo.java:969) ~[na:na]
-at org.apache.maven.plugin.DefaultBuildPluginManager.executeMojo(DefaultBuildPluginManager.java:126) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute2(MojoExecutor.java:328) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute(MojoExecutor.java:316) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor.execute(MojoExecutor.java:212) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor.execute(MojoExecutor.java:174) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor.access$000(MojoExecutor.java:75) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor$1.run(MojoExecutor.java:162) ~[na:na]
-at org.apache.maven.plugin.DefaultMojosExecutionStrategy.execute(DefaultMojosExecutionStrategy.java:39) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor.execute(MojoExecutor.java:159) ~[na:na]
-at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject(LifecycleModuleBuilder.java:105) ~[na:na]
-at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject(LifecycleModuleBuilder.java:73) ~[na:na]
-at org.apache.maven.lifecycle.internal.builder.singlethreaded.SingleThreadedBuilder.build(SingleThreadedBuilder.java:53) ~[na:na]
-at org.apache.maven.lifecycle.internal.LifecycleStarter.execute(LifecycleStarter.java:118) ~[na:na]
-at org.apache.maven.DefaultMaven.doExecute(DefaultMaven.java:261) ~[na:na]
-at org.apache.maven.DefaultMaven.doExecute(DefaultMaven.java:173) ~[na:na]
-at org.apache.maven.DefaultMaven.execute(DefaultMaven.java:101) ~[na:na]
-at org.apache.maven.cli.MavenCli.execute(MavenCli.java:906) ~[na:na]
-at org.apache.maven.cli.MavenCli.doMain(MavenCli.java:283) ~[na:na]
-at org.apache.maven.cli.MavenCli.main(MavenCli.java:206) ~[na:na]
-at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[na:na]
-at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[na:na]
-at org.codehaus.plexus.classworlds.launcher.Launcher.launchEnhanced(Launcher.java:283) ~[na:na]
-at org.codehaus.plexus.classworlds.launcher.Launcher.launch(Launcher.java:226) ~[na:na]
-at org.codehaus.plexus.classworlds.launcher.Launcher.mainWithExitCode(Launcher.java:407) ~[na:na]
-at org.codehaus.plexus.classworlds.launcher.Launcher.main(Launcher.java:348) ~[na:na]
-Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_recipes' doesn't exist
+at org.apache.maven.surefire.booter.ForkedBooter.runSuitesInProcess(ForkedBooter.java:385) ~[surefire-booter-3.5.4.jar:3.5.4]
+at org.apache.maven.surefire.booter.ForkedBooter.execute(ForkedBooter.java:162) ~[surefire-booter-3.5.4.jar:3.5.4]
+at org.apache.maven.surefire.booter.ForkedBooter.run(ForkedBooter.java:507) ~[surefire-booter-3.5.4.jar:3.5.4]
+at org.apache.maven.surefire.booter.ForkedBooter.main(ForkedBooter.java:495) ~[surefire-booter-3.5.4.jar:3.5.4]
+Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_rootcause_diag.tbl_recipes' doesn't exist
 at com.mysql.cj.jdbc.exceptions.SQLError.createSQLException(SQLError.java:112) ~[mysql-connector-j-9.5.0.jar:9.5.0]
 at com.mysql.cj.jdbc.exceptions.SQLExceptionsMapping.translateException(SQLExceptionsMapping.java:114) ~[mysql-connector-j-9.5.0.jar:9.5.0]
 at com.mysql.cj.jdbc.StatementImpl.executeInternal(StatementImpl.java:837) ~[mysql-connector-j-9.5.0.jar:9.5.0]
@@ -1784,13 +1486,13 @@ at com.mysql.cj.jdbc.StatementImpl.execute(StatementImpl.java:685) ~[mysql-conne
 at com.zaxxer.hikari.pool.ProxyStatement.execute(ProxyStatement.java:95) ~[HikariCP-6.3.3.jar:na]
 at com.zaxxer.hikari.pool.HikariProxyStatement.execute(HikariProxyStatement.java) ~[HikariCP-6.3.3.jar:na]
 at org.hibernate.tool.schema.internal.exec.GenerationTargetToDatabase.accept(GenerationTargetToDatabase.java:80) ~[hibernate-core-6.6.39.Final.jar:6.6.39.Final]
-... 154 common frames omitted
+... 124 common frames omitted
 
-2026-09-20T18:55:08.329+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : alter table tbl_recipes drop foreign key FKcp30aemh8xv7ndon0efvfkgio
+2026-10-04T13:31:19.032+07:00 DEBUG 484 --- [           main] org.hibernate.SQL                        : alter table tbl_recipes drop foreign key FKcp30aemh8xv7ndon0efvfkgio
 Hibernate: alter table tbl_recipes drop foreign key FKcp30aemh8xv7ndon0efvfkgio
-2026-09-20T18:55:08.334+07:00  WARN 12300 --- [           main] o.h.t.s.i.ExceptionHandlerLoggedImpl     : GenerationTarget encountered exception accepting command : Error executing DDL "alter table tbl_recipes drop foreign key FKcp30aemh8xv7ndon0efvfkgio" via JDBC [Table 'ziropos_test.tbl_recipes' doesn't exist]
+2026-10-04T13:31:19.040+07:00  WARN 484 --- [           main] o.h.t.s.i.ExceptionHandlerLoggedImpl     : GenerationTarget encountered exception accepting command : Error executing DDL "alter table tbl_recipes drop foreign key FKcp30aemh8xv7ndon0efvfkgio" via JDBC [Table 'ziropos_rootcause_diag.tbl_recipes' doesn't exist]
 
-org.hibernate.tool.schema.spi.CommandAcceptanceException: Error executing DDL "alter table tbl_recipes drop foreign key FKcp30aemh8xv7ndon0efvfkgio" via JDBC [Table 'ziropos_test.tbl_recipes' doesn't exist]
+org.hibernate.tool.schema.spi.CommandAcceptanceException: Error executing DDL "alter table tbl_recipes drop foreign key FKcp30aemh8xv7ndon0efvfkgio" via JDBC [Table 'ziropos_rootcause_diag.tbl_recipes' doesn't exist]
 at org.hibernate.tool.schema.internal.exec.GenerationTargetToDatabase.accept(GenerationTargetToDatabase.java:94) ~[hibernate-core-6.6.39.Final.jar:6.6.39.Final]
 at org.hibernate.tool.schema.internal.Helper.applySqlString(Helper.java:233) ~[hibernate-core-6.6.39.Final.jar:6.6.39.Final]
 at org.hibernate.tool.schema.internal.Helper.applySqlStrings(Helper.java:217) ~[hibernate-core-6.6.39.Final.jar:6.6.39.Final]
@@ -1912,41 +1614,11 @@ at org.apache.maven.surefire.junitplatform.LauncherAdapter.execute(LauncherAdapt
 at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.execute(JUnitPlatformProvider.java:203) ~[surefire-junit-platform-3.5.4.jar:3.5.4]
 at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invokeAllTests(JUnitPlatformProvider.java:168) ~[surefire-junit-platform-3.5.4.jar:3.5.4]
 at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invoke(JUnitPlatformProvider.java:136) ~[surefire-junit-platform-3.5.4.jar:3.5.4]
-at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[na:na]
-at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[na:na]
-at org.apache.maven.surefire.api.util.ReflectionUtils.invokeMethodWithArray2(ReflectionUtils.java:137) ~[surefire-api-3.5.4.jar:3.5.4]
-at org.apache.maven.surefire.booter.ProviderFactory$ProviderProxy.invoke(ProviderFactory.java:148) ~[surefire-booter-3.5.4.jar:3.5.4]
-at org.apache.maven.surefire.booter.ProviderFactory.invokeProvider(ProviderFactory.java:88) ~[surefire-booter-3.5.4.jar:3.5.4]
-at org.apache.maven.plugin.surefire.InPluginVMSurefireStarter.runSuitesInProcess(InPluginVMSurefireStarter.java:91) ~[maven-surefire-common-3.5.4.jar:3.5.4]
-at org.apache.maven.plugin.surefire.AbstractSurefireMojo.executeProvider(AbstractSurefireMojo.java:1308) ~[na:na]
-at org.apache.maven.plugin.surefire.AbstractSurefireMojo.executeAfterPreconditionsChecked(AbstractSurefireMojo.java:1135) ~[na:na]
-at org.apache.maven.plugin.surefire.AbstractSurefireMojo.execute(AbstractSurefireMojo.java:969) ~[na:na]
-at org.apache.maven.plugin.DefaultBuildPluginManager.executeMojo(DefaultBuildPluginManager.java:126) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute2(MojoExecutor.java:328) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute(MojoExecutor.java:316) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor.execute(MojoExecutor.java:212) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor.execute(MojoExecutor.java:174) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor.access$000(MojoExecutor.java:75) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor$1.run(MojoExecutor.java:162) ~[na:na]
-at org.apache.maven.plugin.DefaultMojosExecutionStrategy.execute(DefaultMojosExecutionStrategy.java:39) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor.execute(MojoExecutor.java:159) ~[na:na]
-at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject(LifecycleModuleBuilder.java:105) ~[na:na]
-at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject(LifecycleModuleBuilder.java:73) ~[na:na]
-at org.apache.maven.lifecycle.internal.builder.singlethreaded.SingleThreadedBuilder.build(SingleThreadedBuilder.java:53) ~[na:na]
-at org.apache.maven.lifecycle.internal.LifecycleStarter.execute(LifecycleStarter.java:118) ~[na:na]
-at org.apache.maven.DefaultMaven.doExecute(DefaultMaven.java:261) ~[na:na]
-at org.apache.maven.DefaultMaven.doExecute(DefaultMaven.java:173) ~[na:na]
-at org.apache.maven.DefaultMaven.execute(DefaultMaven.java:101) ~[na:na]
-at org.apache.maven.cli.MavenCli.execute(MavenCli.java:906) ~[na:na]
-at org.apache.maven.cli.MavenCli.doMain(MavenCli.java:283) ~[na:na]
-at org.apache.maven.cli.MavenCli.main(MavenCli.java:206) ~[na:na]
-at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[na:na]
-at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[na:na]
-at org.codehaus.plexus.classworlds.launcher.Launcher.launchEnhanced(Launcher.java:283) ~[na:na]
-at org.codehaus.plexus.classworlds.launcher.Launcher.launch(Launcher.java:226) ~[na:na]
-at org.codehaus.plexus.classworlds.launcher.Launcher.mainWithExitCode(Launcher.java:407) ~[na:na]
-at org.codehaus.plexus.classworlds.launcher.Launcher.main(Launcher.java:348) ~[na:na]
-Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_recipes' doesn't exist
+at org.apache.maven.surefire.booter.ForkedBooter.runSuitesInProcess(ForkedBooter.java:385) ~[surefire-booter-3.5.4.jar:3.5.4]
+at org.apache.maven.surefire.booter.ForkedBooter.execute(ForkedBooter.java:162) ~[surefire-booter-3.5.4.jar:3.5.4]
+at org.apache.maven.surefire.booter.ForkedBooter.run(ForkedBooter.java:507) ~[surefire-booter-3.5.4.jar:3.5.4]
+at org.apache.maven.surefire.booter.ForkedBooter.main(ForkedBooter.java:495) ~[surefire-booter-3.5.4.jar:3.5.4]
+Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_rootcause_diag.tbl_recipes' doesn't exist
 at com.mysql.cj.jdbc.exceptions.SQLError.createSQLException(SQLError.java:112) ~[mysql-connector-j-9.5.0.jar:9.5.0]
 at com.mysql.cj.jdbc.exceptions.SQLExceptionsMapping.translateException(SQLExceptionsMapping.java:114) ~[mysql-connector-j-9.5.0.jar:9.5.0]
 at com.mysql.cj.jdbc.StatementImpl.executeInternal(StatementImpl.java:837) ~[mysql-connector-j-9.5.0.jar:9.5.0]
@@ -1954,13 +1626,13 @@ at com.mysql.cj.jdbc.StatementImpl.execute(StatementImpl.java:685) ~[mysql-conne
 at com.zaxxer.hikari.pool.ProxyStatement.execute(ProxyStatement.java:95) ~[HikariCP-6.3.3.jar:na]
 at com.zaxxer.hikari.pool.HikariProxyStatement.execute(HikariProxyStatement.java) ~[HikariCP-6.3.3.jar:na]
 at org.hibernate.tool.schema.internal.exec.GenerationTargetToDatabase.accept(GenerationTargetToDatabase.java:80) ~[hibernate-core-6.6.39.Final.jar:6.6.39.Final]
-... 154 common frames omitted
+... 124 common frames omitted
 
-2026-09-20T18:55:08.346+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : alter table tbl_shifts drop foreign key FK9by8a5wl7wstvfa9ta1j9u2xq
+2026-10-04T13:31:19.043+07:00 DEBUG 484 --- [           main] org.hibernate.SQL                        : alter table tbl_shifts drop foreign key FK9by8a5wl7wstvfa9ta1j9u2xq
 Hibernate: alter table tbl_shifts drop foreign key FK9by8a5wl7wstvfa9ta1j9u2xq
-2026-09-20T18:55:08.352+07:00  WARN 12300 --- [           main] o.h.t.s.i.ExceptionHandlerLoggedImpl     : GenerationTarget encountered exception accepting command : Error executing DDL "alter table tbl_shifts drop foreign key FK9by8a5wl7wstvfa9ta1j9u2xq" via JDBC [Table 'ziropos_test.tbl_shifts' doesn't exist]
+2026-10-04T13:31:19.051+07:00  WARN 484 --- [           main] o.h.t.s.i.ExceptionHandlerLoggedImpl     : GenerationTarget encountered exception accepting command : Error executing DDL "alter table tbl_shifts drop foreign key FK9by8a5wl7wstvfa9ta1j9u2xq" via JDBC [Table 'ziropos_rootcause_diag.tbl_shifts' doesn't exist]
 
-org.hibernate.tool.schema.spi.CommandAcceptanceException: Error executing DDL "alter table tbl_shifts drop foreign key FK9by8a5wl7wstvfa9ta1j9u2xq" via JDBC [Table 'ziropos_test.tbl_shifts' doesn't exist]
+org.hibernate.tool.schema.spi.CommandAcceptanceException: Error executing DDL "alter table tbl_shifts drop foreign key FK9by8a5wl7wstvfa9ta1j9u2xq" via JDBC [Table 'ziropos_rootcause_diag.tbl_shifts' doesn't exist]
 at org.hibernate.tool.schema.internal.exec.GenerationTargetToDatabase.accept(GenerationTargetToDatabase.java:94) ~[hibernate-core-6.6.39.Final.jar:6.6.39.Final]
 at org.hibernate.tool.schema.internal.Helper.applySqlString(Helper.java:233) ~[hibernate-core-6.6.39.Final.jar:6.6.39.Final]
 at org.hibernate.tool.schema.internal.Helper.applySqlStrings(Helper.java:217) ~[hibernate-core-6.6.39.Final.jar:6.6.39.Final]
@@ -2082,41 +1754,11 @@ at org.apache.maven.surefire.junitplatform.LauncherAdapter.execute(LauncherAdapt
 at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.execute(JUnitPlatformProvider.java:203) ~[surefire-junit-platform-3.5.4.jar:3.5.4]
 at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invokeAllTests(JUnitPlatformProvider.java:168) ~[surefire-junit-platform-3.5.4.jar:3.5.4]
 at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invoke(JUnitPlatformProvider.java:136) ~[surefire-junit-platform-3.5.4.jar:3.5.4]
-at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[na:na]
-at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[na:na]
-at org.apache.maven.surefire.api.util.ReflectionUtils.invokeMethodWithArray2(ReflectionUtils.java:137) ~[surefire-api-3.5.4.jar:3.5.4]
-at org.apache.maven.surefire.booter.ProviderFactory$ProviderProxy.invoke(ProviderFactory.java:148) ~[surefire-booter-3.5.4.jar:3.5.4]
-at org.apache.maven.surefire.booter.ProviderFactory.invokeProvider(ProviderFactory.java:88) ~[surefire-booter-3.5.4.jar:3.5.4]
-at org.apache.maven.plugin.surefire.InPluginVMSurefireStarter.runSuitesInProcess(InPluginVMSurefireStarter.java:91) ~[maven-surefire-common-3.5.4.jar:3.5.4]
-at org.apache.maven.plugin.surefire.AbstractSurefireMojo.executeProvider(AbstractSurefireMojo.java:1308) ~[na:na]
-at org.apache.maven.plugin.surefire.AbstractSurefireMojo.executeAfterPreconditionsChecked(AbstractSurefireMojo.java:1135) ~[na:na]
-at org.apache.maven.plugin.surefire.AbstractSurefireMojo.execute(AbstractSurefireMojo.java:969) ~[na:na]
-at org.apache.maven.plugin.DefaultBuildPluginManager.executeMojo(DefaultBuildPluginManager.java:126) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute2(MojoExecutor.java:328) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute(MojoExecutor.java:316) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor.execute(MojoExecutor.java:212) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor.execute(MojoExecutor.java:174) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor.access$000(MojoExecutor.java:75) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor$1.run(MojoExecutor.java:162) ~[na:na]
-at org.apache.maven.plugin.DefaultMojosExecutionStrategy.execute(DefaultMojosExecutionStrategy.java:39) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor.execute(MojoExecutor.java:159) ~[na:na]
-at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject(LifecycleModuleBuilder.java:105) ~[na:na]
-at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject(LifecycleModuleBuilder.java:73) ~[na:na]
-at org.apache.maven.lifecycle.internal.builder.singlethreaded.SingleThreadedBuilder.build(SingleThreadedBuilder.java:53) ~[na:na]
-at org.apache.maven.lifecycle.internal.LifecycleStarter.execute(LifecycleStarter.java:118) ~[na:na]
-at org.apache.maven.DefaultMaven.doExecute(DefaultMaven.java:261) ~[na:na]
-at org.apache.maven.DefaultMaven.doExecute(DefaultMaven.java:173) ~[na:na]
-at org.apache.maven.DefaultMaven.execute(DefaultMaven.java:101) ~[na:na]
-at org.apache.maven.cli.MavenCli.execute(MavenCli.java:906) ~[na:na]
-at org.apache.maven.cli.MavenCli.doMain(MavenCli.java:283) ~[na:na]
-at org.apache.maven.cli.MavenCli.main(MavenCli.java:206) ~[na:na]
-at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[na:na]
-at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[na:na]
-at org.codehaus.plexus.classworlds.launcher.Launcher.launchEnhanced(Launcher.java:283) ~[na:na]
-at org.codehaus.plexus.classworlds.launcher.Launcher.launch(Launcher.java:226) ~[na:na]
-at org.codehaus.plexus.classworlds.launcher.Launcher.mainWithExitCode(Launcher.java:407) ~[na:na]
-at org.codehaus.plexus.classworlds.launcher.Launcher.main(Launcher.java:348) ~[na:na]
-Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_shifts' doesn't exist
+at org.apache.maven.surefire.booter.ForkedBooter.runSuitesInProcess(ForkedBooter.java:385) ~[surefire-booter-3.5.4.jar:3.5.4]
+at org.apache.maven.surefire.booter.ForkedBooter.execute(ForkedBooter.java:162) ~[surefire-booter-3.5.4.jar:3.5.4]
+at org.apache.maven.surefire.booter.ForkedBooter.run(ForkedBooter.java:507) ~[surefire-booter-3.5.4.jar:3.5.4]
+at org.apache.maven.surefire.booter.ForkedBooter.main(ForkedBooter.java:495) ~[surefire-booter-3.5.4.jar:3.5.4]
+Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_rootcause_diag.tbl_shifts' doesn't exist
 at com.mysql.cj.jdbc.exceptions.SQLError.createSQLException(SQLError.java:112) ~[mysql-connector-j-9.5.0.jar:9.5.0]
 at com.mysql.cj.jdbc.exceptions.SQLExceptionsMapping.translateException(SQLExceptionsMapping.java:114) ~[mysql-connector-j-9.5.0.jar:9.5.0]
 at com.mysql.cj.jdbc.StatementImpl.executeInternal(StatementImpl.java:837) ~[mysql-connector-j-9.5.0.jar:9.5.0]
@@ -2124,13 +1766,13 @@ at com.mysql.cj.jdbc.StatementImpl.execute(StatementImpl.java:685) ~[mysql-conne
 at com.zaxxer.hikari.pool.ProxyStatement.execute(ProxyStatement.java:95) ~[HikariCP-6.3.3.jar:na]
 at com.zaxxer.hikari.pool.HikariProxyStatement.execute(HikariProxyStatement.java) ~[HikariCP-6.3.3.jar:na]
 at org.hibernate.tool.schema.internal.exec.GenerationTargetToDatabase.accept(GenerationTargetToDatabase.java:80) ~[hibernate-core-6.6.39.Final.jar:6.6.39.Final]
-... 154 common frames omitted
+... 124 common frames omitted
 
-2026-09-20T18:55:08.364+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : alter table tbl_shifts drop foreign key FKkgyja5qi6sewhbujmm11qttox
+2026-10-04T13:31:19.053+07:00 DEBUG 484 --- [           main] org.hibernate.SQL                        : alter table tbl_shifts drop foreign key FKkgyja5qi6sewhbujmm11qttox
 Hibernate: alter table tbl_shifts drop foreign key FKkgyja5qi6sewhbujmm11qttox
-2026-09-20T18:55:08.370+07:00  WARN 12300 --- [           main] o.h.t.s.i.ExceptionHandlerLoggedImpl     : GenerationTarget encountered exception accepting command : Error executing DDL "alter table tbl_shifts drop foreign key FKkgyja5qi6sewhbujmm11qttox" via JDBC [Table 'ziropos_test.tbl_shifts' doesn't exist]
+2026-10-04T13:31:19.060+07:00  WARN 484 --- [           main] o.h.t.s.i.ExceptionHandlerLoggedImpl     : GenerationTarget encountered exception accepting command : Error executing DDL "alter table tbl_shifts drop foreign key FKkgyja5qi6sewhbujmm11qttox" via JDBC [Table 'ziropos_rootcause_diag.tbl_shifts' doesn't exist]
 
-org.hibernate.tool.schema.spi.CommandAcceptanceException: Error executing DDL "alter table tbl_shifts drop foreign key FKkgyja5qi6sewhbujmm11qttox" via JDBC [Table 'ziropos_test.tbl_shifts' doesn't exist]
+org.hibernate.tool.schema.spi.CommandAcceptanceException: Error executing DDL "alter table tbl_shifts drop foreign key FKkgyja5qi6sewhbujmm11qttox" via JDBC [Table 'ziropos_rootcause_diag.tbl_shifts' doesn't exist]
 at org.hibernate.tool.schema.internal.exec.GenerationTargetToDatabase.accept(GenerationTargetToDatabase.java:94) ~[hibernate-core-6.6.39.Final.jar:6.6.39.Final]
 at org.hibernate.tool.schema.internal.Helper.applySqlString(Helper.java:233) ~[hibernate-core-6.6.39.Final.jar:6.6.39.Final]
 at org.hibernate.tool.schema.internal.Helper.applySqlStrings(Helper.java:217) ~[hibernate-core-6.6.39.Final.jar:6.6.39.Final]
@@ -2252,41 +1894,11 @@ at org.apache.maven.surefire.junitplatform.LauncherAdapter.execute(LauncherAdapt
 at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.execute(JUnitPlatformProvider.java:203) ~[surefire-junit-platform-3.5.4.jar:3.5.4]
 at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invokeAllTests(JUnitPlatformProvider.java:168) ~[surefire-junit-platform-3.5.4.jar:3.5.4]
 at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invoke(JUnitPlatformProvider.java:136) ~[surefire-junit-platform-3.5.4.jar:3.5.4]
-at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[na:na]
-at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[na:na]
-at org.apache.maven.surefire.api.util.ReflectionUtils.invokeMethodWithArray2(ReflectionUtils.java:137) ~[surefire-api-3.5.4.jar:3.5.4]
-at org.apache.maven.surefire.booter.ProviderFactory$ProviderProxy.invoke(ProviderFactory.java:148) ~[surefire-booter-3.5.4.jar:3.5.4]
-at org.apache.maven.surefire.booter.ProviderFactory.invokeProvider(ProviderFactory.java:88) ~[surefire-booter-3.5.4.jar:3.5.4]
-at org.apache.maven.plugin.surefire.InPluginVMSurefireStarter.runSuitesInProcess(InPluginVMSurefireStarter.java:91) ~[maven-surefire-common-3.5.4.jar:3.5.4]
-at org.apache.maven.plugin.surefire.AbstractSurefireMojo.executeProvider(AbstractSurefireMojo.java:1308) ~[na:na]
-at org.apache.maven.plugin.surefire.AbstractSurefireMojo.executeAfterPreconditionsChecked(AbstractSurefireMojo.java:1135) ~[na:na]
-at org.apache.maven.plugin.surefire.AbstractSurefireMojo.execute(AbstractSurefireMojo.java:969) ~[na:na]
-at org.apache.maven.plugin.DefaultBuildPluginManager.executeMojo(DefaultBuildPluginManager.java:126) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute2(MojoExecutor.java:328) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute(MojoExecutor.java:316) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor.execute(MojoExecutor.java:212) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor.execute(MojoExecutor.java:174) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor.access$000(MojoExecutor.java:75) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor$1.run(MojoExecutor.java:162) ~[na:na]
-at org.apache.maven.plugin.DefaultMojosExecutionStrategy.execute(DefaultMojosExecutionStrategy.java:39) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor.execute(MojoExecutor.java:159) ~[na:na]
-at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject(LifecycleModuleBuilder.java:105) ~[na:na]
-at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject(LifecycleModuleBuilder.java:73) ~[na:na]
-at org.apache.maven.lifecycle.internal.builder.singlethreaded.SingleThreadedBuilder.build(SingleThreadedBuilder.java:53) ~[na:na]
-at org.apache.maven.lifecycle.internal.LifecycleStarter.execute(LifecycleStarter.java:118) ~[na:na]
-at org.apache.maven.DefaultMaven.doExecute(DefaultMaven.java:261) ~[na:na]
-at org.apache.maven.DefaultMaven.doExecute(DefaultMaven.java:173) ~[na:na]
-at org.apache.maven.DefaultMaven.execute(DefaultMaven.java:101) ~[na:na]
-at org.apache.maven.cli.MavenCli.execute(MavenCli.java:906) ~[na:na]
-at org.apache.maven.cli.MavenCli.doMain(MavenCli.java:283) ~[na:na]
-at org.apache.maven.cli.MavenCli.main(MavenCli.java:206) ~[na:na]
-at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[na:na]
-at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[na:na]
-at org.codehaus.plexus.classworlds.launcher.Launcher.launchEnhanced(Launcher.java:283) ~[na:na]
-at org.codehaus.plexus.classworlds.launcher.Launcher.launch(Launcher.java:226) ~[na:na]
-at org.codehaus.plexus.classworlds.launcher.Launcher.mainWithExitCode(Launcher.java:407) ~[na:na]
-at org.codehaus.plexus.classworlds.launcher.Launcher.main(Launcher.java:348) ~[na:na]
-Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_shifts' doesn't exist
+at org.apache.maven.surefire.booter.ForkedBooter.runSuitesInProcess(ForkedBooter.java:385) ~[surefire-booter-3.5.4.jar:3.5.4]
+at org.apache.maven.surefire.booter.ForkedBooter.execute(ForkedBooter.java:162) ~[surefire-booter-3.5.4.jar:3.5.4]
+at org.apache.maven.surefire.booter.ForkedBooter.run(ForkedBooter.java:507) ~[surefire-booter-3.5.4.jar:3.5.4]
+at org.apache.maven.surefire.booter.ForkedBooter.main(ForkedBooter.java:495) ~[surefire-booter-3.5.4.jar:3.5.4]
+Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_rootcause_diag.tbl_shifts' doesn't exist
 at com.mysql.cj.jdbc.exceptions.SQLError.createSQLException(SQLError.java:112) ~[mysql-connector-j-9.5.0.jar:9.5.0]
 at com.mysql.cj.jdbc.exceptions.SQLExceptionsMapping.translateException(SQLExceptionsMapping.java:114) ~[mysql-connector-j-9.5.0.jar:9.5.0]
 at com.mysql.cj.jdbc.StatementImpl.executeInternal(StatementImpl.java:837) ~[mysql-connector-j-9.5.0.jar:9.5.0]
@@ -2294,13 +1906,13 @@ at com.mysql.cj.jdbc.StatementImpl.execute(StatementImpl.java:685) ~[mysql-conne
 at com.zaxxer.hikari.pool.ProxyStatement.execute(ProxyStatement.java:95) ~[HikariCP-6.3.3.jar:na]
 at com.zaxxer.hikari.pool.HikariProxyStatement.execute(HikariProxyStatement.java) ~[HikariCP-6.3.3.jar:na]
 at org.hibernate.tool.schema.internal.exec.GenerationTargetToDatabase.accept(GenerationTargetToDatabase.java:80) ~[hibernate-core-6.6.39.Final.jar:6.6.39.Final]
-... 154 common frames omitted
+... 124 common frames omitted
 
-2026-09-20T18:55:08.382+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : alter table tbl_shifts drop foreign key FK3vxva3pgvfrqgtnf2x1ew4whn
+2026-10-04T13:31:19.062+07:00 DEBUG 484 --- [           main] org.hibernate.SQL                        : alter table tbl_shifts drop foreign key FK3vxva3pgvfrqgtnf2x1ew4whn
 Hibernate: alter table tbl_shifts drop foreign key FK3vxva3pgvfrqgtnf2x1ew4whn
-2026-09-20T18:55:08.388+07:00  WARN 12300 --- [           main] o.h.t.s.i.ExceptionHandlerLoggedImpl     : GenerationTarget encountered exception accepting command : Error executing DDL "alter table tbl_shifts drop foreign key FK3vxva3pgvfrqgtnf2x1ew4whn" via JDBC [Table 'ziropos_test.tbl_shifts' doesn't exist]
+2026-10-04T13:31:19.069+07:00  WARN 484 --- [           main] o.h.t.s.i.ExceptionHandlerLoggedImpl     : GenerationTarget encountered exception accepting command : Error executing DDL "alter table tbl_shifts drop foreign key FK3vxva3pgvfrqgtnf2x1ew4whn" via JDBC [Table 'ziropos_rootcause_diag.tbl_shifts' doesn't exist]
 
-org.hibernate.tool.schema.spi.CommandAcceptanceException: Error executing DDL "alter table tbl_shifts drop foreign key FK3vxva3pgvfrqgtnf2x1ew4whn" via JDBC [Table 'ziropos_test.tbl_shifts' doesn't exist]
+org.hibernate.tool.schema.spi.CommandAcceptanceException: Error executing DDL "alter table tbl_shifts drop foreign key FK3vxva3pgvfrqgtnf2x1ew4whn" via JDBC [Table 'ziropos_rootcause_diag.tbl_shifts' doesn't exist]
 at org.hibernate.tool.schema.internal.exec.GenerationTargetToDatabase.accept(GenerationTargetToDatabase.java:94) ~[hibernate-core-6.6.39.Final.jar:6.6.39.Final]
 at org.hibernate.tool.schema.internal.Helper.applySqlString(Helper.java:233) ~[hibernate-core-6.6.39.Final.jar:6.6.39.Final]
 at org.hibernate.tool.schema.internal.Helper.applySqlStrings(Helper.java:217) ~[hibernate-core-6.6.39.Final.jar:6.6.39.Final]
@@ -2422,41 +2034,11 @@ at org.apache.maven.surefire.junitplatform.LauncherAdapter.execute(LauncherAdapt
 at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.execute(JUnitPlatformProvider.java:203) ~[surefire-junit-platform-3.5.4.jar:3.5.4]
 at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invokeAllTests(JUnitPlatformProvider.java:168) ~[surefire-junit-platform-3.5.4.jar:3.5.4]
 at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invoke(JUnitPlatformProvider.java:136) ~[surefire-junit-platform-3.5.4.jar:3.5.4]
-at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[na:na]
-at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[na:na]
-at org.apache.maven.surefire.api.util.ReflectionUtils.invokeMethodWithArray2(ReflectionUtils.java:137) ~[surefire-api-3.5.4.jar:3.5.4]
-at org.apache.maven.surefire.booter.ProviderFactory$ProviderProxy.invoke(ProviderFactory.java:148) ~[surefire-booter-3.5.4.jar:3.5.4]
-at org.apache.maven.surefire.booter.ProviderFactory.invokeProvider(ProviderFactory.java:88) ~[surefire-booter-3.5.4.jar:3.5.4]
-at org.apache.maven.plugin.surefire.InPluginVMSurefireStarter.runSuitesInProcess(InPluginVMSurefireStarter.java:91) ~[maven-surefire-common-3.5.4.jar:3.5.4]
-at org.apache.maven.plugin.surefire.AbstractSurefireMojo.executeProvider(AbstractSurefireMojo.java:1308) ~[na:na]
-at org.apache.maven.plugin.surefire.AbstractSurefireMojo.executeAfterPreconditionsChecked(AbstractSurefireMojo.java:1135) ~[na:na]
-at org.apache.maven.plugin.surefire.AbstractSurefireMojo.execute(AbstractSurefireMojo.java:969) ~[na:na]
-at org.apache.maven.plugin.DefaultBuildPluginManager.executeMojo(DefaultBuildPluginManager.java:126) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute2(MojoExecutor.java:328) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute(MojoExecutor.java:316) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor.execute(MojoExecutor.java:212) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor.execute(MojoExecutor.java:174) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor.access$000(MojoExecutor.java:75) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor$1.run(MojoExecutor.java:162) ~[na:na]
-at org.apache.maven.plugin.DefaultMojosExecutionStrategy.execute(DefaultMojosExecutionStrategy.java:39) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor.execute(MojoExecutor.java:159) ~[na:na]
-at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject(LifecycleModuleBuilder.java:105) ~[na:na]
-at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject(LifecycleModuleBuilder.java:73) ~[na:na]
-at org.apache.maven.lifecycle.internal.builder.singlethreaded.SingleThreadedBuilder.build(SingleThreadedBuilder.java:53) ~[na:na]
-at org.apache.maven.lifecycle.internal.LifecycleStarter.execute(LifecycleStarter.java:118) ~[na:na]
-at org.apache.maven.DefaultMaven.doExecute(DefaultMaven.java:261) ~[na:na]
-at org.apache.maven.DefaultMaven.doExecute(DefaultMaven.java:173) ~[na:na]
-at org.apache.maven.DefaultMaven.execute(DefaultMaven.java:101) ~[na:na]
-at org.apache.maven.cli.MavenCli.execute(MavenCli.java:906) ~[na:na]
-at org.apache.maven.cli.MavenCli.doMain(MavenCli.java:283) ~[na:na]
-at org.apache.maven.cli.MavenCli.main(MavenCli.java:206) ~[na:na]
-at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[na:na]
-at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[na:na]
-at org.codehaus.plexus.classworlds.launcher.Launcher.launchEnhanced(Launcher.java:283) ~[na:na]
-at org.codehaus.plexus.classworlds.launcher.Launcher.launch(Launcher.java:226) ~[na:na]
-at org.codehaus.plexus.classworlds.launcher.Launcher.mainWithExitCode(Launcher.java:407) ~[na:na]
-at org.codehaus.plexus.classworlds.launcher.Launcher.main(Launcher.java:348) ~[na:na]
-Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_shifts' doesn't exist
+at org.apache.maven.surefire.booter.ForkedBooter.runSuitesInProcess(ForkedBooter.java:385) ~[surefire-booter-3.5.4.jar:3.5.4]
+at org.apache.maven.surefire.booter.ForkedBooter.execute(ForkedBooter.java:162) ~[surefire-booter-3.5.4.jar:3.5.4]
+at org.apache.maven.surefire.booter.ForkedBooter.run(ForkedBooter.java:507) ~[surefire-booter-3.5.4.jar:3.5.4]
+at org.apache.maven.surefire.booter.ForkedBooter.main(ForkedBooter.java:495) ~[surefire-booter-3.5.4.jar:3.5.4]
+Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_rootcause_diag.tbl_shifts' doesn't exist
 at com.mysql.cj.jdbc.exceptions.SQLError.createSQLException(SQLError.java:112) ~[mysql-connector-j-9.5.0.jar:9.5.0]
 at com.mysql.cj.jdbc.exceptions.SQLExceptionsMapping.translateException(SQLExceptionsMapping.java:114) ~[mysql-connector-j-9.5.0.jar:9.5.0]
 at com.mysql.cj.jdbc.StatementImpl.executeInternal(StatementImpl.java:837) ~[mysql-connector-j-9.5.0.jar:9.5.0]
@@ -2464,13 +2046,13 @@ at com.mysql.cj.jdbc.StatementImpl.execute(StatementImpl.java:685) ~[mysql-conne
 at com.zaxxer.hikari.pool.ProxyStatement.execute(ProxyStatement.java:95) ~[HikariCP-6.3.3.jar:na]
 at com.zaxxer.hikari.pool.HikariProxyStatement.execute(HikariProxyStatement.java) ~[HikariCP-6.3.3.jar:na]
 at org.hibernate.tool.schema.internal.exec.GenerationTargetToDatabase.accept(GenerationTargetToDatabase.java:80) ~[hibernate-core-6.6.39.Final.jar:6.6.39.Final]
-... 154 common frames omitted
+... 124 common frames omitted
 
-2026-09-20T18:55:08.399+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : alter table tbl_stock_ledger drop foreign key FKpm4wd1udm5gaoo9lwxrxwg2l4
+2026-10-04T13:31:19.071+07:00 DEBUG 484 --- [           main] org.hibernate.SQL                        : alter table tbl_stock_ledger drop foreign key FKpm4wd1udm5gaoo9lwxrxwg2l4
 Hibernate: alter table tbl_stock_ledger drop foreign key FKpm4wd1udm5gaoo9lwxrxwg2l4
-2026-09-20T18:55:08.406+07:00  WARN 12300 --- [           main] o.h.t.s.i.ExceptionHandlerLoggedImpl     : GenerationTarget encountered exception accepting command : Error executing DDL "alter table tbl_stock_ledger drop foreign key FKpm4wd1udm5gaoo9lwxrxwg2l4" via JDBC [Table 'ziropos_test.tbl_stock_ledger' doesn't exist]
+2026-10-04T13:31:19.078+07:00  WARN 484 --- [           main] o.h.t.s.i.ExceptionHandlerLoggedImpl     : GenerationTarget encountered exception accepting command : Error executing DDL "alter table tbl_stock_ledger drop foreign key FKpm4wd1udm5gaoo9lwxrxwg2l4" via JDBC [Table 'ziropos_rootcause_diag.tbl_stock_ledger' doesn't exist]
 
-org.hibernate.tool.schema.spi.CommandAcceptanceException: Error executing DDL "alter table tbl_stock_ledger drop foreign key FKpm4wd1udm5gaoo9lwxrxwg2l4" via JDBC [Table 'ziropos_test.tbl_stock_ledger' doesn't exist]
+org.hibernate.tool.schema.spi.CommandAcceptanceException: Error executing DDL "alter table tbl_stock_ledger drop foreign key FKpm4wd1udm5gaoo9lwxrxwg2l4" via JDBC [Table 'ziropos_rootcause_diag.tbl_stock_ledger' doesn't exist]
 at org.hibernate.tool.schema.internal.exec.GenerationTargetToDatabase.accept(GenerationTargetToDatabase.java:94) ~[hibernate-core-6.6.39.Final.jar:6.6.39.Final]
 at org.hibernate.tool.schema.internal.Helper.applySqlString(Helper.java:233) ~[hibernate-core-6.6.39.Final.jar:6.6.39.Final]
 at org.hibernate.tool.schema.internal.Helper.applySqlStrings(Helper.java:217) ~[hibernate-core-6.6.39.Final.jar:6.6.39.Final]
@@ -2592,41 +2174,11 @@ at org.apache.maven.surefire.junitplatform.LauncherAdapter.execute(LauncherAdapt
 at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.execute(JUnitPlatformProvider.java:203) ~[surefire-junit-platform-3.5.4.jar:3.5.4]
 at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invokeAllTests(JUnitPlatformProvider.java:168) ~[surefire-junit-platform-3.5.4.jar:3.5.4]
 at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invoke(JUnitPlatformProvider.java:136) ~[surefire-junit-platform-3.5.4.jar:3.5.4]
-at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[na:na]
-at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[na:na]
-at org.apache.maven.surefire.api.util.ReflectionUtils.invokeMethodWithArray2(ReflectionUtils.java:137) ~[surefire-api-3.5.4.jar:3.5.4]
-at org.apache.maven.surefire.booter.ProviderFactory$ProviderProxy.invoke(ProviderFactory.java:148) ~[surefire-booter-3.5.4.jar:3.5.4]
-at org.apache.maven.surefire.booter.ProviderFactory.invokeProvider(ProviderFactory.java:88) ~[surefire-booter-3.5.4.jar:3.5.4]
-at org.apache.maven.plugin.surefire.InPluginVMSurefireStarter.runSuitesInProcess(InPluginVMSurefireStarter.java:91) ~[maven-surefire-common-3.5.4.jar:3.5.4]
-at org.apache.maven.plugin.surefire.AbstractSurefireMojo.executeProvider(AbstractSurefireMojo.java:1308) ~[na:na]
-at org.apache.maven.plugin.surefire.AbstractSurefireMojo.executeAfterPreconditionsChecked(AbstractSurefireMojo.java:1135) ~[na:na]
-at org.apache.maven.plugin.surefire.AbstractSurefireMojo.execute(AbstractSurefireMojo.java:969) ~[na:na]
-at org.apache.maven.plugin.DefaultBuildPluginManager.executeMojo(DefaultBuildPluginManager.java:126) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute2(MojoExecutor.java:328) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute(MojoExecutor.java:316) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor.execute(MojoExecutor.java:212) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor.execute(MojoExecutor.java:174) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor.access$000(MojoExecutor.java:75) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor$1.run(MojoExecutor.java:162) ~[na:na]
-at org.apache.maven.plugin.DefaultMojosExecutionStrategy.execute(DefaultMojosExecutionStrategy.java:39) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor.execute(MojoExecutor.java:159) ~[na:na]
-at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject(LifecycleModuleBuilder.java:105) ~[na:na]
-at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject(LifecycleModuleBuilder.java:73) ~[na:na]
-at org.apache.maven.lifecycle.internal.builder.singlethreaded.SingleThreadedBuilder.build(SingleThreadedBuilder.java:53) ~[na:na]
-at org.apache.maven.lifecycle.internal.LifecycleStarter.execute(LifecycleStarter.java:118) ~[na:na]
-at org.apache.maven.DefaultMaven.doExecute(DefaultMaven.java:261) ~[na:na]
-at org.apache.maven.DefaultMaven.doExecute(DefaultMaven.java:173) ~[na:na]
-at org.apache.maven.DefaultMaven.execute(DefaultMaven.java:101) ~[na:na]
-at org.apache.maven.cli.MavenCli.execute(MavenCli.java:906) ~[na:na]
-at org.apache.maven.cli.MavenCli.doMain(MavenCli.java:283) ~[na:na]
-at org.apache.maven.cli.MavenCli.main(MavenCli.java:206) ~[na:na]
-at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[na:na]
-at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[na:na]
-at org.codehaus.plexus.classworlds.launcher.Launcher.launchEnhanced(Launcher.java:283) ~[na:na]
-at org.codehaus.plexus.classworlds.launcher.Launcher.launch(Launcher.java:226) ~[na:na]
-at org.codehaus.plexus.classworlds.launcher.Launcher.mainWithExitCode(Launcher.java:407) ~[na:na]
-at org.codehaus.plexus.classworlds.launcher.Launcher.main(Launcher.java:348) ~[na:na]
-Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_stock_ledger' doesn't exist
+at org.apache.maven.surefire.booter.ForkedBooter.runSuitesInProcess(ForkedBooter.java:385) ~[surefire-booter-3.5.4.jar:3.5.4]
+at org.apache.maven.surefire.booter.ForkedBooter.execute(ForkedBooter.java:162) ~[surefire-booter-3.5.4.jar:3.5.4]
+at org.apache.maven.surefire.booter.ForkedBooter.run(ForkedBooter.java:507) ~[surefire-booter-3.5.4.jar:3.5.4]
+at org.apache.maven.surefire.booter.ForkedBooter.main(ForkedBooter.java:495) ~[surefire-booter-3.5.4.jar:3.5.4]
+Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_rootcause_diag.tbl_stock_ledger' doesn't exist
 at com.mysql.cj.jdbc.exceptions.SQLError.createSQLException(SQLError.java:112) ~[mysql-connector-j-9.5.0.jar:9.5.0]
 at com.mysql.cj.jdbc.exceptions.SQLExceptionsMapping.translateException(SQLExceptionsMapping.java:114) ~[mysql-connector-j-9.5.0.jar:9.5.0]
 at com.mysql.cj.jdbc.StatementImpl.executeInternal(StatementImpl.java:837) ~[mysql-connector-j-9.5.0.jar:9.5.0]
@@ -2634,13 +2186,13 @@ at com.mysql.cj.jdbc.StatementImpl.execute(StatementImpl.java:685) ~[mysql-conne
 at com.zaxxer.hikari.pool.ProxyStatement.execute(ProxyStatement.java:95) ~[HikariCP-6.3.3.jar:na]
 at com.zaxxer.hikari.pool.HikariProxyStatement.execute(HikariProxyStatement.java) ~[HikariCP-6.3.3.jar:na]
 at org.hibernate.tool.schema.internal.exec.GenerationTargetToDatabase.accept(GenerationTargetToDatabase.java:80) ~[hibernate-core-6.6.39.Final.jar:6.6.39.Final]
-... 154 common frames omitted
+... 124 common frames omitted
 
-2026-09-20T18:55:08.418+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : alter table tbl_stock_ledger drop foreign key FKlw0tb99ycihs4135bwkdnttuo
+2026-10-04T13:31:19.080+07:00 DEBUG 484 --- [           main] org.hibernate.SQL                        : alter table tbl_stock_ledger drop foreign key FKlw0tb99ycihs4135bwkdnttuo
 Hibernate: alter table tbl_stock_ledger drop foreign key FKlw0tb99ycihs4135bwkdnttuo
-2026-09-20T18:55:08.424+07:00  WARN 12300 --- [           main] o.h.t.s.i.ExceptionHandlerLoggedImpl     : GenerationTarget encountered exception accepting command : Error executing DDL "alter table tbl_stock_ledger drop foreign key FKlw0tb99ycihs4135bwkdnttuo" via JDBC [Table 'ziropos_test.tbl_stock_ledger' doesn't exist]
+2026-10-04T13:31:19.086+07:00  WARN 484 --- [           main] o.h.t.s.i.ExceptionHandlerLoggedImpl     : GenerationTarget encountered exception accepting command : Error executing DDL "alter table tbl_stock_ledger drop foreign key FKlw0tb99ycihs4135bwkdnttuo" via JDBC [Table 'ziropos_rootcause_diag.tbl_stock_ledger' doesn't exist]
 
-org.hibernate.tool.schema.spi.CommandAcceptanceException: Error executing DDL "alter table tbl_stock_ledger drop foreign key FKlw0tb99ycihs4135bwkdnttuo" via JDBC [Table 'ziropos_test.tbl_stock_ledger' doesn't exist]
+org.hibernate.tool.schema.spi.CommandAcceptanceException: Error executing DDL "alter table tbl_stock_ledger drop foreign key FKlw0tb99ycihs4135bwkdnttuo" via JDBC [Table 'ziropos_rootcause_diag.tbl_stock_ledger' doesn't exist]
 at org.hibernate.tool.schema.internal.exec.GenerationTargetToDatabase.accept(GenerationTargetToDatabase.java:94) ~[hibernate-core-6.6.39.Final.jar:6.6.39.Final]
 at org.hibernate.tool.schema.internal.Helper.applySqlString(Helper.java:233) ~[hibernate-core-6.6.39.Final.jar:6.6.39.Final]
 at org.hibernate.tool.schema.internal.Helper.applySqlStrings(Helper.java:217) ~[hibernate-core-6.6.39.Final.jar:6.6.39.Final]
@@ -2762,41 +2314,11 @@ at org.apache.maven.surefire.junitplatform.LauncherAdapter.execute(LauncherAdapt
 at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.execute(JUnitPlatformProvider.java:203) ~[surefire-junit-platform-3.5.4.jar:3.5.4]
 at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invokeAllTests(JUnitPlatformProvider.java:168) ~[surefire-junit-platform-3.5.4.jar:3.5.4]
 at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invoke(JUnitPlatformProvider.java:136) ~[surefire-junit-platform-3.5.4.jar:3.5.4]
-at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[na:na]
-at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[na:na]
-at org.apache.maven.surefire.api.util.ReflectionUtils.invokeMethodWithArray2(ReflectionUtils.java:137) ~[surefire-api-3.5.4.jar:3.5.4]
-at org.apache.maven.surefire.booter.ProviderFactory$ProviderProxy.invoke(ProviderFactory.java:148) ~[surefire-booter-3.5.4.jar:3.5.4]
-at org.apache.maven.surefire.booter.ProviderFactory.invokeProvider(ProviderFactory.java:88) ~[surefire-booter-3.5.4.jar:3.5.4]
-at org.apache.maven.plugin.surefire.InPluginVMSurefireStarter.runSuitesInProcess(InPluginVMSurefireStarter.java:91) ~[maven-surefire-common-3.5.4.jar:3.5.4]
-at org.apache.maven.plugin.surefire.AbstractSurefireMojo.executeProvider(AbstractSurefireMojo.java:1308) ~[na:na]
-at org.apache.maven.plugin.surefire.AbstractSurefireMojo.executeAfterPreconditionsChecked(AbstractSurefireMojo.java:1135) ~[na:na]
-at org.apache.maven.plugin.surefire.AbstractSurefireMojo.execute(AbstractSurefireMojo.java:969) ~[na:na]
-at org.apache.maven.plugin.DefaultBuildPluginManager.executeMojo(DefaultBuildPluginManager.java:126) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute2(MojoExecutor.java:328) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute(MojoExecutor.java:316) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor.execute(MojoExecutor.java:212) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor.execute(MojoExecutor.java:174) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor.access$000(MojoExecutor.java:75) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor$1.run(MojoExecutor.java:162) ~[na:na]
-at org.apache.maven.plugin.DefaultMojosExecutionStrategy.execute(DefaultMojosExecutionStrategy.java:39) ~[na:na]
-at org.apache.maven.lifecycle.internal.MojoExecutor.execute(MojoExecutor.java:159) ~[na:na]
-at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject(LifecycleModuleBuilder.java:105) ~[na:na]
-at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject(LifecycleModuleBuilder.java:73) ~[na:na]
-at org.apache.maven.lifecycle.internal.builder.singlethreaded.SingleThreadedBuilder.build(SingleThreadedBuilder.java:53) ~[na:na]
-at org.apache.maven.lifecycle.internal.LifecycleStarter.execute(LifecycleStarter.java:118) ~[na:na]
-at org.apache.maven.DefaultMaven.doExecute(DefaultMaven.java:261) ~[na:na]
-at org.apache.maven.DefaultMaven.doExecute(DefaultMaven.java:173) ~[na:na]
-at org.apache.maven.DefaultMaven.execute(DefaultMaven.java:101) ~[na:na]
-at org.apache.maven.cli.MavenCli.execute(MavenCli.java:906) ~[na:na]
-at org.apache.maven.cli.MavenCli.doMain(MavenCli.java:283) ~[na:na]
-at org.apache.maven.cli.MavenCli.main(MavenCli.java:206) ~[na:na]
-at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[na:na]
-at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[na:na]
-at org.codehaus.plexus.classworlds.launcher.Launcher.launchEnhanced(Launcher.java:283) ~[na:na]
-at org.codehaus.plexus.classworlds.launcher.Launcher.launch(Launcher.java:226) ~[na:na]
-at org.codehaus.plexus.classworlds.launcher.Launcher.mainWithExitCode(Launcher.java:407) ~[na:na]
-at org.codehaus.plexus.classworlds.launcher.Launcher.main(Launcher.java:348) ~[na:na]
-Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_stock_ledger' doesn't exist
+at org.apache.maven.surefire.booter.ForkedBooter.runSuitesInProcess(ForkedBooter.java:385) ~[surefire-booter-3.5.4.jar:3.5.4]
+at org.apache.maven.surefire.booter.ForkedBooter.execute(ForkedBooter.java:162) ~[surefire-booter-3.5.4.jar:3.5.4]
+at org.apache.maven.surefire.booter.ForkedBooter.run(ForkedBooter.java:507) ~[surefire-booter-3.5.4.jar:3.5.4]
+at org.apache.maven.surefire.booter.ForkedBooter.main(ForkedBooter.java:495) ~[surefire-booter-3.5.4.jar:3.5.4]
+Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_rootcause_diag.tbl_stock_ledger' doesn't exist
 at com.mysql.cj.jdbc.exceptions.SQLError.createSQLException(SQLError.java:112) ~[mysql-connector-j-9.5.0.jar:9.5.0]
 at com.mysql.cj.jdbc.exceptions.SQLExceptionsMapping.translateException(SQLExceptionsMapping.java:114) ~[mysql-connector-j-9.5.0.jar:9.5.0]
 at com.mysql.cj.jdbc.StatementImpl.executeInternal(StatementImpl.java:837) ~[mysql-connector-j-9.5.0.jar:9.5.0]
@@ -2804,177 +2326,244 @@ at com.mysql.cj.jdbc.StatementImpl.execute(StatementImpl.java:685) ~[mysql-conne
 at com.zaxxer.hikari.pool.ProxyStatement.execute(ProxyStatement.java:95) ~[HikariCP-6.3.3.jar:na]
 at com.zaxxer.hikari.pool.HikariProxyStatement.execute(HikariProxyStatement.java) ~[HikariCP-6.3.3.jar:na]
 at org.hibernate.tool.schema.internal.exec.GenerationTargetToDatabase.accept(GenerationTargetToDatabase.java:80) ~[hibernate-core-6.6.39.Final.jar:6.6.39.Final]
-... 154 common frames omitted
+... 124 common frames omitted
 
-2026-09-20T18:55:08.436+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : drop table if exists tbl_audit_logs
+2026-10-04T13:31:19.089+07:00 DEBUG 484 --- [           main] org.hibernate.SQL                        : drop table if exists tbl_audit_logs
 Hibernate: drop table if exists tbl_audit_logs
-2026-09-20T18:55:08.453+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : drop table if exists tbl_category
+2026-10-04T13:31:19.113+07:00 DEBUG 484 --- [           main] org.hibernate.SQL                        : drop table if exists tbl_category
 Hibernate: drop table if exists tbl_category
-2026-09-20T18:55:08.467+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : drop table if exists tbl_expenses
+2026-10-04T13:31:19.134+07:00 DEBUG 484 --- [           main] org.hibernate.SQL                        : drop table if exists tbl_expenses
 Hibernate: drop table if exists tbl_expenses
-2026-09-20T18:55:08.480+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : drop table if exists tbl_items
+2026-10-04T13:31:19.153+07:00 DEBUG 484 --- [           main] org.hibernate.SQL                        : drop table if exists tbl_items
 Hibernate: drop table if exists tbl_items
-2026-09-20T18:55:08.493+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : drop table if exists tbl_order_items
+2026-10-04T13:31:19.173+07:00 DEBUG 484 --- [           main] org.hibernate.SQL                        : drop table if exists tbl_order_items
 Hibernate: drop table if exists tbl_order_items
-2026-09-20T18:55:08.509+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : drop table if exists tbl_orders
+2026-10-04T13:31:19.193+07:00 DEBUG 484 --- [           main] org.hibernate.SQL                        : drop table if exists tbl_orders
 Hibernate: drop table if exists tbl_orders
-2026-09-20T18:55:08.524+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : drop table if exists tbl_recipes
+2026-10-04T13:31:19.215+07:00 DEBUG 484 --- [           main] org.hibernate.SQL                        : drop table if exists tbl_recipes
 Hibernate: drop table if exists tbl_recipes
-2026-09-20T18:55:08.538+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : drop table if exists tbl_settings
+2026-10-04T13:31:19.229+07:00 DEBUG 484 --- [           main] org.hibernate.SQL                        : drop table if exists tbl_settings
 Hibernate: drop table if exists tbl_settings
-2026-09-20T18:55:08.550+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : drop table if exists tbl_shifts
+2026-10-04T13:31:19.249+07:00 DEBUG 484 --- [           main] org.hibernate.SQL                        : drop table if exists tbl_shifts
 Hibernate: drop table if exists tbl_shifts
-2026-09-20T18:55:08.570+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : drop table if exists tbl_stock_ledger
+2026-10-04T13:31:19.267+07:00 DEBUG 484 --- [           main] org.hibernate.SQL                        : drop table if exists tbl_stock_ledger
 Hibernate: drop table if exists tbl_stock_ledger
-2026-09-20T18:55:08.589+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : drop table if exists tbl_users
+2026-10-04T13:31:19.284+07:00 DEBUG 484 --- [           main] org.hibernate.SQL                        : drop table if exists tbl_stores
+Hibernate: drop table if exists tbl_stores
+2026-10-04T13:31:19.304+07:00 DEBUG 484 --- [           main] org.hibernate.SQL                        : drop table if exists tbl_users
 Hibernate: drop table if exists tbl_users
-2026-09-20T18:55:08.613+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : create table tbl_audit_logs (created_at bigint, id bigint not null auto_increment, store_id bigint not null, user_id bigint, action_type varchar(255) not null, after_data JSON, before_data JSON, details TEXT, device_info TEXT, external_id varchar(255) not null, ip_address varchar(255), target_name varchar(255), terminal_id varchar(255), severity enum ('CRITICAL','HIGH','LOW','MEDIUM'), primary key (id)) engine=InnoDB
+2026-10-04T13:31:19.346+07:00 DEBUG 484 --- [           main] org.hibernate.SQL                        : create table tbl_audit_logs (created_at bigint, id bigint not null auto_increment, store_id bigint not null, user_id bigint, action_type varchar(255) not null, after_data JSON, before_data JSON, details TEXT, device_info TEXT, external_id varchar(255) not null, ip_address varchar(255), target_name varchar(255), terminal_id varchar(255), severity enum ('CRITICAL','HIGH','LOW','MEDIUM'), primary key (id)) engine=InnoDB
 Hibernate: create table tbl_audit_logs (created_at bigint, id bigint not null auto_increment, store_id bigint not null, user_id bigint, action_type varchar(255) not null, after_data JSON, before_data JSON, details TEXT, device_info TEXT, external_id varchar(255) not null, ip_address varchar(255), target_name varchar(255), terminal_id varchar(255), severity enum ('CRITICAL','HIGH','LOW','MEDIUM'), primary key (id)) engine=InnoDB
-2026-09-20T18:55:08.737+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : create table tbl_category (created_at bigint, deleted_at bigint, id bigint not null auto_increment, store_id bigint not null, updated_at bigint, bg_color varchar(255), description TEXT, external_id varchar(255) not null, img_url varchar(255), name varchar(255) not null, primary key (id)) engine=InnoDB
+2026-10-04T13:31:19.495+07:00 DEBUG 484 --- [           main] org.hibernate.SQL                        : create table tbl_category (created_at bigint, deleted_at bigint, id bigint not null auto_increment, store_id bigint not null, updated_at bigint, bg_color varchar(255), description TEXT, external_id varchar(255) not null, img_url varchar(255), name varchar(255) not null, primary key (id)) engine=InnoDB
 Hibernate: create table tbl_category (created_at bigint, deleted_at bigint, id bigint not null auto_increment, store_id bigint not null, updated_at bigint, bg_color varchar(255), description TEXT, external_id varchar(255) not null, img_url varchar(255), name varchar(255) not null, primary key (id)) engine=InnoDB
-2026-09-20T18:55:08.857+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : create table tbl_expenses (amount decimal(19,4) not null, created_at bigint, deleted_at bigint not null, id bigint not null auto_increment, shift_id bigint not null, store_id bigint not null, updated_at bigint, user_id bigint not null, description varchar(255), primary key (id)) engine=InnoDB
+2026-10-04T13:31:19.639+07:00 DEBUG 484 --- [           main] org.hibernate.SQL                        : create table tbl_expenses (amount decimal(19,4) not null, created_at bigint, deleted_at bigint not null, id bigint not null auto_increment, shift_id bigint not null, store_id bigint not null, updated_at bigint, user_id bigint not null, description varchar(255), primary key (id)) engine=InnoDB
 Hibernate: create table tbl_expenses (amount decimal(19,4) not null, created_at bigint, deleted_at bigint not null, id bigint not null auto_increment, shift_id bigint not null, store_id bigint not null, updated_at bigint, user_id bigint not null, description varchar(255), primary key (id)) engine=InnoDB
-2026-09-20T18:55:08.978+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : create table tbl_items (cost decimal(19,4), price decimal(19,4) not null, stock decimal(19,4), category_id bigint not null, created_at bigint, deleted_at bigint, id bigint not null auto_increment, store_id bigint not null, updated_at bigint, version bigint, barcode varchar(255), description TEXT, external_id varchar(255) not null, img_url varchar(255), name varchar(255) not null, sku varchar(255), primary key (id)) engine=InnoDB
+2026-10-04T13:31:19.761+07:00 DEBUG 484 --- [           main] org.hibernate.SQL                        : create table tbl_items (cost decimal(19,4), price decimal(19,4) not null, stock decimal(19,4), category_id bigint not null, created_at bigint, deleted_at bigint, id bigint not null auto_increment, store_id bigint not null, updated_at bigint, version bigint, barcode varchar(255), description TEXT, external_id varchar(255) not null, img_url varchar(255), name varchar(255) not null, sku varchar(255), primary key (id)) engine=InnoDB
 Hibernate: create table tbl_items (cost decimal(19,4), price decimal(19,4) not null, stock decimal(19,4), category_id bigint not null, created_at bigint, deleted_at bigint, id bigint not null auto_increment, store_id bigint not null, updated_at bigint, version bigint, barcode varchar(255), description TEXT, external_id varchar(255) not null, img_url varchar(255), name varchar(255) not null, sku varchar(255), primary key (id)) engine=InnoDB
-2026-09-20T18:55:09.097+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : create table tbl_order_items (base_price decimal(19,4) not null, cost_snapshot decimal(19,4) not null, discount_snapshot decimal(19,4), final_price decimal(19,4) not null, is_void bit, quantity decimal(19,4) not null, service_snapshot decimal(19,4), sub_total decimal(19,4) not null, tax_snapshot decimal(19,4), created_at bigint, id bigint not null auto_increment, item_id bigint not null, order_id bigint not null, updated_at bigint, item_name_snapshot varchar(255) not null, modifier_snapshot JSON, notes TEXT, station_name varchar(255), void_reason TEXT, kitchen_status enum ('OPEN','PREPARING','READY','SERVED','VOID'), primary key (id)) engine=InnoDB
+2026-10-04T13:31:19.924+07:00 DEBUG 484 --- [           main] org.hibernate.SQL                        : create table tbl_order_items (base_price decimal(19,4) not null, cost_snapshot decimal(19,4) not null, discount_snapshot decimal(19,4), final_price decimal(19,4) not null, is_void bit, quantity decimal(19,4) not null, service_snapshot decimal(19,4), sub_total decimal(19,4) not null, tax_snapshot decimal(19,4), created_at bigint, id bigint not null auto_increment, item_id bigint not null, order_id bigint not null, updated_at bigint, item_name_snapshot varchar(255) not null, modifier_snapshot JSON, notes TEXT, station_name varchar(255), void_reason TEXT, kitchen_status enum ('OPEN','PREPARING','READY','SERVED','VOID'), primary key (id)) engine=InnoDB
 Hibernate: create table tbl_order_items (base_price decimal(19,4) not null, cost_snapshot decimal(19,4) not null, discount_snapshot decimal(19,4), final_price decimal(19,4) not null, is_void bit, quantity decimal(19,4) not null, service_snapshot decimal(19,4), sub_total decimal(19,4) not null, tax_snapshot decimal(19,4), created_at bigint, id bigint not null auto_increment, item_id bigint not null, order_id bigint not null, updated_at bigint, item_name_snapshot varchar(255) not null, modifier_snapshot JSON, notes TEXT, station_name varchar(255), void_reason TEXT, kitchen_status enum ('OPEN','PREPARING','READY','SERVED','VOID'), primary key (id)) engine=InnoDB
-2026-09-20T18:55:09.227+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : create table tbl_orders (business_date date not null, discount_amount decimal(19,4), rounding_amount decimal(19,4), service_amount decimal(19,4), sub_total decimal(19,4), tax_amount decimal(19,4), total_amount decimal(19,4) not null, created_at bigint, created_by bigint, deleted_at bigint, id bigint not null auto_increment, shift_id bigint not null, store_id bigint not null, updated_at bigint, version bigint, void_at bigint, void_by bigint, customer_name varchar(255), external_id varchar(255) not null, idempotency_key varchar(255), order_number varchar(255) not null, receipt_snapshot_json JSON, table_number varchar(255), void_reason varchar(255), fulfillment_status enum ('COMPLETED','OPEN','PREPARING','READY','SERVED'), order_status enum ('ACTIVE','CANCELLED','COMPLETED','VOID'), payment_status enum ('PAID','PARTIAL','REFUNDED','UNPAID'), primary key (id)) engine=InnoDB
+2026-10-04T13:31:20.055+07:00 DEBUG 484 --- [           main] org.hibernate.SQL                        : create table tbl_orders (business_date date not null, discount_amount decimal(19,4), rounding_amount decimal(19,4), service_amount decimal(19,4), sub_total decimal(19,4), tax_amount decimal(19,4), total_amount decimal(19,4) not null, created_at bigint, created_by bigint, deleted_at bigint, id bigint not null auto_increment, shift_id bigint not null, store_id bigint not null, updated_at bigint, version bigint, void_at bigint, void_by bigint, customer_name varchar(255), external_id varchar(255) not null, idempotency_key varchar(255), order_number varchar(255) not null, receipt_snapshot_json JSON, table_number varchar(255), void_reason varchar(255), fulfillment_status enum ('COMPLETED','OPEN','PREPARING','READY','SERVED'), order_status enum ('ACTIVE','CANCELLED','COMPLETED','VOID'), payment_status enum ('PAID','PARTIAL','REFUNDED','UNPAID'), primary key (id)) engine=InnoDB
 Hibernate: create table tbl_orders (business_date date not null, discount_amount decimal(19,4), rounding_amount decimal(19,4), service_amount decimal(19,4), sub_total decimal(19,4), tax_amount decimal(19,4), total_amount decimal(19,4) not null, created_at bigint, created_by bigint, deleted_at bigint, id bigint not null auto_increment, shift_id bigint not null, store_id bigint not null, updated_at bigint, version bigint, void_at bigint, void_by bigint, customer_name varchar(255), external_id varchar(255) not null, idempotency_key varchar(255), order_number varchar(255) not null, receipt_snapshot_json JSON, table_number varchar(255), void_reason varchar(255), fulfillment_status enum ('COMPLETED','OPEN','PREPARING','READY','SERVED'), order_status enum ('ACTIVE','CANCELLED','COMPLETED','VOID'), payment_status enum ('PAID','PARTIAL','REFUNDED','UNPAID'), primary key (id)) engine=InnoDB
-2026-09-20T18:55:09.357+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : create table tbl_recipes (quantity_required decimal(19,4) not null, created_at bigint, id bigint not null auto_increment, ingredient_item_id bigint not null, item_id bigint not null, store_id bigint not null, updated_at bigint, unit varchar(20), primary key (id)) engine=InnoDB
+2026-10-04T13:31:20.235+07:00 DEBUG 484 --- [           main] org.hibernate.SQL                        : create table tbl_recipes (quantity_required decimal(19,4) not null, created_at bigint, id bigint not null auto_increment, ingredient_item_id bigint not null, item_id bigint not null, store_id bigint not null, updated_at bigint, unit varchar(20), primary key (id)) engine=InnoDB
 Hibernate: create table tbl_recipes (quantity_required decimal(19,4) not null, created_at bigint, id bigint not null auto_increment, ingredient_item_id bigint not null, item_id bigint not null, store_id bigint not null, updated_at bigint, unit varchar(20), primary key (id)) engine=InnoDB
-2026-09-20T18:55:09.482+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : create table tbl_settings (day_close_hour time(6), default_float_amount decimal(19,4), service_rate decimal(5,2), tax_rate decimal(5,2), created_at bigint, id bigint not null auto_increment, store_id bigint not null, updated_at bigint, currency_symbol varchar(10), store_name varchar(255), primary key (id)) engine=InnoDB
+2026-10-04T13:31:20.354+07:00 DEBUG 484 --- [           main] org.hibernate.SQL                        : create table tbl_settings (day_close_hour time(6), default_float_amount decimal(19,4), service_rate decimal(5,2), tax_rate decimal(5,2), created_at bigint, id bigint not null auto_increment, store_id bigint not null, updated_at bigint, currency_symbol varchar(10), store_name varchar(255), primary key (id)) engine=InnoDB
 Hibernate: create table tbl_settings (day_close_hour time(6), default_float_amount decimal(19,4), service_rate decimal(5,2), tax_rate decimal(5,2), created_at bigint, id bigint not null auto_increment, store_id bigint not null, updated_at bigint, currency_symbol varchar(10), store_name varchar(255), primary key (id)) engine=InnoDB
-2026-09-20T18:55:09.602+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : create table tbl_shifts (actual_balance decimal(19,4), business_date date not null, expected_balance decimal(19,4), opening_balance decimal(19,4), total_expenses decimal(19,4), total_sales decimal(19,4), total_sales_cash decimal(19,4), total_sales_non_cash decimal(19,4), variance decimal(19,4), closed_by bigint, created_at bigint, deleted_at bigint not null, end_time bigint, id bigint not null auto_increment, opened_by bigint not null, start_time bigint, store_id bigint not null, updated_at bigint, user_id bigint not null, status enum ('CLOSED','OPEN') not null, primary key (id)) engine=InnoDB
+2026-10-04T13:31:20.469+07:00 DEBUG 484 --- [           main] org.hibernate.SQL                        : create table tbl_shifts (actual_balance decimal(19,4), business_date date not null, expected_balance decimal(19,4), opening_balance decimal(19,4), total_expenses decimal(19,4), total_sales decimal(19,4), total_sales_cash decimal(19,4), total_sales_non_cash decimal(19,4), variance decimal(19,4), closed_by bigint, created_at bigint, deleted_at bigint not null, end_time bigint, id bigint not null auto_increment, opened_by bigint not null, start_time bigint, store_id bigint not null, updated_at bigint, user_id bigint not null, status enum ('CLOSED','OPEN') not null, primary key (id)) engine=InnoDB
 Hibernate: create table tbl_shifts (actual_balance decimal(19,4), business_date date not null, expected_balance decimal(19,4), opening_balance decimal(19,4), total_expenses decimal(19,4), total_sales decimal(19,4), total_sales_cash decimal(19,4), total_sales_non_cash decimal(19,4), variance decimal(19,4), closed_by bigint, created_at bigint, deleted_at bigint not null, end_time bigint, id bigint not null auto_increment, opened_by bigint not null, start_time bigint, store_id bigint not null, updated_at bigint, user_id bigint not null, status enum ('CLOSED','OPEN') not null, primary key (id)) engine=InnoDB
-2026-09-20T18:55:09.727+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : create table tbl_stock_ledger (balance_after decimal(19,4) not null, balance_before decimal(19,4) not null, quantity_change decimal(19,4) not null, created_at bigint, created_by bigint, id bigint not null auto_increment, item_id bigint not null, store_id bigint not null, notes TEXT, reference_no varchar(255), transaction_type enum ('ADJUSTMENT','IN','OUT','WASTE') not null, primary key (id)) engine=InnoDB
+2026-10-04T13:31:20.584+07:00 DEBUG 484 --- [           main] org.hibernate.SQL                        : create table tbl_stock_ledger (balance_after decimal(19,4) not null, balance_before decimal(19,4) not null, quantity_change decimal(19,4) not null, created_at bigint, created_by bigint, id bigint not null auto_increment, item_id bigint not null, store_id bigint not null, notes TEXT, reference_no varchar(255), transaction_type enum ('ADJUSTMENT','IN','OUT','WASTE') not null, primary key (id)) engine=InnoDB
 Hibernate: create table tbl_stock_ledger (balance_after decimal(19,4) not null, balance_before decimal(19,4) not null, quantity_change decimal(19,4) not null, created_at bigint, created_by bigint, id bigint not null auto_increment, item_id bigint not null, store_id bigint not null, notes TEXT, reference_no varchar(255), transaction_type enum ('ADJUSTMENT','IN','OUT','WASTE') not null, primary key (id)) engine=InnoDB
-2026-09-20T18:55:09.932+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : create table tbl_users (pin_attempts integer, created_at bigint, deleted_at bigint, id bigint not null auto_increment, last_login bigint, pin_locked_until bigint, store_id bigint not null, updated_at bigint, email varchar(255) not null, external_id varchar(255) not null, name varchar(255) not null, password varchar(255) not null, phone varchar(255), pin varchar(255) not null, role varchar(255) not null, status enum ('ACTIVE','INACTIVE','SUSPENDED') not null, primary key (id)) engine=InnoDB
+2026-10-04T13:31:20.714+07:00 DEBUG 484 --- [           main] org.hibernate.SQL                        : create table tbl_stores (created_at bigint, deleted_at bigint, id bigint not null auto_increment, updated_at bigint, address TEXT, external_id varchar(255) not null, name varchar(255) not null, phone varchar(255), tenant_id varchar(255) not null, primary key (id)) engine=InnoDB
+Hibernate: create table tbl_stores (created_at bigint, deleted_at bigint, id bigint not null auto_increment, updated_at bigint, address TEXT, external_id varchar(255) not null, name varchar(255) not null, phone varchar(255), tenant_id varchar(255) not null, primary key (id)) engine=InnoDB
+2026-10-04T13:31:20.839+07:00 DEBUG 484 --- [           main] org.hibernate.SQL                        : create table tbl_users (pin_attempts integer, created_at bigint, deleted_at bigint, id bigint not null auto_increment, last_login bigint, pin_locked_until bigint, store_id bigint not null, updated_at bigint, email varchar(255) not null, external_id varchar(255) not null, name varchar(255) not null, password varchar(255) not null, phone varchar(255), pin varchar(255) not null, role varchar(255) not null, status enum ('ACTIVE','INACTIVE','SUSPENDED') not null, primary key (id)) engine=InnoDB
 Hibernate: create table tbl_users (pin_attempts integer, created_at bigint, deleted_at bigint, id bigint not null auto_increment, last_login bigint, pin_locked_until bigint, store_id bigint not null, updated_at bigint, email varchar(255) not null, external_id varchar(255) not null, name varchar(255) not null, password varchar(255) not null, phone varchar(255), pin varchar(255) not null, role varchar(255) not null, status enum ('ACTIVE','INACTIVE','SUSPENDED') not null, primary key (id)) engine=InnoDB
-2026-09-20T18:55:10.072+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : alter table tbl_audit_logs add constraint UK9mtqx4ekdlys3sts46pq2kck2 unique (external_id)
+2026-10-04T13:31:20.959+07:00 DEBUG 484 --- [           main] org.hibernate.SQL                        : alter table tbl_audit_logs add constraint UK9mtqx4ekdlys3sts46pq2kck2 unique (external_id)
 Hibernate: alter table tbl_audit_logs add constraint UK9mtqx4ekdlys3sts46pq2kck2 unique (external_id)
-2026-09-20T18:55:10.158+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : alter table tbl_category add constraint UK92ehmyi99dwssgdjs00wgxb1d unique (external_id)
+2026-10-04T13:31:21.045+07:00 DEBUG 484 --- [           main] org.hibernate.SQL                        : alter table tbl_category add constraint UK92ehmyi99dwssgdjs00wgxb1d unique (external_id)
 Hibernate: alter table tbl_category add constraint UK92ehmyi99dwssgdjs00wgxb1d unique (external_id)
-2026-09-20T18:55:10.227+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : alter table tbl_items add constraint UKmpgmeuyvr7gce8vb4enjc0k31 unique (external_id)
+2026-10-04T13:31:21.115+07:00 DEBUG 484 --- [           main] org.hibernate.SQL                        : alter table tbl_items add constraint UKmpgmeuyvr7gce8vb4enjc0k31 unique (external_id)
 Hibernate: alter table tbl_items add constraint UKmpgmeuyvr7gce8vb4enjc0k31 unique (external_id)
-2026-09-20T18:55:10.310+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : alter table tbl_orders add constraint UKjfpyy5ybrwt9d6dwujr9gi6dh unique (external_id)
+2026-10-04T13:31:21.257+07:00 DEBUG 484 --- [           main] org.hibernate.SQL                        : alter table tbl_orders add constraint UKjfpyy5ybrwt9d6dwujr9gi6dh unique (external_id)
 Hibernate: alter table tbl_orders add constraint UKjfpyy5ybrwt9d6dwujr9gi6dh unique (external_id)
-2026-09-20T18:55:10.397+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : alter table tbl_orders add constraint UK7ykiami6gdhqe70f4qx5udyq5 unique (idempotency_key)
+2026-10-04T13:31:21.348+07:00 DEBUG 484 --- [           main] org.hibernate.SQL                        : alter table tbl_orders add constraint UK7ykiami6gdhqe70f4qx5udyq5 unique (idempotency_key)
 Hibernate: alter table tbl_orders add constraint UK7ykiami6gdhqe70f4qx5udyq5 unique (idempotency_key)
-2026-09-20T18:55:10.478+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : alter table tbl_users add constraint UK4ayam9v7he5la6bl5gogok139 unique (external_id)
+2026-10-04T13:31:21.418+07:00 DEBUG 484 --- [           main] org.hibernate.SQL                        : alter table tbl_stores add constraint UK8m1dchk9drscv29awba7f43t3 unique (external_id)
+Hibernate: alter table tbl_stores add constraint UK8m1dchk9drscv29awba7f43t3 unique (external_id)
+2026-10-04T13:31:21.513+07:00 DEBUG 484 --- [           main] org.hibernate.SQL                        : alter table tbl_users add constraint UK4ayam9v7he5la6bl5gogok139 unique (external_id)
 Hibernate: alter table tbl_users add constraint UK4ayam9v7he5la6bl5gogok139 unique (external_id)
-2026-09-20T18:55:10.568+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : alter table tbl_audit_logs add constraint FKqsc3t1bw4tlvtahmx7l7exgtm foreign key (user_id) references tbl_users (id)
+2026-10-04T13:31:21.597+07:00 DEBUG 484 --- [           main] org.hibernate.SQL                        : alter table tbl_audit_logs add constraint FKqsc3t1bw4tlvtahmx7l7exgtm foreign key (user_id) references tbl_users (id)
 Hibernate: alter table tbl_audit_logs add constraint FKqsc3t1bw4tlvtahmx7l7exgtm foreign key (user_id) references tbl_users (id)
-2026-09-20T18:55:11.034+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : alter table tbl_expenses add constraint FKs3pdsh4287iejiqoo03413ghs foreign key (shift_id) references tbl_shifts (id)
+2026-10-04T13:31:21.949+07:00 DEBUG 484 --- [           main] org.hibernate.SQL                        : alter table tbl_expenses add constraint FKs3pdsh4287iejiqoo03413ghs foreign key (shift_id) references tbl_shifts (id)
 Hibernate: alter table tbl_expenses add constraint FKs3pdsh4287iejiqoo03413ghs foreign key (shift_id) references tbl_shifts (id)
-2026-09-20T18:55:11.340+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : alter table tbl_expenses add constraint FKaogtcbm8nm6qdgq36q29m947v foreign key (user_id) references tbl_users (id)
+2026-10-04T13:31:22.322+07:00 DEBUG 484 --- [           main] org.hibernate.SQL                        : alter table tbl_expenses add constraint FKaogtcbm8nm6qdgq36q29m947v foreign key (user_id) references tbl_users (id)
 Hibernate: alter table tbl_expenses add constraint FKaogtcbm8nm6qdgq36q29m947v foreign key (user_id) references tbl_users (id)
-2026-09-20T18:55:11.710+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : alter table tbl_items add constraint FKrxxi38a9m21eltievg2qhhk2n foreign key (category_id) references tbl_category (id) on delete restrict
+2026-10-04T13:31:22.668+07:00 DEBUG 484 --- [           main] org.hibernate.SQL                        : alter table tbl_items add constraint FKrxxi38a9m21eltievg2qhhk2n foreign key (category_id) references tbl_category (id) on delete restrict
 Hibernate: alter table tbl_items add constraint FKrxxi38a9m21eltievg2qhhk2n foreign key (category_id) references tbl_category (id) on delete restrict
-2026-09-20T18:55:12.153+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : alter table tbl_order_items add constraint FKkhqqdunyb34744t209jpi1lcj foreign key (item_id) references tbl_items (id)
+2026-10-04T13:31:23.007+07:00 DEBUG 484 --- [           main] org.hibernate.SQL                        : alter table tbl_order_items add constraint FKkhqqdunyb34744t209jpi1lcj foreign key (item_id) references tbl_items (id)
 Hibernate: alter table tbl_order_items add constraint FKkhqqdunyb34744t209jpi1lcj foreign key (item_id) references tbl_items (id)
-2026-09-20T18:55:12.489+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : alter table tbl_order_items add constraint FKi5qvuwu0gqfww50julf2kq3d7 foreign key (order_id) references tbl_orders (id)
+2026-10-04T13:31:23.298+07:00 DEBUG 484 --- [           main] org.hibernate.SQL                        : alter table tbl_order_items add constraint FKi5qvuwu0gqfww50julf2kq3d7 foreign key (order_id) references tbl_orders (id)
 Hibernate: alter table tbl_order_items add constraint FKi5qvuwu0gqfww50julf2kq3d7 foreign key (order_id) references tbl_orders (id)
-2026-09-20T18:55:12.891+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : alter table tbl_orders add constraint FKayme707wtn5k9py5x6smwn3vh foreign key (created_by) references tbl_users (id)
+2026-10-04T13:31:23.569+07:00 DEBUG 484 --- [           main] org.hibernate.SQL                        : alter table tbl_orders add constraint FKayme707wtn5k9py5x6smwn3vh foreign key (created_by) references tbl_users (id)
 Hibernate: alter table tbl_orders add constraint FKayme707wtn5k9py5x6smwn3vh foreign key (created_by) references tbl_users (id)
-2026-09-20T18:55:16.381+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : alter table tbl_orders add constraint FK3rcatrj58j60o858lpt6bvjf0 foreign key (shift_id) references tbl_shifts (id)
+2026-10-04T13:31:23.899+07:00 DEBUG 484 --- [           main] org.hibernate.SQL                        : alter table tbl_orders add constraint FK3rcatrj58j60o858lpt6bvjf0 foreign key (shift_id) references tbl_shifts (id)
 Hibernate: alter table tbl_orders add constraint FK3rcatrj58j60o858lpt6bvjf0 foreign key (shift_id) references tbl_shifts (id)
-2026-09-20T18:55:18.741+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : alter table tbl_orders add constraint FKqdfg5kwqqkvxj6gsb33qpxqn1 foreign key (void_by) references tbl_users (id)
+2026-10-04T13:31:24.415+07:00 DEBUG 484 --- [           main] org.hibernate.SQL                        : alter table tbl_orders add constraint FKqdfg5kwqqkvxj6gsb33qpxqn1 foreign key (void_by) references tbl_users (id)
 Hibernate: alter table tbl_orders add constraint FKqdfg5kwqqkvxj6gsb33qpxqn1 foreign key (void_by) references tbl_users (id)
-2026-09-20T18:55:19.172+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : alter table tbl_recipes add constraint FKqrpxfowwtb7cn6a4vc2ehsyms foreign key (ingredient_item_id) references tbl_items (id)
+2026-10-04T13:31:24.893+07:00 DEBUG 484 --- [           main] org.hibernate.SQL                        : alter table tbl_recipes add constraint FKqrpxfowwtb7cn6a4vc2ehsyms foreign key (ingredient_item_id) references tbl_items (id)
 Hibernate: alter table tbl_recipes add constraint FKqrpxfowwtb7cn6a4vc2ehsyms foreign key (ingredient_item_id) references tbl_items (id)
-2026-09-20T18:55:19.531+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : alter table tbl_recipes add constraint FKcp30aemh8xv7ndon0efvfkgio foreign key (item_id) references tbl_items (id)
+2026-10-04T13:31:25.182+07:00 DEBUG 484 --- [           main] org.hibernate.SQL                        : alter table tbl_recipes add constraint FKcp30aemh8xv7ndon0efvfkgio foreign key (item_id) references tbl_items (id)
 Hibernate: alter table tbl_recipes add constraint FKcp30aemh8xv7ndon0efvfkgio foreign key (item_id) references tbl_items (id)
-2026-09-20T18:55:19.851+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : alter table tbl_shifts add constraint FK9by8a5wl7wstvfa9ta1j9u2xq foreign key (closed_by) references tbl_users (id)
+2026-10-04T13:31:25.511+07:00 DEBUG 484 --- [           main] org.hibernate.SQL                        : alter table tbl_shifts add constraint FK9by8a5wl7wstvfa9ta1j9u2xq foreign key (closed_by) references tbl_users (id)
 Hibernate: alter table tbl_shifts add constraint FK9by8a5wl7wstvfa9ta1j9u2xq foreign key (closed_by) references tbl_users (id)
-2026-09-20T18:55:20.157+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : alter table tbl_shifts add constraint FKkgyja5qi6sewhbujmm11qttox foreign key (opened_by) references tbl_users (id)
+2026-10-04T13:31:25.701+07:00 DEBUG 484 --- [           main] org.hibernate.SQL                        : alter table tbl_shifts add constraint FKkgyja5qi6sewhbujmm11qttox foreign key (opened_by) references tbl_users (id)
 Hibernate: alter table tbl_shifts add constraint FKkgyja5qi6sewhbujmm11qttox foreign key (opened_by) references tbl_users (id)
-2026-09-20T18:55:20.521+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : alter table tbl_shifts add constraint FK3vxva3pgvfrqgtnf2x1ew4whn foreign key (user_id) references tbl_users (id)
+2026-10-04T13:31:25.969+07:00 DEBUG 484 --- [           main] org.hibernate.SQL                        : alter table tbl_shifts add constraint FK3vxva3pgvfrqgtnf2x1ew4whn foreign key (user_id) references tbl_users (id)
 Hibernate: alter table tbl_shifts add constraint FK3vxva3pgvfrqgtnf2x1ew4whn foreign key (user_id) references tbl_users (id)
-2026-09-20T18:55:20.897+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : alter table tbl_stock_ledger add constraint FKpm4wd1udm5gaoo9lwxrxwg2l4 foreign key (created_by) references tbl_users (id)
+2026-10-04T13:31:26.336+07:00 DEBUG 484 --- [           main] org.hibernate.SQL                        : alter table tbl_stock_ledger add constraint FKpm4wd1udm5gaoo9lwxrxwg2l4 foreign key (created_by) references tbl_users (id)
 Hibernate: alter table tbl_stock_ledger add constraint FKpm4wd1udm5gaoo9lwxrxwg2l4 foreign key (created_by) references tbl_users (id)
-2026-09-20T18:55:21.226+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : alter table tbl_stock_ledger add constraint FKlw0tb99ycihs4135bwkdnttuo foreign key (item_id) references tbl_items (id)
+2026-10-04T13:31:26.618+07:00 DEBUG 484 --- [           main] org.hibernate.SQL                        : alter table tbl_stock_ledger add constraint FKlw0tb99ycihs4135bwkdnttuo foreign key (item_id) references tbl_items (id)
 Hibernate: alter table tbl_stock_ledger add constraint FKlw0tb99ycihs4135bwkdnttuo foreign key (item_id) references tbl_items (id)
-2026-09-20T18:55:21.572+07:00  INFO 12300 --- [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
-2026-09-20T18:55:21.899+07:00  INFO 12300 --- [           main] o.s.d.j.r.query.QueryEnhancerFactory     : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-10-04T13:31:26.919+07:00  INFO 484 --- [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-10-04T13:31:27.578+07:00  INFO 484 --- [           main] o.s.d.j.r.query.QueryEnhancerFactory     : Hibernate is in classpath; If applicable, HQL parser will be used.
 Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
 WARNING: A Java agent has been loaded dynamically (C:\Users\HP\.m2\repository\net\bytebuddy\byte-buddy-agent\1.17.8\byte-buddy-agent-1.17.8.jar)
 WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
 WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
 WARNING: Dynamic loading of agents will be disallowed by default in a future release
-OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
-2026-09-20T18:55:23.770+07:00  INFO 12300 --- [           main] eAuthenticationProviderManagerConfigurer : Global AuthenticationManager configured with AuthenticationProvider bean with name authenticationProvider
-2026-09-20T18:55:23.771+07:00  WARN 12300 --- [           main] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with an AuthenticationProvider bean. UserDetailsService beans will not be used by Spring Security for automatically configuring username/password login. Consider removing the AuthenticationProvider bean. Alternatively, consider using the UserDetailsService in a manually instantiated DaoAuthenticationProvider. If the current configuration is intentional, to turn off this warning, increase the logging level of 'org.springframework.security.config.annotation.authentication.configuration.InitializeUserDetailsBeanManagerConfigurer' to ERROR
-2026-09-20T18:55:25.925+07:00  WARN 12300 --- [           main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
-2026-09-20T18:55:29.290+07:00  INFO 12300 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
-2026-09-20T18:55:29.291+07:00  INFO 12300 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
-2026-09-20T18:55:29.293+07:00  INFO 12300 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
-2026-09-20T18:55:29.359+07:00  INFO 12300 --- [           main] o.s.m.s.b.SimpleBrokerMessageHandler     : Starting...
-2026-09-20T18:55:29.360+07:00  INFO 12300 --- [           main] o.s.m.s.b.SimpleBrokerMessageHandler     : BrokerAvailabilityEvent[available=true, SimpleBrokerMessageHandler [org.springframework.messaging.simp.broker.DefaultSubscriptionRegistry@42c693f2]]
-2026-09-20T18:55:29.364+07:00  INFO 12300 --- [           main] o.s.m.s.b.SimpleBrokerMessageHandler     : Started.
-2026-09-20T18:55:29.396+07:00  INFO 12300 --- [           main] nantFilterSessionLifecycleDiagnosticTest : Started TenantFilterSessionLifecycleDiagnosticTest in 27.611 seconds (process running for 53.66)
-2026-09-20T18:55:29.702+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : insert into tbl_users (created_at,deleted_at,email,external_id,last_login,name,password,phone,pin,pin_attempts,pin_locked_until,role,status,store_id,updated_at) values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+2026-10-04T13:31:30.031+07:00  INFO 484 --- [           main] eAuthenticationProviderManagerConfigurer : Global AuthenticationManager configured with AuthenticationProvider bean with name authenticationProvider
+2026-10-04T13:31:30.033+07:00  WARN 484 --- [           main] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with an AuthenticationProvider bean. UserDetailsService beans will not be used by Spring Security for automatically configuring username/password login. Consider removing the AuthenticationProvider bean. Alternatively, consider using the UserDetailsService in a manually instantiated DaoAuthenticationProvider. If the current configuration is intentional, to turn off this warning, increase the logging level of 'org.springframework.security.config.annotation.authentication.configuration.InitializeUserDetailsBeanManagerConfigurer' to ERROR
+2026-10-04T13:31:31.755+07:00  WARN 484 --- [           main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-10-04T13:31:33.545+07:00  INFO 484 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-10-04T13:31:33.546+07:00  INFO 484 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-10-04T13:31:33.548+07:00  INFO 484 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
+2026-10-04T13:31:33.596+07:00  INFO 484 --- [           main] o.s.m.s.b.SimpleBrokerMessageHandler     : Starting...
+2026-10-04T13:31:33.597+07:00  INFO 484 --- [           main] o.s.m.s.b.SimpleBrokerMessageHandler     : BrokerAvailabilityEvent[available=true, SimpleBrokerMessageHandler [org.springframework.messaging.simp.broker.DefaultSubscriptionRegistry@5b2ecf2b]]
+2026-10-04T13:31:33.603+07:00  INFO 484 --- [           main] o.s.m.s.b.SimpleBrokerMessageHandler     : Started.
+2026-10-04T13:31:33.623+07:00  INFO 484 --- [           main] b.SessionMismatchRootCauseDiagnosticTest : Started SessionMismatchRootCauseDiagnosticTest in 22.738 seconds (process running for 50.644)
+
+============================================================
+SESSION / TENANT FILTER ROOT CAUSE DIAGNOSTIC
+============================================================
+2026-10-04T13:31:33.817+07:00 DEBUG 484 --- [           main] org.hibernate.SQL                        : insert into tbl_stores (address,created_at,deleted_at,external_id,name,phone,tenant_id,updated_at) values (?,?,?,?,?,?,?,?)
+Hibernate: insert into tbl_stores (address,created_at,deleted_at,external_id,name,phone,tenant_id,updated_at) values (?,?,?,?,?,?,?,?)
+2026-10-04T13:31:33.965+07:00 DEBUG 484 --- [           main] org.hibernate.SQL                        : insert into tbl_stores (address,created_at,deleted_at,external_id,name,phone,tenant_id,updated_at) values (?,?,?,?,?,?,?,?)
+Hibernate: insert into tbl_stores (address,created_at,deleted_at,external_id,name,phone,tenant_id,updated_at) values (?,?,?,?,?,?,?,?)
+
+[STEP 1]
+Store 1 ID = 1
+Store 2 ID = 2
+2026-10-04T13:31:34.019+07:00 DEBUG 484 --- [           main] org.hibernate.SQL                        : insert into tbl_users (created_at,deleted_at,email,external_id,last_login,name,password,phone,pin,pin_attempts,pin_locked_until,role,status,store_id,updated_at) values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
 Hibernate: insert into tbl_users (created_at,deleted_at,email,external_id,last_login,name,password,phone,pin,pin_attempts,pin_locked_until,role,status,store_id,updated_at) values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
-2026-09-20T18:55:30.605+07:00 DEBUG 12300 --- [           main] org.hibernate.SQL                        : select ue1_0.id,ue1_0.created_at,ue1_0.deleted_at,ue1_0.email,ue1_0.external_id,ue1_0.last_login,ue1_0.name,ue1_0.password,ue1_0.phone,ue1_0.pin,ue1_0.pin_attempts,ue1_0.pin_locked_until,ue1_0.role,ue1_0.status,ue1_0.store_id,ue1_0.updated_at from tbl_users ue1_0 where ue1_0.email=? and ue1_0.deleted_at=?
+2026-10-04T13:31:34.057+07:00 DEBUG 484 --- [           main] org.hibernate.SQL                        : insert into tbl_users (created_at,deleted_at,email,external_id,last_login,name,password,phone,pin,pin_attempts,pin_locked_until,role,status,store_id,updated_at) values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+Hibernate: insert into tbl_users (created_at,deleted_at,email,external_id,last_login,name,password,phone,pin,pin_attempts,pin_locked_until,role,status,store_id,updated_at) values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+
+[STEP 2]
+Store 1 user = diag.store1@test.local
+Store 2 user = diag.store2@test.local
+
+[STEP 3]
+JWT storeId = 2
+
+[STEP 4]
+Executing GET /admin/users...
+2026-10-04T13:31:34.442+07:00 DEBUG 484 --- [           main] org.hibernate.SQL                        : select ue1_0.id,ue1_0.created_at,ue1_0.deleted_at,ue1_0.email,ue1_0.external_id,ue1_0.last_login,ue1_0.name,ue1_0.password,ue1_0.phone,ue1_0.pin,ue1_0.pin_attempts,ue1_0.pin_locked_until,ue1_0.role,ue1_0.status,ue1_0.store_id,ue1_0.updated_at from tbl_users ue1_0 where ue1_0.email=? and ue1_0.deleted_at=?
 Hibernate: select ue1_0.id,ue1_0.created_at,ue1_0.deleted_at,ue1_0.email,ue1_0.external_id,ue1_0.last_login,ue1_0.name,ue1_0.password,ue1_0.phone,ue1_0.pin,ue1_0.pin_attempts,ue1_0.pin_locked_until,ue1_0.role,ue1_0.status,ue1_0.store_id,ue1_0.updated_at from tbl_users ue1_0 where ue1_0.email=? and ue1_0.deleted_at=?
-========================================
-9C-5 TENANT FILTER
-Session identity: 1988131831
-Transaction active: false
-tenantFilter enabled BEFORE real filter: false
-========================================
-9C-5 USER REPOSITORY
-Session identity: 1988131831
-Transaction active: false
-tenantFilter enabled in repository: false
-========================================
-2026-09-20T18:55:30.769+07:00 ERROR 12300 --- [           main] c.z.b.exception.GlobalExceptionHandler   : [ZIRO-LOG ERROR] Logika gagal di /admin/users:
+2026-10-04T13:31:34.535+07:00 DEBUG 484 --- [           main] org.hibernate.SQL                        : select se1_0.id,se1_0.address,se1_0.created_at,se1_0.deleted_at,se1_0.external_id,se1_0.name,se1_0.phone,se1_0.tenant_id,se1_0.updated_at from tbl_stores se1_0 where se1_0.id=? and se1_0.deleted_at=?
+Hibernate: select se1_0.id,se1_0.address,se1_0.created_at,se1_0.deleted_at,se1_0.external_id,se1_0.name,se1_0.phone,se1_0.tenant_id,se1_0.updated_at from tbl_stores se1_0 where se1_0.id=? and se1_0.deleted_at=?
+2026-10-04T13:31:34.616+07:00 ERROR 484 --- [           main] c.z.b.exception.GlobalExceptionHandler   : [ZIRO-LOG ERROR] Logika gagal di /admin/users:
 Cannot call abstract real method on java object!
 Calling real methods is only possible when mocking non abstract method.
 //correct example:
 when(mockOfConcreteClass.nonAbstractMethod()).thenCallRealMethod();
-tenantFilter enabled AFTER real filter: false
-========================================
-========================================
-9C-5 FINAL COMPARISON
-TenantFilter Session: 1988131831
-Repository Session: 1988131831
-TenantFilter transaction: false
-Repository transaction: false
-========================================
-[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 47.74 s -- in com.zirocraft.billingsoftware.TenantFilterSessionLifecycleDiagnosticTest
+
+MockHttpServletRequest:
+HTTP Method = GET
+Request URI = /admin/users
+Parameters = {}
+Headers = [Content-Type:"application/json;charset=UTF-8", Authorization:"Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJkaWFnLnN0b3JlMkB0ZXN0LmxvY2FsIiwic3RvcmVJZCI6IjIiLCJleHAiOjE3OTExMzE0OTQsImlhdCI6MTc5MTA5NTQ5NH0.D1d2bvGwIGGc199ZcdaN5HqKesev3Mkg0v4l9uffxBY"]
+Body = null
+Session Attrs = {}
+
+Handler:
+Type = com.zirocraft.billingsoftware.controller.UserController
+Method = com.zirocraft.billingsoftware.controller.UserController#readUsers(int, int)
+
+Async:
+Async started = false
+Async result = null
+
+Resolved Exception:
+Type = org.mockito.exceptions.base.MockitoException
+
+ModelAndView:
+View name = null
+View = null
+Model = null
+
+FlashMap:
+Attributes = null
+
+MockHttpServletResponse:
+Status = 400
+Error message = null
+Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Content-Type:"application/json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY", X-Powered-By:"Zirocraft-Omni-Engine"]
+Content type = application/json
+Body = {"statusCode":400,"message":"\nCannot call abstract real method on java object!\nCalling real methods is only possible when mocking non abstract method.\n  //correct example:\n  when(mockOfConcreteClass.nonAbstractMethod()).thenCallRealMethod();","path":"/admin/users","timestamp":"2026-10-04T13:31:34.6160118"}
+Forwarded URL = null
+Redirected URL = null
+Cookies = []
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 51.74 s <<< FAILURE! -- in com.zirocraft.billingsoftware.SessionMismatchRootCauseDiagnosticTest
+[ERROR] com.zirocraft.billingsoftware.SessionMismatchRootCauseDiagnosticTest.diagnoseRepositorySessionTenantFilterState -- Time elapsed: 1.067 s <<< FAILURE!
+java.lang.AssertionError: Status expected:<200> but was:<400>
+at org.springframework.test.util.AssertionErrors.fail(AssertionErrors.java:61)
+at org.springframework.test.util.AssertionErrors.assertEquals(AssertionErrors.java:128)
+at org.springframework.test.web.servlet.result.StatusResultMatchers.lambda$matcher$9(StatusResultMatchers.java:640)
+at org.springframework.test.web.servlet.MockMvc$1.andExpect(MockMvc.java:214)
+at com.zirocraft.billingsoftware.SessionMismatchRootCauseDiagnosticTest.diagnoseRepositorySessionTenantFilterState(SessionMismatchRootCauseDiagnosticTest.java:216)
+at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+2026-10-04T13:31:35.949+07:00  INFO 484 --- [ionShutdownHook] o.s.m.s.b.SimpleBrokerMessageHandler     : Stopping...
+2026-10-04T13:31:35.950+07:00  INFO 484 --- [ionShutdownHook] o.s.m.s.b.SimpleBrokerMessageHandler     : BrokerAvailabilityEvent[available=false, SimpleBrokerMessageHandler [org.springframework.messaging.simp.broker.DefaultSubscriptionRegistry@5b2ecf2b]]
+2026-10-04T13:31:35.950+07:00  INFO 484 --- [ionShutdownHook] o.s.m.s.b.SimpleBrokerMessageHandler     : Stopped.
+2026-10-04T13:31:35.961+07:00  INFO 484 --- [ionShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-10-04T13:31:35.963+07:00 DEBUG 484 --- [ionShutdownHook] org.hibernate.SQL                        : alter table tbl_audit_logs drop foreign key FKqsc3t1bw4tlvtahmx7l7exgtm
+Hibernate: alter table tbl_audit_logs drop foreign key FKqsc3t1bw4tlvtahmx7l7exgtm
+2026-10-04T13:31:35.971+07:00  WARN 484 --- [ionShutdownHook] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@2b55ea4d (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
+2026-10-04T13:31:35.976+07:00  WARN 484 --- [ionShutdownHook] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@543e1d92 (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
+2026-10-04T13:31:35.979+07:00  WARN 484 --- [ionShutdownHook] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@243c1aec (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
+2026-10-04T13:31:35.983+07:00  WARN 484 --- [ionShutdownHook] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@3cdba3e9 (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
+2026-10-04T13:31:35.985+07:00  WARN 484 --- [ionShutdownHook] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@214f9c20 (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
+2026-10-04T13:31:35.988+07:00  WARN 484 --- [ionShutdownHook] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@539c716 (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
+2026-10-04T13:31:35.989+07:00  WARN 484 --- [ionShutdownHook] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@41964627 (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
+2026-10-04T13:31:35.994+07:00  WARN 484 --- [ionShutdownHook] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@20b37117 (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
+2026-10-04T13:31:35.997+07:00  WARN 484 --- [ionShutdownHook] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@7d4047bd (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
+2026-10-04T13:31:36.000+07:00  WARN 484 --- [ionShutdownHook] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@360a3e74 (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
+[ERROR] Surefire is going to kill self fork JVM. The exit has elapsed 30 seconds after System.exit(0).
 [INFO]
 [INFO] Results:
 [INFO]
-[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+[ERROR] Failures:
+[ERROR]   SessionMismatchRootCauseDiagnosticTest.diagnoseRepositorySessionTenantFilterState:216 Status expected:<200> but was:<400>                                                                                                               
+[INFO]
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0
 [INFO]
 [INFO] ------------------------------------------------------------------------
-[INFO] BUILD SUCCESS
+[INFO] BUILD FAILURE
 [INFO] ------------------------------------------------------------------------
-[INFO] Total time:  54.367 s
-[INFO] Finished at: 2026-09-20T18:55:31+07:00
+[INFO] Total time:  01:33 min
+[INFO] Finished at: 2026-10-04T13:32:06+07:00
 [INFO] ------------------------------------------------------------------------
-2026-09-20T18:55:31.949+07:00  INFO 12300 --- [ionShutdownHook] o.s.m.s.b.SimpleBrokerMessageHandler     : Stopping...
-2026-09-20T18:55:31.949+07:00  INFO 12300 --- [ionShutdownHook] o.s.m.s.b.SimpleBrokerMessageHandler     : BrokerAvailabilityEvent[available=false, SimpleBrokerMessageHandler [org.springframework.messaging.simp.broker.DefaultSubscriptionRegistry@42c693f2]]
-2026-09-20T18:55:31.950+07:00  INFO 12300 --- [ionShutdownHook] o.s.m.s.b.SimpleBrokerMessageHandler     : Stopped.
-2026-09-20T18:55:31.954+07:00  INFO 12300 --- [ionShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
-2026-09-20T18:55:31.957+07:00 DEBUG 12300 --- [ionShutdownHook] org.hibernate.SQL                        : alter table tbl_audit_logs drop foreign key FKqsc3t1bw4tlvtahmx7l7exgtm
-Hibernate: alter table tbl_audit_logs drop foreign key FKqsc3t1bw4tlvtahmx7l7exgtm
-2026-09-20T18:55:31.965+07:00  WARN 12300 --- [ionShutdownHook] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@6d82d1bc (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
-2026-09-20T18:55:31.970+07:00  WARN 12300 --- [ionShutdownHook] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@5c34c97f (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
-2026-09-20T18:55:31.972+07:00  WARN 12300 --- [ionShutdownHook] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@2c2d43f6 (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
-2026-09-20T18:55:31.974+07:00  WARN 12300 --- [ionShutdownHook] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@ba9b29a (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
-2026-09-20T18:55:31.976+07:00  WARN 12300 --- [ionShutdownHook] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@8237236 (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
-2026-09-20T18:55:31.978+07:00  WARN 12300 --- [ionShutdownHook] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@58f56e00 (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
-2026-09-20T18:55:31.980+07:00  WARN 12300 --- [ionShutdownHook] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@38a77281 (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
-2026-09-20T18:55:31.981+07:00  WARN 12300 --- [ionShutdownHook] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@242171c2 (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
-2026-09-20T18:55:31.985+07:00  WARN 12300 --- [ionShutdownHook] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@3c34aae7 (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
-2026-09-20T18:55:31.987+07:00  WARN 12300 --- [ionShutdownHook] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@788a8cd5 (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
-2026-09-20T18:56:01.974+07:00  WARN 12300 --- [ionShutdownHook] o.h.engine.jdbc.spi.SqlExceptionHelper   : SQL Error: 0, SQLState: 08S01
-2026-09-20T18:56:01.974+07:00 ERROR 12300 --- [ionShutdownHook] o.h.engine.jdbc.spi.SqlExceptionHelper   : HikariPool-1 - Connection is not available, request timed out after 30013ms (total=0, active=0, idle=0, waiting=0)
-2026-09-20T18:56:01.974+07:00 ERROR 12300 --- [ionShutdownHook] o.h.engine.jdbc.spi.SqlExceptionHelper   : Communications link failure
-
-The last packet sent successfully to the server was 0 milliseconds ago. The driver has not received any packets from the server.
-2026-09-20T18:56:01.975+07:00  WARN 12300 --- [ionShutdownHook] o.s.b.f.support.DisposableBeanAdapter    : Invocation of destroy method failed on bean with name 'entityManagerFactory': org.hibernate.exception.JDBCConnectionException: Unable to open JDBC Connection for DDL execution [HikariPool-1 - Connection is not available, request timed out after 30013ms (total=0, active=0, idle=0, waiting=0)] [n/a]
-2026-09-20T18:56:01.976+07:00  INFO 12300 --- [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
-2026-09-20T18:56:02.393+07:00  INFO 12300 --- [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.5.4:test (default-test) on project billingsoftware: There are test failures.                                                                                      
+[ERROR]
+[ERROR] See C:\Users\HP\Documents\SpringBootPOSV2\backend\target\surefire-reports for the individual test results.
+[ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR]
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR]
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
 PS C:\Users\HP\Documents\SpringBootPOSV2\backend> 
