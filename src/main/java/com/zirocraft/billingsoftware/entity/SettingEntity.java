@@ -1,6 +1,5 @@
 package com.zirocraft.billingsoftware.entity;
 
-import com.zirocraft.billingsoftware.config.TenantConfig;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.Filter;
@@ -9,7 +8,10 @@ import java.math.BigDecimal;
 
 @Entity
 @Table(name = "tbl_settings")
-@Data @Builder @NoArgsConstructor @AllArgsConstructor
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 @Filter(name = "tenantFilter", condition = "store_id = :tenantId")
 public class SettingEntity {
 
@@ -46,8 +48,16 @@ public class SettingEntity {
 
     @PrePersist
     public void onPrePersist() {
-        if (this.storeId == null) this.storeId = TenantConfig.getStoreId();
-        if (this.createdAt == null) this.createdAt = System.currentTimeMillis();
+        if (this.storeId == null) {
+            throw new IllegalStateException(
+                    "[PHASE-1] SettingEntity storeId must be set explicitly before persist. "
+                            + "Tenant context fallback is not allowed."
+            );
+        }
+
+        if (this.createdAt == null) {
+            this.createdAt = System.currentTimeMillis();
+        }
     }
 
     @PreUpdate
@@ -55,3 +65,4 @@ public class SettingEntity {
         this.updatedAt = System.currentTimeMillis();
     }
 }
+
