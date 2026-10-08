@@ -2,7 +2,6 @@ package com.zirocraft.billingsoftware.service.impl;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.zirocraft.billingsoftware.config.StoreContext;
-import com.zirocraft.billingsoftware.config.TenantConfig;
 import com.zirocraft.billingsoftware.engine.InventoryEngine;
 import com.zirocraft.billingsoftware.engine.PricingEngine;
 import com.zirocraft.billingsoftware.entity.*;
@@ -42,20 +41,20 @@ public class OrderServiceImpl {
 
     private static final ZoneId JKT_ZONE = ZoneId.of("Asia/Jakarta");
 
-    // Create Order V9.0 (Immutable Snapshot)
+    // Create Order V9.0 (Immutable Snapshot - Tenant Isolated)
     @Transactional(isolation = Isolation.READ_COMMITTED, rollbackFor = Exception.class)
     public OrderEntity createOrder(OrderRequest request, String email, Long shiftId) {
-        Long storeId = TenantConfig.getStoreId();
+        Long storeId = StoreContext.getStoreId(); // [PHASE-1] Fail-closed store context
 
         if (request.getIdempotencyKey() != null && orderRepository.existsByIdempotencyKeyAndStoreIdAndDeletedAt(request.getIdempotencyKey(), storeId, 0L)) {
             throw new RuntimeException("Transaksi ini sedang diproses atau sudah selesai.");
         }
 
-        ShiftEntity shift = shiftRepository.findById(shiftId)
+        ShiftEntity shift = shiftRepository.findByIdAndStoreIdAndDeletedAt(shiftId, storeId, 0L)
                 .orElseThrow(() -> new RuntimeException("Shift tidak ditemukan!"));
         if (shift.getStatus() != ShiftStatus.OPEN) throw new RuntimeException("Gagal: Shift sudah ditutup.");
 
-        UserEntity actor = userRepository.findByEmailAndDeletedAt(email, 0L)
+        UserEntity actor = userRepository.findByStoreIdAndEmailAndDeletedAt(storeId, email, 0L)
                 .orElseThrow(() -> new RuntimeException("User tidak valid."));
 
         LocalDate bizDate = shift.getBusinessDate();
@@ -68,7 +67,7 @@ public class OrderServiceImpl {
         List<OrderItemEntity> orderItems = new ArrayList<>();
 
         for (OrderRequest.CartItem reqItem : request.getItems()) {
-            ItemEntity dbItem = itemRepository.findByExternalIdForUpdate(reqItem.getItemId())
+            ItemEntity dbItem = itemRepository.findByStoreIdAndExternalIdForUpdate(storeId, reqItem.getItemId())
                     .orElseThrow(() -> new RuntimeException("Produk '" + reqItem.getName() + "' hilang dari radar!"));
 
             inventoryEngine.processStockMutation(dbItem, reqItem.getQty(), orderNum, email, "SALE");
@@ -95,6 +94,7 @@ public class OrderServiceImpl {
         PaymentStatus paymentStatus = isUnpaid ? PaymentStatus.UNPAID : PaymentStatus.PAID;
 
         OrderEntity order = OrderEntity.builder()
+                .storeId(storeId) // [PHASE-1] Explicit store boundary
                 .createdBy(actor)
                 .shift(shift)
                 .businessDate(bizDate)
@@ -122,16 +122,16 @@ public class OrderServiceImpl {
         }
 
         OrderEntity savedOrder = orderRepository.save(order);
-        // Phase 1 DD-04: Pass storeId to event for async context propagation
         eventPublisher.publishEvent(new OrderEvent(email, "CREATE_ORDER", orderNum, "Order Created Successfully", request.getTerminalId(), storeId));
 
         return savedOrder;
     }
 
-    // Update Order (Delta Inventory & Pessimistic Locking)
+    // Update Order (Delta Inventory & Pessimistic Locking - Tenant Isolated)
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public OrderEntity updateOrder(Long orderId, OrderRequest request) {
-        OrderEntity order = orderRepository.findById(orderId)
+        Long storeId = StoreContext.getStoreId();
+        OrderEntity order = orderRepository.findByIdAndStoreIdAndDeletedAt(orderId, storeId, 0L)
                 .orElseThrow(() -> new RuntimeException("Nota tidak ditemukan!"));
 
         if (order.getOrderStatus() != OrderStatus.ACTIVE) throw new RuntimeException("Gagal: Nota sudah final/lunas. Tidak bisa diupdate.");
@@ -143,7 +143,7 @@ public class OrderServiceImpl {
         List<OrderItemEntity> updatedList = new ArrayList<>(order.getItems());
 
         for (OrderRequest.CartItem reqItem : request.getItems()) {
-            ItemEntity dbItem = itemRepository.findByExternalIdForUpdate(reqItem.getItemId())
+            ItemEntity dbItem = itemRepository.findByStoreIdAndExternalIdForUpdate(storeId, reqItem.getItemId())
                     .orElseThrow(() -> new RuntimeException("Produk '" + reqItem.getName() + "' tidak ditemukan!"));
 
             OrderItemEntity existingOi = currentItemsMap.get(reqItem.getItemId());
@@ -190,7 +190,8 @@ public class OrderServiceImpl {
     // Pelunasan Nota Pending
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public OrderEntity payPendingOrder(Long orderId, String paymentType, String finalizedByEmail) {
-        OrderEntity order = orderRepository.findById(orderId)
+        Long storeId = StoreContext.getStoreId();
+        OrderEntity order = orderRepository.findByIdAndStoreIdAndDeletedAt(orderId, storeId, 0L)
                 .orElseThrow(() -> new RuntimeException("Nota tidak ditemukan!"));
 
         if (order.getPaymentStatus() == PaymentStatus.PAID) {
@@ -216,8 +217,6 @@ public class OrderServiceImpl {
         generateReceiptSnapshot(order);
 
         OrderEntity savedOrder = orderRepository.save(order);
-        // Phase 1 DD-04: Pass storeId to event for async context propagation
-        Long storeId = StoreContext.getStoreId();
         eventPublisher.publishEvent(new OrderEvent(finalizedByEmail, "PAY_ORDER", order.getOrderNumber(),
                 "Payment finalized via " + paymentType, "POS", storeId));
 
@@ -227,14 +226,15 @@ public class OrderServiceImpl {
     // Logika Void (Rollback Stok & Laci)
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public void voidOrder(Long orderId, String reason, String voidByEmail) {
-        OrderEntity order = orderRepository.findById(orderId)
+        Long storeId = StoreContext.getStoreId();
+        OrderEntity order = orderRepository.findByIdAndStoreIdAndDeletedAt(orderId, storeId, 0L)
                 .orElseThrow(() -> new RuntimeException("Nota tidak ditemukan!"));
 
         if (order.getOrderStatus() == OrderStatus.VOID) {
             throw new RuntimeException("Nota sudah dalam status VOID.");
         }
 
-        UserEntity voidActor = userRepository.findByEmailAndDeletedAt(voidByEmail, 0L)
+        UserEntity voidActor = userRepository.findByStoreIdAndEmailAndDeletedAt(storeId, voidByEmail, 0L)
                 .orElseThrow(() -> new RuntimeException("User tidak valid untuk void order"));
 
         for (OrderItemEntity oi : order.getItems()) {
@@ -251,15 +251,14 @@ public class OrderServiceImpl {
         order.setVoidAt(System.currentTimeMillis());
 
         orderRepository.save(order);
-        // Phase 1 DD-04: Pass storeId to event for async context propagation
-        Long storeId = StoreContext.getStoreId();
         eventPublisher.publishEvent(new OrderEvent(voidByEmail, "VOID_ORDER", order.getOrderNumber(), "Reason: " + reason, "DASHBOARD", storeId));
     }
 
     // Update Status Kitchen Item
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public OrderItemEntity updateOrderItemKitchenStatus(Long orderId, Long itemId, String newStatusStr) {
-        OrderEntity order = orderRepository.findById(orderId)
+        Long storeId = StoreContext.getStoreId();
+        OrderEntity order = orderRepository.findByIdAndStoreIdAndDeletedAt(orderId, storeId, 0L)
                 .orElseThrow(() -> new RuntimeException("Nota tidak ditemukan!"));
 
         if (order.getOrderStatus() != OrderStatus.ACTIVE) {
@@ -276,8 +275,6 @@ public class OrderServiceImpl {
         item.setKitchenStatus(newStatus);
 
         String statusChange = String.format("%s → %s", oldStatus, newStatus);
-        // Phase 1 DD-04: Pass storeId to event for async context propagation
-        Long storeId = StoreContext.getStoreId();
         eventPublisher.publishEvent(new OrderEvent(
                 item.getOrder().getCreatedBy().getEmail(),
                 "UPDATE_KITCHEN_STATUS",
@@ -292,7 +289,8 @@ public class OrderServiceImpl {
     // Update Status Fulfillment Order
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public OrderEntity updateOrderFulfillmentStatus(Long orderId, String newStatusStr) {
-        OrderEntity order = orderRepository.findById(orderId)
+        Long storeId = StoreContext.getStoreId();
+        OrderEntity order = orderRepository.findByIdAndStoreIdAndDeletedAt(orderId, storeId, 0L)
                 .orElseThrow(() -> new RuntimeException("Nota tidak ditemukan!"));
 
         if (order.getOrderStatus() != OrderStatus.ACTIVE) {
@@ -308,8 +306,6 @@ public class OrderServiceImpl {
 
         order.setFulfillmentStatus(newStatus);
 
-        // Phase 1 DD-04: Pass storeId to event for async context propagation
-        Long storeId = StoreContext.getStoreId();
         eventPublisher.publishEvent(new OrderEvent(
                 order.getCreatedBy().getEmail(),
                 "UPDATE_FULFILLMENT",
@@ -388,50 +384,59 @@ public class OrderServiceImpl {
         shiftRepository.save(shift);
     }
 
-    // --- QUERY METHODS ---
+    // --- QUERY METHODS (TENANT ISOLATED) ---
 
     public List<OrderEntity> getOrdersByFulfillmentStatus(FulfillmentStatus status) {
-        return orderRepository.findByOrderStatusAndFulfillmentStatusAndDeletedAtOrderByCreatedAtDesc(
-                OrderStatus.ACTIVE, status, 0L);
+        Long storeId = StoreContext.getStoreId();
+        return orderRepository.findByStoreIdAndOrderStatusAndFulfillmentStatusAndDeletedAtOrderByCreatedAtDesc(
+                storeId, OrderStatus.ACTIVE, status, 0L);
     }
 
     public List<OrderEntity> getOrdersByStatus(String statusStr) {
-        return orderRepository.findByOrderStatusAndDeletedAtOrderByCreatedAtDesc(OrderStatus.valueOf(statusStr), 0L);
+        Long storeId = StoreContext.getStoreId();
+        return orderRepository.findByStoreIdAndOrderStatusAndDeletedAtOrderByCreatedAtDesc(
+                storeId, OrderStatus.valueOf(statusStr), 0L);
     }
 
     public List<OrderEntity> searchOrders(String query) {
-        return orderRepository.findByOrderNumberContainingIgnoreCaseAndDeletedAt(query, 0L);
+        Long storeId = StoreContext.getStoreId();
+        return orderRepository.findByStoreIdAndOrderNumberContainingIgnoreCaseAndDeletedAt(storeId, query, 0L);
     }
 
     public PaginatedResponse<OrderEntity> getRecentOrdersPaginated(int page, int size) {
+        Long storeId = StoreContext.getStoreId();
         LocalDate today = LocalDate.now(JKT_ZONE);
         long start = today.atStartOfDay(JKT_ZONE).toInstant().toEpochMilli();
         long end = today.atTime(LocalTime.MAX).atZone(JKT_ZONE).toInstant().toEpochMilli();
 
         Pageable pageable = PageRequest.of(page, size);
-        return PaginatedResponse.from(orderRepository.findByCreatedAtBetweenAndDeletedAt(start, end, 0L, pageable));
+        return PaginatedResponse.from(orderRepository.findByStoreIdAndCreatedAtBetweenAndDeletedAt(storeId, start, end, 0L, pageable));
     }
 
     public DashboardSummaryDTO getDashboardSummaryFiltered(String role) {
         if (role.contains("USER") || role.contains("KASIR")) return DashboardSummaryDTO.builder().build();
 
+        Long storeId = StoreContext.getStoreId();
+
         long start = role.contains("ADMIN")
                 ? LocalDateTime.now(JKT_ZONE).minusDays(7).atZone(JKT_ZONE).toInstant().toEpochMilli()
                 : 0L;
 
-        List<OrderEntity> list = orderRepository.findSuccessfulOrdersFrom(start);
+        List<OrderEntity> list = orderRepository.findSuccessfulOrdersFrom(start, storeId);
         BigDecimal sls = list.stream().map(OrderEntity::getTotalAmount).reduce(BigDecimal.ZERO, BigDecimal::add);
 
         return DashboardSummaryDTO.builder()
                 .totalSales(sls)
                 .totalOrders((long) list.size())
-                .totalProducts(itemRepository.count())
-                .totalUsers(userRepository.count())
+                .totalProducts(itemRepository.countByStoreIdAndDeletedAt(storeId, 0L))
+                .totalUsers(userRepository.countByStoreIdAndDeletedAt(storeId, 0L))
                 .build();
     }
 
     public List<TopProductDTO> getTopSellingProducts(Timestamp s, Timestamp e) {
-        List<OrderEntity> orders = orderRepository.findByCreatedAtBetweenAndDeletedAt(s.getTime(), e.getTime(), 0L, Pageable.unpaged()).getContent();
+        Long storeId = StoreContext.getStoreId();
+        List<OrderEntity> orders = orderRepository.findByStoreIdAndCreatedAtBetweenAndDeletedAt(storeId, s.getTime(), e.getTime(), 0L, Pageable.unpaged()).getContent();
+
         Map<String, Long> m = orders.stream()
                 .filter(o -> o.getPaymentStatus() == PaymentStatus.PAID)
                 .flatMap(o -> o.getItems().stream())
