@@ -1,11 +1,12 @@
 package com.zirocraft.billingsoftware.service.impl;
 
-import com.zirocraft.billingsoftware.config.TenantConfig;
+import com.zirocraft.billingsoftware.config.StoreContext;
 import com.zirocraft.billingsoftware.entity.SettingEntity;
 import com.zirocraft.billingsoftware.repository.SettingRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
 import java.math.BigDecimal;
 
 @Service
@@ -16,9 +17,8 @@ public class SettingServiceImpl {
 
     @Transactional
     public SettingEntity getSettings() {
-        Long storeId = TenantConfig.getStoreId();
+        Long storeId = StoreContext.getStoreId();
 
-        // SINKRONISASI V9.0: Cari berdasarkan storeId
         return settingRepository.findByStoreId(storeId).orElseGet(() -> {
             SettingEntity defaultSet = SettingEntity.builder()
                     .storeId(storeId)
@@ -28,6 +28,7 @@ public class SettingServiceImpl {
                     .taxRate(new BigDecimal("11"))
                     .serviceRate(new BigDecimal("5"))
                     .build();
+
             return settingRepository.save(defaultSet);
         });
     }
@@ -35,6 +36,7 @@ public class SettingServiceImpl {
     @Transactional
     public SettingEntity updateSettings(SettingEntity newSettings) {
         SettingEntity existing = getSettings();
+
         existing.setStoreName(newSettings.getStoreName());
         existing.setDefaultFloatAmount(newSettings.getDefaultFloatAmount());
         existing.setTaxRate(newSettings.getTaxRate());
@@ -43,3 +45,4 @@ public class SettingServiceImpl {
         return settingRepository.save(existing);
     }
 }
+
