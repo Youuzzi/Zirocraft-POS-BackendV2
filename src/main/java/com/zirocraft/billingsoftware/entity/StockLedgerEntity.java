@@ -1,6 +1,5 @@
 package com.zirocraft.billingsoftware.entity;
 
-import com.zirocraft.billingsoftware.config.TenantConfig;
 import com.zirocraft.billingsoftware.entity.enums.TransactionType;
 import jakarta.persistence.*;
 import lombok.*;
@@ -10,7 +9,10 @@ import java.math.BigDecimal;
 
 @Entity
 @Table(name = "tbl_stock_ledger")
-@Data @Builder @NoArgsConstructor @AllArgsConstructor
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 @Filter(name = "tenantFilter", condition = "store_id = :tenantId")
 public class StockLedgerEntity {
 
@@ -25,19 +27,32 @@ public class StockLedgerEntity {
     @JoinColumn(name = "item_id", nullable = false)
     private ItemEntity item;
 
-    // HAPUS: itemName dihapus karena Redundant (Gak ada di DB v9.0)
-
     @Enumerated(EnumType.STRING)
     @Column(name = "transaction_type", nullable = false)
     private TransactionType transactionType;
 
-    @Column(name = "quantity_change", precision = 19, scale = 4, nullable = false)
+    @Column(
+            name = "quantity_change",
+            precision = 19,
+            scale = 4,
+            nullable = false
+    )
     private BigDecimal quantityChange;
 
-    @Column(name = "balance_before", precision = 19, scale = 4, nullable = false)
+    @Column(
+            name = "balance_before",
+            precision = 19,
+            scale = 4,
+            nullable = false
+    )
     private BigDecimal balanceBefore;
 
-    @Column(name = "balance_after", precision = 19, scale = 4, nullable = false)
+    @Column(
+            name = "balance_after",
+            precision = 19,
+            scale = 4,
+            nullable = false
+    )
     private BigDecimal balanceAfter;
 
     @Column(name = "reference_no")
@@ -55,7 +70,16 @@ public class StockLedgerEntity {
 
     @PrePersist
     public void onPrePersist() {
-        if (this.storeId == null) this.storeId = TenantConfig.getStoreId();
-        if (this.createdAt == null) this.createdAt = System.currentTimeMillis();
+        if (this.storeId == null) {
+            throw new IllegalStateException(
+                    "[PHASE-1] StockLedgerEntity storeId must be set explicitly before persist. "
+                            + "Tenant context fallback is not allowed."
+            );
+        }
+
+        if (this.createdAt == null) {
+            this.createdAt = System.currentTimeMillis();
+        }
     }
 }
+
