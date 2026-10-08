@@ -1,27 +1,30 @@
 package com.zirocraft.billingsoftware.entity;
 
-import com.zirocraft.billingsoftware.config.TenantConfig;
 import com.zirocraft.billingsoftware.entity.enums.ShiftStatus;
 import jakarta.persistence.*;
 import lombok.*;
+import lombok.experimental.SuperBuilder;
 import org.hibernate.annotations.Filter;
 import org.hibernate.annotations.SQLDelete;
+
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
 @Entity
 @Table(name = "tbl_shifts")
-@Data @Builder @NoArgsConstructor @AllArgsConstructor
+@Getter
+@Setter
+@SuperBuilder
+@NoArgsConstructor
+@AllArgsConstructor
 @Filter(name = "tenantFilter", condition = "store_id = :tenantId")
 @Filter(name = "deletedFilter", condition = "deleted_at = 0")
 @SQLDelete(sql = "UPDATE tbl_shifts SET deleted_at = ROUND(UNIX_TIMESTAMP(NOW(3)) * 1000) WHERE id = ?")
-public class ShiftEntity {
+public class ShiftEntity extends BaseTenantEntity {
 
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-
-    @Column(name = "store_id", nullable = false, updatable = false)
-    private Long storeId;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
@@ -71,25 +74,5 @@ public class ShiftEntity {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "closed_by")
     private UserEntity closedBy;
-
-    @Builder.Default @Column(name = "deleted_at", nullable = false)
-    private Long deletedAt = 0L;
-
-    @Column(name = "created_at", updatable = false)
-    private Long createdAt;
-
-    @Column(name = "updated_at")
-    private Long updatedAt;
-
-    @PrePersist
-    public void onPrePersist() {
-        if (this.storeId == null) this.storeId = TenantConfig.getStoreId();
-        if (this.createdAt == null) this.createdAt = System.currentTimeMillis();
-        if (this.deletedAt == null) this.deletedAt = 0L;
-    }
-
-    @PreUpdate
-    public void onPreUpdate() {
-        this.updatedAt = System.currentTimeMillis();
-    }
 }
+
