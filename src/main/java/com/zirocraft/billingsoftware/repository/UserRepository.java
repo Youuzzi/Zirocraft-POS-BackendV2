@@ -13,10 +13,7 @@ public interface UserRepository extends JpaRepository<UserEntity, Long> {
 
    /*
     * Legacy/general queries.
-    *
     * Jangan digunakan untuk operasi tenant-scoped.
-    * Untuk operasi yang berasal dari store/user context,
-    * gunakan method yang memiliki storeId.
     */
    Optional<UserEntity> findByEmailAndDeletedAt(
            String email,
@@ -34,8 +31,7 @@ public interface UserRepository extends JpaRepository<UserEntity, Long> {
    );
 
    /*
-    * PHASE-1:
-    * Explicit tenant boundary.
+    * PHASE 1: Explicit tenant boundary.
     */
    Optional<UserEntity> findByStoreIdAndEmailAndDeletedAt(
            Long storeId,
@@ -61,6 +57,8 @@ public interface UserRepository extends JpaRepository<UserEntity, Long> {
            Pageable pageable
    );
 
+   long countByStoreIdAndDeletedAt(Long storeId, Long deletedAt);
+
    @Query("""
         SELECT COUNT(u) > 0
         FROM UserEntity u
@@ -78,4 +76,3 @@ public interface UserRepository extends JpaRepository<UserEntity, Long> {
            @Param("storeId") Long storeId
    );
 }
-
