@@ -1,6 +1,5 @@
 package com.zirocraft.billingsoftware.entity;
 
-import com.zirocraft.billingsoftware.config.TenantConfig;
 import com.zirocraft.billingsoftware.entity.enums.AuditSeverity;
 import jakarta.persistence.*;
 import lombok.*;
@@ -10,7 +9,10 @@ import java.util.UUID;
 
 @Entity
 @Table(name = "tbl_audit_logs")
-@Data @Builder @NoArgsConstructor @AllArgsConstructor
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 @Filter(name = "tenantFilter", condition = "store_id = :tenantId")
 public class AuditLogEntity {
 
@@ -62,8 +64,23 @@ public class AuditLogEntity {
 
     @PrePersist
     public void onPrePersist() {
-        if (this.storeId == null) this.storeId = TenantConfig.getStoreId();
-        if (this.externalId == null) this.externalId = "ADT-" + UUID.randomUUID().toString().toUpperCase();
-        if (this.createdAt == null) this.createdAt = System.currentTimeMillis();
+        if (this.storeId == null) {
+            throw new IllegalStateException(
+                    "[PHASE-1] AuditLogEntity storeId must be set explicitly before persist. "
+                            + "Tenant context fallback is not allowed."
+            );
+        }
+
+        if (this.externalId == null) {
+            this.externalId = "ADT-"
+                    + UUID.randomUUID()
+                    .toString()
+                    .toUpperCase();
+        }
+
+        if (this.createdAt == null) {
+            this.createdAt = System.currentTimeMillis();
+        }
     }
 }
+
