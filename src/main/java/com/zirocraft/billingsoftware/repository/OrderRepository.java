@@ -11,6 +11,7 @@ import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 
 public interface OrderRepository extends JpaRepository<OrderEntity, Long> {
 
@@ -18,26 +19,75 @@ public interface OrderRepository extends JpaRepository<OrderEntity, Long> {
     @Query("SELECT COUNT(o) FROM OrderEntity o WHERE o.businessDate = :date AND o.storeId = :storeId")
     Integer countOrdersByDate(@Param("date") LocalDate date, @Param("storeId") Long storeId);
 
-    // Tarik transaksi lunas untuk dashboard
-    @Query("SELECT o FROM OrderEntity o WHERE o.createdAt >= :start AND o.paymentStatus = 'PAID' AND o.deletedAt = 0")
-    List<OrderEntity> findSuccessfulOrdersFrom(@Param("start") Long start);
-
-    // Pagination transaksi harian
-    Page<OrderEntity> findByCreatedAtBetweenAndDeletedAt(Long start, Long end, Long deletedAt, Pageable pageable);
-
     // Cek idempotency key (Anti-double click)
     boolean existsByIdempotencyKeyAndStoreIdAndDeletedAt(String key, Long storeId, Long deletedAt);
-
-    // Cari order berdasar status order
-    List<OrderEntity> findByOrderStatusAndDeletedAtOrderByCreatedAtDesc(OrderStatus orderStatus, Long deletedAt);
-
-    // Cari order berdasar nomor nota
-    List<OrderEntity> findByOrderNumberContainingIgnoreCaseAndDeletedAt(String query, Long deletedAt);
 
     // Cek order gantung sebelum tutup shift
     boolean existsByShift_IdAndOrderStatusAndDeletedAt(Long shiftId, OrderStatus orderStatus, Long deletedAt);
 
-    // Query order berdasar status order & fulfillment status (KDS / Dashboard)
+    // =========================================================================
+    // LEGACY QUERIES (Dipertahankan agar tidak membentur fitur eksisting)
+    // =========================================================================
+
+    @Query("SELECT o FROM OrderEntity o WHERE o.createdAt >= :start AND o.paymentStatus = 'PAID' AND o.deletedAt = 0")
+    List<OrderEntity> findSuccessfulOrdersFrom(@Param("start") Long start);
+
+    Page<OrderEntity> findByCreatedAtBetweenAndDeletedAt(Long start, Long end, Long deletedAt, Pageable pageable);
+
+    List<OrderEntity> findByOrderStatusAndDeletedAtOrderByCreatedAtDesc(OrderStatus orderStatus, Long deletedAt);
+
+    List<OrderEntity> findByOrderNumberContainingIgnoreCaseAndDeletedAt(String query, Long deletedAt);
+
     List<OrderEntity> findByOrderStatusAndFulfillmentStatusAndDeletedAtOrderByCreatedAtDesc(
             OrderStatus orderStatus, FulfillmentStatus fulfillmentStatus, Long deletedAt);
+
+    // =========================================================================
+    // PHASE 1: TENANT-ISOLATED METHODS
+    // =========================================================================
+
+    @Query("""
+        SELECT o
+        FROM OrderEntity o
+        WHERE o.createdAt >= :start
+          AND o.storeId = :storeId
+          AND o.paymentStatus = 'PAID'
+          AND o.deletedAt = 0
+        """)
+    List<OrderEntity> findSuccessfulOrdersFrom(
+            @Param("start") Long start,
+            @Param("storeId") Long storeId
+    );
+
+    Optional<OrderEntity> findByIdAndStoreIdAndDeletedAt(
+            Long id,
+            Long storeId,
+            Long deletedAt
+    );
+
+    Page<OrderEntity> findByStoreIdAndCreatedAtBetweenAndDeletedAt(
+            Long storeId,
+            Long start,
+            Long end,
+            Long deletedAt,
+            Pageable pageable
+    );
+
+    List<OrderEntity> findByStoreIdAndOrderStatusAndDeletedAtOrderByCreatedAtDesc(
+            Long storeId,
+            OrderStatus orderStatus,
+            Long deletedAt
+    );
+
+    List<OrderEntity> findByStoreIdAndOrderNumberContainingIgnoreCaseAndDeletedAt(
+            Long storeId,
+            String query,
+            Long deletedAt
+    );
+
+    List<OrderEntity> findByStoreIdAndOrderStatusAndFulfillmentStatusAndDeletedAtOrderByCreatedAtDesc(
+            Long storeId,
+            OrderStatus orderStatus,
+            FulfillmentStatus fulfillmentStatus,
+            Long deletedAt
+    );
 }
