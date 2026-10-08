@@ -17,9 +17,9 @@ import java.util.List;
 
 /**
  * ShiftCleanupTask: Background Job untuk deteksi shift menggantung (stale).
- * - System-scoped: Mengiterasi seluruh toko aktif secara terisolasi per-store scope.
- * - Hanya mendeteksi & mencatat audit log untuk shift > 12 jam (tidak melakukan auto-close / auto-pay).
- * - Menjamin kebersihan ThreadLocal dengan memanggil StoreContext.clear() di blok finally.
+ * System-scoped: Mengiterasi seluruh toko aktif secara terisolasi per-store scope.
+ * Hanya mendeteksi & mencatat audit log untuk shift > 12 jam (tidak melakukan auto-close / auto-pay).
+ * Menjamin kebersihan ThreadLocal dengan memanggil StoreContext.clear() di blok finally.
  */
 @Slf4j
 @Component
@@ -32,7 +32,7 @@ public class ShiftCleanupTask {
 
     @Scheduled(cron = "0 0 * * * *")
     @Transactional
-    public void detectStaleMichiftStatus() {
+    public void detectStaleShiftStatus() {
         log.info("[PHASE-1-SHIFT-CLEANUP] Patroli shift stale dimulai (system-scoped enumeration)...");
 
         List<StoreEntity> stores = storeRepository.findByDeletedAt(0L);
@@ -48,13 +48,21 @@ public class ShiftCleanupTask {
                         store.getId(), store.getTenantId());
 
                 List<ShiftEntity> openShifts = shiftRepository
-                        .findByStatusAndDeletedAtOrderByEndTimeDesc(ShiftStatus.OPEN, 0L);
+                        .findByStoreIdAndStatusAndDeletedAt(
+                                store.getId(),
+                                ShiftStatus.OPEN,
+                                0L
+                        );
 
                 totalShiftsScanned += openShifts.size();
 
                 long currentTime = System.currentTimeMillis();
 
                 for (ShiftEntity shift : openShifts) {
+                    if (shift.getStartTime() == null) {
+                        continue;
+                    }
+
                     long hoursOpen = (currentTime - shift.getStartTime()) / (1000 * 60 * 60);
 
                     if (hoursOpen >= 12) {
@@ -83,8 +91,6 @@ public class ShiftCleanupTask {
                         "Error: " + e.getMessage(),
                         "SHIFT_CLEANUP_TASK"
                 );
-
-                continue;
 
             } finally {
                 StoreContext.clear();
