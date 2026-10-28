@@ -19689,3 +19689,293 @@ Expecting value to be true but was false
 [ERROR]
 [ERROR] For more information about the errors and possible solutions, please read the following articles:
 [ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
+
+
+PS C:\Users\HP\Documents\SpringBootPOSV2\backend> Select-String -Path .\full-test.log -Pattern '\[ERROR\] Failures:|\[ERROR\] Errors:|Tests run:|BUILD SUCCESS|BUILD FAILURE|Caused by:'                                                            
+
+full-test.log:217:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_audit_logs' doesn't exist
+full-test.log:357:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_expenses' doesn't exist
+full-test.log:497:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_expenses' doesn't exist
+full-test.log:637:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_items' doesn't exist
+full-test.log:777:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_order_items' doesn't exist
+full-test.log:917:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_order_items' doesn't exist
+full-test.log:1057:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_orders' doesn't exist
+full-test.log:1197:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_orders' doesn't exist
+full-test.log:1337:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_orders' doesn't exist
+full-test.log:1477:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_recipes' doesn't exist
+full-test.log:1617:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_recipes' doesn't exist
+full-test.log:1757:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_shifts' doesn't exist
+full-test.log:1897:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_shifts' doesn't exist
+full-test.log:2037:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_shifts' doesn't exist
+full-test.log:2177:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_stock_ledger' doesn't exist
+full-test.log:2317:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_stock_ledger' doesn't exist
+full-test.log:2455:[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 36.80 s -- in 
+com.zirocraft.billingsoftware.BillingsoftwareApplicationTests
+full-test.log:2469:[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 33.40 s -- in 
+com.zirocraft.billingsoftware.infrastructure.TestcontainersSmokeTest
+full-test.log:2639:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_rootcause_diag.tbl_audit_logs' doesn't 
+exist
+full-test.log:2779:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_rootcause_diag.tbl_expenses' doesn't exist
+full-test.log:2919:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_rootcause_diag.tbl_expenses' doesn't exist
+full-test.log:3059:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_rootcause_diag.tbl_items' doesn't exist
+full-test.log:3199:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_rootcause_diag.tbl_order_items' doesn't 
+exist
+full-test.log:3339:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_rootcause_diag.tbl_order_items' doesn't 
+exist
+full-test.log:3479:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_rootcause_diag.tbl_orders' doesn't exist
+full-test.log:3619:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_rootcause_diag.tbl_orders' doesn't exist
+full-test.log:3759:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_rootcause_diag.tbl_orders' doesn't exist
+full-test.log:3899:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_rootcause_diag.tbl_recipes' doesn't exist
+full-test.log:4039:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_rootcause_diag.tbl_recipes' doesn't exist
+full-test.log:4179:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_rootcause_diag.tbl_shifts' doesn't exist
+full-test.log:4319:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_rootcause_diag.tbl_shifts' doesn't exist
+full-test.log:4459:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_rootcause_diag.tbl_shifts' doesn't exist
+full-test.log:4599:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_rootcause_diag.tbl_stock_ledger' doesn't 
+exist
+full-test.log:4739:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_rootcause_diag.tbl_stock_ledger' doesn't 
+exist
+full-test.log:4932:[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 28.12 s -- in 
+com.zirocraft.billingsoftware.SessionMismatchRootCauseDiagnosticTest
+full-test.log:5102:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_audit_logs' doesn't exist
+full-test.log:5242:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_expenses' doesn't exist
+full-test.log:5382:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_expenses' doesn't exist
+full-test.log:5522:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_items' doesn't exist
+full-test.log:5662:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_order_items' doesn't exist
+full-test.log:5802:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_order_items' doesn't exist
+full-test.log:5942:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_orders' doesn't exist
+full-test.log:6082:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_orders' doesn't exist
+full-test.log:6222:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_orders' doesn't exist
+full-test.log:6362:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_recipes' doesn't exist
+full-test.log:6502:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_recipes' doesn't exist
+full-test.log:6642:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_shifts' doesn't exist
+full-test.log:6782:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_shifts' doesn't exist
+full-test.log:6922:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_shifts' doesn't exist
+full-test.log:7062:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_stock_ledger' doesn't exist
+full-test.log:7202:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_stock_ledger' doesn't exist
+full-test.log:7333:[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 29.36 s -- in 
+com.zirocraft.billingsoftware.TenantFilterAuthenticatedInvocationTest
+full-test.log:7509:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_audit_logs' doesn't exist
+full-test.log:7649:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_expenses' doesn't exist
+full-test.log:7789:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_expenses' doesn't exist
+full-test.log:7929:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_items' doesn't exist
+full-test.log:8069:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_order_items' doesn't exist
+full-test.log:8209:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_order_items' doesn't exist
+full-test.log:8349:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_orders' doesn't exist
+full-test.log:8489:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_orders' doesn't exist
+full-test.log:8629:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_orders' doesn't exist
+full-test.log:8769:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_recipes' doesn't exist
+full-test.log:8909:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_recipes' doesn't exist
+full-test.log:9049:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_shifts' doesn't exist
+full-test.log:9189:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_shifts' doesn't exist
+full-test.log:9329:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_shifts' doesn't exist
+full-test.log:9469:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_stock_ledger' doesn't exist
+full-test.log:9609:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_stock_ledger' doesn't exist
+full-test.log:9795:[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 28.65 s <<< FAILURE! -- in 
+com.zirocraft.billingsoftware.TenantFilterChainDiagnosticTest
+full-test.log:9975:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_audit_logs' doesn't exist
+full-test.log:10115:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_expenses' doesn't exist
+full-test.log:10255:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_expenses' doesn't exist
+full-test.log:10395:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_items' doesn't exist
+full-test.log:10535:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_order_items' doesn't exist
+full-test.log:10675:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_order_items' doesn't exist
+full-test.log:10815:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_orders' doesn't exist
+full-test.log:10955:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_orders' doesn't exist
+full-test.log:11095:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_orders' doesn't exist
+full-test.log:11235:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_recipes' doesn't exist
+full-test.log:11375:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_recipes' doesn't exist
+full-test.log:11515:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_shifts' doesn't exist
+full-test.log:11655:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_shifts' doesn't exist
+full-test.log:11795:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_shifts' doesn't exist
+full-test.log:11935:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_stock_ledger' doesn't exist
+full-test.log:12075:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_stock_ledger' doesn't exist
+full-test.log:12189:[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 27.13 s -- in 
+com.zirocraft.billingsoftware.TenantFilterRegistrationTest
+full-test.log:12217:Caused by: com.mysql.cj.exceptions.CJCommunicationsException: Communications link failure
+full-test.log:12232:Caused by: java.net.ConnectException: Connection refused: getsockopt
+full-test.log:12414:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_audit_logs' doesn't exist
+full-test.log:12554:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_expenses' doesn't exist
+full-test.log:12694:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_expenses' doesn't exist
+full-test.log:12834:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_items' doesn't exist
+full-test.log:12974:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_order_items' doesn't exist
+full-test.log:13114:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_order_items' doesn't exist
+full-test.log:13254:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_orders' doesn't exist
+full-test.log:13394:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_orders' doesn't exist
+full-test.log:13534:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_orders' doesn't exist
+full-test.log:13674:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_recipes' doesn't exist
+full-test.log:13814:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_recipes' doesn't exist
+full-test.log:13954:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_shifts' doesn't exist
+full-test.log:14094:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_shifts' doesn't exist
+full-test.log:14234:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_shifts' doesn't exist
+full-test.log:14374:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_stock_ledger' doesn't exist
+full-test.log:14514:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_stock_ledger' doesn't exist
+full-test.log:14644:[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 26.65 s -- in 
+com.zirocraft.billingsoftware.TenantFilterSessionLifecycleDiagnosticTest
+full-test.log:14819:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_audit_logs' doesn't exist
+full-test.log:14959:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_expenses' doesn't exist
+full-test.log:15099:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_expenses' doesn't exist
+full-test.log:15239:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_items' doesn't exist
+full-test.log:15379:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_order_items' doesn't exist
+full-test.log:15519:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_order_items' doesn't exist
+full-test.log:15659:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_orders' doesn't exist
+full-test.log:15799:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_orders' doesn't exist
+full-test.log:15939:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_orders' doesn't exist
+full-test.log:16079:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_recipes' doesn't exist
+full-test.log:16220:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_recipes' doesn't exist
+full-test.log:16360:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_shifts' doesn't exist
+full-test.log:16500:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_shifts' doesn't exist
+full-test.log:16640:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_shifts' doesn't exist
+full-test.log:16780:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_stock_ledger' doesn't exist
+full-test.log:16920:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_stock_ledger' doesn't exist
+full-test.log:17056:[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 27.13 s -- in 
+com.zirocraft.billingsoftware.TenantIsolationHttpIntegrationTest
+full-test.log:17085:Caused by: com.mysql.cj.exceptions.CJCommunicationsException: Communications link failure
+full-test.log:17100:Caused by: java.net.ConnectException: Connection refused: getsockopt
+full-test.log:17132:Caused by: com.mysql.cj.exceptions.CJCommunicationsException: Communications link failure
+full-test.log:17147:Caused by: java.net.ConnectException: Connection refused: getsockopt
+full-test.log:17322:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_audit_logs' doesn't exist
+full-test.log:17462:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_expenses' doesn't exist
+full-test.log:17602:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_expenses' doesn't exist
+full-test.log:17742:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_items' doesn't exist
+full-test.log:17882:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_order_items' doesn't exist
+full-test.log:18022:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_order_items' doesn't exist
+full-test.log:18162:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_orders' doesn't exist
+full-test.log:18302:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_orders' doesn't exist
+full-test.log:18442:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_orders' doesn't exist
+full-test.log:18582:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_recipes' doesn't exist
+full-test.log:18722:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_recipes' doesn't exist
+full-test.log:18862:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_shifts' doesn't exist
+full-test.log:19002:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_shifts' doesn't exist
+full-test.log:19142:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_shifts' doesn't exist
+full-test.log:19282:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_stock_ledger' doesn't exist
+full-test.log:19422:Caused by: java.sql.SQLSyntaxErrorException: Table 'ziropos_test.tbl_stock_ledger' doesn't exist
+full-test.log:19599:[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 24.89 s -- in 
+com.zirocraft.billingsoftware.UserRepositoryIntegrationTest
+full-test.log:19633:Caused by: com.mysql.cj.exceptions.CJCommunicationsException: Communications link failure
+full-test.log:19648:Caused by: java.net.ConnectException: Connection refused: getsockopt
+full-test.log:19669:[ERROR] Failures: 
+full-test.log:19673:[ERROR] Tests run: 19, Failures: 1, Errors: 0, Skipped: 0
+full-test.log:19676:[INFO] BUILD FAILURE
+
+
+PS C:\Users\HP\Documents\SpringBootPOSV2\backend> Get-Content .\full-test.log -Tail 120
+2026-10-28T19:14:09.083+07:00 DEBUG 15792 --- [           main] org.hibernate.SQL                        : insert into tbl_users (created_at,deleted_at,email,external_id,last_login,name,password,phone,pin,pin_attempts,pin_locked_until,role,status,store_id,updated_at) values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+Hibernate: insert into tbl_users (created_at,deleted_at,email,external_id,last_login,name,password,phone,pin,pin_attempts,pin_locked_until,role,status,store_id,updated_at) values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+2026-10-28T19:14:09.109+07:00 DEBUG 15792 --- [           main] org.hibernate.SQL                        : select ue1_0.id,ue1_0.created_at,ue1_0.deleted_at,ue1_0.email,ue1_0.external_id,ue1_0.last_login,ue1_0.name,ue1_0.password,ue1_0.phone,ue1_0.pin,ue1_0.pin_attempts,ue1_0.pin_locked_until,ue1_0.role,ue1_0.status,ue1_0.store_id,ue1_0.updated_at from tbl_users ue1_0 where ue1_0.external_id=? and ue1_0.deleted_at=?
+Hibernate: select ue1_0.id,ue1_0.created_at,ue1_0.deleted_at,ue1_0.email,ue1_0.external_id,ue1_0.last_login,ue1_0.name,ue1_0.password,ue1_0.phone,ue1_0.pin,ue1_0.pin_attempts,ue1_0.pin_locked_until,ue1_0.role,ue1_0.status,ue1_0.store_id,ue1_0.updated_at from tbl_users ue1_0 where ue1_0.external_id=? and ue1_0.deleted_at=?
+2026-10-28T19:14:09.118+07:00 DEBUG 15792 --- [           main] org.hibernate.SQL                        : insert into tbl_users (created_at,deleted_at,email,external_id,last_login,name,password,phone,pin,pin_attempts,pin_locked_until,role,status,store_id,updated_at) values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+Hibernate: insert into tbl_users (created_at,deleted_at,email,external_id,last_login,name,password,phone,pin,pin_attempts,pin_locked_until,role,status,store_id,updated_at) values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+2026-10-28T19:14:09.138+07:00 DEBUG 15792 --- [           main] org.hibernate.SQL                        : insert into tbl_users (created_at,deleted_at,email,external_id,last_login,name,password,phone,pin,pin_attempts,pin_locked_until,role,status,store_id,updated_at) values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+Hibernate: insert into tbl_users (created_at,deleted_at,email,external_id,last_login,name,password,phone,pin,pin_attempts,pin_locked_until,role,status,store_id,updated_at) values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+2026-10-28T19:14:09.181+07:00 DEBUG 15792 --- [           main] org.hibernate.SQL                        : select count(ue1_0.id)>0 from tbl_users ue1_0 where ue1_0.pin=? and ue1_0.store_id=? and ue1_0.deleted_at=0 and ue1_0.role in ('ROLE_SUPERVISOR','ROLE_ADMIN','ROLE_OWNER')
+Hibernate: select count(ue1_0.id)>0 from tbl_users ue1_0 where ue1_0.pin=? and ue1_0.store_id=? and ue1_0.deleted_at=0 and ue1_0.role in ('ROLE_SUPERVISOR','ROLE_ADMIN','ROLE_OWNER')
+2026-10-28T19:14:09.184+07:00 DEBUG 15792 --- [           main] org.hibernate.SQL                        : select count(ue1_0.id)>0 from tbl_users ue1_0 where ue1_0.pin=? and ue1_0.store_id=? and ue1_0.deleted_at=0 and ue1_0.role in ('ROLE_SUPERVISOR','ROLE_ADMIN','ROLE_OWNER')
+Hibernate: select count(ue1_0.id)>0 from tbl_users ue1_0 where ue1_0.pin=? and ue1_0.store_id=? and ue1_0.deleted_at=0 and ue1_0.role in ('ROLE_SUPERVISOR','ROLE_ADMIN','ROLE_OWNER')
+2026-10-28T19:14:09.191+07:00 DEBUG 15792 --- [           main] org.hibernate.SQL                        : insert into tbl_users (created_at,deleted_at,email,external_id,last_login,name,password,phone,pin,pin_attempts,pin_locked_until,role,status,store_id,updated_at) values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+Hibernate: insert into tbl_users (created_at,deleted_at,email,external_id,last_login,name,password,phone,pin,pin_attempts,pin_locked_until,role,status,store_id,updated_at) values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+2026-10-28T19:14:09.212+07:00 DEBUG 15792 --- [           main] org.hibernate.SQL                        : select ue1_0.id from tbl_users ue1_0 where ue1_0.pin=? and ue1_0.store_id=? and ue1_0.deleted_at=? limit ?
+Hibernate: select ue1_0.id from tbl_users ue1_0 where ue1_0.pin=? and ue1_0.store_id=? and ue1_0.deleted_at=? limit ?
+2026-10-28T19:14:09.215+07:00 DEBUG 15792 --- [           main] org.hibernate.SQL                        : select ue1_0.id,ue1_0.created_at,ue1_0.deleted_at,ue1_0.email,ue1_0.external_id,ue1_0.last_login,ue1_0.name,ue1_0.password,ue1_0.phone,ue1_0.pin,ue1_0.pin_attempts,ue1_0.pin_locked_until,ue1_0.role,ue1_0.status,ue1_0.store_id,ue1_0.updated_at from tbl_users ue1_0 where ue1_0.id=?
+Hibernate: select ue1_0.id,ue1_0.created_at,ue1_0.deleted_at,ue1_0.email,ue1_0.external_id,ue1_0.last_login,ue1_0.name,ue1_0.password,ue1_0.phone,ue1_0.pin,ue1_0.pin_attempts,ue1_0.pin_locked_until,ue1_0.role,ue1_0.status,ue1_0.store_id,ue1_0.updated_at from tbl_users ue1_0 where ue1_0.id=?
+2026-10-28T19:14:09.219+07:00 DEBUG 15792 --- [           main] org.hibernate.SQL                        : UPDATE tbl_users SET deleted_at = ROUND(UNIX_TIMESTAMP(NOW(3)) * 1000) WHERE id = ?
+Hibernate: UPDATE tbl_users SET deleted_at = ROUND(UNIX_TIMESTAMP(NOW(3)) * 1000) WHERE id = ?
+2026-10-28T19:14:09.251+07:00 DEBUG 15792 --- [           main] org.hibernate.SQL                        : select ue1_0.id from tbl_users ue1_0 where ue1_0.pin=? and ue1_0.store_id=? and ue1_0.deleted_at=? limit ?
+Hibernate: select ue1_0.id from tbl_users ue1_0 where ue1_0.pin=? and ue1_0.store_id=? and ue1_0.deleted_at=? limit ?
+2026-10-28T19:14:09.260+07:00 DEBUG 15792 --- [           main] org.hibernate.SQL                        : insert into tbl_users (created_at,deleted_at,email,external_id,last_login,name,password,phone,pin,pin_attempts,pin_locked_until,role,status,store_id,updated_at) values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+Hibernate: insert into tbl_users (created_at,deleted_at,email,external_id,last_login,name,password,phone,pin,pin_attempts,pin_locked_until,role,status,store_id,updated_at) values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+2026-10-28T19:14:09.265+07:00 DEBUG 15792 --- [           main] org.hibernate.SQL                        : select ue1_0.id,ue1_0.created_at,ue1_0.deleted_at,ue1_0.email,ue1_0.external_id,ue1_0.last_login,ue1_0.name,ue1_0.password,ue1_0.phone,ue1_0.pin,ue1_0.pin_attempts,ue1_0.pin_locked_until,ue1_0.role,ue1_0.status,ue1_0.store_id,ue1_0.updated_at from tbl_users ue1_0 where ue1_0.deleted_at = 0 and ue1_0.email=? and ue1_0.deleted_at=?
+Hibernate: select ue1_0.id,ue1_0.created_at,ue1_0.deleted_at,ue1_0.email,ue1_0.external_id,ue1_0.last_login,ue1_0.name,ue1_0.password,ue1_0.phone,ue1_0.pin,ue1_0.pin_attempts,ue1_0.pin_locked_until,ue1_0.role,ue1_0.status,ue1_0.store_id,ue1_0.updated_at from tbl_users ue1_0 where ue1_0.deleted_at = 0 and ue1_0.email=? and ue1_0.deleted_at=?
+2026-10-28T19:14:09.413+07:00  WARN 15792 --- [l-4:housekeeper] com.zaxxer.hikari.pool.PoolBase          : HikariPool-4 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@40f38ca3 (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 24.89 s -- in com.zirocraft.billingsoftware.UserRepositoryIntegrationTest
+2026-10-28T19:14:10.048+07:00  INFO 15792 --- [ionShutdownHook] o.s.m.s.b.SimpleBrokerMessageHandler     : Stopping...
+2026-10-28T19:14:10.048+07:00  INFO 15792 --- [ionShutdownHook] o.s.m.s.b.SimpleBrokerMessageHandler     : BrokerAvailabilityEvent[available=false, SimpleBrokerMessageHandler [org.springframework.messaging.simp.broker.DefaultSubscriptionRegistry@50e31126]]
+2026-10-28T19:14:10.048+07:00  INFO 15792 --- [ionShutdownHook] o.s.m.s.b.SimpleBrokerMessageHandler     : Stopped.
+2026-10-28T19:14:10.054+07:00  INFO 15792 --- [ionShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-10-28T19:14:10.056+07:00 DEBUG 15792 --- [ionShutdownHook] org.hibernate.SQL                        : alter table tbl_audit_logs drop foreign key FKqsc3t1bw4tlvtahmx7l7exgtm
+Hibernate: alter table tbl_audit_logs drop foreign key FKqsc3t1bw4tlvtahmx7l7exgtm
+2026-10-28T19:14:10.855+07:00  WARN 15792 --- [l-4:housekeeper] com.zaxxer.hikari.pool.PoolBase          : HikariPool-4 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@3385e0dc (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
+2026-10-28T19:14:12.309+07:00  WARN 15792 --- [l-4:housekeeper] com.zaxxer.hikari.pool.PoolBase          : HikariPool-4 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@53cefb4f (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
+2026-10-28T19:14:17.204+07:00  INFO 15792 --- [MessageBroker-1] o.s.w.s.c.WebSocketMessageBrokerStats    : WebSocketSession[0 current WS(0)-HttpStream(0)-HttpPoll(0), 0 total, 0 closed abnormally (0 connect failure, 0 send limit, 0 transport error)], stompSubProtocol[processed CONNECT(0)-CONNECTED(0)-DISCONNECT(0)], stompBrokerRelay[null], inboundChannel[pool size = 0, active threads = 0, queued tasks = 0, completed tasks = 0], outboundChannel[pool size = 0, active threads = 0, queued tasks = 0, completed tasks = 0], sockJsScheduler[pool size = 2, active threads = 1, queued tasks = 1, completed tasks = 0]
+2026-10-28T19:14:23.807+07:00  WARN 15792 --- [l-5:housekeeper] com.zaxxer.hikari.pool.PoolBase          : HikariPool-5 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@bfabf86 (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
+2026-10-28T19:14:25.417+07:00  WARN 15792 --- [l-5:housekeeper] com.zaxxer.hikari.pool.PoolBase          : HikariPool-5 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@2f3ffea8 (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
+2026-10-28T19:14:25.838+07:00  WARN 15792 --- [l-5:housekeeper] com.zaxxer.hikari.pool.PoolBase          : HikariPool-5 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@7b47dfd7 (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
+2026-10-28T19:14:27.541+07:00  WARN 15792 --- [onnection-adder] com.zaxxer.hikari.pool.PoolBase          : HikariPool-3 - Pool is empty, failed to create/setup connection (e9227bfd-5b30-4e2e-8a72-62b1f9be8eaf)
+
+com.mysql.cj.jdbc.exceptions.CommunicationsException: Communications link failure
+
+The last packet sent successfully to the server was 0 milliseconds ago. The driver has not received any packets from the server.
+        at com.mysql.cj.jdbc.exceptions.SQLError.createCommunicationsException(SQLError.java:165) ~[mysql-connector-j-9.5.0.jar:9.5.0]
+        at com.mysql.cj.jdbc.exceptions.SQLExceptionsMapping.translateException(SQLExceptionsMapping.java:55) ~[mysql-connector-j-9.5.0.jar:9.5.0]
+        at com.mysql.cj.jdbc.ConnectionImpl.createNewIO(ConnectionImpl.java:840) ~[mysql-connector-j-9.5.0.jar:9.5.0]
+        at com.mysql.cj.jdbc.ConnectionImpl.<init>(ConnectionImpl.java:416) ~[mysql-connector-j-9.5.0.jar:9.5.0]
+        at com.mysql.cj.jdbc.ConnectionImpl.getInstance(ConnectionImpl.java:237) ~[mysql-connector-j-9.5.0.jar:9.5.0]
+        at com.mysql.cj.jdbc.NonRegisteringDriver.connect(NonRegisteringDriver.java:180) ~[mysql-connector-j-9.5.0.jar:9.5.0]
+        at com.zaxxer.hikari.util.DriverDataSource.getConnection(DriverDataSource.java:144) ~[HikariCP-6.3.3.jar:na]
+        at com.zaxxer.hikari.pool.PoolBase.newConnection(PoolBase.java:370) ~[HikariCP-6.3.3.jar:na]
+        at com.zaxxer.hikari.pool.PoolBase.newPoolEntry(PoolBase.java:207) ~[HikariCP-6.3.3.jar:na]
+        at com.zaxxer.hikari.pool.HikariPool.createPoolEntry(HikariPool.java:488) ~[HikariCP-6.3.3.jar:na]
+        at com.zaxxer.hikari.pool.HikariPool$PoolEntryCreator.call(HikariPool.java:752) ~[HikariCP-6.3.3.jar:na]
+        at com.zaxxer.hikari.pool.HikariPool$PoolEntryCreator.call(HikariPool.java:731) ~[HikariCP-6.3.3.jar:na]
+        at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317) ~[na:na]
+        at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144) ~[na:na]
+        at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642) ~[na:na]
+        at java.base/java.lang.Thread.run(Thread.java:1583) ~[na:na]
+Caused by: com.mysql.cj.exceptions.CJCommunicationsException: Communications link failure
+
+The last packet sent successfully to the server was 0 milliseconds ago. The driver has not received any packets from the server.
+        at java.base/jdk.internal.reflect.DirectConstructorHandleAccessor.newInstance(DirectConstructorHandleAccessor.java:62) ~[na:na]
+        at java.base/java.lang.reflect.Constructor.newInstanceWithCaller(Constructor.java:502) ~[na:na]
+        at java.base/java.lang.reflect.Constructor.newInstance(Constructor.java:486) ~[na:na]
+        at com.mysql.cj.exceptions.ExceptionFactory.createException(ExceptionFactory.java:52) ~[mysql-connector-j-9.5.0.jar:9.5.0]
+        at com.mysql.cj.exceptions.ExceptionFactory.createException(ExceptionFactory.java:95) ~[mysql-connector-j-9.5.0.jar:9.5.0]
+        at com.mysql.cj.exceptions.ExceptionFactory.createException(ExceptionFactory.java:140) ~[mysql-connector-j-9.5.0.jar:9.5.0]
+        at com.mysql.cj.exceptions.ExceptionFactory.createCommunicationsException(ExceptionFactory.java:156) ~[mysql-connector-j-9.5.0.jar:9.5.0]
+        at com.mysql.cj.protocol.a.NativeSocketConnection.connect(NativeSocketConnection.java:79) ~[mysql-connector-j-9.5.0.jar:9.5.0]
+        at com.mysql.cj.NativeSession.connect(NativeSession.java:142) ~[mysql-connector-j-9.5.0.jar:9.5.0]
+        at com.mysql.cj.jdbc.ConnectionImpl.connectOneTryOnly(ConnectionImpl.java:964) ~[mysql-connector-j-9.5.0.jar:9.5.0]
+        at com.mysql.cj.jdbc.ConnectionImpl.createNewIO(ConnectionImpl.java:828) ~[mysql-connector-j-9.5.0.jar:9.5.0]
+        ... 13 common frames omitted
+Caused by: java.net.ConnectException: Connection refused: getsockopt
+        at java.base/sun.nio.ch.Net.pollConnect(Native Method) ~[na:na]
+        at java.base/sun.nio.ch.Net.pollConnectNow(Net.java:682) ~[na:na]
+        at java.base/sun.nio.ch.NioSocketImpl.timedFinishConnect(NioSocketImpl.java:542) ~[na:na]
+        at java.base/sun.nio.ch.NioSocketImpl.connect(NioSocketImpl.java:592) ~[na:na]
+        at java.base/java.net.SocksSocketImpl.connect(SocksSocketImpl.java:327) ~[na:na]
+        at java.base/java.net.Socket.connect(Socket.java:751) ~[na:na]
+        at com.mysql.cj.protocol.StandardSocketFactory.connect(StandardSocketFactory.java:144) ~[mysql-connector-j-9.5.0.jar:9.5.0]
+        at com.mysql.cj.protocol.a.NativeSocketConnection.connect(NativeSocketConnection.java:53) ~[mysql-connector-j-9.5.0.jar:9.5.0]
+        ... 16 common frames omitted
+
+2026-10-28T19:14:28.893+07:00  WARN 15792 --- [l-5:housekeeper] com.zaxxer.hikari.pool.PoolBase          : HikariPool-5 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@2ae84af2 (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
+2026-10-28T19:14:30.523+07:00  WARN 15792 --- [l-5:housekeeper] com.zaxxer.hikari.pool.PoolBase          : HikariPool-5 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@3047b96f (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
+2026-10-28T19:14:31.437+07:00  WARN 15792 --- [l-5:housekeeper] com.zaxxer.hikari.pool.PoolBase          : HikariPool-5 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@2ea614bb (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
+2026-10-28T19:14:34.034+07:00  WARN 15792 --- [l-5:housekeeper] com.zaxxer.hikari.pool.PoolBase          : HikariPool-5 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@df9158f (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
+2026-10-28T19:14:36.072+07:00  WARN 15792 --- [l-5:housekeeper] com.zaxxer.hikari.pool.PoolBase          : HikariPool-5 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@5e12698a (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
+2026-10-28T19:14:39.634+07:00  WARN 15792 --- [l-5:housekeeper] com.zaxxer.hikari.pool.PoolBase          : HikariPool-5 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@597958b1 (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
+[ERROR] Surefire is going to kill self fork JVM. The exit has elapsed 30 seconds after System.exit(0).
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Failures: 
+[ERROR]   TenantFilterChainDiagnosticTest.shouldInspectActualMockMvcFilters:119 [TenantFilter should exist inside MockMvc filter chain] 
+Expecting value to be true but was false
+[INFO] 
+[ERROR] Tests run: 19, Failures: 1, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  04:57 min
+[INFO] Finished at: 2026-10-28T19:14:40+07:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.5.4:test (default-test) on project billingsoftware: There are test failures.
+[ERROR] 
+[ERROR] See C:\Users\HP\Documents\SpringBootPOSV2\backend\target\surefire-reports for the individual test results.
+[ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
+PS C:\Users\HP\Documents\SpringBootPOSV2\backend> 
