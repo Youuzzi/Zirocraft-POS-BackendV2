@@ -1,8 +1,11 @@
+
 package com.zirocraft.billingsoftware.config;
 
 import com.zirocraft.billingsoftware.filter.JwtRequestFilter;
+import com.zirocraft.billingsoftware.filter.TenantFilter;
 import com.zirocraft.billingsoftware.service.impl.AppUserDetailService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -35,66 +38,164 @@ public class SecurityConfig {
 
     private final AppUserDetailService appUserDetailService;
     private final JwtRequestFilter jwtRequestFilter;
+    private final TenantFilter tenantFilter;
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain securityFilterChain(
+            HttpSecurity http
+    ) throws Exception {
+
         http
                 .cors(Customizer.withDefaults())
                 .csrf(AbstractHttpConfigurer::disable)
                 .headers(headers -> headers
                         .addHeaderWriter((request, response) -> {
-                            response.setHeader("X-Powered-By", "Zirocraft-Omni-Engine");
-                            response.setHeader("X-Frame-Options", "DENY");
+                            response.setHeader(
+                                    "X-Powered-By",
+                                    "Zirocraft-Omni-Engine"
+                            );
+                            response.setHeader(
+                                    "X-Frame-Options",
+                                    "DENY"
+                            );
                         }))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/login", "/util/encode", "/uploads/**", "/ws-ziro/**").permitAll()
-                        .requestMatchers("/admin/audit-logs/**").hasAuthority("ROLE_OWNER")
-                        .requestMatchers(HttpMethod.PUT, "/admin/settings/**").hasAuthority("ROLE_OWNER")
-                        .requestMatchers("/admin/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_OWNER")
-                        .requestMatchers("/orders/void/**", "/shifts/history").hasAnyAuthority("ROLE_SUPERVISOR", "ROLE_ADMIN", "ROLE_OWNER")
-                        .requestMatchers("/orders/**", "/shifts/**", "/items/**", "/categories/**", "/util/verify-supervisor").hasAnyAuthority("ROLE_KASIR", "ROLE_SUPERVISOR", "ROLE_ADMIN", "ROLE_OWNER")
+                        .requestMatchers(
+                                "/login",
+                                "/util/encode",
+                                "/uploads/**",
+                                "/ws-ziro/**"
+                        ).permitAll()
+                        .requestMatchers(
+                                "/admin/audit-logs/**"
+                        ).hasAuthority("ROLE_OWNER")
+                        .requestMatchers(
+                                HttpMethod.PUT,
+                                "/admin/settings/**"
+                        ).hasAuthority("ROLE_OWNER")
+                        .requestMatchers("/admin/**")
+                        .hasAnyAuthority(
+                                "ROLE_ADMIN",
+                                "ROLE_OWNER"
+                        )
+                        .requestMatchers(
+                                "/orders/void/**",
+                                "/shifts/history"
+                        ).hasAnyAuthority(
+                                "ROLE_SUPERVISOR",
+                                "ROLE_ADMIN",
+                                "ROLE_OWNER"
+                        )
+                        .requestMatchers(
+                                "/orders/**",
+                                "/shifts/**",
+                                "/items/**",
+                                "/categories/**",
+                                "/util/verify-supervisor"
+                        ).hasAnyAuthority(
+                                "ROLE_KASIR",
+                                "ROLE_SUPERVISOR",
+                                "ROLE_ADMIN",
+                                "ROLE_OWNER"
+                        )
                         .anyRequest().authenticated())
-                .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .sessionManagement(session ->
+                        session.sessionCreationPolicy(
+                                SessionCreationPolicy.STATELESS
+                        ))
                 .authenticationProvider(authenticationProvider())
-                .addFilterBefore(jwtRequestFilter, UsernamePasswordAuthenticationFilter.class);
+
+                // Daftarkan JWT filter terlebih dahulu.
+                .addFilterBefore(
+                        jwtRequestFilter,
+                        UsernamePasswordAuthenticationFilter.class
+                )
+
+                // TenantFilter berjalan sebelum autentikasi JWT.
+                .addFilterBefore(
+                        tenantFilter,
+                        JwtRequestFilter.class
+                );
 
         return http.build();
     }
 
+    /**
+     * TenantFilter hanya boleh berjalan melalui Spring Security chain,
+     * bukan sebagai filter servlet kedua.
+     */
     @Bean
-    public PasswordEncoder passwordEncoder(){ return new BCryptPasswordEncoder(); }
+    public FilterRegistrationBean<TenantFilter>
+    tenantFilterServletRegistration(TenantFilter tenantFilter) {
+
+        FilterRegistrationBean<TenantFilter> registration =
+                new FilterRegistrationBean<>(tenantFilter);
+
+        registration.setEnabled(false);
+
+        return registration;
+    }
+
+    @Bean
+    public PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
+    }
 
     @Bean
     public AuthenticationProvider authenticationProvider() {
-        DaoAuthenticationProvider authProvider = new DaoAuthenticationProvider();
+        DaoAuthenticationProvider authProvider =
+                new DaoAuthenticationProvider();
+
         authProvider.setUserDetailsService(appUserDetailService);
         authProvider.setPasswordEncoder(passwordEncoder());
+
         return authProvider;
     }
 
     @Bean
-    public AuthenticationManager authenticationManager(AuthenticationConfiguration config) throws Exception {
+    public AuthenticationManager authenticationManager(
+            AuthenticationConfiguration config
+    ) throws Exception {
         return config.getAuthenticationManager();
     }
 
-    // Konfigurasi CORS sensitif lingkungan (Dev / Prod)
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration config = new CorsConfiguration();
 
-        String allowedOrigin = System.getenv("CORS_ALLOWED_ORIGIN");
+        String allowedOrigin =
+                System.getenv("CORS_ALLOWED_ORIGIN");
+
         if (allowedOrigin == null || allowedOrigin.isBlank()) {
             allowedOrigin = "http://localhost:5173";
         }
 
         config.setAllowedOrigins(List.of(allowedOrigin));
-        config.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"));
-        config.setAllowedHeaders(Arrays.asList("Authorization", "Content-Type", "Accept", "X-Requested-With", "X-Store-ID"));
-        config.setExposedHeaders(Arrays.asList("Authorization", "X-Total-Count"));
+
+        config.setAllowedMethods(Arrays.asList(
+                "GET", "POST", "PUT", "DELETE",
+                "PATCH", "OPTIONS"
+        ));
+
+        config.setAllowedHeaders(Arrays.asList(
+                "Authorization",
+                "Content-Type",
+                "Accept",
+                "X-Requested-With",
+                "X-Store-ID"
+        ));
+
+        config.setExposedHeaders(Arrays.asList(
+                "Authorization",
+                "X-Total-Count"
+        ));
+
         config.setAllowCredentials(true);
         config.setMaxAge(3600L);
 
-        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        UrlBasedCorsConfigurationSource source =
+                new UrlBasedCorsConfigurationSource();
+
         source.registerCorsConfiguration("/**", config);
 
         return source;
