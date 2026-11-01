@@ -1,5 +1,7 @@
 package com.zirocraft.billingsoftware.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.zirocraft.billingsoftware.entity.enums.UserStatus;
 import jakarta.persistence.*;
 import lombok.*;
@@ -11,6 +13,7 @@ import java.util.UUID;
  * Identitas pengguna global (tbl_users). Satu email = satu identitas.
  * Akses ke toko tertentu ada di MembershipEntity, bukan di sini.
  */
+@JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
 @Entity
 @Table(name = "tbl_users")
 @Getter
@@ -31,6 +34,7 @@ public class UserEntity {
     @Column(name = "email", nullable = false, unique = true, length = 320)
     private String email;
 
+    @JsonIgnore
     @Column(name = "password_hash", nullable = false, length = 255)
     private String password;
 

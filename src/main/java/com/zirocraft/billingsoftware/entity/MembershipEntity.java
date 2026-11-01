@@ -1,5 +1,6 @@
 package com.zirocraft.billingsoftware.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.zirocraft.billingsoftware.entity.enums.MembershipStatus;
 import com.zirocraft.billingsoftware.entity.enums.StoreRole;
 import jakarta.persistence.*;
@@ -36,6 +37,7 @@ public class MembershipEntity extends BaseTenantEntity {
     @Builder.Default
     private MembershipStatus status = MembershipStatus.ACTIVE;
 
+    @JsonIgnore
     @Column(name = "pin_hash", length = 255)
     private String pinHash;
 
