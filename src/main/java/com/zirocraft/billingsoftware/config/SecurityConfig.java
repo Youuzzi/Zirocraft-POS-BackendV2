@@ -64,7 +64,6 @@ public class SecurityConfig {
                                 "/login/select-store",
                                 "/refresh",
                                 "/logout",
-                                "/util/encode",
                                 "/uploads/**",
                                 "/ws-ziro/**"
                         ).permitAll()
@@ -122,8 +121,7 @@ public class SecurityConfig {
                                 "/orders/**",
                                 "/shifts/**",
                                 "/items/**",
-                                "/categories/**",
-                                "/util/verify-supervisor"
+                                "/categories/**"
                         ).hasAnyAuthority(
                                 "ROLE_KASIR",
                                 "ROLE_SUPERVISOR",
