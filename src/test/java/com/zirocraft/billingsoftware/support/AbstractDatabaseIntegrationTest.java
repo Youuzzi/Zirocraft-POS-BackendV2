@@ -33,6 +33,10 @@ public abstract class AbstractDatabaseIntegrationTest {
     protected static final String PASSWORD = "Password123!";
     protected static final ObjectMapper JSON = new ObjectMapper();
 
+    // Secret acak dinamis per JVM agar tidak hardcode di repo
+    private static final String TEST_JWT_SECRET =
+            UUID.randomUUID().toString() + UUID.randomUUID().toString();
+
     static final MySQLContainer<?> MYSQL =
             new MySQLContainer<>("mysql:8.4")
                     .withDatabaseName("ziropos_v9")
@@ -54,7 +58,10 @@ public abstract class AbstractDatabaseIntegrationTest {
         registry.add("spring.datasource.password", MYSQL::getPassword);
         registry.add("spring.datasource.driver-class-name", MYSQL::getDriverClassName);
         registry.add("spring.jpa.hibernate.ddl-auto", () -> "validate");
-        registry.add("jwt.secret.key", () -> "ZirocraftStudioGokilStandardTestSecretKey2026!@#");
+
+        // Menggunakan secret acak dinamis per JVM
+        registry.add("jwt.secret.key", () -> TEST_JWT_SECRET);
+
         // Rate limit akan memblokir test yang login berkali-kali dari IP yang sama.
         registry.add("ziropos.ratelimit.enabled", () -> "false");
     }
