@@ -15,6 +15,7 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 import org.testcontainers.containers.MySQLContainer;
 import org.testcontainers.utility.MountableFile;
 
+import java.math.BigDecimal;
 import java.util.Map;
 import java.util.UUID;
 
@@ -84,6 +85,8 @@ public abstract class AbstractDatabaseIntegrationTest {
         // Urutan menghormati foreign key.
         jdbc.update("DELETE FROM tbl_auth_refresh_tokens");
         jdbc.update("DELETE FROM tbl_auth_sessions");
+        jdbc.update("DELETE FROM tbl_items");
+        jdbc.update("DELETE FROM tbl_category");
         jdbc.update("DELETE FROM tbl_store_memberships");
         jdbc.update("DELETE FROM tbl_stores");
         jdbc.update("DELETE FROM tbl_users");
@@ -136,6 +139,27 @@ public abstract class AbstractDatabaseIntegrationTest {
 
     protected void softDeleteStore(Long storeId) {
         jdbc.update("UPDATE tbl_stores SET deleted_at = ? WHERE id = ?", System.currentTimeMillis(), storeId);
+    }
+
+    protected Long insertCategory(Long storeId, String name) {
+        String externalId = UUID.randomUUID().toString();
+        jdbc.update(
+                "INSERT INTO tbl_category (external_id, store_id, name, deleted_at, created_at) "
+                        + "VALUES (?, ?, ?, 0, ?)",
+                externalId, storeId, name, System.currentTimeMillis()
+        );
+        return jdbc.queryForObject("SELECT id FROM tbl_category WHERE external_id = ?", Long.class, externalId);
+    }
+
+    protected Long insertItem(Long storeId, Long categoryId, String name) {
+        String externalId = UUID.randomUUID().toString();
+        jdbc.update(
+                "INSERT INTO tbl_items (external_id, store_id, category_id, name, price, stock, version, deleted_at, created_at) "
+                        + "VALUES (?, ?, ?, ?, ?, ?, 0, 0, ?)",
+                externalId, storeId, categoryId, name, new BigDecimal("15000"), new BigDecimal("10"),
+                System.currentTimeMillis()
+        );
+        return jdbc.queryForObject("SELECT id FROM tbl_items WHERE external_id = ?", Long.class, externalId);
     }
 
     // ---------------------------------------------------------------- http

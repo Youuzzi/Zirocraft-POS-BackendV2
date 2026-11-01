@@ -1,5 +1,6 @@
 package com.zirocraft.billingsoftware.service.impl;
 
+import com.zirocraft.billingsoftware.config.StoreContext;
 import com.zirocraft.billingsoftware.entity.*;
 import com.zirocraft.billingsoftware.io.*;
 import com.zirocraft.billingsoftware.repository.*;
@@ -71,9 +72,11 @@ public class ItemServiceImpl implements ItemService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public PaginatedResponse<ItemResponse> fetchItems(int page, int size) {
+        Long storeId = StoreContext.getStoreId();
         Pageable pageable = PageRequest.of(page, size);
-        Page<ItemEntity> itemPage = itemRepository.findByDeletedAt(0L, pageable);
+        Page<ItemEntity> itemPage = itemRepository.findByStoreIdAndDeletedAt(storeId, 0L, pageable);
         return PaginatedResponse.from(itemPage.map(this::convertToResponse));
     }
 

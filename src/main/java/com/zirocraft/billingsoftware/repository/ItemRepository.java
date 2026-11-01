@@ -45,4 +45,7 @@ public interface ItemRepository extends JpaRepository<ItemEntity, Long> {
     );
 
     long countByStoreIdAndDeletedAt(Long storeId, Long deletedAt);
+
+    // Method baru untuk mengambil item dengan paginasi yang terisolasi per toko/store
+    Page<ItemEntity> findByStoreIdAndDeletedAt(Long storeId, Long deletedAt, Pageable pageable);
 }
