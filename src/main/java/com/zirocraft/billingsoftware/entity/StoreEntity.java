@@ -4,9 +4,12 @@ import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
 
+import java.util.UUID;
+
 /**
- * StoreEntity: System-Scoped Entity untuk tabel tbl_stores.
- * - Sengaja TANPA anotasi @Filter agar background job bisa membaca seluruh daftar toko tanpa dibatasi tenant.
+ * StoreEntity: system-scoped untuk tabel tbl_stores.
+ * - Tanpa @Filter tenant: background job dan admin platform membaca toko lintas tenant.
+ * - tenantId mengacu ke tbl_tenants.id (FK di database). Disimpan sebagai kolom skalar.
  */
 @Entity
 @Table(name = "tbl_stores")
@@ -23,9 +26,9 @@ public class StoreEntity {
     private Long id;
 
     @Column(name = "tenant_id", nullable = false)
-    private String tenantId;
+    private Long tenantId;
 
-    @Column(name = "external_id", nullable = false, unique = true)
+    @Column(name = "external_id", nullable = false, unique = true, updatable = false, length = 36)
     private String externalId;
 
     @Column(name = "name", nullable = false)
@@ -34,7 +37,7 @@ public class StoreEntity {
     @Column(name = "address", columnDefinition = "TEXT")
     private String address;
 
-    @Column(name = "phone")
+    @Column(name = "phone", length = 32)
     private String phone;
 
     @Column(name = "created_at")
@@ -43,11 +46,15 @@ public class StoreEntity {
     @Column(name = "updated_at")
     private Long updatedAt;
 
-    @Column(name = "deleted_at")
+    @Builder.Default
+    @Column(name = "deleted_at", nullable = false)
     private Long deletedAt = 0L;
 
     @PrePersist
     public void onPrePersist() {
+        if (this.externalId == null || this.externalId.isBlank()) {
+            this.externalId = UUID.randomUUID().toString();
+        }
         if (this.createdAt == null) {
             this.createdAt = System.currentTimeMillis();
         }

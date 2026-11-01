@@ -4,16 +4,27 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.zirocraft.billingsoftware.entity.enums.KitchenStatus;
 import jakarta.persistence.*;
 import lombok.*;
+
 import java.math.BigDecimal;
 
 @Entity
 @Table(name = "tbl_order_items")
-@Data @Builder @NoArgsConstructor @AllArgsConstructor
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 public class OrderItemEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    /**
+     * Diturunkan dari order induk saat persist. Selalu sama dengan store order.
+     * Diisi di DB juga oleh FK komposit (store_id, order_id).
+     */
+    @Column(name = "store_id", nullable = false, updatable = false)
+    private Long storeId;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "order_id", nullable = false)
@@ -79,6 +90,14 @@ public class OrderItemEntity {
 
     @PrePersist
     protected void onCreate() {
+        if (this.storeId == null) {
+            if (this.order == null || this.order.getStoreId() == null) {
+                throw new IllegalStateException(
+                        "[PHASE-1] OrderItemEntity storeId harus diturunkan dari order sebelum persist."
+                );
+            }
+            this.storeId = this.order.getStoreId();
+        }
         this.createdAt = System.currentTimeMillis();
     }
 

@@ -1,78 +1,48 @@
 package com.zirocraft.billingsoftware.repository;
 
 import com.zirocraft.billingsoftware.entity.UserEntity;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.stereotype.Repository;
 
 import java.util.Optional;
 
+/**
+ * Repository identitas global.
+ * Method yang mencari user "di dalam toko" lewat membership yang aktif.
+ * Nama method dipertahankan agar pemanggil service tidak berubah.
+ */
+@Repository
 public interface UserRepository extends JpaRepository<UserEntity, Long> {
 
-   /*
-    * Legacy/general queries.
-    * Jangan digunakan untuk operasi tenant-scoped.
-    */
-   Optional<UserEntity> findByEmailAndDeletedAt(
-           String email,
-           Long deletedAt
-   );
+   Optional<UserEntity> findByEmailAndDeletedAt(String email, Long deletedAt);
 
-   Optional<UserEntity> findByExternalIdAndDeletedAt(
-           String externalId,
-           Long deletedAt
-   );
-
-   Page<UserEntity> findByDeletedAt(
-           Long deletedAt,
-           Pageable pageable
-   );
-
-   /*
-    * PHASE 1: Explicit tenant boundary.
-    */
-   Optional<UserEntity> findByStoreIdAndEmailAndDeletedAt(
-           Long storeId,
-           String email,
-           Long deletedAt
-   );
-
-   Optional<UserEntity> findByStoreIdAndExternalIdAndDeletedAt(
-           Long storeId,
-           String externalId,
-           Long deletedAt
-   );
-
-   boolean existsByPinAndStoreIdAndDeletedAt(
-           String pin,
-           Long storeId,
-           Long deletedAt
-   );
-
-   Page<UserEntity> findByStoreIdAndDeletedAt(
-           Long storeId,
-           Long deletedAt,
-           Pageable pageable
-   );
-
-   long countByStoreIdAndDeletedAt(Long storeId, Long deletedAt);
+   Optional<UserEntity> findByExternalIdAndDeletedAt(String externalId, Long deletedAt);
 
    @Query("""
-        SELECT COUNT(u) > 0
-        FROM UserEntity u
-        WHERE u.pin = :pin
-          AND u.storeId = :storeId
-          AND u.deletedAt = 0
-          AND u.role IN (
-              'ROLE_SUPERVISOR',
-              'ROLE_ADMIN',
-              'ROLE_OWNER'
-          )
-    """)
-   boolean verifySupervisor(
-           @Param("pin") String pin,
-           @Param("storeId") Long storeId
+            SELECT m.user FROM MembershipEntity m
+            WHERE m.storeId = :storeId
+              AND m.user.email = :email
+              AND m.user.deletedAt = :deletedAt
+              AND m.deletedAt = :deletedAt
+              AND m.status = com.zirocraft.billingsoftware.entity.enums.MembershipStatus.ACTIVE
+              AND m.user.status = com.zirocraft.billingsoftware.entity.enums.UserStatus.ACTIVE
+            """)
+   Optional<UserEntity> findByStoreIdAndEmailAndDeletedAt(
+           @Param("storeId") Long storeId,
+           @Param("email") String email,
+           @Param("deletedAt") Long deletedAt
+   );
+
+   @Query("""
+            SELECT COUNT(m) FROM MembershipEntity m
+            WHERE m.storeId = :storeId
+              AND m.deletedAt = :deletedAt
+              AND m.status = com.zirocraft.billingsoftware.entity.enums.MembershipStatus.ACTIVE
+            """)
+   long countByStoreIdAndDeletedAt(
+           @Param("storeId") Long storeId,
+           @Param("deletedAt") Long deletedAt
    );
 }

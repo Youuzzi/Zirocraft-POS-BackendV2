@@ -3,49 +3,100 @@ package com.zirocraft.billingsoftware.entity;
 import com.zirocraft.billingsoftware.entity.enums.UserStatus;
 import jakarta.persistence.*;
 import lombok.*;
-import lombok.experimental.SuperBuilder;
 import org.hibernate.annotations.SQLDelete;
 
+import java.util.UUID;
+
+/**
+ * Identitas pengguna global (tbl_users). Satu email = satu identitas.
+ * Akses ke toko tertentu ada di MembershipEntity, bukan di sini.
+ */
 @Entity
 @Table(name = "tbl_users")
-@Data @NoArgsConstructor @AllArgsConstructor @SuperBuilder
-@EqualsAndHashCode(callSuper = true)
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
 @SQLDelete(sql = "UPDATE tbl_users SET deleted_at = ROUND(UNIX_TIMESTAMP(NOW(3)) * 1000) WHERE id = ?")
-public class UserEntity extends BaseTenantEntity {
+public class UserEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false)
-    private String name;
+    @Column(name = "external_id", nullable = false, unique = true, updatable = false, length = 36)
+    private String externalId;
 
-    @Column(nullable = false)
+    @Column(name = "email", nullable = false, unique = true, length = 320)
     private String email;
 
-    private String phone;
-
-    @Column(nullable = false)
+    @Column(name = "password_hash", nullable = false, length = 255)
     private String password;
 
-    @Column(nullable = false)
-    private String pin;
+    @Column(name = "full_name", nullable = false, length = 255)
+    private String name;
 
-    @Column(name = "pin_attempts")
-    @Builder.Default
-    private Integer pinAttempts = 0;
-
-    @Column(name = "pin_locked_until")
-    private Long pinLockedUntil;
-
-    @Column(nullable = false)
-    private String role;
+    @Column(name = "phone", length = 32)
+    private String phone;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
+    @Column(name = "status", nullable = false)
     @Builder.Default
     private UserStatus status = UserStatus.ACTIVE;
 
-    @Column(name = "last_login")
+    @Column(name = "email_verified_at")
+    private Long emailVerifiedAt;
+
+    @Column(name = "password_changed_at")
+    private Long passwordChangedAt;
+
+    @Column(name = "last_login_at")
     private Long lastLogin;
+
+    @Column(name = "failed_login_count", nullable = false)
+    @Builder.Default
+    private Integer failedLoginCount = 0;
+
+    @Column(name = "locked_until")
+    private Long lockedUntil;
+
+    @Column(name = "created_at", updatable = false)
+    private Long createdAt;
+
+    @Column(name = "updated_at")
+    private Long updatedAt;
+
+    @Builder.Default
+    @Column(name = "deleted_at", nullable = false)
+    private Long deletedAt = 0L;
+
+    @PrePersist
+    void onPrePersist() {
+        if (externalId == null || externalId.isBlank()) {
+            externalId = UUID.randomUUID().toString();
+        }
+        normalizeEmail();
+        if (createdAt == null) {
+            createdAt = System.currentTimeMillis();
+        }
+        if (deletedAt == null) {
+            deletedAt = 0L;
+        }
+        if (failedLoginCount == null) {
+            failedLoginCount = 0;
+        }
+    }
+
+    @PreUpdate
+    void onPreUpdate() {
+        normalizeEmail();
+        updatedAt = System.currentTimeMillis();
+    }
+
+    private void normalizeEmail() {
+        if (email != null) {
+            email = email.trim().toLowerCase();
+        }
+    }
 }

@@ -7,6 +7,10 @@ import org.hibernate.annotations.Filter;
 
 import java.util.UUID;
 
+/**
+ * AuditLogEntity: jejak audit per toko.
+ * external_id memakai UUID polos (36 karakter), konsisten dengan entity lain.
+ */
 @Entity
 @Table(name = "tbl_audit_logs")
 @Data
@@ -27,10 +31,10 @@ public class AuditLogEntity {
     @JoinColumn(name = "user_id")
     private UserEntity user;
 
-    @Column(name = "external_id", nullable = false, unique = true, updatable = false)
+    @Column(name = "external_id", nullable = false, unique = true, updatable = false, length = 36)
     private String externalId;
 
-    @Column(name = "action_type", nullable = false)
+    @Column(name = "action_type", nullable = false, length = 64)
     private String actionType;
 
     @Enumerated(EnumType.STRING)
@@ -53,7 +57,7 @@ public class AuditLogEntity {
     @Column(name = "terminal_id")
     private String terminalId;
 
-    @Column(name = "ip_address")
+    @Column(name = "ip_address", length = 64)
     private String ipAddress;
 
     @Column(name = "device_info", columnDefinition = "TEXT")
@@ -71,11 +75,8 @@ public class AuditLogEntity {
             );
         }
 
-        if (this.externalId == null) {
-            this.externalId = "ADT-"
-                    + UUID.randomUUID()
-                    .toString()
-                    .toUpperCase();
+        if (this.externalId == null || this.externalId.isBlank()) {
+            this.externalId = UUID.randomUUID().toString();
         }
 
         if (this.createdAt == null) {
@@ -83,4 +84,3 @@ public class AuditLogEntity {
         }
     }
 }
-

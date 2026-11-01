@@ -62,6 +62,8 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(
                                 "/login",
+                                "/login/select-store",
+                                "/refresh",
                                 "/util/encode",
                                 "/uploads/**",
                                 "/ws-ziro/**"

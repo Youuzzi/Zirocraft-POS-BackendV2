@@ -1,97 +1,97 @@
 package com.zirocraft.billingsoftware.util;
 
-import com.zirocraft.billingsoftware.service.impl.AppUserDetailService;
 import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
-import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpStatus;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Component;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Function;
 
+/**
+ * Penerbit dan validator JWT. Setiap token membawa klaim "type":
+ * - access    : akses endpoint bisnis, terikat ke satu toko.
+ * - selection : hanya untuk memilih toko, tidak boleh dipakai di endpoint bisnis.
+ * - refresh   : hanya untuk menerbitkan access token baru.
+ */
 @Component
-@RequiredArgsConstructor
 public class JwtUtil {
 
-    private final AppUserDetailService appUserDetailService;
+    public static final String TYPE_CLAIM = "type";
+    public static final String STORE_ID_CLAIM = "storeId";
+
+    public static final String TYPE_ACCESS = "access";
+    public static final String TYPE_SELECTION = "selection";
+    public static final String TYPE_REFRESH = "refresh";
+
+    public static final long ACCESS_TTL_MS = 15L * 60 * 1000;
+    public static final long SELECTION_TTL_MS = 5L * 60 * 1000;
+    public static final long REFRESH_TTL_MS = 7L * 24 * 60 * 60 * 1000;
 
     @Value("${jwt.secret.key}")
-    private String SECRET_KEY;
+    private String secretKey;
 
     public String extractUsername(String token) {
         return extractClaim(token, Claims::getSubject);
     }
 
     public String extractStoreId(String token) {
-        return extractAllClaims(token).get("storeId", String.class);
+        return extractAllClaims(token).get(STORE_ID_CLAIM, String.class);
     }
 
     public <T> T extractClaim(String token, Function<Claims, T> claimsResolver) {
-        final Claims claims = extractAllClaims(token);
-        return claimsResolver.apply(claims);
+        return claimsResolver.apply(extractAllClaims(token));
     }
 
-    private Claims extractAllClaims(String token) {
-        return Jwts.parser().setSigningKey(SECRET_KEY).parseClaimsJws(token).getBody();
+    public String generateSelectionToken(String email) {
+        return build(email, TYPE_SELECTION, null, SELECTION_TTL_MS);
     }
 
-    private Boolean isTokenExpired(String token) {
-        return extractClaim(token, Claims::getExpiration).before(new Date());
+    public String generateAccessToken(String email, Long storeId) {
+        return build(email, TYPE_ACCESS, storeId, ACCESS_TTL_MS);
     }
 
-    // UPDATE: Token sekarang membawa storeId secara permanen
-    public String generateToken(UserDetails userDetails, Long storeId) {
-        Map<String, Object> claims = new HashMap<>();
-        claims.put("storeId", storeId.toString()); // Simpan sebagai String di JWT aman
-        return createToken(claims, userDetails.getUsername());
-    }
-
-    public String generateRefreshToken(UserDetails userDetails) {
-        Map<String, Object> claims = new HashMap<>();
-        claims.put("type", "refresh");
-        return Jwts.builder()
-                .setClaims(claims)
-                .setSubject(userDetails.getUsername())
-                .setIssuedAt(new Date())
-                .setExpiration(new Date(System.currentTimeMillis() + (7L * 24 * 60 * 60 * 1000))) // 7 Hari
-                .signWith(SignatureAlgorithm.HS256, SECRET_KEY)
-                .compact();
+    public String generateRefreshToken(String email, Long storeId) {
+        return build(email, TYPE_REFRESH, storeId, REFRESH_TTL_MS);
     }
 
     /**
-     * PHASE 6: Validasi Refresh Token dan kembalikan UserDetails
+     * Memvalidasi tanda tangan dan masa berlaku, lalu memastikan tipe token sesuai.
+     * Melempar JwtException bila tidak valid, kedaluwarsa, atau tipe tidak sesuai.
      */
-    public UserDetails validateRefreshToken(String token) {
-        try {
-            if (isTokenExpired(token)) {
-                throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Refresh token telah kadaluwarsa");
-            }
-            String username = extractUsername(token);
-            return appUserDetailService.loadUserByUsername(username);
-        } catch (Exception e) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Refresh token tidak valid atau telah kadaluwarsa");
+    public Claims requireType(String token, String expectedType) {
+        Claims claims = extractAllClaims(token);
+        if (!expectedType.equals(claims.get(TYPE_CLAIM, String.class))) {
+            throw new JwtException("Tipe token tidak sesuai");
         }
+        return claims;
     }
 
-    private String createToken(Map<String, Object> claims, String subject) {
+    private String build(String subject, String type, Long storeId, long ttlMs) {
+        Map<String, Object> claims = new HashMap<>();
+        claims.put(TYPE_CLAIM, type);
+        if (storeId != null) {
+            claims.put(STORE_ID_CLAIM, storeId.toString());
+        }
+
+        long now = System.currentTimeMillis();
         return Jwts.builder()
                 .setClaims(claims)
                 .setSubject(subject)
-                .setIssuedAt(new Date(System.currentTimeMillis()))
-                .setExpiration(new Date(System.currentTimeMillis() + 1000 * 60 * 60 * 10))
-                .signWith(SignatureAlgorithm.HS256, SECRET_KEY)
+                .setIssuedAt(new Date(now))
+                .setExpiration(new Date(now + ttlMs))
+                .signWith(SignatureAlgorithm.HS256, secretKey)
                 .compact();
     }
 
-    public Boolean validateToken(String token, UserDetails userDetails) {
-        final String username = extractUsername(token);
-        return (username.equals(userDetails.getUsername()) && !isTokenExpired(token));
+    private Claims extractAllClaims(String token) {
+        return Jwts.parser()
+                .setSigningKey(secretKey)
+                .parseClaimsJws(token)
+                .getBody();
     }
 }

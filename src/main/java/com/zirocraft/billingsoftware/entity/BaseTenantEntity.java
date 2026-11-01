@@ -14,9 +14,8 @@ import java.util.UUID;
  *
  * externalId:
  * - Identifier opaque untuk API dan referensi antar-layer.
- * - Dibuat otomatis (UUID v4, panjang 36) saat persist jika belum terisi.
+ * - Dibuat otomatis (UUID v4, 36 karakter) saat persist jika belum terisi.
  * - Unik per tabel (constraint UNIQUE di DB) dan tidak dapat diubah setelah insert.
- * - Entity yang tidak memerlukan identifier eksternal tidak perlu extend class ini.
  */
 @MappedSuperclass
 @Getter

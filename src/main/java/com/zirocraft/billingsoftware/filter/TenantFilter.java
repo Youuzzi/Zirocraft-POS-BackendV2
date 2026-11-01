@@ -54,6 +54,8 @@ public class TenantFilter extends OncePerRequestFilter {
         return isPathOrChild(path, "/uploads")
                 || isPathOrChild(path, "/ws-ziro")
                 || "/login".equals(path)
+                || "/login/select-store".equals(path)
+                || "/refresh".equals(path)
                 || "/util/encode".equals(path);
     }
 

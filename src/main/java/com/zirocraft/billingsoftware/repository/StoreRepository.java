@@ -17,7 +17,7 @@ public interface StoreRepository extends JpaRepository<StoreEntity, Long> {
 
     List<StoreEntity> findByDeletedAt(Long deletedAt);
 
-    List<StoreEntity> findByTenantIdAndDeletedAt(String tenantId, Long deletedAt);
+    List<StoreEntity> findByTenantIdAndDeletedAt(Long tenantId, Long deletedAt);
 
     Optional<StoreEntity> findByIdAndDeletedAt(Long id, Long deletedAt);
 }
