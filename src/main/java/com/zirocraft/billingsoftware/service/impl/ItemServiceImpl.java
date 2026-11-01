@@ -42,10 +42,13 @@ public class ItemServiceImpl implements ItemService {
     @Override
     @Transactional
     public ItemResponse add(ItemRequest request, MultipartFile file) {
+        Long storeId = StoreContext.getStoreId();
+
         String imgUrl = fileUploadService.uploadFile(file);
         String cleanName = sanitizer.cleanTextOnly(request.getName());
 
-        CategoryEntity category = categoryRepository.findByExternalIdAndDeletedAt(request.getCategoryId(), 0L)
+        CategoryEntity category = categoryRepository
+                .findByStoreIdAndExternalIdAndDeletedAt(storeId, request.getCategoryId(), 0L)
                 .orElseThrow(() -> new RuntimeException("Kategori tidak valid atau sudah dihapus"));
 
         String finalSku = (request.getSku() != null && !request.getSku().isBlank())
@@ -53,6 +56,7 @@ public class ItemServiceImpl implements ItemService {
                 : "ITM-" + UUID.randomUUID().toString().substring(0, 5).toUpperCase();
 
         ItemEntity newItem = ItemEntity.builder()
+                .storeId(storeId)
                 .sku(finalSku)
                 .barcode(request.getBarcode())
                 .name(cleanName)
@@ -60,7 +64,7 @@ public class ItemServiceImpl implements ItemService {
                 .description(sanitizer.cleanTextOnly(request.getDescription()))
                 .category(category)
                 .imgUrl(imgUrl)
-                .stock(new BigDecimal(request.getStock())) // FIX: Integer ke BigDecimal
+                .stock(new BigDecimal(request.getStock()))
                 .build();
 
         ItemEntity savedItem = itemRepository.save(newItem);
@@ -83,13 +87,14 @@ public class ItemServiceImpl implements ItemService {
     @Override
     @Transactional
     public ItemResponse update(String itemId, ItemRequest request, MultipartFile file) {
-        ItemEntity item = itemRepository.findByExternalIdAndDeletedAt(itemId, 0L)
+        Long storeId = StoreContext.getStoreId();
+
+        ItemEntity item = itemRepository.findByStoreIdAndExternalIdAndDeletedAt(storeId, itemId, 0L)
                 .orElseThrow(() -> new RuntimeException("Produk tidak ditemukan!"));
 
         String actor = SecurityContextHolder.getContext().getAuthentication().getName();
-        UserEntity actorUser = userRepository.findByEmailAndDeletedAt(actor, 0L).orElse(null);
+        UserEntity actorUser = userRepository.findByStoreIdAndEmailAndDeletedAt(storeId, actor, 0L).orElse(null);
 
-        // FIX LOGIKA BIGDECIMAL YANG AMAN
         BigDecimal oldStock = item.getStock() != null ? item.getStock() : BigDecimal.ZERO;
         BigDecimal newStock = new BigDecimal(request.getStock());
 
@@ -100,7 +105,9 @@ public class ItemServiceImpl implements ItemService {
                     .quantityChange(delta)
                     .balanceBefore(oldStock)
                     .balanceAfter(newStock)
-                    .referenceNo("MANUAL_UPDATE").createdBy(actorUser).build());
+                    .referenceNo("MANUAL_UPDATE")
+                    .createdBy(actorUser)
+                    .build());
             item.setStock(newStock);
         }
 
@@ -121,7 +128,9 @@ public class ItemServiceImpl implements ItemService {
     @Override
     @Transactional
     public void deleteItem(String itemId) {
-        ItemEntity item = itemRepository.findByExternalIdAndDeletedAt(itemId, 0L)
+        Long storeId = StoreContext.getStoreId();
+
+        ItemEntity item = itemRepository.findByStoreIdAndExternalIdAndDeletedAt(storeId, itemId, 0L)
                 .orElseThrow(() -> new RuntimeException("Produk tidak ditemukan"));
 
         item.setDeletedAt(System.currentTimeMillis());
@@ -146,12 +155,13 @@ public class ItemServiceImpl implements ItemService {
                 .barcode(entity.getBarcode())
                 .name(entity.getName())
                 .price(entity.getPrice())
-                .stock(entity.getStock() != null ? entity.getStock().intValue() : 0) // FIX: Balikin ke Integer buat Frontend
+                .stock(entity.getStock() != null ? entity.getStock().intValue() : 0)
                 .description(entity.getDescription())
                 .imageUrl(entity.getImgUrl())
                 .categoryId(entity.getCategory().getExternalId())
                 .categoryName(entity.getCategory().getName())
-                .status((entity.getStock() != null && entity.getStock().compareTo(BigDecimal.ZERO) > 0) ? "AVAILABLE" : "OUT_OF_STOCK")
+                .status((entity.getStock() != null && entity.getStock().compareTo(BigDecimal.ZERO) > 0)
+                        ? "AVAILABLE" : "OUT_OF_STOCK")
                 .createdAt(createdAt)
                 .updatedAt(updatedAt)
                 .build();

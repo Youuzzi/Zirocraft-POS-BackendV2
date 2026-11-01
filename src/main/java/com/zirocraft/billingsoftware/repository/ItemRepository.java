@@ -11,25 +11,13 @@ import org.springframework.data.repository.query.Param;
 
 import java.util.Optional;
 
+/**
+ * Setiap pencarian item wajib menyertakan storeId.
+ * Method tanpa storeId sengaja tidak ada di sini.
+ */
 public interface ItemRepository extends JpaRepository<ItemEntity, Long> {
 
-    Optional<ItemEntity> findByExternalIdAndDeletedAt(String externalId, Long deletedAt);
-
-    Page<ItemEntity> findByDeletedAt(Long deletedAt, Pageable pageable);
-
-    Integer countByCategoryIdAndDeletedAt(Long categoryId, Long deletedAt);
-
-    @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("SELECT i FROM ItemEntity i WHERE i.externalId = :externalId AND i.deletedAt = 0")
-    Optional<ItemEntity> findByExternalIdForUpdate(@Param("externalId") String externalId);
-
-    @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("SELECT i FROM ItemEntity i WHERE i.name = :name AND i.deletedAt = 0")
-    Optional<ItemEntity> findByNameForUpdate(@Param("name") String name);
-
-    // =========================================================================
-    // PHASE 1: TENANT-ISOLATED METHODS
-    // =========================================================================
+    Optional<ItemEntity> findByStoreIdAndExternalIdAndDeletedAt(Long storeId, String externalId, Long deletedAt);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("""
@@ -44,8 +32,9 @@ public interface ItemRepository extends JpaRepository<ItemEntity, Long> {
             @Param("externalId") String externalId
     );
 
+    long countByStoreIdAndCategoryIdAndDeletedAt(Long storeId, Long categoryId, Long deletedAt);
+
     long countByStoreIdAndDeletedAt(Long storeId, Long deletedAt);
 
-    // Method baru untuk mengambil item dengan paginasi yang terisolasi per toko/store
     Page<ItemEntity> findByStoreIdAndDeletedAt(Long storeId, Long deletedAt, Pageable pageable);
 }
