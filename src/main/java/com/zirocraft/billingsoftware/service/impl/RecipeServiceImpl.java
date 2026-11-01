@@ -3,6 +3,8 @@ package com.zirocraft.billingsoftware.service.impl;
 import com.zirocraft.billingsoftware.config.StoreContext;
 import com.zirocraft.billingsoftware.entity.ItemEntity;
 import com.zirocraft.billingsoftware.entity.RecipeEntity;
+import com.zirocraft.billingsoftware.io.RecipeLineResponse;
+import com.zirocraft.billingsoftware.io.RecipeMapRequest;
 import com.zirocraft.billingsoftware.repository.ItemRepository;
 import com.zirocraft.billingsoftware.repository.RecipeRepository;
 import lombok.RequiredArgsConstructor;
@@ -22,37 +24,48 @@ public class RecipeServiceImpl {
     private final AuditServiceImpl auditService;
 
     @Transactional
-    public void saveRecipeMap(String itemId, List<RecipeEntity> newRecipes, String actorEmail) {
+    public void saveRecipeMap(String itemId, List<RecipeMapRequest.Line> lines, String actorEmail) {
         Long storeId = StoreContext.getStoreId();
 
         ItemEntity item = itemRepository.findByStoreIdAndExternalIdAndDeletedAt(storeId, itemId, 0L)
                 .orElseThrow(() -> new RuntimeException("Produk utama tidak ditemukan"));
 
-        log.info("[ZIRO-LOG] Updating BOM Map for Product: {}", item.getName());
+        log.info("[ZIRO-LOG] Updating BOM for product: {}", item.getName());
 
         recipeRepository.deleteByItem(item);
 
-        for (RecipeEntity recipe : newRecipes) {
-            String ingId = recipe.getIngredientItem().getExternalId();
-            ItemEntity ingredient = itemRepository.findByStoreIdAndExternalIdAndDeletedAt(storeId, ingId, 0L)
-                    .orElseThrow(() -> new RuntimeException("Bahan baku tidak ditemukan"));
+        for (RecipeMapRequest.Line line : lines) {
+            ItemEntity ingredient = itemRepository
+                    .findByStoreIdAndExternalIdAndDeletedAt(storeId, line.getIngredientItemId(), 0L)
+                    .orElseThrow(() -> new RuntimeException("Bahan baku tidak ditemukan di toko ini"));
 
-            recipe.setStoreId(storeId);
-            recipe.setItem(item);
-            recipe.setIngredientItem(ingredient);
-            recipeRepository.save(recipe);
+            recipeRepository.save(RecipeEntity.builder()
+                    .storeId(storeId)
+                    .item(item)
+                    .ingredientItem(ingredient)
+                    .quantityRequired(line.getQuantityRequired())
+                    .unit(line.getUnit())
+                    .build());
         }
 
         auditService.log(actorEmail, "BOM_UPDATE", item.getName(),
-                "Mapping " + newRecipes.size() + " ingredients.", "DASHBOARD");
+                "Mapping " + lines.size() + " bahan.", "DASHBOARD");
     }
 
-    public List<RecipeEntity> getRecipeByItem(String itemId) {
+    @Transactional(readOnly = true)
+    public List<RecipeLineResponse> getRecipeByItem(String itemId) {
         Long storeId = StoreContext.getStoreId();
 
         ItemEntity item = itemRepository.findByStoreIdAndExternalIdAndDeletedAt(storeId, itemId, 0L)
                 .orElseThrow(() -> new RuntimeException("Produk tidak ditemukan"));
 
-        return recipeRepository.findByStoreIdAndItem(storeId, item);
+        return recipeRepository.findByStoreIdAndItem(storeId, item).stream()
+                .map(r -> RecipeLineResponse.builder()
+                        .ingredientItemId(r.getIngredientItem().getExternalId())
+                        .ingredientName(r.getIngredientItem().getName())
+                        .quantityRequired(r.getQuantityRequired())
+                        .unit(r.getUnit())
+                        .build())
+                .toList();
     }
 }
