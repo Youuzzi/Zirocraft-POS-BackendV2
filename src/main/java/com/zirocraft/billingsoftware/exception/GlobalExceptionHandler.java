@@ -5,6 +5,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -54,6 +55,20 @@ public class GlobalExceptionHandler {
 
         log.warn("[ZIRO-LOG] HTTP {} di {}: {}", ex.getStatusCode().value(), request.getRequestURI(), ex.getReason());
         return ResponseEntity.status(ex.getStatusCode()).body(response);
+    }
+
+    // 0. Penolakan akses dari @PreAuthorize harus 403, bukan 400.
+    //    AuthorizationDeniedException adalah turunan RuntimeException, jadi handler ini harus lebih spesifik.
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<ApiErrorResponse> handleAccessDenied(
+            AccessDeniedException ex, HttpServletRequest request) {
+        ApiErrorResponse response = new ApiErrorResponse(
+                HttpStatus.FORBIDDEN.value(),
+                "Anda tidak memiliki akses ke fitur ini.",
+                request.getRequestURI()
+        );
+        log.warn("[ZIRO-LOG] Akses ditolak di {}", request.getRequestURI());
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(response);
     }
 
     // 3. Menangkap Error Logika Bisnis (RuntimeException yang biasa kita pakai)
