@@ -75,10 +75,40 @@ public class SecurityConfig {
                                 HttpMethod.PUT,
                                 "/admin/settings/**"
                         ).hasAuthority("ROLE_OWNER")
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/admin/ingredients",
+                                "/admin/ingredients/**"
+                        ).hasAnyAuthority(
+                                "ROLE_ADMIN",
+                                "ROLE_OWNER",
+                                "ROLE_SUPERVISOR"
+                        )
                         .requestMatchers("/admin/**")
                         .hasAnyAuthority(
                                 "ROLE_ADMIN",
                                 "ROLE_OWNER"
+                        )
+                        .requestMatchers(
+                                HttpMethod.PUT,
+                                "/orders/*/items/*/kitchen-status"
+                        ).hasAnyAuthority(
+                                "ROLE_OWNER",
+                                "ROLE_ADMIN",
+                                "ROLE_SUPERVISOR",
+                                "ROLE_WAITER",
+                                "ROLE_KITCHEN"
+                        )
+                        .requestMatchers(
+                                HttpMethod.PUT,
+                                "/orders/*/fulfillment-status"
+                        ).hasAnyAuthority(
+                                "ROLE_OWNER",
+                                "ROLE_ADMIN",
+                                "ROLE_SUPERVISOR",
+                                "ROLE_KASIR",
+                                "ROLE_WAITER",
+                                "ROLE_KITCHEN"
                         )
                         .requestMatchers(
                                 "/orders/void/**",

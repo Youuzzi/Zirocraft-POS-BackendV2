@@ -74,7 +74,7 @@ public class ShiftController {
 
     @Operation(summary = "Get All Shift Expenses", description = "Melihat log pengeluaran operasional toko")
     @GetMapping("/expenses/all")
-    @PreAuthorize("hasAnyAuthority('ROLE_OWNER', 'ROLE_ADMIN', 'ROLE_USER')")
+    @PreAuthorize("hasAnyAuthority('ROLE_OWNER', 'ROLE_ADMIN', 'ROLE_SUPERVISOR')")
     public List<ExpenseEntity> getAllExpenses() {
         return shiftService.getAllExpenses();
     }

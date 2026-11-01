@@ -39,7 +39,7 @@ public class OrderController {
      */
     @Operation(summary = "Update order items", description = "Mengubah kuantitas atau item pada order bertipe ACTIVE")
     @PutMapping("/update/{orderId}")
-    @PreAuthorize("hasAnyAuthority('ROLE_OWNER', 'ROLE_ADMIN', 'ROLE_USER')")
+    @PreAuthorize("hasAnyAuthority('ROLE_OWNER', 'ROLE_ADMIN', 'ROLE_SUPERVISOR', 'ROLE_KASIR')")
     public ResponseEntity<OrderEntity> updateOrder(@PathVariable Long orderId,
                                                    @RequestBody OrderRequest request) {
         return ResponseEntity.ok(orderService.updateOrder(orderId, request));
@@ -125,7 +125,7 @@ public class OrderController {
      */
     @Operation(summary = "Update kitchen status", description = "Update status dapur untuk item tertentu di KDS")
     @PutMapping("/{orderId}/items/{itemId}/kitchen-status")
-    @PreAuthorize("hasAnyAuthority('ROLE_USER', 'ROLE_ADMIN', 'ROLE_OWNER')")
+    @PreAuthorize("hasAnyAuthority('ROLE_OWNER', 'ROLE_ADMIN', 'ROLE_SUPERVISOR', 'ROLE_WAITER', 'ROLE_KITCHEN')")
     public ResponseEntity<OrderItemEntity> updateItemKitchenStatus(
             @PathVariable Long orderId,
             @PathVariable Long itemId,
@@ -138,7 +138,7 @@ public class OrderController {
      */
     @Operation(summary = "Update fulfillment status", description = "Update status pengiriman/penyajian order")
     @PutMapping("/{orderId}/fulfillment-status")
-    @PreAuthorize("hasAnyAuthority('ROLE_USER', 'ROLE_ADMIN', 'ROLE_OWNER')")
+    @PreAuthorize("hasAnyAuthority('ROLE_OWNER', 'ROLE_ADMIN', 'ROLE_SUPERVISOR', 'ROLE_KASIR', 'ROLE_WAITER', 'ROLE_KITCHEN')")
     public ResponseEntity<OrderEntity> updateOrderFulfillmentStatus(
             @PathVariable Long orderId,
             @RequestParam String status) {
