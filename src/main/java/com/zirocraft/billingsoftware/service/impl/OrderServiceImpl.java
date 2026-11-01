@@ -398,6 +398,12 @@ public class OrderServiceImpl {
                 storeId, OrderStatus.valueOf(statusStr), 0L);
     }
 
+    public List<OrderEntity> getPendingOrders() {
+        Long storeId = StoreContext.getStoreId();
+        return orderRepository.findByStoreIdAndOrderStatusAndPaymentStatusInAndDeletedAtOrderByCreatedAtDesc(
+                storeId, OrderStatus.ACTIVE, List.of(PaymentStatus.UNPAID, PaymentStatus.PARTIAL), 0L);
+    }
+
     public List<OrderEntity> searchOrders(String query) {
         Long storeId = StoreContext.getStoreId();
         return orderRepository.findByStoreIdAndOrderNumberContainingIgnoreCaseAndDeletedAt(storeId, query, 0L);

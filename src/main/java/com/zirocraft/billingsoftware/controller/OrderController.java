@@ -51,7 +51,7 @@ public class OrderController {
     @Operation(summary = "Get pending orders", description = "Mengambil daftar order yang belum dilunasi")
     @GetMapping("/pending")
     public ResponseEntity<List<OrderEntity>> getPendingOrders() {
-        return ResponseEntity.ok(orderService.getOrdersByStatus("PENDING"));
+        return ResponseEntity.ok(orderService.getPendingOrders());
     }
 
     /**

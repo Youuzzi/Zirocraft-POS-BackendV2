@@ -3,6 +3,7 @@ package com.zirocraft.billingsoftware.repository;
 import com.zirocraft.billingsoftware.entity.OrderEntity;
 import com.zirocraft.billingsoftware.entity.enums.FulfillmentStatus;
 import com.zirocraft.billingsoftware.entity.enums.OrderStatus;
+import com.zirocraft.billingsoftware.entity.enums.PaymentStatus;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -10,6 +11,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDate;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -75,6 +77,13 @@ public interface OrderRepository extends JpaRepository<OrderEntity, Long> {
     List<OrderEntity> findByStoreIdAndOrderStatusAndDeletedAtOrderByCreatedAtDesc(
             Long storeId,
             OrderStatus orderStatus,
+            Long deletedAt
+    );
+
+    List<OrderEntity> findByStoreIdAndOrderStatusAndPaymentStatusInAndDeletedAtOrderByCreatedAtDesc(
+            Long storeId,
+            OrderStatus orderStatus,
+            Collection<PaymentStatus> paymentStatuses,
             Long deletedAt
     );
 
