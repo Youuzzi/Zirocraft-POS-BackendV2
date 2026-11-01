@@ -1,10 +1,12 @@
 package com.zirocraft.billingsoftware.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
 import org.hibernate.annotations.SQLDelete;
 
+@JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
 @Entity
 @Table(name = "tbl_category")
 @Data @SuperBuilder @NoArgsConstructor @AllArgsConstructor

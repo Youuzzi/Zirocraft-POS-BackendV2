@@ -1,5 +1,6 @@
 package com.zirocraft.billingsoftware.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.zirocraft.billingsoftware.entity.enums.*;
 import jakarta.persistence.*;
 import lombok.*;
@@ -9,6 +10,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
+@JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
 @Entity
 @Table(name = "tbl_orders")
 @Data @SuperBuilder @NoArgsConstructor @AllArgsConstructor
