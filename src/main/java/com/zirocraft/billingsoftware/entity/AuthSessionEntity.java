@@ -27,6 +27,10 @@ public class AuthSessionEntity {
     @JoinColumn(name = "user_id", nullable = false, updatable = false)
     private UserEntity user;
 
+    /** Salinan baca-saja dari kolom user_id, aman dipakai tanpa memuat relasi. */
+    @Column(name = "user_id", insertable = false, updatable = false)
+    private Long userId;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "scope", nullable = false, updatable = false)
     private SessionScope scope;

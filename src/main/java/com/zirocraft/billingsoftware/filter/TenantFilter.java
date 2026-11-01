@@ -56,6 +56,7 @@ public class TenantFilter extends OncePerRequestFilter {
                 || "/login".equals(path)
                 || "/login/select-store".equals(path)
                 || "/refresh".equals(path)
+                || "/logout".equals(path)
                 || "/util/encode".equals(path);
     }
 

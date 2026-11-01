@@ -1,9 +1,11 @@
 package com.zirocraft.billingsoftware.filter;
 
+import com.zirocraft.billingsoftware.entity.AuthSessionEntity;
 import com.zirocraft.billingsoftware.entity.MembershipEntity;
 import com.zirocraft.billingsoftware.entity.UserEntity;
 import com.zirocraft.billingsoftware.entity.enums.MembershipStatus;
 import com.zirocraft.billingsoftware.entity.enums.UserStatus;
+import com.zirocraft.billingsoftware.repository.AuthSessionRepository;
 import com.zirocraft.billingsoftware.repository.MembershipRepository;
 import com.zirocraft.billingsoftware.repository.UserRepository;
 import com.zirocraft.billingsoftware.util.JwtUtil;
@@ -23,12 +25,11 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
 import java.util.List;
-import java.util.Optional;
 
 /**
  * Memvalidasi access token pada setiap request.
- * Role dan status diambil dari database (membership + user), BUKAN dari klaim JWT.
- * Dengan begitu, pencabutan membership berlaku segera, tanpa menunggu token kedaluwarsa.
+ * Memeriksa: tipe token, sesi (sid) masih aktif, user dan membership masih aktif.
+ * Role diambil dari database, bukan dari klaim JWT.
  */
 @Component
 @RequiredArgsConstructor
@@ -37,6 +38,7 @@ public class JwtRequestFilter extends OncePerRequestFilter {
     private final JwtUtil jwtUtil;
     private final UserRepository userRepository;
     private final MembershipRepository membershipRepository;
+    private final AuthSessionRepository authSessionRepository;
 
     @Override
     protected void doFilterInternal(
@@ -55,16 +57,13 @@ public class JwtRequestFilter extends OncePerRequestFilter {
 
             try {
                 Claims claims = jwtUtil.requireType(token, JwtUtil.TYPE_ACCESS);
-                String email = claims.getSubject();
-                Long storeId = Long.parseLong(claims.get(JwtUtil.STORE_ID_CLAIM, String.class));
-
-                Authentication authentication = authenticateInStore(email, storeId, request);
+                Authentication authentication = authenticate(claims, request);
                 if (authentication != null) {
                     SecurityContextHolder.getContext().setAuthentication(authentication);
                 }
             } catch (RuntimeException e) {
-                // Token tidak valid, kedaluwarsa, atau tipenya salah:
-                // tidak ada autentikasi yang diset, endpoint bisnis akan menolak.
+                // Token tidak valid, kedaluwarsa, atau tipenya salah.
+                // Tidak ada autentikasi yang diset; endpoint bisnis akan menolak.
                 logger.debug("JWT ditolak: " + e.getClass().getSimpleName());
             }
         }
@@ -72,24 +71,44 @@ public class JwtRequestFilter extends OncePerRequestFilter {
         filterChain.doFilter(request, response);
     }
 
-    private Authentication authenticateInStore(String email, Long storeId, HttpServletRequest request) {
-        Optional<UserEntity> userOptional = userRepository.findByEmailAndDeletedAt(email, 0L);
+    private Authentication authenticate(Claims claims, HttpServletRequest request) {
+        String email = claims.getSubject();
+        Long storeId = Long.parseLong(claims.get(JwtUtil.STORE_ID_CLAIM, String.class));
+        String sid = claims.get(JwtUtil.SESSION_ID_CLAIM, String.class);
 
-        if (userOptional.isEmpty() || userOptional.get().getStatus() != UserStatus.ACTIVE) {
+        if (sid == null) {
             return null;
         }
 
-        UserEntity user = userOptional.get();
-
-        Optional<MembershipEntity> membershipOptional =
-                membershipRepository.findByStoreIdAndUser_IdAndDeletedAt(storeId, user.getId(), 0L);
-
-        if (membershipOptional.isEmpty()
-                || membershipOptional.get().getStatus() != MembershipStatus.ACTIVE) {
+        UserEntity user = userRepository.findByEmailAndDeletedAt(email, 0L)
+                .filter(u -> u.getStatus() == UserStatus.ACTIVE)
+                .orElse(null);
+        if (user == null) {
             return null;
         }
 
-        MembershipEntity membership = membershipOptional.get();
+        AuthSessionEntity session = authSessionRepository.findByExternalId(sid).orElse(null);
+        long now = System.currentTimeMillis();
+
+        if (session == null
+                || session.isRevoked()
+                || now >= session.getIdleExpiresAt()
+                || now >= session.getAbsoluteExpiresAt()) {
+            return null;
+        }
+
+        // Sesi harus milik user dan toko yang sama dengan token.
+        if (!storeId.equals(session.getStoreId()) || !user.getId().equals(session.getUserId())) {
+            return null;
+        }
+
+        MembershipEntity membership = membershipRepository
+                .findByStoreIdAndUser_IdAndDeletedAt(storeId, user.getId(), 0L)
+                .filter(m -> m.getStatus() == MembershipStatus.ACTIVE)
+                .orElse(null);
+        if (membership == null) {
+            return null;
+        }
 
         UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
                 user.getEmail(),

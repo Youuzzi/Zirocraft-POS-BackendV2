@@ -1,4 +1,3 @@
-
 package com.zirocraft.billingsoftware.config;
 
 import com.zirocraft.billingsoftware.filter.JwtRequestFilter;
@@ -64,6 +63,7 @@ public class SecurityConfig {
                                 "/login",
                                 "/login/select-store",
                                 "/refresh",
+                                "/logout",
                                 "/util/encode",
                                 "/uploads/**",
                                 "/ws-ziro/**"
@@ -101,6 +101,7 @@ public class SecurityConfig {
                                 "ROLE_OWNER"
                         )
                         .anyRequest().authenticated())
+                .logout(logout -> logout.disable())
                 .sessionManagement(session ->
                         session.sessionCreationPolicy(
                                 SessionCreationPolicy.STATELESS

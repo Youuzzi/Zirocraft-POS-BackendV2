@@ -3,6 +3,7 @@ package com.zirocraft.billingsoftware.controller;
 import com.zirocraft.billingsoftware.entity.MembershipEntity;
 import com.zirocraft.billingsoftware.entity.UserEntity;
 import com.zirocraft.billingsoftware.entity.enums.MembershipStatus;
+import com.zirocraft.billingsoftware.entity.enums.StoreRole;
 import com.zirocraft.billingsoftware.entity.enums.UserStatus;
 import com.zirocraft.billingsoftware.io.AuthRequest;
 import com.zirocraft.billingsoftware.io.AuthResponse;
@@ -11,15 +12,16 @@ import com.zirocraft.billingsoftware.io.SelectStoreRequest;
 import com.zirocraft.billingsoftware.repository.MembershipRepository;
 import com.zirocraft.billingsoftware.repository.StoreRepository;
 import com.zirocraft.billingsoftware.repository.UserRepository;
+import com.zirocraft.billingsoftware.service.impl.AuthSessionService;
 import com.zirocraft.billingsoftware.util.JwtUtil;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.DisabledException;
@@ -35,7 +37,7 @@ import java.util.Objects;
 @Slf4j
 @RestController
 @RequiredArgsConstructor
-@Tag(name = "Authentication", description = "Login dua langkah, pemilihan toko, dan refresh token")
+@Tag(name = "Authentication", description = "Login dua langkah, rotasi refresh token, dan logout")
 public class AuthController {
 
     private static final int MAX_FAILED_LOGIN = 5;
@@ -48,11 +50,8 @@ public class AuthController {
     private final MembershipRepository membershipRepository;
     private final StoreRepository storeRepository;
     private final JwtUtil jwtUtil;
+    private final AuthSessionService authSessionService;
 
-    /**
-     * Langkah 1: verifikasi identitas global, lalu kembalikan daftar toko yang bisa diakses.
-     * Tidak mengeluarkan access token.
-     */
     @Operation(summary = "Login langkah 1", description = "Verifikasi email dan password, mengembalikan daftar toko dan selectionToken")
     @PostMapping("/login")
     public LoginStoresResponse login(@RequestBody AuthRequest request) {
@@ -102,13 +101,9 @@ public class AuthController {
                 .build();
     }
 
-    /**
-     * Langkah 2: validasi selection token dan hak akses ke toko yang dipilih,
-     * lalu terbitkan access token dan refresh token yang terikat ke toko tersebut.
-     */
-    @Operation(summary = "Login langkah 2", description = "Memilih toko dan menerbitkan access token serta refresh token")
+    @Operation(summary = "Login langkah 2", description = "Memilih toko dan membuat sesi, lalu menerbitkan access token dan refresh token")
     @PostMapping("/login/select-store")
-    public AuthResponse selectStore(@RequestBody SelectStoreRequest request) {
+    public AuthResponse selectStore(@RequestBody SelectStoreRequest request, HttpServletRequest http) {
         Claims claims;
         try {
             claims = jwtUtil.requireType(request.getSelectionToken(), JwtUtil.TYPE_SELECTION);
@@ -124,38 +119,8 @@ public class AuthController {
                 .filter(u -> u.getStatus() == UserStatus.ACTIVE)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Sesi pemilihan toko tidak valid."));
 
-        return issueForStore(user, request.getStoreId());
-    }
+        Long storeId = request.getStoreId();
 
-    /**
-     * Menerbitkan access token baru dari refresh token yang valid.
-     * Catatan: rotasi berbasis database dan deteksi reuse dikerjakan di tahap D1d.
-     */
-    @Operation(summary = "Refresh token", description = "Menerbitkan access token dan refresh token baru")
-    @PostMapping("/refresh")
-    public ResponseEntity<AuthResponse> refreshToken(@RequestBody Map<String, String> payload) {
-        String refreshToken = payload.get("refreshToken");
-        if (refreshToken == null || refreshToken.isBlank()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Refresh token tidak valid");
-        }
-
-        Claims claims;
-        try {
-            claims = jwtUtil.requireType(refreshToken, JwtUtil.TYPE_REFRESH);
-        } catch (JwtException | IllegalArgumentException e) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Refresh token tidak valid atau kedaluwarsa.");
-        }
-
-        UserEntity user = userRepository.findByEmailAndDeletedAt(claims.getSubject(), 0L)
-                .filter(u -> u.getStatus() == UserStatus.ACTIVE)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Sesi tidak lagi valid."));
-
-        Long storeId = Long.parseLong(claims.get(JwtUtil.STORE_ID_CLAIM, String.class));
-
-        return ResponseEntity.ok(issueForStore(user, storeId));
-    }
-
-    private AuthResponse issueForStore(UserEntity user, Long storeId) {
         MembershipEntity membership = membershipRepository
                 .findByStoreIdAndUser_IdAndDeletedAt(storeId, user.getId(), 0L)
                 .filter(m -> m.getStatus() == MembershipStatus.ACTIVE)
@@ -164,23 +129,55 @@ public class AuthController {
         storeRepository.findByIdAndDeletedAt(storeId, 0L)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.FORBIDDEN, "Toko tidak tersedia."));
 
+        AuthSessionService.IssuedTokens tokens = authSessionService.openStoreSession(
+                user, storeId, http.getHeader("User-Agent"), http.getRemoteAddr());
+
+        return toAuthResponse(tokens, user, membership.getRole(), storeId);
+    }
+
+    @Operation(summary = "Refresh token", description = "Merotasi refresh token. Token lama tidak bisa dipakai lagi.")
+    @PostMapping("/refresh")
+    public AuthResponse refreshToken(@RequestBody Map<String, String> payload) {
+        String refreshToken = payload.get("refreshToken");
+        if (refreshToken == null || refreshToken.isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Refresh token tidak valid");
+        }
+
+        AuthSessionService.RotatedSession rotated = authSessionService.rotate(refreshToken);
+
+        return toAuthResponse(rotated.tokens(), rotated.user(), rotated.role(), rotated.storeId());
+    }
+
+    @Operation(summary = "Logout", description = "Mencabut sesi yang terkait dengan refresh token")
+    @PostMapping("/logout")
+    public Map<String, String> logout(@RequestBody Map<String, String> payload) {
+        String refreshToken = payload.get("refreshToken");
+        if (refreshToken != null && !refreshToken.isBlank()) {
+            authSessionService.logout(refreshToken);
+        }
+        return Map.of("message", "LOGOUT BERHASIL");
+    }
+
+    private AuthResponse toAuthResponse(AuthSessionService.IssuedTokens tokens,
+                                        UserEntity user,
+                                        StoreRole role,
+                                        Long storeId) {
         return AuthResponse.builder()
-                .token(jwtUtil.generateAccessToken(user.getEmail(), storeId))
-                .refreshToken(jwtUtil.generateRefreshToken(user.getEmail(), storeId))
+                .token(tokens.accessToken())
+                .refreshToken(tokens.refreshToken())
                 .expiresIn(ACCESS_TTL_SECONDS)
                 .user(AuthResponse.UserInfo.builder()
                         .userId(user.getExternalId())
                         .name(user.getName())
                         .email(user.getEmail())
-                        .role(membership.getRole().name())
+                        .role(role.name())
                         .storeId(storeId.toString())
                         .build())
                 .build();
     }
 
     /**
-     * Mencatat kegagalan login. Dipanggil tanpa @Transactional agar tidak ikut di-rollback
-     * ketika controller melempar ResponseStatusException.
+     * Mencatat kegagalan login. Dipanggil tanpa @Transactional agar tidak ikut di-rollback.
      */
     private void registerFailedLogin(UserEntity user) {
         if (user == null) {
