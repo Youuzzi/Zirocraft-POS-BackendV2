@@ -85,6 +85,15 @@ public abstract class AbstractDatabaseIntegrationTest {
         // Urutan menghormati foreign key.
         jdbc.update("DELETE FROM tbl_auth_refresh_tokens");
         jdbc.update("DELETE FROM tbl_auth_sessions");
+        jdbc.update("DELETE FROM tbl_audit_logs");
+        jdbc.update("DELETE FROM tbl_expenses");
+        jdbc.update("DELETE FROM tbl_order_items");
+        jdbc.update("DELETE FROM tbl_orders");
+        jdbc.update("DELETE FROM tbl_stock_ledger");
+        jdbc.update("DELETE FROM tbl_recipes");
+        jdbc.update("DELETE FROM tbl_shifts");
+        jdbc.update("DELETE FROM tbl_order_counters");
+        jdbc.update("DELETE FROM tbl_settings");
         jdbc.update("DELETE FROM tbl_items");
         jdbc.update("DELETE FROM tbl_category");
         jdbc.update("DELETE FROM tbl_store_memberships");

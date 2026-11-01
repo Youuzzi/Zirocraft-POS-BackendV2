@@ -1,5 +1,6 @@
 package com.zirocraft.billingsoftware.controller;
 
+import com.zirocraft.billingsoftware.config.StoreContext;
 import com.zirocraft.billingsoftware.entity.AuditLogEntity;
 import com.zirocraft.billingsoftware.repository.AuditLogRepository;
 import io.swagger.v3.oas.annotations.Operation;
@@ -22,13 +23,15 @@ public class AuditController {
 
     private final AuditLogRepository auditLogRepository;
 
-    @Operation(summary = "Get Audit Logs", description = "Mendapatkan log jejak aktivitas sistem (Owner Only)")
+    @Operation(summary = "Get Audit Logs", description = "Mendapatkan log aktivitas toko aktif (Owner Only)")
     @GetMapping
     @PreAuthorize("hasAuthority('ROLE_OWNER')")
     public List<AuditLogEntity> getLogs() {
+        Long storeId = StoreContext.getStoreId();
         try {
-            return auditLogRepository.findAll(Sort.by(Sort.Direction.DESC, "createdAt"));
+            return auditLogRepository.findByStoreId(storeId, Sort.by(Sort.Direction.DESC, "createdAt"));
         } catch (Exception e) {
+            // Perilaku lama dipertahankan. Catatan: error sebaiknya dilaporkan, bukan disembunyikan.
             return new ArrayList<>();
         }
     }

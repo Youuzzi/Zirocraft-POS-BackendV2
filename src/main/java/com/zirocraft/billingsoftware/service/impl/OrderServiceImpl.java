@@ -207,7 +207,7 @@ public class OrderServiceImpl {
             throw new RuntimeException("Shift sudah ditutup. Tidak bisa finalisasi pembayaran.");
         }
 
-        ShiftEntity lockedShift = shiftRepository.findByIdForUpdate(shift.getId())
+        ShiftEntity lockedShift = shiftRepository.findByIdAndStoreIdForUpdate(shift.getId(), storeId)
                 .orElseThrow(() -> new RuntimeException("Shift tidak ditemukan untuk lock!"));
 
         order.setOrderStatus(OrderStatus.COMPLETED);
