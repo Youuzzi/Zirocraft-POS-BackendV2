@@ -1,5 +1,6 @@
 package com.zirocraft.billingsoftware.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.zirocraft.billingsoftware.entity.enums.ShiftStatus;
 import jakarta.persistence.*;
 import lombok.*;
@@ -10,6 +11,7 @@ import org.hibernate.annotations.SQLDelete;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
+@JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
 @Entity
 @Table(name = "tbl_shifts")
 @Getter
@@ -75,4 +77,3 @@ public class ShiftEntity extends BaseTenantEntity {
     @JoinColumn(name = "closed_by")
     private UserEntity closedBy;
 }
-

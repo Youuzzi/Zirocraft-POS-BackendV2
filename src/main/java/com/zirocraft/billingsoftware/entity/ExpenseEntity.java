@@ -1,5 +1,6 @@
 package com.zirocraft.billingsoftware.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.Filter;
@@ -7,6 +8,7 @@ import org.hibernate.annotations.SQLDelete;
 
 import java.math.BigDecimal;
 
+@JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
 @Entity
 @Table(name = "tbl_expenses")
 @Data
@@ -71,4 +73,3 @@ public class ExpenseEntity {
         this.updatedAt = System.currentTimeMillis();
     }
 }
-
