@@ -10,6 +10,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
@@ -17,6 +18,11 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
 
+/**
+ * Pembatas laju per IP.
+ * Dapat dimatikan HANYA untuk test lewat ziropos.ratelimit.enabled=false.
+ * Jangan set false di produksi.
+ */
 @Slf4j
 @Component
 @Order(1)
@@ -25,6 +31,14 @@ public class RateLimitFilter extends OncePerRequestFilter {
 
     private final RateLimitConfig rateLimitConfig;
     private final ObjectMapper objectMapper;
+
+    @Value("${ziropos.ratelimit.enabled:true}")
+    private boolean enabled;
+
+    @Override
+    protected boolean shouldNotFilter(HttpServletRequest request) {
+        return !enabled;
+    }
 
     @Override
     protected void doFilterInternal(
@@ -83,4 +97,3 @@ public class RateLimitFilter extends OncePerRequestFilter {
         );
     }
 }
-
