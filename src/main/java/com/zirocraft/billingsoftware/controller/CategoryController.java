@@ -2,6 +2,7 @@ package com.zirocraft.billingsoftware.controller;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.zirocraft.billingsoftware.exception.BusinessException;
 import com.zirocraft.billingsoftware.io.CategoryRequest;
 import com.zirocraft.billingsoftware.io.CategoryResponse;
 import com.zirocraft.billingsoftware.service.CategoryService;
@@ -48,7 +49,7 @@ public class CategoryController {
     public void remove(@PathVariable String categoryId) {
         try {
             categoryService.delete(categoryId);
-        } catch (Exception e) {
+        } catch (BusinessException e) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage());
         }
     }

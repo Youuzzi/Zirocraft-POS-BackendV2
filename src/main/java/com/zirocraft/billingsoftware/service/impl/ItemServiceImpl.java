@@ -102,6 +102,8 @@ public class ItemServiceImpl implements ItemService {
         if (oldStock.compareTo(newStock) != 0) {
             BigDecimal delta = newStock.subtract(oldStock);
             stockLedgerRepository.save(StockLedgerEntity.builder()
+                    .storeId(storeId)
+                    .item(item)
                     .transactionType(TransactionType.ADJUSTMENT)
                     .quantityChange(delta)
                     .balanceBefore(oldStock)
