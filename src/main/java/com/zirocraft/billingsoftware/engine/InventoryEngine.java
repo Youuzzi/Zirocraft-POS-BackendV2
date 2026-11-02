@@ -1,9 +1,9 @@
-
 package com.zirocraft.billingsoftware.engine;
 
 import com.zirocraft.billingsoftware.config.StoreContext;
 import com.zirocraft.billingsoftware.entity.*;
 import com.zirocraft.billingsoftware.entity.enums.TransactionType;
+import com.zirocraft.billingsoftware.exception.BusinessException;
 import com.zirocraft.billingsoftware.repository.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -69,7 +69,7 @@ public class InventoryEngine {
                                 storeId,
                                 recipe.getIngredientItem().getExternalId()
                         )
-                        .orElseThrow(() -> new RuntimeException(
+                        .orElseThrow(() -> new BusinessException(
                                 "Bahan baku tidak ditemukan di toko aktif."
                         ));
 
@@ -88,7 +88,7 @@ public class InventoryEngine {
 
                 if (isDeduction
                         && balanceAfter.compareTo(BigDecimal.ZERO) < 0) {
-                    throw new RuntimeException(
+                    throw new BusinessException(
                             "Gagal: Bahan baku '"
                                     + ingredient.getName()
                                     + "' tidak cukup!"
@@ -122,7 +122,7 @@ public class InventoryEngine {
                             storeId,
                             incomingItem.getExternalId()
                     )
-                    .orElseThrow(() -> new RuntimeException(
+                    .orElseThrow(() -> new BusinessException(
                             "Produk tidak ditemukan di toko aktif."
                     ));
 
@@ -137,7 +137,7 @@ public class InventoryEngine {
 
             if (isDeduction
                     && balanceAfter.compareTo(BigDecimal.ZERO) < 0) {
-                throw new RuntimeException(
+                throw new BusinessException(
                         "Gagal: Stok '"
                                 + lockedItem.getName()
                                 + "' habis!"

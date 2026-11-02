@@ -6,6 +6,7 @@ import com.zirocraft.billingsoftware.entity.UserEntity;
 import com.zirocraft.billingsoftware.entity.enums.MembershipStatus;
 import com.zirocraft.billingsoftware.entity.enums.StoreRole;
 import com.zirocraft.billingsoftware.entity.enums.UserStatus;
+import com.zirocraft.billingsoftware.exception.BusinessException;
 import com.zirocraft.billingsoftware.io.PaginatedResponse;
 import com.zirocraft.billingsoftware.io.UserRequest;
 import com.zirocraft.billingsoftware.io.UserResponse;
@@ -27,8 +28,8 @@ import java.time.format.DateTimeFormatter;
 
 /**
  * Manajemen anggota toko.
- * - Identitas (email, password) bersifat global dan dibuat sekali.
- * - Keanggotaan toko dan role dibuat per toko lewat membership.
+ * Identitas (email, password) bersifat global dan dibuat sekali.
+ * Keanggotaan toko dan role dibuat per toko lewat membership.
  */
 @Slf4j
 @Service
@@ -62,7 +63,7 @@ public class UserServiceImpl implements UserService {
         } else if (membershipRepository
                 .findByStoreIdAndUser_IdAndDeletedAt(storeId, user.getId(), 0L)
                 .isPresent()) {
-            throw new RuntimeException("User ini sudah terdaftar di toko ini.");
+            throw new BusinessException("User ini sudah terdaftar di toko ini.");
         }
 
         MembershipEntity membership = membershipRepository.save(MembershipEntity.builder()
@@ -99,10 +100,10 @@ public class UserServiceImpl implements UserService {
 
         MembershipEntity membership = membershipRepository
                 .findByStoreIdAndUser_ExternalIdAndDeletedAt(storeId, userExternalId, 0L)
-                .orElseThrow(() -> new RuntimeException("User tidak ditemukan"));
+                .orElseThrow(() -> new BusinessException("User tidak ditemukan"));
 
         if (membership.getRole() == StoreRole.ROLE_OWNER) {
-            throw new RuntimeException("Dilarang menghapus OWNER!");
+            throw new BusinessException("Dilarang menghapus OWNER!");
         }
 
         // Soft delete membership saja. Identitas global tetap ada agar riwayat transaksi utuh.
@@ -134,11 +135,11 @@ public class UserServiceImpl implements UserService {
         try {
             role = StoreRole.valueOf(normalized);
         } catch (IllegalArgumentException e) {
-            throw new RuntimeException("Role tidak valid.");
+            throw new BusinessException("Role tidak valid.");
         }
 
         if (role == StoreRole.ROLE_OWNER) {
-            throw new RuntimeException("Role OWNER tidak dapat dibuat melalui endpoint ini.");
+            throw new BusinessException("Role OWNER tidak dapat dibuat melalui endpoint ini.");
         }
         return role;
     }

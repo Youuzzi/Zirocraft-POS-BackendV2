@@ -2,6 +2,7 @@ package com.zirocraft.billingsoftware.service.impl;
 
 import com.zirocraft.billingsoftware.config.StoreContext;
 import com.zirocraft.billingsoftware.entity.CategoryEntity;
+import com.zirocraft.billingsoftware.exception.BusinessException;
 import com.zirocraft.billingsoftware.io.*;
 import com.zirocraft.billingsoftware.repository.CategoryRepository;
 import com.zirocraft.billingsoftware.repository.ItemRepository;
@@ -70,7 +71,7 @@ public class CategoryServiceImpl implements CategoryService {
 
         CategoryEntity existingCategory = categoryRepository
                 .findByStoreIdAndExternalIdAndDeletedAt(storeId, categoryId, 0L)
-                .orElseThrow(() -> new RuntimeException("Category not found"));
+                .orElseThrow(() -> new BusinessException("Category not found"));
 
         fileUploadService.deleteFile(existingCategory.getImgUrl());
         categoryRepository.delete(existingCategory);

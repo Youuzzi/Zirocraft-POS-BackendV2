@@ -1,5 +1,6 @@
 package com.zirocraft.billingsoftware.service.impl;
 
+import com.zirocraft.billingsoftware.exception.BusinessException;
 import com.zirocraft.billingsoftware.service.FileUploadService;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.tika.Tika;
@@ -29,18 +30,18 @@ public class FileUploadServiceImpl implements FileUploadService {
     );
 
     // Maksimal Ukuran File: 2MB (Cegah DOS Attack melalui file besar)
-    private static final long MAX_FILE_SIZE = 2 * 1024 * 1024;
+    private static final long MAX_FILE_SIZE = 2L * 1024L * 1024L;
 
     @Override
     public String uploadFile(MultipartFile file) {
         if (file.isEmpty()) {
             log.error("[ZIRO-LOG ERROR] Gagal Upload: File kosong!");
-            throw new RuntimeException("File tidak boleh kosong!");
+            throw new BusinessException("File tidak boleh kosong!");
         }
 
         if (file.getSize() > MAX_FILE_SIZE) {
             log.error("[ZIRO-LOG ERROR] Security Alert: File terlalu besar ({} bytes)", file.getSize());
-            throw new RuntimeException("Ukuran file maksimal adalah 2MB!");
+            throw new BusinessException("Ukuran file maksimal adalah 2MB!");
         }
 
         // --- SECURITY CORE: MIME SNIFFING WITH APACHE TIKA ---
@@ -52,7 +53,7 @@ public class FileUploadServiceImpl implements FileUploadService {
 
             if (!ALLOWED_TYPES.contains(detectedType.toLowerCase())) {
                 log.error("[ZIRO-LOG CRITICAL] SECURITY BREACH ATTEMPT: User mencoba upload file berbahaya type {}", detectedType);
-                throw new RuntimeException("Hanya file gambar (JPG, PNG, WEBP) yang diizinkan!");
+                throw new BusinessException("Hanya file gambar (JPG, PNG, WEBP) yang diizinkan!");
             }
         } catch (IOException e) {
             log.error("[ZIRO-LOG ERROR] Gagal membaca stream file: {}", e.getMessage());
@@ -79,7 +80,7 @@ public class FileUploadServiceImpl implements FileUploadService {
             // Simpan ke Disk
             Files.copy(file.getInputStream(), destination, StandardCopyOption.REPLACE_EXISTING);
 
-            log.info("[ZIRO-LOG SUCCESS] File disimpan: {} - Actor: System", fileName);
+            log.info("[ZIRO-LOG SUCCESS] File disimpan: {} Actor: System", fileName);
 
             // Kembalikan URL Relatif untuk Database & Frontend
             return "/uploads/" + fileName;

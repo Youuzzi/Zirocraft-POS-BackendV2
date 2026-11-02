@@ -2,6 +2,7 @@ package com.zirocraft.billingsoftware.service.impl;
 
 import com.zirocraft.billingsoftware.config.StoreContext;
 import com.zirocraft.billingsoftware.entity.*;
+import com.zirocraft.billingsoftware.exception.BusinessException;
 import com.zirocraft.billingsoftware.io.*;
 import com.zirocraft.billingsoftware.repository.*;
 import com.zirocraft.billingsoftware.service.FileUploadService;
@@ -49,7 +50,7 @@ public class ItemServiceImpl implements ItemService {
 
         CategoryEntity category = categoryRepository
                 .findByStoreIdAndExternalIdAndDeletedAt(storeId, request.getCategoryId(), 0L)
-                .orElseThrow(() -> new RuntimeException("Kategori tidak valid atau sudah dihapus"));
+                .orElseThrow(() -> new BusinessException("Kategori tidak valid atau sudah dihapus"));
 
         String finalSku = (request.getSku() != null && !request.getSku().isBlank())
                 ? request.getSku().trim().toUpperCase()
@@ -90,7 +91,7 @@ public class ItemServiceImpl implements ItemService {
         Long storeId = StoreContext.getStoreId();
 
         ItemEntity item = itemRepository.findByStoreIdAndExternalIdAndDeletedAt(storeId, itemId, 0L)
-                .orElseThrow(() -> new RuntimeException("Produk tidak ditemukan!"));
+                .orElseThrow(() -> new BusinessException("Produk tidak ditemukan!"));
 
         String actor = SecurityContextHolder.getContext().getAuthentication().getName();
         UserEntity actorUser = userRepository.findByStoreIdAndEmailAndDeletedAt(storeId, actor, 0L).orElse(null);
@@ -131,7 +132,7 @@ public class ItemServiceImpl implements ItemService {
         Long storeId = StoreContext.getStoreId();
 
         ItemEntity item = itemRepository.findByStoreIdAndExternalIdAndDeletedAt(storeId, itemId, 0L)
-                .orElseThrow(() -> new RuntimeException("Produk tidak ditemukan"));
+                .orElseThrow(() -> new BusinessException("Produk tidak ditemukan"));
 
         item.setDeletedAt(System.currentTimeMillis());
         itemRepository.save(item);

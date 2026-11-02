@@ -3,6 +3,7 @@ package com.zirocraft.billingsoftware.service.impl;
 import com.zirocraft.billingsoftware.config.StoreContext;
 import com.zirocraft.billingsoftware.entity.ItemEntity;
 import com.zirocraft.billingsoftware.entity.RecipeEntity;
+import com.zirocraft.billingsoftware.exception.BusinessException;
 import com.zirocraft.billingsoftware.io.RecipeLineResponse;
 import com.zirocraft.billingsoftware.io.RecipeMapRequest;
 import com.zirocraft.billingsoftware.repository.ItemRepository;
@@ -28,7 +29,7 @@ public class RecipeServiceImpl {
         Long storeId = StoreContext.getStoreId();
 
         ItemEntity item = itemRepository.findByStoreIdAndExternalIdAndDeletedAt(storeId, itemId, 0L)
-                .orElseThrow(() -> new RuntimeException("Produk utama tidak ditemukan"));
+                .orElseThrow(() -> new BusinessException("Produk utama tidak ditemukan"));
 
         log.info("[ZIRO-LOG] Updating BOM for product: {}", item.getName());
 
@@ -37,7 +38,7 @@ public class RecipeServiceImpl {
         for (RecipeMapRequest.Line line : lines) {
             ItemEntity ingredient = itemRepository
                     .findByStoreIdAndExternalIdAndDeletedAt(storeId, line.getIngredientItemId(), 0L)
-                    .orElseThrow(() -> new RuntimeException("Bahan baku tidak ditemukan di toko ini"));
+                    .orElseThrow(() -> new BusinessException("Bahan baku tidak ditemukan di toko ini"));
 
             recipeRepository.save(RecipeEntity.builder()
                     .storeId(storeId)
@@ -57,7 +58,7 @@ public class RecipeServiceImpl {
         Long storeId = StoreContext.getStoreId();
 
         ItemEntity item = itemRepository.findByStoreIdAndExternalIdAndDeletedAt(storeId, itemId, 0L)
-                .orElseThrow(() -> new RuntimeException("Produk tidak ditemukan"));
+                .orElseThrow(() -> new BusinessException("Produk tidak ditemukan"));
 
         return recipeRepository.findByStoreIdAndItem(storeId, item).stream()
                 .map(r -> RecipeLineResponse.builder()
