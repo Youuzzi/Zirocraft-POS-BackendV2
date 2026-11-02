@@ -7,6 +7,7 @@ import com.zirocraft.billingsoftware.engine.PricingEngine;
 import com.zirocraft.billingsoftware.entity.*;
 import com.zirocraft.billingsoftware.entity.enums.*;
 import com.zirocraft.billingsoftware.event.OrderEvent;
+import com.zirocraft.billingsoftware.exception.BusinessException;
 import com.zirocraft.billingsoftware.io.*;
 import com.zirocraft.billingsoftware.repository.*;
 import lombok.RequiredArgsConstructor;
@@ -47,15 +48,15 @@ public class OrderServiceImpl {
         Long storeId = StoreContext.getStoreId(); // [PHASE-1] Fail-closed store context
 
         if (request.getIdempotencyKey() != null && orderRepository.existsByIdempotencyKeyAndStoreIdAndDeletedAt(request.getIdempotencyKey(), storeId, 0L)) {
-            throw new RuntimeException("Transaksi ini sedang diproses atau sudah selesai.");
+            throw new BusinessException("Transaksi ini sedang diproses atau sudah selesai.");
         }
 
         ShiftEntity shift = shiftRepository.findByIdAndStoreIdAndDeletedAt(shiftId, storeId, 0L)
-                .orElseThrow(() -> new RuntimeException("Shift tidak ditemukan!"));
-        if (shift.getStatus() != ShiftStatus.OPEN) throw new RuntimeException("Gagal: Shift sudah ditutup.");
+                .orElseThrow(() -> new BusinessException("Shift tidak ditemukan!"));
+        if (shift.getStatus() != ShiftStatus.OPEN) throw new BusinessException("Gagal: Shift sudah ditutup.");
 
         UserEntity actor = userRepository.findByStoreIdAndEmailAndDeletedAt(storeId, email, 0L)
-                .orElseThrow(() -> new RuntimeException("User tidak valid."));
+                .orElseThrow(() -> new BusinessException("User tidak valid."));
 
         LocalDate bizDate = shift.getBusinessDate();
         String dateSuffix = bizDate.format(java.time.format.DateTimeFormatter.ofPattern("yyMMdd"));
@@ -68,7 +69,7 @@ public class OrderServiceImpl {
 
         for (OrderRequest.CartItem reqItem : request.getItems()) {
             ItemEntity dbItem = itemRepository.findByStoreIdAndExternalIdForUpdate(storeId, reqItem.getItemId())
-                    .orElseThrow(() -> new RuntimeException("Produk '" + reqItem.getName() + "' hilang dari radar!"));
+                    .orElseThrow(() -> new BusinessException("Produk '" + reqItem.getName() + "' hilang dari radar!"));
 
             inventoryEngine.processStockMutation(dbItem, reqItem.getQty(), orderNum, email, "SALE");
 
@@ -132,9 +133,9 @@ public class OrderServiceImpl {
     public OrderEntity updateOrder(Long orderId, OrderRequest request) {
         Long storeId = StoreContext.getStoreId();
         OrderEntity order = orderRepository.findByIdAndStoreIdAndDeletedAt(orderId, storeId, 0L)
-                .orElseThrow(() -> new RuntimeException("Nota tidak ditemukan!"));
+                .orElseThrow(() -> new BusinessException("Nota tidak ditemukan!"));
 
-        if (order.getOrderStatus() != OrderStatus.ACTIVE) throw new RuntimeException("Gagal: Nota sudah final/lunas. Tidak bisa diupdate.");
+        if (order.getOrderStatus() != OrderStatus.ACTIVE) throw new BusinessException("Gagal: Nota sudah final/lunas. Tidak bisa diupdate.");
 
         Map<String, OrderItemEntity> currentItemsMap = order.getItems().stream()
                 .collect(Collectors.toMap(oi -> oi.getItem().getExternalId(), oi -> oi));
@@ -144,7 +145,7 @@ public class OrderServiceImpl {
 
         for (OrderRequest.CartItem reqItem : request.getItems()) {
             ItemEntity dbItem = itemRepository.findByStoreIdAndExternalIdForUpdate(storeId, reqItem.getItemId())
-                    .orElseThrow(() -> new RuntimeException("Produk '" + reqItem.getName() + "' tidak ditemukan!"));
+                    .orElseThrow(() -> new BusinessException("Produk '" + reqItem.getName() + "' tidak ditemukan!"));
 
             OrderItemEntity existingOi = currentItemsMap.get(reqItem.getItemId());
 
@@ -192,23 +193,23 @@ public class OrderServiceImpl {
     public OrderEntity payPendingOrder(Long orderId, String paymentType, String finalizedByEmail) {
         Long storeId = StoreContext.getStoreId();
         OrderEntity order = orderRepository.findByIdAndStoreIdAndDeletedAt(orderId, storeId, 0L)
-                .orElseThrow(() -> new RuntimeException("Nota tidak ditemukan!"));
+                .orElseThrow(() -> new BusinessException("Nota tidak ditemukan!"));
 
         if (order.getPaymentStatus() == PaymentStatus.PAID) {
-            throw new RuntimeException("Nota sudah lunas. Double payment tidak diizinkan.");
+            throw new BusinessException("Nota sudah lunas. Double payment tidak diizinkan.");
         }
 
         if (order.getPaymentStatus() == PaymentStatus.PARTIAL) {
-            throw new RuntimeException("Nota dalam status PARTIAL. Harap selesaikan sesuai aturan bisnis.");
+            throw new BusinessException("Nota dalam status PARTIAL. Harap selesaikan sesuai aturan bisnis.");
         }
 
         ShiftEntity shift = order.getShift();
         if (shift.getStatus() != ShiftStatus.OPEN) {
-            throw new RuntimeException("Shift sudah ditutup. Tidak bisa finalisasi pembayaran.");
+            throw new BusinessException("Shift sudah ditutup. Tidak bisa finalisasi pembayaran.");
         }
 
         ShiftEntity lockedShift = shiftRepository.findByIdAndStoreIdForUpdate(shift.getId(), storeId)
-                .orElseThrow(() -> new RuntimeException("Shift tidak ditemukan untuk lock!"));
+                .orElseThrow(() -> new BusinessException("Shift tidak ditemukan untuk lock!"));
 
         order.setOrderStatus(OrderStatus.COMPLETED);
         order.setPaymentStatus(PaymentStatus.PAID);
@@ -228,14 +229,14 @@ public class OrderServiceImpl {
     public void voidOrder(Long orderId, String reason, String voidByEmail) {
         Long storeId = StoreContext.getStoreId();
         OrderEntity order = orderRepository.findByIdAndStoreIdAndDeletedAt(orderId, storeId, 0L)
-                .orElseThrow(() -> new RuntimeException("Nota tidak ditemukan!"));
+                .orElseThrow(() -> new BusinessException("Nota tidak ditemukan!"));
 
         if (order.getOrderStatus() == OrderStatus.VOID) {
-            throw new RuntimeException("Nota sudah dalam status VOID.");
+            throw new BusinessException("Nota sudah dalam status VOID.");
         }
 
         UserEntity voidActor = userRepository.findByStoreIdAndEmailAndDeletedAt(storeId, voidByEmail, 0L)
-                .orElseThrow(() -> new RuntimeException("User tidak valid untuk void order"));
+                .orElseThrow(() -> new BusinessException("User tidak valid untuk void order"));
 
         for (OrderItemEntity oi : order.getItems()) {
             inventoryEngine.processStockMutation(oi.getItem(), -oi.getQuantity().intValue(), order.getOrderNumber(), voidByEmail, "VOID");
@@ -259,17 +260,17 @@ public class OrderServiceImpl {
     public OrderItemEntity updateOrderItemKitchenStatus(Long orderId, Long itemId, String newStatusStr) {
         Long storeId = StoreContext.getStoreId();
         OrderEntity order = orderRepository.findByIdAndStoreIdAndDeletedAt(orderId, storeId, 0L)
-                .orElseThrow(() -> new RuntimeException("Nota tidak ditemukan!"));
+                .orElseThrow(() -> new BusinessException("Nota tidak ditemukan!"));
 
         if (order.getOrderStatus() != OrderStatus.ACTIVE) {
-            throw new RuntimeException("Hanya order ACTIVE yang bisa diupdate status dapur.");
+            throw new BusinessException("Hanya order ACTIVE yang bisa diupdate status dapur.");
         }
 
         KitchenStatus newStatus = KitchenStatus.valueOf(newStatusStr.toUpperCase());
         OrderItemEntity item = order.getItems().stream()
                 .filter(oi -> oi.getId().equals(itemId))
                 .findFirst()
-                .orElseThrow(() -> new RuntimeException("Item tidak ditemukan di order ini!"));
+                .orElseThrow(() -> new BusinessException("Item tidak ditemukan di order ini!"));
 
         KitchenStatus oldStatus = item.getKitchenStatus();
         item.setKitchenStatus(newStatus);
@@ -291,17 +292,17 @@ public class OrderServiceImpl {
     public OrderEntity updateOrderFulfillmentStatus(Long orderId, String newStatusStr) {
         Long storeId = StoreContext.getStoreId();
         OrderEntity order = orderRepository.findByIdAndStoreIdAndDeletedAt(orderId, storeId, 0L)
-                .orElseThrow(() -> new RuntimeException("Nota tidak ditemukan!"));
+                .orElseThrow(() -> new BusinessException("Nota tidak ditemukan!"));
 
         if (order.getOrderStatus() != OrderStatus.ACTIVE) {
-            throw new RuntimeException("Hanya order ACTIVE yang bisa diupdate fulfillment status.");
+            throw new BusinessException("Hanya order ACTIVE yang bisa diupdate fulfillment status.");
         }
 
         FulfillmentStatus newStatus = FulfillmentStatus.valueOf(newStatusStr.toUpperCase());
         FulfillmentStatus oldStatus = order.getFulfillmentStatus();
 
         if (newStatus.ordinal() < oldStatus.ordinal()) {
-            throw new RuntimeException("Status fulfillment tidak boleh mundur! " + oldStatus + " → " + newStatus);
+            throw new BusinessException("Status fulfillment tidak boleh mundur! " + oldStatus + " → " + newStatus);
         }
 
         order.setFulfillmentStatus(newStatus);

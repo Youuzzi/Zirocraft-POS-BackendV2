@@ -6,6 +6,7 @@ import com.zirocraft.billingsoftware.entity.ShiftEntity;
 import com.zirocraft.billingsoftware.entity.UserEntity;
 import com.zirocraft.billingsoftware.entity.enums.OrderStatus;
 import com.zirocraft.billingsoftware.entity.enums.ShiftStatus;
+import com.zirocraft.billingsoftware.exception.BusinessException;
 import com.zirocraft.billingsoftware.repository.ExpenseRepository;
 import com.zirocraft.billingsoftware.repository.OrderRepository;
 import com.zirocraft.billingsoftware.repository.ShiftRepository;
@@ -38,7 +39,7 @@ public class ShiftServiceImpl {
         Long storeId = StoreContext.getStoreId();
 
         UserEntity user = userRepository.findByStoreIdAndEmailAndDeletedAt(storeId, email, 0L)
-                .orElseThrow(() -> new RuntimeException("User tidak valid untuk toko ini"));
+                .orElseThrow(() -> new BusinessException("User tidak valid untuk toko ini"));
 
         // Hanya menutup shift OPEN milik user ini di toko aktif.
         shiftRepository.findByUser_EmailAndStoreIdAndStatusAndDeletedAt(email, storeId, ShiftStatus.OPEN, 0L)
@@ -79,14 +80,14 @@ public class ShiftServiceImpl {
         Long storeId = StoreContext.getStoreId();
 
         ShiftEntity shift = shiftRepository.findByIdAndStoreIdForUpdate(shiftId, storeId)
-                .orElseThrow(() -> new RuntimeException("Shift tidak ditemukan di toko ini!"));
+                .orElseThrow(() -> new BusinessException("Shift tidak ditemukan di toko ini!"));
 
         if (shift.getStatus() != ShiftStatus.OPEN) {
-            throw new RuntimeException("Shift closed! Tidak bisa tambah pengeluaran.");
+            throw new BusinessException("Shift closed! Tidak bisa tambah pengeluaran.");
         }
 
         UserEntity user = userRepository.findByStoreIdAndEmailAndDeletedAt(storeId, email, 0L)
-                .orElseThrow(() -> new RuntimeException("User tidak valid untuk pengeluaran"));
+                .orElseThrow(() -> new BusinessException("User tidak valid untuk pengeluaran"));
 
         ExpenseEntity expense = ExpenseEntity.builder()
                 .storeId(storeId)
@@ -112,18 +113,18 @@ public class ShiftServiceImpl {
         Long storeId = StoreContext.getStoreId();
 
         ShiftEntity shift = shiftRepository.findByIdAndStoreIdForUpdate(shiftId, storeId)
-                .orElseThrow(() -> new RuntimeException("Shift tidak ditemukan di toko ini!"));
+                .orElseThrow(() -> new BusinessException("Shift tidak ditemukan di toko ini!"));
 
         if (shift.getStatus() != ShiftStatus.OPEN) {
-            throw new RuntimeException("Shift sudah ditutup sebelumnya!");
+            throw new BusinessException("Shift sudah ditutup sebelumnya!");
         }
 
         if (orderRepository.existsByShift_IdAndOrderStatusAndDeletedAt(shiftId, OrderStatus.ACTIVE, 0L)) {
-            throw new RuntimeException("Dilarang tutup shift! Masih ada nota ACTIVE.");
+            throw new BusinessException("Dilarang tutup shift! Masih ada nota ACTIVE.");
         }
 
         UserEntity closedBy = userRepository.findByStoreIdAndEmailAndDeletedAt(storeId, email, 0L)
-                .orElseThrow(() -> new RuntimeException("User tidak valid untuk menutup shift"));
+                .orElseThrow(() -> new BusinessException("User tidak valid untuk menutup shift"));
 
         BigDecimal expected = shift.getOpeningBalance()
                 .add(shift.getTotalSalesCash())
