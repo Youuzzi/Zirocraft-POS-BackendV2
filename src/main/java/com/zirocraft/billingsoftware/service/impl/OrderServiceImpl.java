@@ -141,7 +141,7 @@ public class OrderServiceImpl {
                 .collect(Collectors.toMap(oi -> oi.getItem().getExternalId(), oi -> oi));
 
         BigDecimal newSubTotal = BigDecimal.ZERO;
-        List<OrderItemEntity> updatedList = new ArrayList<>(order.getItems());
+
 
         for (OrderRequest.CartItem reqItem : request.getItems()) {
             ItemEntity dbItem = itemRepository.findByStoreIdAndExternalIdForUpdate(storeId, reqItem.getItemId())
@@ -172,7 +172,7 @@ public class OrderServiceImpl {
                         .order(order)
                         .kitchenStatus(KitchenStatus.OPEN)
                         .build();
-                updatedList.add(newOi);
+                order.getItems().add(newOi);
             }
             newSubTotal = newSubTotal.add(dbItem.getPrice().multiply(new BigDecimal(reqItem.getQty())));
         }
@@ -183,7 +183,7 @@ public class OrderServiceImpl {
         order.setTaxAmount(p.get("ta"));
         order.setRoundingAmount(p.get("rnd"));
         order.setTotalAmount(p.get("gt"));
-        order.setItems(updatedList);
+
 
         return orderRepository.save(order);
     }
