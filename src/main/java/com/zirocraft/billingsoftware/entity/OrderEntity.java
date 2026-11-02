@@ -68,6 +68,9 @@ public class OrderEntity extends BaseTenantEntity {
     @Column(name = "payment_status")
     private PaymentStatus paymentStatus;
 
+    @Column(name = "payment_method", length = 32)
+    private String paymentMethod;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "fulfillment_status")
     private FulfillmentStatus fulfillmentStatus;

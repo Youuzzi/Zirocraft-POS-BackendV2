@@ -257,6 +257,7 @@ CREATE TABLE tbl_orders (
                             total_amount          DECIMAL(19,4)   NOT NULL,
                             order_status          ENUM('ACTIVE','CANCELLED','COMPLETED','VOID') NOT NULL,
                             payment_status        ENUM('PAID','PARTIAL','REFUNDED','UNPAID')    NULL,
+                            payment_method        VARCHAR(32)     NULL,
                             fulfillment_status    ENUM('OPEN','PREPARING','READY','SERVED','COMPLETED') NULL,
                             created_by            BIGINT UNSIGNED NULL,
                             void_by               BIGINT UNSIGNED NULL,

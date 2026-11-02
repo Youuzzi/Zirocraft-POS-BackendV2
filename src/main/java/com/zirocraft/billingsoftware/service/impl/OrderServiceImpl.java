@@ -110,6 +110,7 @@ public class OrderServiceImpl {
                 .totalAmount(pricing.get("gt"))
                 .orderStatus(orderStatus)
                 .paymentStatus(paymentStatus)
+                .paymentMethod(isUnpaid ? null : request.getPaymentType().toUpperCase())
                 .fulfillmentStatus(FulfillmentStatus.OPEN)
                 .idempotencyKey(request.getIdempotencyKey())
                 .build();
@@ -213,6 +214,7 @@ public class OrderServiceImpl {
 
         order.setOrderStatus(OrderStatus.COMPLETED);
         order.setPaymentStatus(PaymentStatus.PAID);
+        order.setPaymentMethod(paymentType.toUpperCase());
 
         updateShiftRevenue(lockedShift, order, "ADD", paymentType);
         generateReceiptSnapshot(order);
@@ -243,7 +245,12 @@ public class OrderServiceImpl {
         }
 
         if (order.getPaymentStatus() == PaymentStatus.PAID) {
-            updateShiftRevenue(order.getShift(), order, "SUBTRACT", "CASH");
+            if (order.getPaymentMethod() == null) {
+                throw new IllegalStateException(
+                        "Metode pembayaran nota " + order.getOrderNumber() + " tidak tercatat."
+                );
+            }
+            updateShiftRevenue(order.getShift(), order, "SUBTRACT", order.getPaymentMethod());
         }
 
         order.setOrderStatus(OrderStatus.VOID);
@@ -321,6 +328,19 @@ public class OrderServiceImpl {
     // Generate Receipt Snapshot JSON
     private void generateReceiptSnapshot(OrderEntity order) {
         try {
+            var items = new ArrayList<>();
+            if (order.getItems() != null) {
+                for (OrderItemEntity oi : order.getItems()) {
+                    var itemData = new LinkedHashMap<String, Object>();
+                    itemData.put("itemName", oi.getItemNameSnapshot());
+                    itemData.put("qty", oi.getQuantity());
+                    itemData.put("basePrice", oi.getBasePrice());
+                    itemData.put("finalPrice", oi.getFinalPrice());
+                    itemData.put("subTotal", oi.getSubTotal());
+                    items.add(itemData);
+                }
+            }
+
             Map<String, Object> receipt = new LinkedHashMap<>();
             receipt.put("orderNumber", order.getOrderNumber());
             receipt.put("businessDate", order.getBusinessDate());
@@ -328,7 +348,7 @@ public class OrderServiceImpl {
             receipt.put("tableNumber", order.getTableNumber());
             receipt.put("createdAt", order.getCreatedAt());
             receipt.put("createdBy", order.getCreatedBy() != null ? order.getCreatedBy().getName() : "System");
-            receipt.put("items", buildReceiptItemsList(order.getItems()));
+            receipt.put("items", items);
             receipt.put("subTotal", order.getSubTotal());
             receipt.put("tax", order.getTaxAmount());
             receipt.put("service", order.getServiceAmount());
@@ -344,22 +364,6 @@ public class OrderServiceImpl {
         } catch (Exception e) {
             log.warn("Gagal membuat receipt snapshot untuk order {}: {}", order.getOrderNumber(), e.getMessage());
         }
-    }
-
-    private List<Map<String, Object>> buildReceiptItemsList(List<OrderItemEntity> items) {
-        List<Map<String, Object>> itemsList = new ArrayList<>();
-        if (items != null) {
-            for (OrderItemEntity oi : items) {
-                Map<String, Object> itemData = new LinkedHashMap<>();
-                itemData.put("itemName", oi.getItemNameSnapshot());
-                itemData.put("qty", oi.getQuantity());
-                itemData.put("basePrice", oi.getBasePrice());
-                itemData.put("finalPrice", oi.getFinalPrice());
-                itemData.put("subTotal", oi.getSubTotal());
-                itemsList.add(itemData);
-            }
-        }
-        return itemsList;
     }
 
     private void updateShiftRevenue(ShiftEntity shift, OrderEntity order, String action, String paymentMethod) {
