@@ -1,0 +1,247 @@
+# ZiroPOS --- Database and Migration Strategy
+
+**Document ID:** ZP-ARCH-005\
+**Status:** PROPOSED --- V9 baseline owner-confirmed; deployment parity and upgrade path remain unverified
+
+------------------------------------------------------------------------
+
+## 1. Purpose
+
+This document governs database ownership, schema evolution, data
+integrity, and migration safety while ZiroPOS moves toward the target
+modular architecture.
+
+The project owner confirmed that ZiroPOS currently uses
+`db/v9/ziropos_v9_schema.sql` as its database schema artifact. The file
+was inspected from the backend repository on 2026-11-02; Git blob SHA:
+`c287d420c59414412bd8a8283fdf290d6121c4e1`.
+
+### 2.1 Confirmed V9 baseline facts
+
+- MySQL 8.4 is stated in the SQL header.
+- The script creates and selects database `ziropos_v9`.
+- The header states: new database, run against an empty database, and no
+  `DROP` statements.
+- The script defines 24 tables, 51 foreign-key declarations, 13 check
+  constraints, and 31 unique-key declarations (inventory counts from
+  the inspected file; re-count if the script changes).
+- The file is the owner-confirmed V9 schema baseline and fresh-install
+  artifact for this architecture package.
+
+### 2.2 Evidence boundary — do not overclaim
+
+Owner confirmation and repository inspection establish which SQL file
+is being used as the project baseline. They do **not** independently
+prove that every running database has exactly this structure, that no
+manual schema drift exists, or that this script upgrades an older
+installation. The script explicitly targets an empty database and must
+not be treated as an in-place upgrade migration.
+
+Still required before database-changing phases:
+
+1. Capture `SHOW CREATE TABLE` / `information_schema` from each relevant
+   environment and compare it with V9.
+2. Identify the actual existing-database upgrade path, if one exists.
+3. Verify whether Hibernate validates, generates, or mutates schema in
+   each runtime profile.
+4. Inventory out-of-repository/manual database changes.
+5. Confirm backup/restore and recovery procedures.
+
+Until those checks are complete, use the status **BASELINE CONFIRMED;
+DEPLOYMENT PARITY / UPGRADE PATH UNVERIFIED**.
+
+## 2.3 V9 table inventory and domain grouping
+
+| Concern | Tables |
+|---|---|
+| Tenant/store | `tbl_tenants`, `tbl_stores` |
+| Global identity and store membership | `tbl_users`, `tbl_store_memberships`, `tbl_account_tokens` |
+| Store policy/settings | `tbl_store_policies`, `tbl_settings` |
+| Catalog | `tbl_category`, `tbl_items` |
+| Shift and order numbering | `tbl_shifts`, `tbl_order_counters` |
+| Order and order lines | `tbl_orders`, `tbl_order_items` |
+| Expenses | `tbl_expenses` |
+| Inventory and recipes | `tbl_stock_ledger`, `tbl_recipes` |
+| Sensitive action approvals | `tbl_approvals` |
+| Store audit | `tbl_audit_logs` |
+| Platform membership and authorization | `tbl_platform_memberships`, `tbl_platform_permissions`, `tbl_platform_membership_permissions` |
+| Platform audit | `tbl_platform_audit_logs` |
+| Authentication sessions and refresh tokens | `tbl_auth_sessions`, `tbl_auth_refresh_tokens` |
+
+### 2.4 Confirmed schema conventions and notable exceptions
+
+- `tbl_users` is global identity; store access is represented by
+  `tbl_store_memberships`. Store roles are constrained to
+  `ROLE_OWNER`, `ROLE_ADMIN`, `ROLE_SUPERVISOR`, `ROLE_KASIR`,
+  `ROLE_WAITER`, and `ROLE_KITCHEN`. Platform roles are separate.
+- Store-scoped operational tables generally carry `store_id`. Selected
+  cross-table relationships use composite foreign keys containing
+  `store_id`, preventing a child row from referencing another store's
+  parent through those constraints. This does not replace query-level
+  authorization.
+- Important global tables do not carry `store_id`, including
+  `tbl_tenants`, `tbl_users`, platform permission catalogs, platform
+  membership/audit tables, and refresh tokens. `tbl_account_tokens`
+  and `tbl_auth_sessions` have nullable store scope. Do not apply a
+  blanket `store_id NOT NULL` rule to every table.
+- `external_id` is `VARCHAR(36)` and unique on many entities, but not
+  every table has that column. It is not a universal base-table rule.
+- Monetary and quantity fields commonly use `DECIMAL(19,4)`. The SQL
+  header defines timestamps as epoch milliseconds in `BIGINT`;
+  `business_date` is a separate `DATE`. Validate every mapping and
+  conversion at application boundaries.
+- `deleted_at` is used with differing nullability/default conventions;
+  do not assume a universal `0 = active` rule without checking each
+  table definition.
+- V9 has no dedicated payment table: `tbl_orders` stores
+  `payment_status` and `payment_method`. A separate Payment domain is a
+  target design decision, not an existing V9 table.
+- `tbl_order_items` contains item/price/cost/tax/discount/service and
+  modifier snapshots plus kitchen and void fields. `tbl_recipes` uses
+  `ingredient_item_id` referencing `tbl_items`; no separate ingredient
+  master table is defined in this script.
+- `tbl_platform_audit_logs` has BEFORE UPDATE and BEFORE DELETE
+  triggers that reject mutation. Do not generalize this append-only
+  guarantee to `tbl_audit_logs` without further evidence.
+
+These are facts about the SQL artifact, not proof that all corresponding
+application behavior is implemented or correct.
+
+## 3. Database principles
+
+1.  Database schema changes require reviewed migrations.
+2.  Existing data must be preserved unless an approved migration
+    explicitly transforms it.
+3.  ORM auto-DDL must not be an uncontrolled production schema
+    authority.
+4.  Entity mappings and schema must be verified together.
+5.  Tenant/store relationships must be enforced through application
+    scope and database constraints where possible.
+6.  Foreign key type/sign compatibility must be checked.
+7.  Unique constraints must reflect actual business scope.
+8.  Indexes must support observed queries without redundant duplication.
+9.  Soft delete must have explicit semantics and must not silently
+    bypass uniqueness or tenant scope.
+10. Historical financial and audit records must not be rewritten
+    casually.
+
+## 4. Database ownership
+
+Each domain must own its tables and data semantics. Other modules must
+not directly mutate those tables through ad hoc repository access.
+
+A domain may expose a query or command contract for other modules. Read
+models or reporting projections may be introduced when justified, with
+freshness and consistency clearly documented.
+
+## 5. Tenant and store integrity
+
+Audit and design: - Tenant foreign keys. - Store foreign keys. - Whether
+store belongs to tenant. - Composite foreign keys where needed to
+prevent cross-tenant relationships. - Unique constraints scoped by
+tenant/store. - Soft-deleted row behavior. - Background/system operation
+constraints. - Query indexes for tenant/store filters.
+
+Application filtering alone may be insufficient if invalid cross-tenant
+references can be persisted. Database constraints should reinforce
+critical relationships where feasible.
+
+## 6. Data type and precision review
+
+The previous roadmap proposes: - `BIGINT UNSIGNED` identifiers. -
+`DECIMAL(19,4)` for money/quantity. - BIGINT application timestamps. -
+`deleted_at` soft-delete convention.
+
+These are **existing roadmap proposals**, not automatically verified
+current schema facts or universal rules. Revalidate: - Actual column
+types. - Java mapping compatibility. - Currency and quantity precision
+requirements. - Rounding rules. - Timestamp unit and timezone
+conventions. - Driver and database behavior. - Compatibility with
+existing data.
+
+Never mix seconds, milliseconds, and microseconds without an explicit
+contract.
+
+## 7. Migration lifecycle
+
+Every migration must include:
+
+1.  Purpose and linked architecture decision.
+2.  Current schema assumptions.
+3.  Preconditions.
+4.  Forward migration.
+5.  Data backfill/transform, if required.
+6.  Constraints and indexes.
+7.  Verification queries/tests.
+8.  Rollback or forward-recovery plan.
+9.  Deployment order.
+10. Compatibility window for old and new application versions.
+
+A rollback plan must be honest. Destructive data transformations may not
+be safely reversible; in such cases define backup and forward-recovery
+procedures.
+
+## 8. Expand-and-contract strategy
+
+For high-risk changes, prefer staged migration:
+
+``` text
+EXPAND
+  → deploy compatible schema
+  → deploy code that can read/write safely
+  → backfill and verify
+  → switch reads/writes
+  → observe
+  → CONTRACT after compatibility window
+```
+
+Do not remove old columns or constraints while an application version
+still depends on them.
+
+## 9. Transaction and consistency
+
+For each domain operation, define: - Database transaction boundary. -
+Isolation expectations. - Locking strategy. - Optimistic versioning
+where relevant. - Unique/idempotency constraints. - Deadlock and retry
+behavior. - Outbox or post-commit strategy for external effects.
+
+Financial and inventory operations require explicit atomicity and
+concurrency verification.
+
+## 10. Schema migration checklist
+
+-   [x] V9 schema artifact identified and owner-confirmed as project baseline.
+-   [ ] Live database parity and deployed schema versions verified.
+-   [ ] Existing-database upgrade path identified and tested.
+-   [ ] Migration sequence reviewed.
+-   [ ] Backup/restore approach confirmed for target environment.
+-   [ ] Existing data impact analyzed.
+-   [ ] Foreign keys and indexes reviewed.
+-   [ ] Tenant/store integrity tested.
+-   [ ] Entity mapping validated.
+-   [ ] Migration tested against representative prior schema.
+-   [ ] Fresh-install path tested.
+-   [ ] Upgrade path tested.
+-   [ ] Rollback/forward recovery documented.
+-   [ ] API/application compatibility reviewed.
+-   [ ] Deployment and monitoring plan approved.
+
+## 11. Prohibited shortcuts
+
+-   Editing a production schema manually without recording the
+    migration.
+-   Changing entity fields to make compilation pass without schema
+    analysis.
+-   Dropping tables/columns because no direct code reference was found.
+-   Treating a successful `ddl-auto=create-drop` test as proof of
+    production migration safety.
+-   Assuming `db/v9/ziropos_v9_schema.sql` (explicitly for an empty
+    database) safely upgrades an existing database.
+-   Rewriting audit or financial history to align with a new model.
+
+## 12. Required deliverables
+
+Before a high-risk database phase: - Current schema inventory. -
+Table/domain ownership map. - Relationship and constraint map. -
+Migration sequence. - Data backfill plan. - Verification plan. -
+Rollback/forward-recovery plan.
