@@ -38,7 +38,7 @@ The two legacy paths are migration notices pointing to the canonical governance 
 - Roadmap v1.2: PENDING OWNER APPROVAL.
 - ADR-0009 and ADR-0010: PROPOSED, not accepted.
 - OAD-001–034: retain their existing recorded statuses; no OAD is closed by this correction.
-- L-25: minimum audit contract through CG-18 precedes affected work; full audit implementation remains Phase 18.
+- L-25: in the unapproved v1.2 draft, CG-18 is proposed as the minimum audit contract before affected work; full audit implementation remains Phase 18; OAD-027 remains OPEN.
 
 ## 5. Existing matrix metrics — not re-executed here
 
