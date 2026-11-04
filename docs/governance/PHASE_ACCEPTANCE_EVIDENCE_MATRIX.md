@@ -10,19 +10,19 @@
 
 | Status | Count |
 |---|---|
-| VERIFIED | 4 |
+| VERIFIED | 5 |
 | PARTIALLY VERIFIED | 10 |
 | UNVERIFIED | 73 |
 | CONTRADICTED | 42 |
 | INFERRED | 1 |
 | UNRESOLVED | 1 |
-| NO TAG | 9 |
+| NO TAG | 8 |
 
 ## Summary per phase
 
 | Phase | Criteria | VERIFIED | PARTIAL | UNVERIFIED | CONTRADICTED | Other/NO TAG | Gates referenced |
 |---|---|---|---|---|---|---|---|
-| 0 | 5 | 0 | 0 | 0 | 0 | 5 | OAD-017, OAD-022 |
+| 0 | 5 | 1 | 0 | 0 | 0 | 4 | OAD-017, OAD-022 |
 | 1 | 4 | 0 | 0 | 0 | 0 | 4 | — |
 | 2 | 8 | 1 | 2 | 3 | 0 | 2 | OAD-001 |
 | 3 | 8 | 2 | 0 | 5 | 1 | 0 | CG-18, OAD-004, OAD-025 |
@@ -78,7 +78,7 @@ COMPLETE is not claimed for any phase.
 
 | Phase | Criterion | Summary | Status | Existing test method(s) in origin/main |
 |---|---|---|---|---|
-| 0 | AC0-1 | roadmap v1.2 authority approval recorded (ADR-0009 ACCEPTED); full AC0-1 remains open pending owner approval of the architecture document set and confirmation that Phase 1 has no unresolved blocking decision | NO TAG | — |
+| 0 | AC0-1 | owner approval of the primary roadmap is recorded in the decision log | VERIFIED | ADR-0009; OAD-034 |
 | 0 | AC0-2 | every legacy requirement in the preservation matrix has a status (PRESERVED, REPLACED, DEFERRED, REMOVED WITH | NO TAG | — |
 | 0 | AC0-3 | every OPEN decision that blocks Phase 1 has an owner decision or an explicit deferral | NO TAG | — |
 | 0 | AC0-4 | environments that may contain deployed databases are listed by the owner (OAD-022) | NO TAG | — |
