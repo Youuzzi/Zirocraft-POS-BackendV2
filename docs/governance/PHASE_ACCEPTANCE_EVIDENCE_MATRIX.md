@@ -1,6 +1,6 @@
 # Phase Acceptance Criteria and Evidence Matrix (v1.2, post-owner-approval revision)
 
-**Generated** from `docs/architecture/07_FINAL_BACKEND_REFACTOR_ROADMAP.md` (v1.2, owner-approved 2026-11-04) by deterministic extraction. 140 criteria.
+**Maintained** against the owner-approved roadmap v1.2 and the existing criterion-level evidence mapping. 140 criteria. AC0-1 records the roadmap-authority approval only; it does not satisfy the full Phase 0 exit criteria (approval of the architecture document set and no unresolved blocking decision for the next phase).
 
 **Counting rule:** each criterion carries exactly one status tag in the roadmap (verified: after revision no criterion has more than one). Where a tag is absent the status is `NO TAG`.
 
