@@ -44,7 +44,7 @@ The two legacy paths are migration notices pointing to the canonical governance 
 
 The supporting governance matrices currently record:
 - Phase Dependency Matrix: 97 declared edges; no cycles in the declared graph.
-- Phase Acceptance Evidence Matrix: 140 criteria — 4 VERIFIED, 10 PARTIALLY VERIFIED, 73 UNVERIFIED, 42 CONTRADICTED, 1 INFERRED, 1 UNRESOLVED, and 9 without an evidence tag.
+- Phase Acceptance Evidence Matrix: 140 criteria — 5 VERIFIED, 10 PARTIALLY VERIFIED, 73 UNVERIFIED, 42 CONTRADICTED, 1 INFERRED, 1 UNRESOLVED, and 8 without an evidence tag. This reflects AC0-1 being marked VERIFIED after ADR-0009 recorded owner approval; no implementation criterion is marked complete.
 
 These are reported as the existing matrix contents, not as new test or runtime results from this correction. A graph check over declared edges does not establish that every dependency is semantically correct. A test method's existence does not establish that it passed.
 
