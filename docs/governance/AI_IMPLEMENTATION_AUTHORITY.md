@@ -1,7 +1,7 @@
 # ZiroPOS — AI Implementation Authority
 
 **Document ID:** ZP-GOV-AI-001  
-**Status:** ACTIVE — owner-approved AI execution policy (2026-11-04)  
+**Status:** ACTIVE — repository AI execution policy adopted by owner direction (2026-11-04)  
 **Applies to:** AI coding agents, AI-assisted contributors, and any automated implementation workflow working in this repository.  
 **Scope:** Backend source code, tests, database/schema/migrations, API contracts, architecture documentation, frontend integration, and repository operations.
 
@@ -24,7 +24,7 @@ This policy is binding for AI execution. It does not turn every architecture doc
 The following order governs decisions. A lower item cannot silently override a higher item.
 
 1. **Explicit owner-approved decisions** recorded in the canonical governance register as `ACCEPTED`, or in a clearly attributable owner approval that is then recorded in that register. A chat or task prompt may authorize the scope of a particular task, but it does not silently rewrite unrelated architecture decisions.
-2. **The active primary roadmap:** until the owner explicitly approves a successor, the historical file `docs/architecture/🔒 FINAL BACKEND REFACTOR ROADMAP.md` remains `LOCKED / PRIMARY`. Preserve its phase order, constraints, and checkpoints. Do not treat the v1.2 proposal as primary.
+2. **The active primary roadmap:** `docs/architecture/07_FINAL_BACKEND_REFACTOR_ROADMAP.md` (v1.2) is APPROVED — PRIMARY IMPLEMENTATION ROADMAP by owner decision dated 2026-11-04 (ADR-0009 ACCEPTED). The historical file `docs/architecture/🔒 FINAL BACKEND REFACTOR ROADMAP.md` is HISTORICAL / SUPERSEDED AS PRIMARY and preserved for traceability. Follow v1.2's phase order, constraints, and checkpoints. Any future phase reordering still requires a recorded owner-approved decision.
 3. **Accepted governance controls and canonical registers** under `docs/governance/`, including accepted ADRs and the recorded status of every OAD. The canonical decision files are:
    - `docs/governance/ARCHITECTURE_DECISION_LOG.md`
    - `docs/governance/OPEN_ARCHITECTURE_DECISIONS.md`
@@ -36,10 +36,10 @@ The following order governs decisions. A lower item cannot silently override a h
 
 ### 2.1 Current governance facts that the agent must preserve
 
-At the time this policy was adopted:
+Current roadmap authority (updated 2026-11-04):
 
-- The historical roadmap `docs/architecture/🔒 FINAL BACKEND REFACTOR ROADMAP.md` is `LOCKED / PRIMARY`.
-- `docs/architecture/07_FINAL_BACKEND_REFACTOR_ROADMAP.md` is a proposed successor (v1.2-draft) and remains `PENDING OWNER APPROVAL`. Its phase sequence must not be executed as the primary roadmap until approval is recorded.
+- `docs/architecture/07_FINAL_BACKEND_REFACTOR_ROADMAP.md` (v1.2) is APPROVED — PRIMARY IMPLEMENTATION ROADMAP (ADR-0009 ACCEPTED; OAD-034 CLOSED).
+- The historical roadmap `docs/architecture/🔒 FINAL BACKEND REFACTOR ROADMAP.md` is HISTORICAL / SUPERSEDED AS PRIMARY and remains preserved. Do not delete it or use its old phase order as the active execution sequence.
 - The architecture pack README identifies the pack as draft/proposed. Documents 00–09 are not automatically approved because they exist in the repository.
 - `docs/governance/` is the canonical location for decision registers. The legacy files under `docs/architecture/decisions/` are migration notices; do not recreate parallel registers there.
 - ADR-0008 accepts `db/v9/ziropos_v9_schema.sql` as the owner-confirmed V9 fresh-install schema artifact. It does NOT prove deployed schema parity or a safe upgrade path.
@@ -336,5 +336,5 @@ An AI agent may propose an amendment but MUST NOT approve its own amendment.
 ---
 
 **Effective date:** 2026-11-04  
-**Owner approval:** Explicitly requested by the project owner for permanent AI implementation governance.  
-**Important:** This policy governs AI execution behavior. It does not approve roadmap v1.2, accept ADR-0009/0010, close any OAD, or mark any implementation phase complete.
+**Owner direction:** The project owner explicitly requested a permanent AI implementation-governance policy. This document is the repository execution baseline; changes to its clauses remain subject to the change-control rule in §13.  
+**Important:** This policy governs AI execution behavior. Roadmap v1.2 approval is recorded separately in ADR-0009 and OAD-034. It does not accept ADR-0010 or unrelated OADs, nor does it mark any implementation phase complete.
