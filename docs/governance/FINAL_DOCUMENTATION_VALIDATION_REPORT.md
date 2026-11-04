@@ -38,7 +38,7 @@ The two legacy paths are migration notices pointing to the canonical governance 
 - Historical roadmap: HISTORICAL / SUPERSEDED AS PRIMARY; preserved, not deleted.
 - ADR-0009: ACCEPTED. ADR-0010: remains PROPOSED, not accepted.
 - OAD-034: DECIDED — CLOSED. OAD-001–033 retain their previously recorded statuses; no unrelated OAD is closed by this synchronization.
-- L-25: in the unapproved v1.2 draft, CG-18 is proposed as the minimum audit contract before affected work; full audit implementation remains Phase 18; OAD-027 remains OPEN.
+- L-25: approved v1.2 preserves the minimum CG-18 audit contract before affected work; full audit implementation remains Phase 18; OAD-027 remains OPEN.
 
 ## 5. Existing matrix metrics — not re-executed here
 
