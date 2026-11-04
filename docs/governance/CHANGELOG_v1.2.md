@@ -32,13 +32,16 @@ No decision status or entry content is changed by this consolidation.
 
 ## 3. Documentation corrections in this revision
 
-1. docs/architecture/decisions/ARCHITECTURE_DECISION_LOG.md — replace the duplicate register with a migration notice linking to the canonical governance register.
-2. docs/architecture/decisions/OPEN_ARCHITECTURE_DECISIONS.md — replace the duplicate register with a migration notice linking to the canonical governance register.
-3. docs/governance/ARCHITECTURE_DECISION_TRACEABILITY_MATRIX.md — correct the governance location description and add direct Markdown links to the relevant governance documents.
-4. docs/governance/LEGACY_TO_NEW_ROADMAP_PRESERVATION_MATRIX.md — align L-25 with approved v1.2: CG-18 is a minimum audit contract gate before affected order/refund work; full audit implementation remains in Phase 18; OAD-027 remains OPEN.
-5. docs/governance/CHANGELOG_v1.2.md — replace stale working-copy and docs/Claudefile/ statements with the verified repository history and current correction scope.
-6. docs/governance/FINAL_DOCUMENTATION_VALIDATION_REPORT.md — update the baseline, canonical-register status, migration evidence, and remaining limitations.
-7. .gitignore — remove duplicate patterns and restore the .env.local ignore rule.
+1. `docs/architecture/07_FINAL_BACKEND_REFACTOR_ROADMAP.md` — record owner approval of v1.2 as the primary roadmap and clarify that approval does not complete phases or waive phase gates.
+2. `docs/architecture/decisions/ARCHITECTURE_DECISION_LOG.md` and `OPEN_ARCHITECTURE_DECISIONS.md` — replace duplicate legacy registers with migration notices linking to canonical governance registers.
+3. `docs/architecture/🔒 FINAL BACKEND REFACTOR ROADMAP.md` — preserve the historical roadmap and label it HISTORICAL / SUPERSEDED AS PRIMARY.
+4. `docs/governance/AI_IMPLEMENTATION_AUTHORITY.md` — define the authority hierarchy and align ADR-0009 ACCEPTED / ADR-0010 PROPOSED.
+5. `docs/governance/ARCHITECTURE_DECISION_LOG.md` and `OPEN_ARCHITECTURE_DECISIONS.md` — record ADR-0009 and OAD-034 as the approved roadmap authority transition; unrelated decisions remain unchanged.
+6. `docs/governance/ARCHITECTURE_DECISION_TRACEABILITY_MATRIX.md` — correct the governance location description and add direct Markdown links to relevant governance documents.
+7. `docs/governance/LEGACY_TO_NEW_ROADMAP_PRESERVATION_MATRIX.md` — align L-25 with approved v1.2 and the phased CG-18 audit contract.
+8. `docs/governance/PHASE_ACCEPTANCE_EVIDENCE_MATRIX.md` — record AC0-1 as VERIFIED from ADR-0009 and update status totals; no implementation phase is marked complete.
+9. `docs/governance/CHANGELOG_v1.2.md` and `FINAL_DOCUMENTATION_VALIDATION_REPORT.md` — synchronize approval chronology, correction inventory, matrix metrics, and remaining validation limitations.
+10. `.gitignore` — remove duplicate patterns and restore the `.env.local` ignore rule.
 
 ## 4. Pre-approval baseline (historical context)
 
