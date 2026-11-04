@@ -1,7 +1,8 @@
 # ZiroPOS — AI Implementation Authority
 
 **Document ID:** ZP-GOV-AI-001  
-**Status:** ACTIVE — repository AI execution policy adopted by owner direction (2026-11-04)  
+**Version:** 1.1  
+**Status:** ACTIVE — explicitly approved by the project owner (2026-11-04)  
 **Applies to:** AI coding agents, AI-assisted contributors, and any automated implementation workflow working in this repository.  
 **Scope:** Backend source code, tests, database/schema/migrations, API contracts, architecture documentation, frontend integration, and repository operations.
 
@@ -71,6 +72,8 @@ If repository state cannot be established, work is based on a stale ref, or loca
 - Do not modify production data, production infrastructure, deployment settings, secrets, or live systems unless the owner explicitly authorizes that exact operation.
 - Do not claim a task is complete while required tests, reviews, migrations, or approvals remain outstanding.
 - If implementation requires a decision marked OPEN/PROPOSED, stop at the decision boundary. Present the options, consequences, evidence, and recommendation; do not choose on the owner's behalf.
+- The AI may analyze, design, and author complete source-code, test, configuration, schema, and migration deliverables when requested. Unless the owner explicitly delegates repository application for a specific task, the AI MUST present those deliverables for owner review and application; it MUST NOT directly write to the repository.
+- The default division of responsibility is: the AI performs technical analysis and prepares complete implementation deliverables; the owner reviews and decides whether to apply them, performs repository/Git operations, and retains final authority over architecture and production-impacting decisions.
 
 ## 5. Branch, Git, and repository safety
 
@@ -81,6 +84,29 @@ If repository state cannot be established, work is based on a stale ref, or loca
 5. Never run destructive Git commands (`reset --hard`, `clean -fd`, forced checkout, branch deletion, force push) without explicit, informed owner approval after explaining exactly what would be lost.
 6. Never overwrite a file with an older version or replace a file based only on its name. Read its current content and history first.
 7. After changes, report the exact branch, commit, changed files, and whether the working tree is clean. Do not say local and remote are synchronized unless the refs have been compared.
+
+### 5.1 Task-specific delegation of repository operations
+
+- Repository writes and Git operations are NOT part of the AI's default authority. The owner normally applies reviewed deliverables and performs commit, push, branch, pull-request, and merge operations.
+- The owner may explicitly delegate a narrowly bounded repository task to the AI. The delegation must be interpreted only within the named repository, branch, files, and operations stated by the owner.
+- A task-specific delegation to edit, commit, push, or update a pull request does not grant blanket permission for other files, branches, repositories, merges, releases, or future tasks.
+- A request to prepare or update a pull request does not authorize merging it. Merge requires separate explicit owner authorization.
+- Before a delegated write, inspect the target branch, current head, target file, and relevant diff. Preserve unrelated changes and stop if the target has moved unexpectedly or the scope cannot be isolated.
+
+### 5.2 Complete implementation delivery standard
+
+When the AI prepares implementation for owner review rather than applying it directly, every file deliverable MUST include:
+
+- The exact repository-relative path.
+- Whether the file is NEW or a complete replacement of an existing file.
+- The entire final file content. Do not use ellipses, omitted sections, placeholder comments such as “existing code remains”, or isolated snippets when a complete file is requested.
+- All related files required for a coherent implementation, delivered in a clear application order.
+- Required dependency, build, environment, and configuration changes, with exact versions or values when known.
+- Relevant tests, exact commands, prerequisites, and expected results.
+- Database migration, compatibility, backup, and rollback considerations whenever schema or data changes are involved.
+- Known risks, assumptions, and what has or has not been verified.
+
+The AI MUST inspect the current file before proposing a full replacement. If the current content or a required dependency is unavailable, it MUST request that source or clearly identify the limitation instead of inventing missing code. A successful draft or generated file is not evidence that the owner has applied it, that it builds, or that it works in the target environment.
 
 ## 6. Architecture and domain invariants
 
@@ -318,7 +344,7 @@ An AI agent MUST NOT:
 - Remove historical data, audit trails, constraints, tests, or compatibility behavior without impact analysis and authorization.
 - Weaken tenant isolation, authorization, validation, transaction guarantees, or auditability for convenience.
 - Commit directly to protected/shared branches, force-push, or perform destructive Git operations without explicit authorization.
-- expose secrets, credentials, personal data, or production records in reports, tests, logs, or commits.
+- Expose secrets, credentials, personal data, or production records in reports, tests, logs, or commits.
 - Claim that this policy guarantees error-free AI output. The policy reduces risk through authority checks, bounded scope, evidence, review, and stop conditions; human review remains necessary.
 
 ## 13. Change control for this policy
@@ -336,5 +362,5 @@ An AI agent may propose an amendment but MUST NOT approve its own amendment.
 ---
 
 **Effective date:** 2026-11-04  
-**Owner direction:** The project owner explicitly requested a permanent AI implementation-governance policy. This document is the repository execution baseline; changes to its clauses remain subject to the change-control rule in §13.  
+**Owner approval:** The project owner explicitly approved this policy on 2026-11-04. Approval covers the governance rules in this document; it does not authorize every future repository operation. Any repository write or Git operation by the AI still requires task-specific delegation under §5.1.  
 **Important:** This policy governs AI execution behavior. Roadmap v1.2 approval is recorded separately in ADR-0009 and OAD-034. It does not accept ADR-0010 or unrelated OADs, nor does it mark any implementation phase complete.
