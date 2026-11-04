@@ -1,6 +1,6 @@
-# Final Documentation Validation Report — v1.2-draft (revision 3)
+# Final Documentation Validation Report — v1.2 (post-owner-approval governance synchronization)
 
-**Status:** PENDING OWNER APPROVAL. This report validates documentation consistency only. It approves no architecture decision, roadmap, implementation phase, or production change.
+**Status:** ROADMAP AUTHORITY SYNCHRONIZED; DOCUMENTATION-ONLY VALIDATION. The owner-approved roadmap transition is recorded below. This report does not approve unrelated architecture decisions, mark implementation phases complete, or authorize production changes.
 
 ## 1. Repository baseline and scope
 
@@ -34,10 +34,10 @@ The two legacy paths are migration notices pointing to the canonical governance 
 
 ## 4. Governance status retained
 
-- Historical roadmap: LOCKED/PRIMARY until explicit owner approval of a successor.
-- Roadmap v1.2: PENDING OWNER APPROVAL.
-- ADR-0009 and ADR-0010: PROPOSED, not accepted.
-- OAD-001–034: retain their existing recorded statuses; no OAD is closed by this correction.
+- Roadmap v1.2: APPROVED — PRIMARY IMPLEMENTATION ROADMAP by explicit owner approval on 2026-11-04.
+- Historical roadmap: HISTORICAL / SUPERSEDED AS PRIMARY; preserved, not deleted.
+- ADR-0009: ACCEPTED. ADR-0010: remains PROPOSED, not accepted.
+- OAD-034: DECIDED — CLOSED. OAD-001–033 retain their previously recorded statuses; no unrelated OAD is closed by this synchronization.
 - L-25: in the unapproved v1.2 draft, CG-18 is proposed as the minimum audit contract before affected work; full audit implementation remains Phase 18; OAD-027 remains OPEN.
 
 ## 5. Existing matrix metrics — not re-executed here
@@ -58,4 +58,4 @@ These are reported as the existing matrix contents, not as new test or runtime r
 
 ## 7. Scope confirmation
 
-No Java source, database schema, migration, application configuration, or test source is changed by this correction. No ADR is accepted, no OAD is closed, and no roadmap is promoted. Owner review is required before merging this branch.
+This synchronization changes governance documentation only. No Java source, database schema, migration, application configuration, or test source is changed. ADR-0009 is accepted and OAD-034 is closed solely to record the owner's roadmap authority decision; no unrelated ADR/OAD status is changed. No implementation phase is marked complete, and no production operation is authorized or performed. Application build/tests, runtime behavior, live schema parity, and deployment state were not verified by this documentation-only work.
