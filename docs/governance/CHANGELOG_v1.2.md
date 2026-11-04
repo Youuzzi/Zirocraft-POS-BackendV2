@@ -1,55 +1,55 @@
-# Changelog — Architecture Documentation Pack v1.2-draft (revision 2)
+# Changelog — Architecture Documentation Pack v1.2-draft (revision 3)
 
-**Status:** PENDING OWNER APPROVAL. Nothing in this changelog is an approved decision.
+**Status:** PENDING OWNER APPROVAL. This changelog records documentation changes; it does not approve the proposed roadmap or any proposed architecture decision.
 
-## Git baseline (verified)
+## 1. Repository baseline
 
-- Commit `6be61be` (`claudefile`) on `origin/main` adds nine files under `docs/Claudefile/`.
-- `git show --numstat 6be61be`: 2329 insertions, **0 deletions**. Every file is new (`A`). No existing file was modified by that commit.
-- No file under `docs/architecture/` was changed by `6be61be`. The canonical v1.1 pack is unchanged.
-- Sandbox clone local `HEAD` is `775209f`, which is an ancestor of `origin/main` and does not contain `docs/architecture/`. It contains staged changes unrelated to this work; those were not inspected or touched.
+This correction branch is based on the repository's main branch at commit [20e8f216](https://github.com/Youuzzi/Zirocraft-POS-BackendV2/commit/20e8f216fcbd97831ad31195ffeb17e8732a7692).
 
-## What is actually in Git versus what was only planned
+Relevant preceding history:
+- [6be61be](https://github.com/Youuzzi/Zirocraft-POS-BackendV2/commit/6be61be6535614210431d6d0d51cc1eba350c3db) introduced the initial documentation pack.
+- [e5763e0](https://github.com/Youuzzi/Zirocraft-POS-BackendV2/commit/e5763e04c68b043ffec98f86a78af27ee5a15212) records the subsequent documentation migration.
+- [20e8f21](https://github.com/Youuzzi/Zirocraft-POS-BackendV2/commit/20e8f216fcbd97831ad31195ffeb17e8732a7692) adds the decision log, preservation matrix, and open-decision register under docs/governance/.
 
-| Item | In Git (`6be61be`) | Status |
-|---|---|---|
-| Nine files in `docs/Claudefile/` | Yes (added) | Revised in this revision (working copy, not yet committed) |
-| Mechanical corrections to `00`, `03`, `05`, `06`, `README` | **No** | Applied only in a local copy outside the repository. **Not** in Git. Out of scope for this stage. Not claimed as applied to the repository. |
-| Appended OAD-023–034 and ADR-0009–0010 in canonical registers | **No** | Canonical registers in `docs/architecture/decisions/` are unchanged. The copies in `docs/Claudefile/` contain the additions. |
+The corrections recorded below are being made on branch docs/governance-consistency-2026-11-04, created from that baseline. They are not represented as changes already present on main.
 
-The previous changelog stated that `00`, `03`, `05`, `06`, and `README` were "changed in place". That statement was incorrect for Git and is withdrawn.
+## 2. Canonical decision-register location
 
-## Files revised in this revision (within the nine-file scope)
+The project owner selected docs/governance/ as the official governance location.
 
-1. `07_FINAL_BACKEND_REFACTOR_ROADMAP_v1.2-draft.md`
-   - Added section 1A: exit gates versus contract gates; contract list CG-0 to CG-23 with prerequisites; minimum audit contract CG-18; dependency identifiers DEP-10/12, DEP-13/14, DEP-13/18, DEP-19/15.
-   - Changed dependency direction: Phase 10 no longer lists Phase 12 as a prerequisite.
-   - Phase 13 no longer requires Phase 14 exit or Phase 18 exit; it requires CG-13, CG-18, and Phase 14 exit only for movement-type implementation.
-   - Phase 14 now requires CG-13 (contract), not Phase 13 exit.
-   - Phase 15 requires CG-19 (conventions), not Phase 19 exit.
-   - Corrected decision reference for `ddl-auto=validate` from OAD-017 to OAD-032 and ADR-0010.
-   - Replaced subfolder references with flat file names.
-   - Acceptance criteria count unchanged: 140.
-2. `PHASE_DEPENDENCY_MATRIX.md` — rewritten. Machine-checked edge table (97 edges), cycle check with control run, resolution table for DOC-R03 to DOC-R05 with corrected row citations.
-3. `PHASE_ACCEPTANCE_EVIDENCE_MATRIX.md` — regenerated from the revised roadmap. Adds existing test method names, each confirmed to exist in `origin/main`.
-4. `ARCHITECTURE_DECISION_TRACEABILITY_MATRIX.md` — rewritten. Constitution to decision, phase to gate, 44 audit findings to phase and criteria (all criterion references verified to exist), reverse OAD to phase table checked against register `Blocks:` fields.
-5. `OPEN_ARCHITECTURE_DECISIONS.md` and `ARCHITECTURE_DECISION_LOG.md` — added a non-destructive notice identifying the canonical location. No entry text changed. Verified: ADR-0001 to 0008 and OAD-001 to 0022 are identical to the canonical entries (the only differences are the separator and the appended v1.2 section header).
-6. `LEGACY_TO_NEW_ROADMAP_PRESERVATION_MATRIX.md` — unchanged in this revision (correction L-01 was already in the committed version).
-7. `CHANGELOG_v1.2.md` and `FINAL_DOCUMENTATION_VALIDATION_REPORT.md` — rewritten to match Git.
+Canonical registers:
+- [Architecture Decision Log](ARCHITECTURE_DECISION_LOG.md)
+- [Open Architecture Decisions](OPEN_ARCHITECTURE_DECISIONS.md)
 
-## Acceptance-criteria status correction
+The legacy files under docs/architecture/decisions/ are being converted into migration notices, not maintained as parallel registers.
 
-- AC3-8 carried two status tags. It now carries one (UNVERIFIED), so the criteria totals become 4 VERIFIED, 10 PARTIALLY VERIFIED, 73 UNVERIFIED, 42 CONTRADICTED, 1 INFERRED, 1 UNRESOLVED, and 9 with no evidence tag (sum 140).
+Before replacing those legacy files, the text of each numbered entry was compared:
+- ADR-0001 through ADR-0008: all eight entry bodies match the governance register exactly.
+- OAD-001 through OAD-022: all twenty-two entry bodies match the governance register exactly.
+- The governance registers additionally contain ADR-0009 through ADR-0010 and OAD-023 through OAD-034.
 
-## Findings DOC-R01 to DOC-R08
+No decision status or entry content is changed by this consolidation.
 
-See `FINAL_DOCUMENTATION_VALIDATION_REPORT.md`, section 3.
+## 3. Documentation corrections in this revision
 
-## Not changed
+1. docs/architecture/decisions/ARCHITECTURE_DECISION_LOG.md — replace the duplicate register with a migration notice linking to the canonical governance register.
+2. docs/architecture/decisions/OPEN_ARCHITECTURE_DECISIONS.md — replace the duplicate register with a migration notice linking to the canonical governance register.
+3. docs/governance/ARCHITECTURE_DECISION_TRACEABILITY_MATRIX.md — correct the governance location description and add direct Markdown links to the relevant governance documents.
+4. docs/governance/LEGACY_TO_NEW_ROADMAP_PRESERVATION_MATRIX.md — clarify L-25: CG-18 establishes the minimum audit contract before affected order/refund work; complete audit implementation remains in Phase 18.
+5. docs/governance/CHANGELOG_v1.2.md — replace stale working-copy and docs/Claudefile/ statements with the verified repository history and current correction scope.
+6. docs/governance/FINAL_DOCUMENTATION_VALIDATION_REPORT.md — update the baseline, canonical-register status, migration evidence, and remaining limitations.
+7. .gitignore — remove duplicate patterns and restore the .env.local ignore rule.
 
-- Documents `00` to `09` in the canonical folder: not edited in this stage.
-- Historical roadmap `🔒 FINAL BACKEND REFACTOR ROADMAP.md`: not touched.
-- Roadmap v1.1 `07_FINAL_BACKEND_REFACTOR_ROADMAP.md`: not touched.
-- `CHANGELOG_v1.1.md`: not touched.
-- ADR-0001 to ADR-0008 and OAD-001 to OAD-022 entry text: not touched.
-- Source code, schema, configuration, tests, Git history: not touched. No commit or push was made.
+## 4. Existing governance facts retained
+
+- The historical roadmap remains LOCKED/PRIMARY until the owner approves a successor.
+- Roadmap v1.2 remains PENDING OWNER APPROVAL.
+- ADR-0009 and ADR-0010 remain PROPOSED.
+- OAD-001 through OAD-034 retain their recorded statuses; OPEN decisions are not closed by this revision.
+- The Phase Dependency Matrix records 97 declared edges and reports no cycles in the declared graph. This is a structural check, not proof that every business dependency is correct.
+- The Phase Acceptance Evidence Matrix contains 140 criteria. Its recorded status totals are 4 VERIFIED, 10 PARTIALLY VERIFIED, 73 UNVERIFIED, 42 CONTRADICTED, 1 INFERRED, 1 UNRESOLVED, and 9 without an evidence tag.
+- The presence of a test method is not evidence that it passed. No application tests are claimed as executed by this documentation-only correction.
+
+## 5. Scope boundaries
+
+No Java source, database schema, migration, application configuration, or test source is changed by this documentation correction. No roadmap approval, ADR acceptance, OAD closure, phase completion, or production implementation authorization is implied.
