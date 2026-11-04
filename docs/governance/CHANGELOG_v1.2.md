@@ -28,7 +28,7 @@ Before replacing those legacy files, the text of each numbered entry was compare
 - OAD-001 through OAD-022: all twenty-two entry bodies match the governance register exactly.
 - The governance registers additionally contain ADR-0009 through ADR-0010 and OAD-023 through OAD-034.
 
-No decision status or entry content is changed by this consolidation.
+No status or entry body among legacy ADR-0001–0008 and OAD-001–022 is changed by this register consolidation. The separately owner-approved ADR-0009 and OAD-034 roadmap authority transition is recorded in Section 5.
 
 ## 3. Documentation corrections in this revision
 
