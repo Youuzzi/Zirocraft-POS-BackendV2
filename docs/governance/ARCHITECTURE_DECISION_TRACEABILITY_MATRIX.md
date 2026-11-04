@@ -1,0 +1,152 @@
+# Architecture Decision Traceability Matrix (v1.2-draft, revised)
+
+**Scope:** links between the constitution, decision register (ADR and OAD), domain catalog, roadmap phases, acceptance criteria, and audit findings. Each link can be followed from either end.
+
+**Location:** all nine revision-scope files are in one flat folder (`docs/Claudefile/`). Documents 00 to 09 are in `docs/architecture/` in the repository and are referenced by that path. No file in this matrix is referenced by a subfolder name.
+
+**Important limit (DOC-R07):** documents 00 to 09 do not yet cite ADR or OAD identifiers in their text (VERIFIED). The links below are provided here. Adding them to those documents is the next stage and is NOT claimed as done.
+
+## 1. Constitution section to decision
+
+| Constitution section | ADR | OAD | Linked decision status |
+|---|---|---|---|
+| §2 System architecture | ADR-0001, 0002, 0007 | — | PROPOSED |
+| §3 Backend authority | ADR-0004 | — | PROPOSED |
+| §4 Tenant and store isolation | ADR-0004 | OAD-001 | PROPOSED; OAD OPEN |
+| §5 Role, permission, capability | ADR-0003 | OAD-002, 003, 004, 024 | PROPOSED; OAD OPEN |
+| §6 Lifecycle separation | ADR-0005 | OAD-005, 006, 008, 009, 010 | PROPOSED; OAD OPEN |
+| §7 Financial integrity | none | OAD-012, 015, 027, 031 | **gap: no ADR; OAD OPEN** |
+| §8 Inventory integrity | none | OAD-013, 016, 030 | **gap: no ADR; OAD OPEN** |
+| §9 Transactions and concurrency | none | OAD-010, 019, 027 | **gap: no ADR; OAD OPEN** |
+| §10 Time and business date | none | OAD-005, 006 | OAD OPEN |
+| §11 Background processing | none | OAD-006, 008 | OAD OPEN |
+| §12 API and frontend | none | OAD-018, 028, 029 | OAD OPEN |
+| §13 Persistence and schema | ADR-0008 ACCEPTED; ADR-0010 PROPOSED | OAD-017, 032, 033 | mixed |
+| §14 Decomposition | ADR-0002, 0007 | — | PROPOSED |
+| §15 Audit and observability | none | OAD-019, 027 | **gap: no ADR; OAD OPEN** |
+| §16 Testing and evidence | ADR-0006 | — | PROPOSED |
+| §17 AI and contributor governance | ADR-0006 | — | PROPOSED |
+| §18 Amendment | ADR-0009 | OAD-034 | PROPOSED; OAD OPEN |
+
+## 2. Phase to gates (from roadmap)
+
+| Phase | OAD and CG referenced in roadmap |
+|---|---|
+| 0 | OAD-017, OAD-022 |
+| 2 | OAD-001 |
+| 3 | CG-18, OAD-004, OAD-025 |
+| 4 | OAD-002, OAD-003, OAD-004, OAD-020, OAD-024 |
+| 5 | OAD-002, OAD-003, OAD-020, OAD-026 |
+| 6 | OAD-005, OAD-006 |
+| 7 | OAD-007, OAD-025 |
+| 8 | CG-18, OAD-008, OAD-009 |
+| 9 | OAD-014 |
+| 10 | CG-11, CG-18, OAD-010, OAD-013 |
+| 11 | OAD-015 |
+| 12 | OAD-011, OAD-031 |
+| 13 | CG-13, CG-18, OAD-012, OAD-013 |
+| 14 | CG-13, CG-18, OAD-013, OAD-016 |
+| 15 | CG-19, OAD-010, OAD-011, OAD-013, OAD-021, OAD-023, OAD-030 |
+| 16 | OAD-013, OAD-021 |
+| 17 | OAD-021 |
+| 18 | CG-18, OAD-019, OAD-027 |
+| 19 | CG-19, OAD-018, OAD-028 |
+| 21 | OAD-017, OAD-022, OAD-032 |
+| 22 | OAD-021 |
+
+## 3. Audit finding to phase and criterion
+
+Each finding keeps its identifier from the audit. A finding is linked to the criteria that would close it; closure still requires evidence.
+
+| Finding | Description | Phase | Acceptance criteria / deliverables | Gates |
+|---|---|---|---|---|
+| F-02 | ddl-auto=update in production configuration | 21 | AC21-2 | OAD-032, ADR-0010 |
+| F-04 | openShift silently closes previous OPEN shift | 8 | AC8-1, AC8-7 | OAD-008, OAD-009 |
+| F-05 | shift status enum has no STALE/REVIEW | 8 | D8-1 (deliverable) | OAD-008 |
+| F-06 | no cash movement model | 8 | AC8-5 | OAD-009 |
+| F-07 | paying a VOID order is not rejected | 10 | AC10-6 | OAD-010 |
+| F-08 | KDS and fulfillment blocked for COMPLETED orders; no queue | 15 | AC15-1, AC15-3 | OAD-010, OAD-011, OAD-023 |
+| F-09 | updateOrder keeps omitted lines; stock not restored | 10 | AC10-5 | OAD-010, OAD-029 |
+| F-10 | no client version and no order lock on update | 10 | AC10-3 | OAD-010, CG-10 |
+| F-11 | line price and tax/service rates not snapshotted | 11 | AC11-1, AC11-3, AC11-6 | OAD-015 |
+| F-12 | request bodies not validated; NPE to 500 | 10, 19 | AC10-9 (contract), AC19-2 | OAD-028 |
+| F-13 | shift and order lost update under concurrency (INFERRED) | 8, 10, 21 | AC21-4 (evidence required) | OAD-027 |
+| F-14 | idempotency is check-then-act | 10, 19 | AC10-2, AC19-5 | OAD-028 |
+| F-15 | order number is count + 1 | 10 | CG-10 deliverable D10-4 | OAD-033 |
+| F-16 | audit async, non-atomic, actor loss, terminal from client | 7, 18 | AC7-1, AC18-2, AC18-3 | OAD-019, OAD-027, CG-18 |
+| F-17 | ledger direction from type string; actor null; types missing | 14 | AC14-2, AC14-6, AC14-7 | OAD-013 |
+| F-18 | payment method free string; unknown treated as non-cash | 12 | AC12-1 | OAD-011, OAD-031 |
+| F-19 | rounding and tax base are a business decision and hardcoded | 11 | AC11-2, AC11-4 | OAD-015 |
+| F-20 | settings default created silently on read | 5 | AC5-6 | OAD-026 |
+| F-21 | authorization in three places, string role checks | 4 | AC4-5 | OAD-024 |
+| F-22 | WebSocket: no inbound authentication, no subscription authorization | 15, 22 | AC15-7 | OAD-023, CG-23 |
+| F-23 | literal JWT secret in test source | 21 | AC21-3 | — |
+| F-24 | no actuator, health, metrics | 18, 21 | AC18-6, AC21-7 | — |
+| F-25 | LocalDate.now() for business date; zone hardcoded | 6 | AC6-2 | OAD-006 |
+| F-26 | roadmap authority conflict (LOCKED vs PROPOSED) | 0 | AC0-1 | OAD-034, ADR-0009 |
+| F-27 | frontend repository absent | 22 | AC0-5, AC22-1 | — |
+| F-28 | WAITER cannot create orders; KITCHEN cannot read orders | 4, 15 | AC15-8 | OAD-024 (role matrix) |
+| F-29 | membership revoked cannot be re-created (unique key) | 3 | AC3-8 | — |
+| F-30 | creator sets permanent password for another user | 3 | AC3-1 | OAD-004 |
+| F-31 | supervisor PIN: no lockout, no caller, no reset | 3, 4, 7 | AC3-6, AC7-5 | OAD-025 |
+| F-32 | approval returns boolean; approver not recorded | 4, 18 | AC18-1 (approver field in CG-18) | OAD-025, OAD-027 |
+| F-33 | controllers return persistence entities | 19 | AC19-1 | OAD-018 |
+| F-34 | addExpense has no shift-ownership check | 8 | AC8-2 | OAD-008 |
+| F-35 | closeShift lets any cashier close another's shift | 8 | AC8-2 | OAD-008, OAD-009 |
+| F-36 | recipe save deletes history; audit records count only | 15 | AC15-6 | OAD-030 |
+| F-37 | list endpoints accept unbounded size | 19 | AC19-6 | OAD-018 |
+| F-38 | stale path /util/encode in filter | 20, 21 | AC21-1 (risk register) | — |
+| F-39 | ADMIN may create and delete ADMIN | 4 | AC4-4 | OAD-024 |
+| F-40 | tbl_account_tokens nullable scope without CHECK | 2, 3 | AC2-6 | OAD-001 |
+| F-41 | audit missing in shift, user, settings, auth, category services | 18, 3, 8 | AC18-1, AC3-7, AC8-6 | OAD-027, CG-18 |
+| F-42 | exception masking; internal text exposed in 400 | 19 | AC19-9 | OAD-028 |
+| F-43 | StoreContext.getStoreIdIfPresent has no caller | 1, 21 | D1-4 (dead-code candidate) | — |
+| F-44 | openShift and closeShift race on same shift (INFERRED) | 8, 21 | AC8-1, AC21-4 | — |
+| F-45 | user id (email) in URL path | 19 | AC19-2 (contract) | OAD-028 |
+| F-DOC-01 | roadmap v1.1 lacked preconditions, DoD, acceptance, evidence per phase | 0 (documentation) | Roadmap v1.2 section 1A and per-phase structure | — |
+
+## 4. Reverse links: OAD to phase
+
+Source of each row: the `Blocks:` field of the register (`OPEN_ARCHITECTURE_DECISIONS.md`). Checked in this revision against the register text.
+
+| OAD | Blocks (register) | Phases |
+|---|---|---|
+| OAD-001 | Tenant/store foundation and authorization finalization | 2, 4 |
+| OAD-002 | Business profile and capability design | 4, 5 |
+| OAD-003 | Capability and subscription persistence design | 4, 5 |
+| OAD-004 | Authorization implementation | 3, 4 |
+| OAD-005 | Store operations implementation | 6 |
+| OAD-006 | Business date implementation | 6 |
+| OAD-007 | POS session implementation | 7 |
+| OAD-008 | Employee shift implementation | 8 |
+| OAD-009 | Cash session implementation | 8 |
+| OAD-010 | Order core and vertical integration | 10, 15 |
+| OAD-011 | Payment and F&B workflow finalization | 12, 15 |
+| OAD-012 | Refund/void implementation | 13 |
+| OAD-013 | Inventory and F&B implementation | 14, 15 |
+| OAD-014 | Catalog foundation | 9 |
+| OAD-015 | Pricing implementation | 11 |
+| OAD-016 | Procurement implementation | 14 to 16 |
+| OAD-017 | Destructive DB changes, production rollout | 0, 21 |
+| OAD-018 | Breaking API changes | 19 |
+| OAD-019 | Reliable event infrastructure decisions | 18 |
+| OAD-020 | Subscription implementation | 4, 20 |
+| OAD-021 | Vertical delivery planning | 15 to 17, 22 |
+| OAD-022 | Production hardening and release | 21 |
+| OAD-023 | Realtime KDS and frontend realtime | 15, 22 |
+| OAD-024 | Phase 4 authorization model | 4 |
+| OAD-025 | PIN credential, approval, PIN re-authentication | 3, 4, 7 |
+| OAD-026 | Phase 5 configuration model | 5 |
+| OAD-027 | Phases 10, 13, 18 design; audit contract | 10, 13, 18 |
+| OAD-028 | Phase 19 contract and error handling | 19 |
+| OAD-029 | Fulfillment and kitchen-status authority | 10, 15 |
+| OAD-030 | Recipe history | 14, 15 |
+| OAD-031 | payment_method baseline and payment fields | 12 |
+| OAD-032 | Schema management for production | 21 |
+| OAD-033 | Ownership of four unmapped V9 tables | 1, 3, 10 |
+| OAD-034 | Roadmap authority | 0 and all execution |
+
+## 5. Known gaps in this matrix
+
+- Several register entries (OAD-002, OAD-004) also block phases whose number the register does not state. Those are listed here with the roadmap phase only.
+- Links from constitution sections §7, §8, §9, §12, and §15 to ADR are missing because no ADR exists for those rules. This is recorded as a gap, not resolved here.

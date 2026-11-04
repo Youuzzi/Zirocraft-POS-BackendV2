@@ -2,7 +2,7 @@
 
 **Document ID:** ZP-ARCH-007-v1.2
 **Status:** PROPOSED — PENDING OWNER APPROVAL
-**Replaces (after approval only):** `07_FINAL_BACKEND_REFACTOR_ROADMAP.md` (v1.1-draft, PROPOSED) and the historical roadmap `🔒 FINAL BACKEND REFACTOR ROADMAP.md` (LOCKED). Both are preserved unchanged; see `matrices/LEGACY_TO_NEW_ROADMAP_PRESERVATION_MATRIX.md`.
+**Replaces (after approval only):** `07_FINAL_BACKEND_REFACTOR_ROADMAP.md` (v1.1-draft, PROPOSED) and the historical roadmap `🔒 FINAL BACKEND REFACTOR ROADMAP.md` (LOCKED). Both are preserved unchanged; see `LEGACY_TO_NEW_ROADMAP_PRESERVATION_MATRIX.md`.
 
 ---
 
@@ -22,7 +22,7 @@ Evidence labels: `VERIFIED` (reproduced by code, schema, or test), `INFERRED` (a
 
 Dependency labels: `EXPLICIT` (written in a document), `VERIFIED` (supported by a real contract, schema, or code), `INFERRED` (technical analysis), `UNRESOLVED` (cannot be determined yet).
 
-Blocking decisions are cited by ID from `decisions/OPEN_ARCHITECTURE_DECISIONS.md`. Where a decision is OPEN, dependent work is `BLOCKED` or `LIMITED` as stated in that phase.
+Blocking decisions are cited by ID from `OPEN_ARCHITECTURE_DECISIONS.md`. Where a decision is OPEN, dependent work is `BLOCKED` or `LIMITED` as stated in that phase.
 
 ---
 
@@ -34,8 +34,64 @@ Blocking decisions are cited by ID from `decisions/OPEN_ARCHITECTURE_DECISIONS.m
 4. No hardcoded security fallback, no default tenant or store, no silent financial mutation, no automatic destructive cleanup without an approved policy.
 5. Every phase that changes persistence must state its migration and rollback path, and must not change V9 constraints without an approved migration decision (ADR-0008).
 6. Every phase that touches money, stock, shift, identity, or permission must produce audit evidence and tenant/store isolation evidence before exit.
-7. Schema management: production uses `ddl-auto=validate` (RECOMMENDED; see OAD-017 and Preservation Matrix item L-03). Current configuration is `update` and is recorded as a gap (F-02), not as an accepted state.
+7. Schema management: production uses `ddl-auto=validate` (RECOMMENDED; see OAD-032, ADR-0010 and Preservation Matrix item L-03). Current configuration is `update` and is recorded as a gap (F-02), not as an accepted state.
 8. Every phase exit requires evidence stored with file, class, method, schema object, test name, or commit reference.
+
+---
+
+## 1A. Dependency model: exit gates and contract gates
+
+Phase dependencies in this roadmap use two kinds of gate. Mixing them caused the cycles found in review (DOC-R03 to DOC-R05). They are now separated.
+
+- **Exit gate (EXIT(n)):** Phase n is implemented and its acceptance criteria are satisfied with evidence. A phase that depends on EXIT(n) must wait for the implementation.
+- **Contract gate (CG-x):** a design or interface contract is written, reviewed, and accepted by the owner. Implementation is not required. A phase that depends only on CG-x may be built while the provider phase is still in progress, but must not claim its own exit until the contract it consumes is stable.
+
+A contract gate never depends on an exit gate of a phase that depends on it. Integration tests that span two phases are run as a joint gate **after both exits**, not as a dependency of either phase.
+
+### Contract gates
+
+| Gate | Contract | Prerequisites | Decision |
+|---|---|---|---|
+| CG-0 | Roadmap governance and phase order | Owner decision | OAD-034 |
+| CG-9 | Catalog and price-reference contract | OAD-014 | OAD-014 |
+| CG-18 | **Audit minimum contract** (see below) | Phase 0 and Phase 1 exit | OAD-027 |
+| CG-11 | Pricing contract: unit-price snapshot, tax and service rate snapshot, rounding rule | CG-9, CG-18, OAD-015 | OAD-015 |
+| CG-10 | Order command and lifecycle contract: transitions, line operations, `expectedVersion`, idempotency | CG-11, CG-18, OAD-010, OAD-029 | OAD-010 |
+| CG-8 | Cash adjustment and cash movement contract | CG-18, OAD-009 | OAD-009 |
+| CG-14 | Stock movement type and direction contract (SALE, VOID, REFUND, ADJUSTMENT, RESTOCK, TRANSFER, WASTE) | CG-9, CG-10, CG-18, OAD-013 | OAD-013 |
+| CG-12 | Payment contract: method registry, allocation, retry | CG-10, CG-11, OAD-011, OAD-031 | OAD-011, OAD-031 |
+| CG-13 | Correction contract: cancel, void, refund, cash adjustment, payment reversal, original reference, approval | CG-8, CG-10, CG-12, CG-14, CG-18, OAD-012 | OAD-012 |
+| CG-19 | API conventions: DTO rules, error model with stable code, correlation ID, idempotency, pagination | CG-18, OAD-018, OAD-028 | OAD-028 |
+| CG-23 | Realtime authorization contract (WebSocket/STOMP) | OAD-023 | OAD-023 |
+
+### Audit minimum contract (CG-18)
+
+This contract is written early so that phases that change money, stock, identity, or shift state are designed to be auditable. Full audit coverage and event delivery are implemented in Phase 18.
+
+Every audited action must record:
+1. Action code from a registered list, and the domain it belongs to.
+2. Tenant identifier and store identifier. Both are required; a missing scope is rejected.
+3. Actor user identifier. It is non-null for every authenticated action. An action without an authenticated actor is recorded as a system action with an explicit system marker, never as a blank actor.
+4. Server-verified terminal identifier where applicable. A client-supplied terminal value is recorded only as an unverified field and never used for authorization.
+5. Target type and target identifier.
+6. Business date and wall-clock timestamp (UTC).
+7. Reason, for corrections, voids, approvals, and overrides.
+8. Approver identifier, where an approval is required.
+9. Before and after snapshot reference, for money, stock, shift, and configuration changes.
+10. Correlation identifier, shared with the request and logs.
+
+Atomicity rule (default, pending OAD-027): the audit row is written in the same database transaction as the business change. If the audit write fails, the business change fails. Asynchronous delivery is allowed only for events that are not themselves the audit record, and only through a durable outbox.
+
+### Dependency gates used by the phases
+
+- **DEP-10/12:** Phase 12 depends on Phase 10. Phase 10 does not depend on Phase 12. The payment allocation rule is defined in CG-12 and consumed by Phase 12.
+- **DEP-13/14:** Phase 14 depends on CG-13 (contract). Phase 13 depends on Phase 14 exit. The void and refund stock integration is a joint gate run after both exits.
+- **DEP-13/18:** Phase 13 depends on CG-18 (contract). Phase 18 depends on Phase 13 exit.
+- **DEP-19/15:** Phase 15 depends on CG-19. Phase 19 stabilization depends on Phase 15 exit for the KDS endpoints.
+
+### Acyclicity statement
+
+The graph of EXIT and CG nodes is acyclic. This is checked by the script recorded in `PHASE_DEPENDENCY_MATRIX.md` (section 2). The check is structural: it verifies the declared edges, not the truth of each edge. Each edge's truth must still be confirmed by the owner at the relevant checkpoint.
 
 ---
 
@@ -139,7 +195,7 @@ Blocking decisions are cited by ID from `decisions/OPEN_ARCHITECTURE_DECISIONS.m
 - **Non-scope:** role assignment policy (Phase 4), capability (Phase 4), terminal session (Phase 7).
 - **Preconditions:** Phase 2 exit.
 - **Explicit dependencies:** Phase 2 (INFERRED from ordering); V9 constraint 3 in roadmap v1.1: preserve global `tbl_users` and `tbl_store_memberships` unless a separate identity migration is approved (EXPLICIT); OAD-004 (EXPLICIT: role assignment scope, blocks authorization).
-- **Inferred dependencies:** Phase 18 for recovery-action audit (INFERRED).
+- **Inferred dependencies:** CG-18 for recovery-action audit (INFERRED).
 - **Legacy components affected:** `UserServiceImpl.createUser` (accepts password from request; stores it); `UserServiceImpl.generatePin` (PIN is generated and not delivered); `AuthServiceImpl.verifySupervisorPin` (no caller, no lockout); `AuthController` (user-level lockout exists); `AuthSessionService` (not fully read in audit); `tbl_account_tokens` (table exists, no entity, no code path).
 - **Deliverables:**
   - D3-1: invitation and activation flow using purpose-bound, expiring, single-use tokens stored as hashes (`tbl_account_tokens.token_hash` is UNIQUE, VERIFIED).
@@ -158,7 +214,7 @@ Blocking decisions are cited by ID from `decisions/OPEN_ARCHITECTURE_DECISIONS.m
   - AC3-5: refresh rotation and reuse detection. `VERIFIED` (`refreshRotatesTokensAndNewAccessTokenWorks`, `reusingRotatedRefreshTokenRevokesWholeSession`).
   - AC3-6: PIN is a separate credential type with lockout and reset. `UNVERIFIED` (lockout fields exist but are not written; F-31).
   - AC3-7: recovery actions are audited with actor and scope. `UNVERIFIED` (no audit call in `UserServiceImpl`, `AuthServiceImpl`, or `AuthSessionService`, F-41).
-  - AC3-8: re-creating a previously revoked membership does not produce a database unique-key error. `UNVERIFIED` at runtime (`INFERRED` from schema; F-29).
+  - AC3-8: re-creating a previously revoked membership does not produce a database unique-key error. `UNVERIFIED` (runtime not shown; basis is an INFERRED reading of the schema; F-29).
 - **Required test evidence:** HTTP and integration tests for AC3-2, AC3-3, AC3-6, AC3-7, AC3-8.
 - **Exit criteria:** AC3-1 through AC3-8 satisfied; OAD-025 decided; OAD-004 decided.
 - **Stop conditions:** OAD-004 or OAD-025 OPEN for the scope being implemented; any path that returns a permanent credential to a creator.
@@ -303,7 +359,7 @@ Blocking decisions are cited by ID from `decisions/OPEN_ARCHITECTURE_DECISIONS.m
 - **Non-scope:** order payment (Phase 12).
 - **Preconditions:** Phase 6 and Phase 7 exit.
 - **Explicit dependencies:** OAD-008 (EXPLICIT: employee shift policy, blocks employee shift); OAD-009 (EXPLICIT: cash session ownership, blocks cash session); roadmap v1.1 Phase 8 prohibited behavior (EXPLICIT: no timer-based forced closure, no automatic payment, no fake actor, no silent cash mutation).
-- **Inferred dependencies:** Phase 6 and Phase 7 (INFERRED); Phase 18 for audit (INFERRED).
+- **Inferred dependencies:** Phase 6 and Phase 7 (INFERRED); CG-18 for audit (INFERRED).
 - **Legacy components affected:**
   - `ShiftServiceImpl.openShift` closes the caller's previous OPEN shift without reconciliation, without checking active orders, and with `actualBalance` and `variance` null (VERIFIED).
   - `ShiftServiceImpl.addExpense` has no shift-ownership check; any store role allowed by URL rules can add expense to any OPEN shift in the store (VERIFIED).
@@ -369,13 +425,13 @@ Blocking decisions are cited by ID from `decisions/OPEN_ARCHITECTURE_DECISIONS.m
 - **Objective:** establish a shared order lifecycle without combining payment, kitchen, and fulfillment state.
 - **Scope:** order aggregate and identity; order lines; create, update, cancel, and void command semantics; order status transitions; snapshots and source references; idempotency; concurrency behavior; tenant and store scope; separated lifecycle dimensions.
 - **Non-scope:** payment records (Phase 12); refund (Phase 13); kitchen queue (Phase 15).
-- **Preconditions:** Phase 8 exit; Phase 9 exit; Phase 11 pricing contract accepted (see dependency note); Phase 18 audit contract designed (see dependency note).
-- **Explicit dependencies:** OAD-010 (EXPLICIT: order lifecycle, blocks order core); Phase 9 price reference (EXPLICIT overlap); Phase 12 allocation to order balance (EXPLICIT, downstream).
+- **Preconditions:** Phase 8 exit; Phase 9 exit; Contract CG-11 (pricing) accepted; contract CG-18 (audit minimum) accepted; Phase 9 exit.
+- **Explicit dependencies:** OAD-010 (EXPLICIT: order lifecycle, blocks order core); Phase 9 price reference (EXPLICIT overlap). Phase 12 consumes the order contract; it is not a prerequisite of Phase 10 (see dependency gates, DEP-10/12).
 - **Inferred dependencies:**
   - Phase 8 (VERIFIED: `tbl_orders.shift_id` is NOT NULL with a composite FK to `tbl_shifts`).
   - Phase 11 (INFERRED: totals and snapshots depend on the pricing contract; `updateOrder` reprices existing lines with `PricingEngine`, VERIFIED).
   - Phase 4 (VERIFIED: `@PreAuthorize` on order endpoints).
-  - Phase 18 (INFERRED: order transitions emit audit and events; the ordering of Phase 18 relative to Phase 10 is UNRESOLVED, see the Phase Dependency Matrix).
+  - CG-18 (INFERRED: order transitions must emit audit; the full Phase 18 is not required for Phase 10 exit).
 - **Legacy components affected:** `OrderServiceImpl` (create, update, pay, void, kitchen status, fulfillment status); `OrderEntity` (`order_status` mixes "open" and "unpaid", VERIFIED); `OrderController`; `OrderRequest`; `OrderEventListener`.
 - **Known defects (VERIFIED from code, not yet proven at runtime):**
   - Paying a VOID order is not rejected (F-07).
@@ -483,8 +539,8 @@ Blocking decisions are cited by ID from `decisions/OPEN_ARCHITECTURE_DECISIONS.m
 - **Objective:** represent every reversal and correction explicitly, with original reference, actor, reason, and approval.
 - **Scope:** order cancellation; void; refund (full and partial); expense; cash adjustment; payment reversal; actor and reason; approval policy; original-transaction reference; cash and payment method semantics; inventory consequences; audit and reconciliation.
 - **Non-scope:** new payment methods (Phase 12).
-- **Preconditions:** Phase 8, Phase 10, Phase 12, Phase 14 exit (for dependencies in scope).
-- **Explicit dependencies:** Phase 12 (EXPLICIT: payment reversal); Phase 8 (EXPLICIT: cash adjustment); Phase 14 (EXPLICIT: inventory consequences); Phase 10 (EXPLICIT: cancel and void command semantics); Phase 18 (EXPLICIT: audit and reconciliation); OAD-012 (EXPLICIT: refund and void semantics, blocks refund and void).
+- **Preconditions:** Phase 8, Phase 10, Phase 12 exit; Phase 14 exit (implementation of movement types, see DEP-13/14); CG-13 and CG-18 accepted. Phase 18 full exit is NOT a precondition.
+- **Explicit dependencies:** Phase 12 (EXPLICIT: payment reversal); Phase 8 (EXPLICIT: cash adjustment); Phase 14 exit (EXPLICIT: inventory consequences); Phase 10 (EXPLICIT: cancel and void command semantics); CG-18 (EXPLICIT: audit minimum contract, not Phase 18 exit); OAD-012 (EXPLICIT: refund and void semantics, blocks refund and void).
 - **Inferred dependencies:** Phase 13 void after shift close depends on Phase 8 adjustment model (INFERRED).
 - **Legacy components affected:** `OrderServiceImpl.voidOrder` (VERIFIED: restores stock and reverses cash by stored method; does not check shift status; permitted to OWNER and ADMIN only through `OrderController`); no refund code exists (VERIFIED).
 - **Deliverables:**
@@ -515,9 +571,9 @@ Blocking decisions are cited by ID from `decisions/OPEN_ARCHITECTURE_DECISIONS.m
 - **Objective:** create a traceable inventory foundation with explicit consumption policies.
 - **Scope:** stock ledger; balances; reservation; adjustment; transfer; restock and receiving contracts; waste and spoilage; sale, void, and refund relationship; concurrency; negative-stock policy.
 - **Non-scope:** vertical-specific consumption triggers (Phase 15).
-- **Preconditions:** Phase 9 exit; Phase 10 exit (for consumption source).
-- **Explicit dependencies:** Phase 9 (EXPLICIT); Phase 10 and Phase 13 (EXPLICIT: sale, void, refund relationship); OAD-013 (EXPLICIT: inventory consumption timing, blocks inventory and F&B); OAD-016 (EXPLICIT: procurement ownership, blocks procurement).
-- **Inferred dependencies:** Phase 18 for audit (INFERRED).
+- **Preconditions:** Phase 9 exit; Phase 10 exit (for consumption source); CG-13 accepted (contract only; Phase 13 implementation is not required).
+- **Explicit dependencies:** Phase 9 (EXPLICIT); Phase 10 exit and CG-13 (EXPLICIT: sale, void, refund movement types; contract only); OAD-013 (EXPLICIT: inventory consumption timing, blocks inventory and F&B); OAD-016 (EXPLICIT: procurement ownership, blocks procurement).
+- **Inferred dependencies:** CG-18 for audit (INFERRED).
 - **Legacy components affected:** `tbl_stock_ledger` with `transaction_type` in `('ADJUSTMENT','IN','OUT','WASTE')` (VERIFIED); `InventoryEngine.processStockMutation` decides direction from a string `type` and ignores the sign of the quantity (VERIFIED); movement actor falls back to null when the actor is not found (`orElse(null)`, VERIFIED); recipe consumption is implemented inside `InventoryEngine` (VERIFIED); negative balance is rejected (VERIFIED); `REFUND`, `RESTOCK`, `TRANSFER` are not implemented (VERIFIED).
 - **Ownership note (UNRESOLVED):** roadmap v1.1 splits Old 13 into Phases 14, 15, and 16 but does not state which phase owns the recipe-to-stock consumption path. Current code places it in the shared engine.
 - **Deliverables:**
@@ -550,7 +606,7 @@ Blocking decisions are cited by ID from `decisions/OPEN_ARCHITECTURE_DECISIONS.m
 - **Objective:** implement F&B workflows on the shared core, without making them universal requirements.
 - **Scope:** zones and tables; reservations; dining, takeaway, delivery modes; kitchen stations; KDS; preparation tickets and item-level status; recipe and BOM; food fulfillment; waste and post-production cancellation policy.
 - **Non-scope:** retail and service verticals.
-- **Preconditions:** Phase 4 exit (capabilities); Phase 10 exit; Phase 14 exit; Phase 22 is NOT a precondition, but any KDS UI is blocked until Phase 19 contract exists.
+- **Preconditions:** Phase 4 exit (capabilities); Phase 10 exit; Phase 14 exit; CG-19 (API conventions) accepted before any KDS endpoint is published. Phase 22 is a consumer and is not a precondition.
 - **Explicit dependencies:** OAD-010 (EXPLICIT: order lifecycle, blocks vertical integration); OAD-011 (EXPLICIT: payment timing, blocks F&B workflow); OAD-013 (EXPLICIT: blocks F&B implementation); OAD-021 (EXPLICIT: vertical strategy); OAD-023 (PROPOSED: WebSocket authorization, required before any realtime KDS).
 - **Inferred dependencies:** Phase 4 for capability-based pay-first or pay-later policy (INFERRED); Phase 14 for recipe consumption (INFERRED).
 - **Legacy components affected:**
@@ -648,9 +704,9 @@ Blocking decisions are cited by ID from `decisions/OPEN_ARCHITECTURE_DECISIONS.m
 - **Objective:** make critical operations traceable and operational failures diagnosable, with audit that is complete and does not lose records silently.
 - **Scope:** immutable audit history; actor and scope attribution; correlation IDs; domain event contracts; reliable event publication where required; logging, metrics, and health checks; sensitive-data filtering; audit contract (atomicity, actor, failure behavior, before and after snapshot).
 - **Non-scope:** business rules of any vertical.
-- **Preconditions:** Phase 2 exit (scope); Phase 3 exit for identity audit; design of the audit contract accepted before Phase 10 and Phase 13 exit (see dependency note).
+- **Preconditions:** Phase 2 exit (scope); Phase 3 exit for identity audit; CG-18 (audit minimum contract) accepted before Phase 10 exit and Phase 13 exit. Full Phase 18 exit is downstream of Phase 13.
 - **Explicit dependencies:** OAD-019 (EXPLICIT: event delivery requirements, blocks reliable event infrastructure); exit criteria of this phase cover identity, permission, money, stock, and operational changes (EXPLICIT).
-- **Inferred dependencies:** Phase 3, 4, 8, 10, 13, 14 (INFERRED: they are the sources of audited changes). Ordering: the audit contract must exist before Phase 10 and 13 are implemented, which conflicts with placing Phase 18 after them. This conflict is UNRESOLVED and is raised as decision OAD-027.
+- **Inferred dependencies:** Phase 3, 4, 8, 10, 13, 14 (INFERRED: they are the sources of audited changes). Resolved by splitting audit into CG-18 (minimum contract, early) and Phase 18 (full implementation, late). Owner approval of this split is required through OAD-027.
 - **Legacy components affected:**
   - Audit calls exist in `ItemServiceImpl` (3) and `RecipeServiceImpl` (2) only (VERIFIED).
   - Order changes publish in-process events handled by an `@Async` listener (VERIFIED: `OrderEventListener`).
@@ -691,7 +747,7 @@ Blocking decisions are cited by ID from `decisions/OPEN_ARCHITECTURE_DECISIONS.m
 - **Objective:** publish stable backend contracts for frontend and external consumers.
 - **Scope:** DTO boundaries; validation; error schema; authentication and scope semantics; OpenAPI; versioning and compatibility; idempotency contract; pagination and filter semantics; deprecation process.
 - **Non-scope:** business behavior changes not required by the contract.
-- **Preconditions:** Phases 10 to 17 at least to contract-ready state for the endpoints being published.
+- **Preconditions:** CG-19 (API conventions) accepted early. Per-endpoint contracts require the owning phase's contract gate. Stabilization exit requires Phases 10 to 17 exits for the endpoints published.
 - **Explicit dependencies:** OAD-018 (EXPLICIT: API versioning, blocks breaking changes); constitution §12 (EXPLICIT: request DTO); doc 06 §3 (EXPLICIT: response DTO).
 - **Inferred dependencies:** Phases 10 to 17 (INFERRED).
 - **Proposed decision:** OAD-028 (error mapping and stable error codes) required before this phase exits.

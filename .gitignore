@@ -27,4 +27,9 @@ Thumbs.db
 
 # --- RAHASIA DAPUR (JANGAN DI-UPLOAD) ---
 .env
-.env.local
+.env.local/vendor/
+.env
+*.log
+.DS_Store
+nbproject/
+.vscode/
