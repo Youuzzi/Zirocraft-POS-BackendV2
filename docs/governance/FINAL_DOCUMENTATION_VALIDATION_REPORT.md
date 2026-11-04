@@ -29,6 +29,8 @@ The two legacy paths are migration notices pointing to the canonical governance 
 | Decision registers | Canonical location identified as docs/governance/; legacy register paths converted to notices | Exact entry-body comparison passed for 8 ADRs and 22 OADs. |
 | Changelog | Stale 6be61be working-copy narrative replaced with verified repository baseline and migration history | Commit references checked against repository history; this report is maintained on the correction branch. |
 | Traceability matrix | Removed obsolete docs/Claudefile/ location statement; added direct Markdown links to governance records | Link targets correspond to files in docs/governance/. |
+| Architecture README | Replaced blanket 'all documents are proposed' status with the approved roadmap vs. proposed architecture-doc distinction; decision-register navigation points to canonical governance files | Links and status statements inspected against the branch's roadmap and governance registers. |
+| Acceptance matrix | Clarified provenance and that AC0-1 records roadmap authority only, not full Phase 0 exit acceptance | Counts reconcile to 140 criteria; AC0-1 is the only changed criterion status in this correction. |
 | Preservation matrix | L-25 distinguishes the minimum audit contract from full audit implementation | CG-18 is the minimum contract gate; Phase 18 remains the full audit implementation phase; OAD-027 remains unresolved. |
 | .gitignore | Duplicate .env, .DS_Store, and .vscode/ patterns removed; .env.local restored | Ignore rules inspected as text. This does not prove whether any secret has ever been committed. |
 
