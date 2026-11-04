@@ -39,9 +39,10 @@ No decision status or entry content is changed by this consolidation.
 5. `docs/governance/ARCHITECTURE_DECISION_LOG.md` and `OPEN_ARCHITECTURE_DECISIONS.md` — record ADR-0009 and OAD-034 as the approved roadmap authority transition; unrelated decisions remain unchanged.
 6. `docs/governance/ARCHITECTURE_DECISION_TRACEABILITY_MATRIX.md` — correct the governance location description and add direct Markdown links to relevant governance documents.
 7. `docs/governance/LEGACY_TO_NEW_ROADMAP_PRESERVATION_MATRIX.md` — align L-25 with approved v1.2 and the phased CG-18 audit contract.
-8. `docs/governance/PHASE_ACCEPTANCE_EVIDENCE_MATRIX.md` — record AC0-1 as VERIFIED from ADR-0009 and update status totals; no implementation phase is marked complete.
-9. `docs/governance/CHANGELOG_v1.2.md` and `FINAL_DOCUMENTATION_VALIDATION_REPORT.md` — synchronize approval chronology, correction inventory, matrix metrics, and remaining validation limitations.
-10. `.gitignore` — remove duplicate patterns and restore the `.env.local` ignore rule.
+8. `docs/governance/PHASE_ACCEPTANCE_EVIDENCE_MATRIX.md` — record AC0-1 as VERIFIED from ADR-0009, clarify matrix provenance and Phase 0 scope, and update status totals; no implementation phase is marked complete.
+9. `docs/architecture/README.md` — distinguish the approved v1.2 roadmap from still-proposed architecture documents and point decision-register navigation to the canonical governance files.
+10. `docs/governance/CHANGELOG_v1.2.md` and `FINAL_DOCUMENTATION_VALIDATION_REPORT.md` — synchronize approval chronology, correction inventory, matrix metrics, and remaining validation limitations.
+11. `.gitignore` — remove duplicate patterns and restore the `.env.local` ignore rule.
 
 ## 4. Pre-approval baseline (historical context)
 
