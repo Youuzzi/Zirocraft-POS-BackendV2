@@ -1,6 +1,6 @@
-# Changelog — Architecture Documentation Pack v1.2-draft (revision 3)
+# Changelog — Architecture Documentation Pack v1.2 (owner approval recorded)
 
-**Status:** PENDING OWNER APPROVAL. This changelog records documentation changes; it does not approve the proposed roadmap or any proposed architecture decision.
+**Status:** UPDATED AFTER OWNER APPROVAL (2026-11-04). This changelog records the roadmap authority transition; it does not approve unrelated proposed architecture decisions.
 
 ## 1. Repository baseline
 
@@ -50,6 +50,17 @@ No decision status or entry content is changed by this consolidation.
 - The Phase Acceptance Evidence Matrix contains 140 criteria. Its recorded status totals are 4 VERIFIED, 10 PARTIALLY VERIFIED, 73 UNVERIFIED, 42 CONTRADICTED, 1 INFERRED, 1 UNRESOLVED, and 9 without an evidence tag.
 - The presence of a test method is not evidence that it passed. No application tests are claimed as executed by this documentation-only correction.
 
-## 5. Scope boundaries
+## 5. Owner-approved roadmap authority transition (2026-11-04)
 
-No Java source, database schema, migration, application configuration, or test source is changed by this documentation correction. No roadmap approval, ADR acceptance, OAD closure, phase completion, or production implementation authorization is implied.
+The project owner explicitly approved roadmap v1.2 as the primary implementation roadmap, provided that execution remains aligned with the established ZiroPOS product vision.
+
+Recorded consequences:
+1. `docs/architecture/07_FINAL_BACKEND_REFACTOR_ROADMAP.md` is marked APPROVED — PRIMARY IMPLEMENTATION ROADMAP.
+2. ADR-0009 is ACCEPTED and OAD-034 is DECIDED — CLOSED.
+3. The historical `🔒 FINAL BACKEND REFACTOR ROADMAP.md` is retained and annotated HISTORICAL / SUPERSEDED AS PRIMARY. It is not deleted, renamed, or overwritten in substance.
+4. The preservation matrix and traceability matrix are updated to show the transition.
+5. This approval does not accept ADR-0010 or any unrelated proposed ADR, close other OADs, approve every architecture document, or mark any phase complete.
+
+## 6. Scope boundaries
+
+This governance synchronization changes documentation only. No Java source, database schema, migration, application configuration, or test source is changed. No production operation is performed. Application build/tests and runtime behavior are not verified by this documentation update.
