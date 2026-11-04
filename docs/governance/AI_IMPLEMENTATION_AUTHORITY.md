@@ -43,7 +43,7 @@ Current roadmap authority (updated 2026-11-04):
 - The architecture pack README identifies the pack as draft/proposed. Documents 00–09 are not automatically approved because they exist in the repository.
 - `docs/governance/` is the canonical location for decision registers. The legacy files under `docs/architecture/decisions/` are migration notices; do not recreate parallel registers there.
 - ADR-0008 accepts `db/v9/ziropos_v9_schema.sql` as the owner-confirmed V9 fresh-install schema artifact. It does NOT prove deployed schema parity or a safe upgrade path.
-- ADR-0009 and ADR-0010 are `PROPOSED`, not accepted.
+- ADR-0009 is `ACCEPTED` (owner-approved 2026-11-04); ADR-0010 remains `PROPOSED` and is not accepted.
 - OAD status must be read from the individual entry. `OPEN`, `RECOMMENDED`, and `PARTIALLY RESOLVED` do not mean accepted or closed.
 - The documentation correction branch `docs/governance-consistency-2026-11-04` is separate from `main`. Its existence does not mean it has been merged.
 
