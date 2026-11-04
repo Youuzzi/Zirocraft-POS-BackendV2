@@ -424,14 +424,16 @@ Entries below were added in v1.2-draft to close identifiers cited by roadmap v1.
 
 ### OAD-034 --- Roadmap Authority Transition
 
-**Status:** OPEN
+**Status:** DECIDED — CLOSED (owner-approved 2026-11-04; see ADR-0009 ACCEPTED)
 
 **Question:** Which roadmap is the primary implementation authority, and how is the historical LOCKED roadmap treated?
 
-**Known (VERIFIED):** Historical roadmap header states LOCKED and PRIMARY. Proposed roadmap v1.1 and v1.2-draft state PROPOSED and pending owner approval. Master plan §3 and §12 state that a new roadmap becomes primary only after owner approval.
+**Known (VERIFIED):** The historical roadmap header previously stated LOCKED and PRIMARY. Roadmap v1.2 was previously marked PROPOSED pending owner approval. The project owner has now explicitly approved roadmap v1.2, provided execution remains aligned with the established ZiroPOS product vision.
 
-**Options:** (a) Historical roadmap remains primary until owner approves v1.2-draft. (b) After approval, v1.2 becomes primary; historical roadmap is annotated as superseded and preserved unchanged. (c) Merge into one roadmap with a preservation matrix (the current draft structure).
+**Accepted decision:** Option (b). Roadmap v1.2 at `docs/architecture/07_FINAL_BACKEND_REFACTOR_ROADMAP.md` is the primary implementation authority. The historical roadmap is annotated as HISTORICAL / SUPERSEDED AS PRIMARY and preserved; it is not deleted or renamed. Requirement traceability remains in `LEGACY_TO_NEW_ROADMAP_PRESERVATION_MATRIX.md`.
 
-**Blocks:** Phase 0 AC0-1 and every phase execution.
+**Scope limit:** This decision approves the roadmap direction and baseline phase sequence only. It does not accept unrelated proposed ADRs, close unrelated OADs, approve every architecture document, or mark any implementation phase complete.
 
-**RECOMMENDED default (not accepted):** Option (a) until approval, then option (b). See ADR-0009 (PROPOSED).
+**Blocks:** Resolved for roadmap authority (Phase 0 AC0-1); other phase-specific OPEN decisions continue to block only the affected implementation choices.
+
+**Owner approval:** Explicitly given in the project conversation on 2026-11-04. See ADR-0009 (ACCEPTED).
