@@ -285,28 +285,30 @@ Supersedes:
 
 ## ADR-0009 --- Roadmap Authority Transition
 
-**Status:** PROPOSED — pending owner approval. Not accepted.
-**Date:** 2026-11-04 (v1.2-draft)
+**Status:** ACCEPTED — owner-approved 2026-11-04.
+**Date:** 2026-11-04
 
 ### Context
 
 The historical roadmap `🔒 FINAL BACKEND REFACTOR ROADMAP.md` states LOCKED and PRIMARY. The proposed roadmap v1.2-draft (`07_FINAL_BACKEND_REFACTOR_ROADMAP_v1.2-draft.md`) replaces v1.1-draft. Master plan §3 and §12 require owner approval before a new roadmap becomes primary.
 
-### Proposed decision
+### Accepted owner decision
 
-1. The historical roadmap is preserved unchanged. It is not deleted, overwritten, or renamed.
-2. Until owner approval, the historical roadmap remains the reference for requirements it states, and v1.2-draft is PENDING OWNER APPROVAL.
-3. After approval, v1.2 becomes primary. The historical roadmap is annotated as superseded by a dated note, and its requirements are carried through `LEGACY_TO_NEW_ROADMAP_PRESERVATION_MATRIX.md`.
-4. Any requirement not carried forward requires an explicit REMOVED WITH APPROVAL entry.
+1. Roadmap v1.2 at `docs/architecture/07_FINAL_BACKEND_REFACTOR_ROADMAP.md` is approved as the primary implementation roadmap.
+2. The historical Phase 0–18 roadmap is preserved, not deleted, overwritten, or renamed. Its header is annotated as historical/superseded so it is no longer mistaken for the active primary roadmap.
+3. Historical requirements remain traceable through `LEGACY_TO_NEW_ROADMAP_PRESERVATION_MATRIX.md`. A requirement not carried forward must be explicitly recorded as removed with owner approval.
+4. Approval applies to the roadmap's direction and baseline phase sequence, provided execution remains aligned with the established ZiroPOS product vision. It does not approve every architecture document, accept unrelated proposed ADRs, close unrelated OADs, or waive phase gates.
 
 ### Consequences
 
-- No phase is started under v1.2 until approval.
-- Work already performed before approval is listed for owner review, not reversed.
+- Roadmap v1.2 is the active primary implementation authority from 2026-11-04.
+- The historical roadmap remains preserved as a historical record and requirement source for the preservation matrix, not as the active phase sequence.
+- Work already performed before this approval is not automatically reversed; it remains subject to evidence and phase review.
+- OADs unrelated to roadmap authority remain at their existing statuses.
 
 ### Owner approval
 
-Pending.
+Approved by the project owner in the conversation on 2026-11-04: “saya setuju dengan roadmap 1.2v selagi masih sejalan dengan ide saya.”
 
 **Cross-reference:** OAD-034.
 

@@ -1,10 +1,9 @@
 # ZiroPOS --- Final Backend Architecture & Refactoring Roadmap
 
 **Document ID:** ZP-ARCH-007\
-**Status:** PROPOSED --- Replaces the historical roadmap only after
-owner approval\
-**Execution mode:** Controlled, evidence-driven, domain-by-domain
-migration
+**Status:** APPROVED — PRIMARY IMPLEMENTATION ROADMAP (owner approval recorded 2026-11-04)\
+**Supersedes:** Historical Phase 0–18 roadmap at `🔒 FINAL BACKEND REFACTOR ROADMAP.md` as the active execution authority; historical file is preserved.\
+**Execution mode:** Controlled, evidence-driven, domain-by-domain migration
 
 ------------------------------------------------------------------------
 
@@ -21,8 +20,7 @@ lifecycle, financial integrity, database, and checkpoint principles
 while adding explicit architecture feasibility, domain ownership,
 package migration, and vertical-specific implementation.
 
-This roadmap must not be treated as approved until the repository audit
-and owner review are complete.
+The project owner approved this roadmap on 2026-11-04 as the primary implementation sequence, provided that execution remains aligned with the established ZiroPOS product vision. Approval of this roadmap does not automatically approve the entire architecture documentation pack, accept proposed ADRs, close unrelated OADs, or mark any phase complete. Phase 0 remains responsible for evidence-based architecture feasibility and the required phase checkpoints.
 
 ## 2. Execution protocol
 
@@ -136,9 +134,7 @@ A blocked phase stops. Do not create undocumented workarounds.
                           Completion              
   -----------------------------------------------------------------------
 
-Phase order is the proposed sequence. Actual dependencies may require
-controlled reordering during Phase 0. Any reordering requires an
-explicit decision log entry and owner approval.
+The phase order is the owner-approved baseline sequence. Actual dependencies may demonstrate that a controlled reordering is necessary during Phase 0; any such reordering still requires an explicit decision log entry and owner approval before execution.
 
 ------------------------------------------------------------------------
 
@@ -945,17 +941,23 @@ Do not invent a workaround. Record the blocker and wait for a decision.
 
 ## 7. Roadmap status
 
-Until approved:
+Current status (owner approval recorded 2026-11-04; ADR-0009 ACCEPTED):
 
 ``` text
-ROADMAP STATUS: PROPOSED
-PHASE ORDER: PROPOSED
-TARGET ARCHITECTURE: PROPOSED
-IMPLEMENTATION AUTHORIZATION: NOT GRANTED
+ROADMAP STATUS: APPROVED — PRIMARY IMPLEMENTATION ROADMAP (v1.2)
+PHASE ORDER: OWNER-APPROVED BASELINE SEQUENCE
+TARGET ARCHITECTURE: GOVERNED BY THE APPROVED ROADMAP, ACCEPTED DECISIONS, AND PHASE-SPECIFIC OWNER CHECKPOINTS
+PHASE COMPLETION: NONE CLAIMED BY THIS ROADMAP APPROVAL
+IMPLEMENTATION: PHASE-GATED; NO BLANKET AUTHORIZATION OR WAIVER OF OPEN DECISIONS
 ```
 
-After owner approval, record the approved version and date in the
-decision log. Any later amendment requires a documented decision.
+Roadmap approval establishes the active implementation sequence; it does
+not approve every architecture document, accept unrelated proposed ADRs,
+close unrelated OADs, or mark any phase complete. Phase 0 must still
+produce its required evidence and satisfy its exit criteria. Each phase
+must pass its applicable decision gates and owner checkpoint before
+advancing. Any later amendment or phase reordering requires a documented
+owner-approved decision.
 
 
 ## V9 DATABASE BASELINE — CROSS-PHASE IMPLEMENTATION CONSTRAINTS

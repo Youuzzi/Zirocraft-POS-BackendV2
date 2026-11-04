@@ -1,12 +1,16 @@
 # ZiroPOS Architecture Documentation Pack
 
-This package contains the proposed architecture and refactoring documentation for ZiroPOS.
+This package contains the ZiroPOS architecture and refactoring documentation.
 
-**Package version:** 1.1-draft (database baseline aligned to owner-confirmed `db/v9/ziropos_v9_schema.sql`).
+**Package baseline:** architecture pack v1.1-draft; active implementation roadmap v1.2 (owner-approved 2026-11-04).
 
-## Status warning
+## Status and authority
 
-All documents are **PROPOSED DRAFTS** pending repository feasibility audit and explicit owner approval. They are not proof that the proposed architecture is implemented.
+- `07_FINAL_BACKEND_REFACTOR_ROADMAP.md` v1.2 is the **APPROVED PRIMARY IMPLEMENTATION ROADMAP**. Its phase sequence is the owner-approved baseline, subject to phase-specific evidence, open-decision gates, and owner checkpoints.
+- Documents `00`–`06`, `08`, and `09` remain proposed architecture/strategy documents unless their own status or a specific accepted ADR says otherwise. Roadmap approval does not approve the entire architecture document set.
+- Canonical ADR and OAD registers are maintained under `docs/governance/`; files under `decisions/` are migration notices only.
+- Approval of the roadmap does not mean any implementation phase is complete or authorize bypassing its exit criteria.
+- These documents describe target direction and requirements; they are not proof that the architecture is implemented.
 
 ## Files
 
@@ -39,9 +43,9 @@ The package records 24 tables, 51 foreign-key declarations, 13 check constraints
 
 ## Important
 
-Do not delete/archive the historical repository roadmap or begin package migration until:
+The historical repository roadmap is retained as a traceability artifact and marked HISTORICAL / SUPERSEDED AS PRIMARY. Do not delete it. Before implementation or package migration:
 - The new architecture documents have been reviewed against current backend and frontend code.
 - The historical roadmap has been reconciled against actual code and requirements.
 - The existing database deployment/upgrade process and live schema parity are verified separately from the V9 baseline file.
 - Open decisions blocking the next phase are resolved.
-- The project owner explicitly approves the new authority documents.
+- The applicable phase exit criteria and owner checkpoints are satisfied; approval of roadmap v1.2 alone does not approve every architecture document.

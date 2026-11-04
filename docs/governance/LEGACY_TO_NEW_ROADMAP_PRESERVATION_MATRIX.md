@@ -1,10 +1,10 @@
-# Legacy-to-New Roadmap Preservation Matrix (v1.2-draft)
+# Legacy-to-New Roadmap Preservation Matrix (v1.2)
 
-**Purpose:** show that no requirement of the historical LOCKED roadmap (`🔒 FINAL BACKEND REFACTOR ROADMAP.md`, Phase 0–18) is dropped silently. Every legacy requirement has a status, a new-phase mapping, evidence, and the consequence if it is not preserved.
+**Purpose:** show that no requirement of the historical Phase 0–18 roadmap is dropped silently. Every legacy requirement has a status, a v1.2 phase mapping, evidence, and the consequence if it is not preserved.
 
-**Status values:** PRESERVED (carried into v1.2 unchanged in substance), REPLACED (moved to a different phase or split; scope is covered), DEFERRED (carried but scheduled later, with a stated risk), REMOVED WITH APPROVAL (not carried; requires owner approval; none is recorded as approved yet), UNRESOLVED (cannot be decided from evidence).
+**Status values:** PRESERVED (carried into v1.2 unchanged in substance), REPLACED (moved to a different phase or split; scope is covered), REPLACED WITH OWNER APPROVAL (historical ordering/authority intentionally superseded by the owner-approved v1.2 sequence), DEFERRED (carried but scheduled later, with a stated risk), REMOVED WITH APPROVAL (not carried and requires explicit owner approval), UNRESOLVED (cannot be decided from evidence).
 
-**Authority status:** the historical roadmap is LOCKED and PRIMARY in its own header. Roadmap v1.2-draft is PENDING OWNER APPROVAL (see item G1). Nothing in this matrix deletes or overwrites the historical roadmap.
+**Authority status:** Roadmap v1.2 at `docs/architecture/07_FINAL_BACKEND_REFACTOR_ROADMAP.md` is the owner-approved primary implementation roadmap (2026-11-04; ADR-0009 ACCEPTED). The historical roadmap is preserved as HISTORICAL / SUPERSEDED AS PRIMARY; it is not deleted or overwritten. This matrix retains requirement traceability.
 
 ## A. Requirements and principles
 
@@ -34,7 +34,7 @@
 | L-22 | Evidence-based checkpoint governance (Phase 0 and governance) | PRESERVED | Phase 0; ADR-0006 | Roadmap v1.2 §0 and §1 rule 8 | Claims without proof |
 | L-23 | Frontend is not a security boundary (Phase 17) | PRESERVED | Phase 22; ADR-0004 | Frontend absent (VERIFIED); rule stated | UI-only authorization |
 | L-24 | Target package hierarchy (Phase 16) | REPLACED | Phase 20; ADR-0007 (PROPOSED) | Legacy packages (VERIFIED) | Unplanned move |
-| L-25 | Audit placed after order work (historical Phase 14 after Phase 7 and 8) | DEFERRED | Phase 18; OAD-027 ordering question | Roadmap v1.2 places audit at 18 after 10 and 13 | Order and refund designed without audit contract |
+| L-25 | Audit placed after order work (historical Phase 14 after Phase 7 and 8) | PRESERVED WITH PHASED DELIVERY | CG-18 minimum audit contract before affected work in Phases 10 and 13; full audit implementation in Phase 18; OAD-027 remains OPEN | Owner-approved roadmap v1.2 §1A defines CG-18 as a minimum contract gate; Phase 18 retains full audit implementation | If CG-18 is not satisfied, affected order and refund work could proceed without minimum actor, scope, and audit requirements |
 | L-26 | Payment and pricing together (historical Phase 9) | REPLACED | Phase 11 and 12 | Split in v1.2 | None if both covered |
 | L-27 | Refund, void, and expense together (historical Phase 10) | REPLACED | Phase 8 (expense), 13 (refund, void) | Split in v1.2 | None if both covered |
 | L-28 | Table and KDS (historical Phase 11 and 12) | REPLACED | Phase 15 | Merged into F&B vertical | None if both covered |
@@ -42,15 +42,15 @@
 | L-30 | API freeze (historical Phase 15) | REPLACED | Phase 19 | Contract stabilization | None if covered |
 | L-31 | Test and hardening (historical Phase 17) | REPLACED | Phase 21 | Hardening | None if covered |
 | L-32 | Frontend integration (historical Phase 18) | REPLACED | Phase 22 | Frontend last | None if covered |
-| L-33 | Historical header: LOCKED and PRIMARY | UNRESOLVED | G1; OAD-034; ADR-0009 (PROPOSED) | Owner decision pending | Two primary authorities |
-| L-34 | Historical phase order is LOCKED | UNRESOLVED | Owner approval needed for reordering (roadmap v1.2 §0) | v1.2 reorders several phases | Unrecorded reordering |
+| L-33 | Historical header: LOCKED and PRIMARY | REPLACED WITH OWNER APPROVAL | Historical roadmap annotated HISTORICAL / SUPERSEDED AS PRIMARY; v1.2 is primary; ADR-0009 ACCEPTED | Owner approval recorded 2026-11-04 | Two primary authorities |
+| L-34 | Historical phase order is LOCKED | REPLACED WITH OWNER APPROVAL | Owner-approved v1.2 baseline phase sequence; any later reordering still requires a new decision | ADR-0009 ACCEPTED; roadmap v1.2 | Unrecorded reordering |
 | L-35 | No destructive migration without rollback path (historical migration rules) | PRESERVED | Phase 21; roadmap v1.2 rule 5 | Rule restated | Data loss |
 
 ## B. Owner gates (not phases)
 
 | Gate | Question | Status | Reference |
 |---|---|---|---|
-| G1 | Which roadmap is primary? | UNRESOLVED | OAD-034; ADR-0009 (PROPOSED) |
+| G1 | Which roadmap is primary? | DECIDED — v1.2 APPROVED | OAD-034 CLOSED; ADR-0009 ACCEPTED |
 | G2 | Keep `payment_method` as interim baseline or revert in favor of a payment table? | UNRESOLVED | OAD-031 |
 | G3 | Schema authority | REPLACED (owner confirmed V9 baseline) | ADR-0008 |
 | G4 | Creator sets permanent credentials? | UNRESOLVED (current behavior contradicts Phase 3 requirement) | Phase 3 AC3-1 |
