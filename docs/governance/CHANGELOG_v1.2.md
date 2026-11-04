@@ -35,7 +35,7 @@ No decision status or entry content is changed by this consolidation.
 1. docs/architecture/decisions/ARCHITECTURE_DECISION_LOG.md — replace the duplicate register with a migration notice linking to the canonical governance register.
 2. docs/architecture/decisions/OPEN_ARCHITECTURE_DECISIONS.md — replace the duplicate register with a migration notice linking to the canonical governance register.
 3. docs/governance/ARCHITECTURE_DECISION_TRACEABILITY_MATRIX.md — correct the governance location description and add direct Markdown links to the relevant governance documents.
-4. docs/governance/LEGACY_TO_NEW_ROADMAP_PRESERVATION_MATRIX.md — clarify L-25: CG-18 establishes the minimum audit contract before affected order/refund work; complete audit implementation remains in Phase 18.
+4. docs/governance/LEGACY_TO_NEW_ROADMAP_PRESERVATION_MATRIX.md — clarify L-25 in the v1.2 draft: proposed CG-18 minimum audit contract before affected order/refund work; full audit implementation remains in Phase 18; OAD-027 remains OPEN and owner approval is pending.
 5. docs/governance/CHANGELOG_v1.2.md — replace stale working-copy and docs/Claudefile/ statements with the verified repository history and current correction scope.
 6. docs/governance/FINAL_DOCUMENTATION_VALIDATION_REPORT.md — update the baseline, canonical-register status, migration evidence, and remaining limitations.
 7. .gitignore — remove duplicate patterns and restore the .env.local ignore rule.
