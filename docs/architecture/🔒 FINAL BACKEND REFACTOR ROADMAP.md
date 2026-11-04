@@ -1,8 +1,8 @@
 # FINAL BACKEND REFACTOR ROADMAP — ZiroPOS
 
-> **STATUS: LOCKED / PRIMARY ARCHITECTURE AUTHORITY**
+> **STATUS: HISTORICAL / SUPERSEDED AS PRIMARY (2026-11-04) — PRESERVED, NOT DELETED**
 >
-> Dokumen ini adalah sumber otoritatif untuk urutan phase, prinsip arsitektur, scope, dan checkpoint refactor backend ZiroPOS.
+> Dokumen ini pernah menjadi sumber otoritatif untuk urutan phase, prinsip arsitektur, scope, dan checkpoint refactor backend ZiroPOS. Setelah persetujuan pemilik proyek pada 2026-11-04, roadmap v1.2 di `docs/architecture/07_FINAL_BACKEND_REFACTOR_ROADMAP.md` menjadi acuan utama implementasi. Dokumen historis ini dipertahankan untuk audit trail, pelacakan requirement, dan referensi keputusan lama; jangan gunakan urutan phase lamanya sebagai urutan eksekusi aktif.
 >
 > **Execution protocol:**
 >
