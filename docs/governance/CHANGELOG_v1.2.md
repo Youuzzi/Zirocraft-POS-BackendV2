@@ -35,19 +35,19 @@ No decision status or entry content is changed by this consolidation.
 1. docs/architecture/decisions/ARCHITECTURE_DECISION_LOG.md — replace the duplicate register with a migration notice linking to the canonical governance register.
 2. docs/architecture/decisions/OPEN_ARCHITECTURE_DECISIONS.md — replace the duplicate register with a migration notice linking to the canonical governance register.
 3. docs/governance/ARCHITECTURE_DECISION_TRACEABILITY_MATRIX.md — correct the governance location description and add direct Markdown links to the relevant governance documents.
-4. docs/governance/LEGACY_TO_NEW_ROADMAP_PRESERVATION_MATRIX.md — clarify L-25 in the v1.2 draft: proposed CG-18 minimum audit contract before affected order/refund work; full audit implementation remains in Phase 18; OAD-027 remains OPEN and owner approval is pending.
+4. docs/governance/LEGACY_TO_NEW_ROADMAP_PRESERVATION_MATRIX.md — align L-25 with approved v1.2: CG-18 is a minimum audit contract gate before affected order/refund work; full audit implementation remains in Phase 18; OAD-027 remains OPEN.
 5. docs/governance/CHANGELOG_v1.2.md — replace stale working-copy and docs/Claudefile/ statements with the verified repository history and current correction scope.
 6. docs/governance/FINAL_DOCUMENTATION_VALIDATION_REPORT.md — update the baseline, canonical-register status, migration evidence, and remaining limitations.
 7. .gitignore — remove duplicate patterns and restore the .env.local ignore rule.
 
-## 4. Existing governance facts retained
+## 4. Pre-approval baseline (historical context)
 
-- The historical roadmap remains LOCKED/PRIMARY until the owner approves a successor.
-- Roadmap v1.2 remains PENDING OWNER APPROVAL.
-- ADR-0009 and ADR-0010 remain PROPOSED.
-- OAD-001 through OAD-034 retain their recorded statuses; OPEN decisions are not closed by this revision.
+- Before the owner decision recorded in Section 5, the historical roadmap was labelled LOCKED/PRIMARY.
+- Before the owner decision recorded in Section 5, roadmap v1.2 was PENDING OWNER APPROVAL.
+- Before the owner decision recorded in Section 5, ADR-0009 and ADR-0010 were PROPOSED. Current status: ADR-0009 ACCEPTED; ADR-0010 remains PROPOSED.
+- OAD-001 through OAD-033 retain their recorded statuses; OAD-034 is DECIDED — CLOSED for roadmap authority only. Other OPEN decisions are not closed by this revision.
 - The Phase Dependency Matrix records 97 declared edges and reports no cycles in the declared graph. This is a structural check, not proof that every business dependency is correct.
-- The Phase Acceptance Evidence Matrix contains 140 criteria. Its recorded status totals are 4 VERIFIED, 10 PARTIALLY VERIFIED, 73 UNVERIFIED, 42 CONTRADICTED, 1 INFERRED, 1 UNRESOLVED, and 9 without an evidence tag.
+- The Phase Acceptance Evidence Matrix contains 140 criteria. After recording AC0-1 as VERIFIED from ADR-0009, its status totals are 5 VERIFIED, 10 PARTIALLY VERIFIED, 73 UNVERIFIED, 42 CONTRADICTED, 1 INFERRED, 1 UNRESOLVED, and 8 without an evidence tag.
 - The presence of a test method is not evidence that it passed. No application tests are claimed as executed by this documentation-only correction.
 
 ## 5. Owner-approved roadmap authority transition (2026-11-04)
