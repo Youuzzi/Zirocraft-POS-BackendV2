@@ -270,7 +270,7 @@ Do not silently close an item. A decision must be recorded in
 
 ---
 
-## v1.2-draft additions (all OPEN; proposals only, none accepted)
+## Additional decisions identified during v1.2 drafting (OAD-023–OAD-033 remain OPEN; proposals only, none accepted)
 
 Entries below were added in v1.2-draft to close identifiers cited by roadmap v1.2 and to record gaps found by the Professional Architecture Documentation Validation Audit. Each entry records a question and options. A recommended default is labelled as RECOMMENDED and is not an accepted decision.
 
