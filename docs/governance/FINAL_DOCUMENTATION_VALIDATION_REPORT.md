@@ -20,7 +20,7 @@ The project owner selected docs/governance/ as the official governance location.
 | ADR | [ARCHITECTURE_DECISION_LOG.md](ARCHITECTURE_DECISION_LOG.md) | [legacy ADR path](../architecture/decisions/ARCHITECTURE_DECISION_LOG.md) | ADR-0001–0008 entry bodies compared; all 8 match exactly. Governance register additionally contains ADR-0009–0010. |
 | OAD | [OPEN_ARCHITECTURE_DECISIONS.md](OPEN_ARCHITECTURE_DECISIONS.md) | [legacy OAD path](../architecture/decisions/OPEN_ARCHITECTURE_DECISIONS.md) | OAD-001–022 entry bodies compared; all 22 match exactly. Governance register additionally contains OAD-023–034. |
 
-The two legacy paths are migration notices pointing to the canonical governance registers. This avoids two active sources of truth while preserving the historical content in Git history and in the canonical registers. No decision status is changed.
+The two legacy paths are migration notices pointing to the canonical governance registers. This avoids two active sources of truth while preserving the historical content in Git history and in the canonical registers. No status or entry body among legacy ADR-0001–0008 and OAD-001–022 was changed by the register migration. The separate owner-approved roadmap authority decision is recorded in Section 4.
 
 ## 3. Corrections and validation
 
