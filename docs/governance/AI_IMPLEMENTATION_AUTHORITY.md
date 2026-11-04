@@ -40,7 +40,7 @@ Current roadmap authority (updated 2026-11-04):
 
 - `docs/architecture/07_FINAL_BACKEND_REFACTOR_ROADMAP.md` (v1.2) is APPROVED — PRIMARY IMPLEMENTATION ROADMAP (ADR-0009 ACCEPTED; OAD-034 CLOSED).
 - The historical roadmap `docs/architecture/🔒 FINAL BACKEND REFACTOR ROADMAP.md` is HISTORICAL / SUPERSEDED AS PRIMARY and remains preserved. Do not delete it or use its old phase order as the active execution sequence.
-- The architecture pack README identifies the pack as draft/proposed. Documents 00–09 are not automatically approved because they exist in the repository.
+- The architecture pack README distinguishes the approved v1.2 roadmap from proposed documents 00–06, 08, and 09. No other architecture document is automatically approved because it exists in the repository.
 - `docs/governance/` is the canonical location for decision registers. The legacy files under `docs/architecture/decisions/` are migration notices; do not recreate parallel registers there.
 - ADR-0008 accepts `db/v9/ziropos_v9_schema.sql` as the owner-confirmed V9 fresh-install schema artifact. It does NOT prove deployed schema parity or a safe upgrade path.
 - ADR-0009 is `ACCEPTED` (owner-approved 2026-11-04); ADR-0010 remains `PROPOSED` and is not accepted.
