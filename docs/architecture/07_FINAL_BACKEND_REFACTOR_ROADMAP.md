@@ -941,17 +941,23 @@ Do not invent a workaround. Record the blocker and wait for a decision.
 
 ## 7. Roadmap status
 
-Until approved:
+Current status (owner approval recorded 2026-11-04; ADR-0009 ACCEPTED):
 
 ``` text
-ROADMAP STATUS: PROPOSED
-PHASE ORDER: PROPOSED
-TARGET ARCHITECTURE: PROPOSED
-IMPLEMENTATION AUTHORIZATION: NOT GRANTED
+ROADMAP STATUS: APPROVED — PRIMARY IMPLEMENTATION ROADMAP (v1.2)
+PHASE ORDER: OWNER-APPROVED BASELINE SEQUENCE
+TARGET ARCHITECTURE: GOVERNED BY THE APPROVED ROADMAP, ACCEPTED DECISIONS, AND PHASE-SPECIFIC OWNER CHECKPOINTS
+PHASE COMPLETION: NONE CLAIMED BY THIS ROADMAP APPROVAL
+IMPLEMENTATION: PHASE-GATED; NO BLANKET AUTHORIZATION OR WAIVER OF OPEN DECISIONS
 ```
 
-After owner approval, record the approved version and date in the
-decision log. Any later amendment requires a documented decision.
+Roadmap approval establishes the active implementation sequence; it does
+not approve every architecture document, accept unrelated proposed ADRs,
+close unrelated OADs, or mark any phase complete. Phase 0 must still
+produce its required evidence and satisfy its exit criteria. Each phase
+must pass its applicable decision gates and owner checkpoint before
+advancing. Any later amendment or phase reordering requires a documented
+owner-approved decision.
 
 
 ## V9 DATABASE BASELINE — CROSS-PHASE IMPLEMENTATION CONSTRAINTS
