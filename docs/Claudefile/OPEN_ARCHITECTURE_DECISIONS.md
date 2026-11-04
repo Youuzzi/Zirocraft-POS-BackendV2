@@ -1,0 +1,437 @@
+# ZiroPOS --- Open Architecture Decisions
+
+**Document ID:** ZP-ARCH-011\
+**Status:** OPEN --- Requires product owner and technical review
+
+------------------------------------------------------------------------
+
+## Purpose
+
+This register contains unresolved questions that must be answered before
+the affected implementation phase. An unresolved question is not
+permission for an AI agent or developer to invent a default.
+
+For each item, record an owner, deadline/phase, decision, rationale, and
+ADR reference.
+
+## Blocking decisions
+
+### OAD-001 --- Tenant and Store Relationship
+
+**Question:** Can a tenant own multiple stores, and can users have
+assignments across multiple tenants or stores?
+
+**Why it matters:** Defines data ownership, membership, uniqueness,
+query scope, and authorization.
+
+**Required analysis:** Current schema, account model, business
+requirements, cross-store operations.
+
+**Blocks:** Tenant/store foundation and authorization finalization.
+
+### OAD-002 --- Business Type Scope
+
+**Question:** Is business type selected once per tenant, configurable
+per store, or can one tenant operate multiple business types?
+
+**Why it matters:** Affects capability evaluation, catalog, reporting,
+workflow selection, and plan rules.
+
+**Blocks:** Business profile and capability design.
+
+### OAD-003 --- Plan and Capability Scope
+
+**Question:** Are entitlements assigned at tenant level, store level, or
+both? Can a store override tenant defaults?
+
+**Why it matters:** Determines inheritance and effective capability
+resolution.
+
+**Blocks:** Capability and subscription persistence design.
+
+### OAD-004 --- Role Assignment Scope
+
+**Question:** Are roles assigned globally within a tenant, per store,
+per terminal, or through multiple scopes?
+
+**Why it matters:** Determines user assignment model and effective
+permission calculation.
+
+**Blocks:** Authorization implementation.
+
+### OAD-005 --- Store Session Ownership
+
+**Question:** Which users can open, extend, prepare, close, or reopen a
+store session? Can stores operate across calendar dates?
+
+**Why it matters:** Defines state machine and audit requirements.
+
+**Blocks:** Store operations implementation.
+
+### OAD-006 --- Business Date Policy
+
+**Question:** How should business date roll over for overnight stores,
+temporary extensions, and timezone changes?
+
+**Why it matters:** Reporting, shift, order numbering, and
+reconciliation depend on it.
+
+**Blocks:** Business date implementation.
+
+### OAD-007 --- Terminal and POS Session Model
+
+**Question:** Is a terminal a registered physical device, browser/device
+identity, or logical workstation? Can one terminal have multiple
+simultaneous users?
+
+**Why it matters:** Determines session binding, idle lock, device
+revocation, and security.
+
+**Blocks:** POS session implementation.
+
+### OAD-008 --- Employee Shift Policy
+
+**Question:** Are overlapping shifts allowed? Can an employee work at
+multiple stores? Who can transfer or close a shift?
+
+**Why it matters:** Defines accountability and audit.
+
+**Blocks:** Employee shift implementation.
+
+### OAD-009 --- Cash Session Ownership
+
+**Question:** Is cash session bound to a drawer, terminal, employee,
+store, or a combination? Can multiple employees share a drawer?
+
+**Why it matters:** Defines expected balance and reconciliation.
+
+**Blocks:** Cash session implementation.
+
+### OAD-010 --- Order Lifecycle
+
+**Question:** Which states are shared across verticals, and which are
+vertical-specific? What are the rules for editing after payment,
+preparation, or fulfillment?
+
+**Why it matters:** Prevents one status model from conflating order,
+payment, kitchen, and fulfillment.
+
+**Blocks:** Order core and vertical integration.
+
+### OAD-011 --- Payment Timing Policy
+
+**Question:** Which channels/business types support pay-first,
+pay-later, deposits, partial payment, or pay-at-counter?
+
+**Why it matters:** Payment timing affects order, kitchen, fulfillment,
+and cash policy.
+
+**Blocks:** Payment and F&B workflow finalization.
+
+### OAD-012 --- Refund and Void Semantics
+
+**Question:** Which roles can request/approve refunds or voids? What are
+the rules for partial refund, cash refund, gateway refund, and inventory
+restoration?
+
+**Why it matters:** Financial and inventory integrity.
+
+**Blocks:** Refund/void implementation.
+
+### OAD-013 --- Inventory Consumption Timing
+
+**Question:** When is stock consumed for retail, F&B, and service? How
+are waste, post-production void, and returns handled?
+
+**Why it matters:** Stock ledger correctness and operational reporting.
+
+**Blocks:** Inventory and F&B implementation.
+
+### OAD-014 --- Catalog and Product Model
+
+**Question:** Which attributes are universal, and which are
+vertical-specific (variants, modifiers, recipes, serials, expiry,
+service duration)?
+
+**Why it matters:** Avoids a universal entity overloaded with unrelated
+fields.
+
+**Blocks:** Catalog foundation.
+
+### OAD-015 --- Pricing and Tax Jurisdiction
+
+**Question:** Which currencies, tax models, service charges, discounts,
+inclusive/exclusive pricing, and rounding rules must be supported
+initially?
+
+**Why it matters:** Financial calculation and legal/business
+requirements.
+
+**Blocks:** Pricing implementation.
+
+### OAD-016 --- Procurement Ownership
+
+**Question:** Is supplier/purchase order/receiving shared core,
+inventory platform, or vertical-specific initially?
+
+**Why it matters:** Data ownership and stock receipt semantics.
+
+**Blocks:** Procurement implementation.
+
+### OAD-017 --- Existing-Database Upgrade and Deployment Parity
+
+**Status:** PARTIALLY RESOLVED — the V9 baseline artifact is accepted by ADR-0008.
+
+**Question:** Which documented migration sequence upgrades populated
+pre-V9 databases to V9? Which schema version is deployed in each
+environment, and how is drift detected or reconciled?
+
+**Known:** `db/v9/ziropos_v9_schema.sql` is the owner-confirmed V9
+fresh-install baseline. Its header says it is for an empty database;
+it is not an upgrade script.
+
+**Why it matters:** Prevents data loss, unsafe re-execution of fresh-
+install DDL, and schema drift between environments.
+
+**Blocks:** Destructive database changes, production rollout of schema
+changes, and any claim that V9 is a verified upgrade path.
+
+### OAD-018 --- API Versioning and Compatibility
+
+**Question:** Will the product use URL versioning, header versioning, or
+a compatibility-first unversioned API policy? Which clients must
+coexist?
+
+**Why it matters:** Frontend rollout and future integrations.
+
+**Blocks:** Breaking API changes.
+
+### OAD-019 --- Event Delivery Requirements
+
+**Question:** Which events require durable asynchronous delivery, and
+which can remain synchronous/in-process?
+
+**Why it matters:** Determines outbox, broker, retry, and operational
+complexity.
+
+**Blocks:** Reliable event infrastructure decisions.
+
+### OAD-020 --- Subscription Billing Scope
+
+**Question:** Is initial subscription functionality limited to
+entitlement configuration, or does it include invoicing, payment
+collection, grace periods, and suspension?
+
+**Why it matters:** Prevents platform scope from expanding prematurely.
+
+**Blocks:** Subscription implementation.
+
+### OAD-021 --- Initial Vertical and Release Strategy
+
+**Question:** Which vertical is the first production-grade target: F&B,
+Retail, or Service? Which end-to-end workflows define MVP?
+
+**Why it matters:** Controls sequencing and prevents parallel incomplete
+verticals.
+
+**Blocks:** Vertical delivery planning.
+
+### OAD-022 --- Deployment and Operations
+
+**Question:** What are the intended production environments, database
+hosting, backup requirements, monitoring, recovery objectives, and
+release process?
+
+**Why it matters:** Architecture decisions depend on operational
+constraints.
+
+**Blocks:** Production hardening and release.
+
+## Decision record template
+
+``` text
+ID:
+Question:
+Owner:
+Target phase:
+Options:
+Evidence / requirements:
+Decision:
+Rationale:
+Impact:
+ADR:
+Status: OPEN / DECIDED / DEFERRED
+```
+
+## Rule
+
+Do not silently close an item. A decision must be recorded in
+`ARCHITECTURE_DECISION_LOG.md` and cross-referenced here.
+
+---
+
+## v1.2-draft additions (all OPEN; proposals only, none accepted)
+
+Entries below were added in v1.2-draft to close identifiers cited by roadmap v1.2 and to record gaps found by the Professional Architecture Documentation Validation Audit. Each entry records a question and options. A recommended default is labelled as RECOMMENDED and is not an accepted decision.
+
+### OAD-023 --- WebSocket/STOMP Authentication and Subscription Authorization
+
+**Status:** OPEN
+
+**Question:** How are realtime connections authenticated, and how is each subscription authorized by tenant, store, and station?
+
+**Known (VERIFIED):** `/topic/kitchen` receives order event payloads including actor email. `WebSocketConfig` has no inbound channel interceptor. `/ws-ziro/**` is `permitAll` at HTTP level. Connection origin is hardcoded to `http://localhost:5173`.
+
+**Why it matters:** Kitchen and order data can reach unauthorized clients.
+
+**Blocks:** Realtime KDS (Phase 15) and frontend realtime integration (Phase 22).
+
+**RECOMMENDED default (not accepted):** Authenticate CONNECT with the same token model as HTTP; authorize each subscription by tenant, store, and station; exclude payment and total fields from kitchen topics; make allowed origins configuration.
+
+### OAD-024 --- Administrative Role Assignment and Least Privilege
+
+**Status:** OPEN
+
+**Question:** Which roles may create, modify, or remove which other roles?
+
+**Known (VERIFIED):** `/admin/**` is accessible to ADMIN and OWNER. An ADMIN can create and delete other ADMINs; only OWNER is protected from deletion.
+
+**Options:** (a) ADMIN may assign up to SUPERVISOR; only OWNER assigns ADMIN. (b) ADMIN cannot create or delete ADMIN.
+
+**Blocks:** Phase 4 authorization model.
+
+**RECOMMENDED default (not accepted):** Option (a).
+
+### OAD-025 --- Supervisor PIN Lifecycle
+
+**Status:** OPEN
+
+**Question:** How are supervisor PINs created, delivered, locked, reset, and attributed to approvals?
+
+**Known (VERIFIED):** PIN is generated at user creation and not delivered. `pin_attempts` and `pin_locked_until` are read but never written. `verifySupervisorPin` has no caller. Approval returns only a boolean.
+
+**Blocks:** Phase 3 (PIN credential), Phase 4 (approval permission), Phase 7 (PIN re-authentication).
+
+**RECOMMENDED default (not accepted):** PIN set by the user through a token flow; lockout after a fixed failed-attempt threshold with a recorded reset path; every approval records approver identity and the approved action.
+
+### OAD-026 --- Store Policy Key Registry (`tbl_store_policies`)
+
+**Status:** OPEN
+
+**Question:** Is `tbl_store_policies` (JSON key-value) a permitted configuration mechanism, and under what registry rules?
+
+**Known (VERIFIED):** Table exists in V9 with `policy_key` and `policy_value JSON`. No entity or repository maps it. Constitution-level guidance in document 03 rejects an untyped key-value dumping ground.
+
+**Options:** (a) Keep as a registry-controlled store with typed schema per key, validator, owner, and access rule. (b) Migrate keys into typed columns through an approved migration.
+
+**Blocks:** Phase 5 configuration model.
+
+**RECOMMENDED default (not accepted):** Option (a) if keys are few and registered; otherwise option (b).
+
+### OAD-027 --- Audit Contract (content, atomicity, timing)
+
+**Status:** OPEN
+
+**Question:** What must every audit record contain, must it commit in the same transaction as the business change, and must the audit contract be accepted before order and refund transitions are implemented?
+
+**Known (VERIFIED):** Audit calls exist only in `ItemServiceImpl` and `RecipeServiceImpl`, plus an async listener for order events. Audit runs in a separate transaction. `tbl_audit_logs` has no actor email column; `before_data` and `after_data` are unused. Roadmap v1.1 places audit at Phase 18, after order and refund (Phase 10 and 13).
+
+**Why it matters:** Phases 10 and 13 would be designed without an audit contract if the order is kept, which is an ordering conflict.
+
+**Options:** (a) Accept the audit contract design in Phase 0 and 1, with implementation in Phase 18. (b) Keep Phase 18 ordering and accept the risk.
+
+**Blocks:** Phase 10, 13, and 18 design; roadmap G-C gate.
+
+**RECOMMENDED default (not accepted):** Option (a).
+
+### OAD-028 --- HTTP Error Mapping and Stable Error Code Registry
+
+**Status:** OPEN
+
+**Question:** Which HTTP status applies to not-found, conflict, validation, authorization, and unexpected failures, and what is the stable error code set?
+
+**Known (VERIFIED):** `BusinessException` maps to 400, including "not found" and "already paid". `ApiErrorResponse` has no error code or correlation ID. Document 06 §4 proposes 404 and 409 as target mapping.
+
+**Blocks:** Phase 19 contract and client error handling.
+
+**RECOMMENDED default (not accepted):** Follow document 06 §4 and add stable codes and correlation ID; migrate existing responses with a compatibility window under OAD-018.
+
+### OAD-029 --- Fulfillment and Kitchen-Status Authority
+
+**Status:** OPEN
+
+**Question:** Is fulfillment derived by the backend from item states, or may an authorized actor set it directly?
+
+**Known (VERIFIED):** `updateOrderFulfillmentStatus` accepts any client status that moves forward. Item kitchen status accepts any value. Both require order `ACTIVE`.
+
+**Options:** (a) Fulfillment derived only from item states. (b) Derived by default; supervisor manual override recorded with reason and audit.
+
+**Blocks:** Phase 10 (AC10-9) and Phase 15 (AC15-2, AC15-5).
+
+**RECOMMENDED default (not accepted):** Option (b).
+
+### OAD-030 --- Recipe Revision History and Consumption Snapshot
+
+**Status:** OPEN
+
+**Question:** Must recipe (BOM) changes be retained as revisions, and must each sale record the revision used?
+
+**Known (VERIFIED):** Recipe save deletes all rows for the item and reinserts them. Audit records only the count of ingredients.
+
+**Blocks:** Phase 15 (AC15-6) and inventory audit (Phase 14).
+
+**RECOMMENDED default (not accepted):** Revision table with effective dates; each order item records the recipe revision it consumed.
+
+### OAD-031 --- `payment_method` Baseline Status and Payment Table Migration
+
+**Status:** OPEN
+
+**Question:** Is the `payment_method` column on `tbl_orders` accepted as an interim part of the V9 baseline, or is it reverted in favor of a payment table?
+
+**Known (VERIFIED):** Column exists in `db/v9/ziropos_v9_schema.sql` (blob `c287d420…`), added by commit `29fb375`. ADR-0008 accepts the blob but does not mention the column. V9 has no payment table. Existence of the column is not evidence that payment design is final.
+
+**Options:** (a) Accept as interim baseline with a documented migration to a payment table. (b) Revert the column and design payment only through an approved migration.
+
+**Blocks:** Phase 12 and any change to payment fields on `tbl_orders`.
+
+**RECOMMENDED default (not accepted):** Option (a), with the provenance recorded in ADR-0008 and the changelog.
+
+### OAD-032 --- Schema Management Mode
+
+**Status:** OPEN
+
+**Question:** Which Hibernate schema mode is permitted in production?
+
+**Known (VERIFIED):** `src/main/resources/application.properties` sets `spring.jpa.hibernate.ddl-auto=update`. Constitution §13 forbids uncontrolled ORM auto-DDL for production. The historical LOCKED roadmap requires `validate`. The proposed roadmap does not state it.
+
+**Options:** (a) `validate` in every deployed profile, with migrations reviewed. (b) Leave `update` and record as an accepted exception (not recommended).
+
+**Blocks:** Production claim for any schema change (Phase 21 AC21-2).
+
+**RECOMMENDED default (not accepted):** Option (a). See ADR-0010 (PROPOSED).
+
+### OAD-033 --- Ownership of Four V9 Tables Without Entity Mapping
+
+**Status:** OPEN
+
+**Question:** Who owns `tbl_order_counters`, `tbl_store_policies`, `tbl_approvals`, and `tbl_account_tokens`, and when are they mapped or retired?
+
+**Known (VERIFIED):** None of the four has an entity or repository. `tbl_order_counters` is not referenced by source code; order numbers are generated with a count query.
+
+**Blocks:** Phase 1 ownership map (AC1-2), Phase 3 token flow, Phase 10 order number generation.
+
+**RECOMMENDED default (not accepted):** Map `tbl_order_counters` to the order domain for a locked counter (Phase 10); map `tbl_account_tokens` to identity (Phase 3); decide `tbl_store_policies` under OAD-026; map `tbl_approvals` to authorization approvals (Phase 4).
+
+### OAD-034 --- Roadmap Authority Transition
+
+**Status:** OPEN
+
+**Question:** Which roadmap is the primary implementation authority, and how is the historical LOCKED roadmap treated?
+
+**Known (VERIFIED):** Historical roadmap header states LOCKED and PRIMARY. Proposed roadmap v1.1 and v1.2-draft state PROPOSED and pending owner approval. Master plan §3 and §12 state that a new roadmap becomes primary only after owner approval.
+
+**Options:** (a) Historical roadmap remains primary until owner approves v1.2-draft. (b) After approval, v1.2 becomes primary; historical roadmap is annotated as superseded and preserved unchanged. (c) Merge into one roadmap with a preservation matrix (the current draft structure).
+
+**Blocks:** Phase 0 AC0-1 and every phase execution.
+
+**RECOMMENDED default (not accepted):** Option (a) until approval, then option (b). See ADR-0009 (PROPOSED).

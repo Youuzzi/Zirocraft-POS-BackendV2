@@ -1,0 +1,83 @@
+# Legacy-to-New Roadmap Preservation Matrix (v1.2-draft)
+
+**Purpose:** show that no requirement of the historical LOCKED roadmap (`🔒 FINAL BACKEND REFACTOR ROADMAP.md`, Phase 0–18) is dropped silently. Every legacy requirement has a status, a new-phase mapping, evidence, and the consequence if it is not preserved.
+
+**Status values:** PRESERVED (carried into v1.2 unchanged in substance), REPLACED (moved to a different phase or split; scope is covered), DEFERRED (carried but scheduled later, with a stated risk), REMOVED WITH APPROVAL (not carried; requires owner approval; none is recorded as approved yet), UNRESOLVED (cannot be decided from evidence).
+
+**Authority status:** the historical roadmap is LOCKED and PRIMARY in its own header. Roadmap v1.2-draft is PENDING OWNER APPROVAL (see item G1). Nothing in this matrix deletes or overwrites the historical roadmap.
+
+## A. Requirements and principles
+
+| ID | Legacy requirement (historical phase) | Status | New mapping | Evidence | Consequence if not preserved |
+|---|---|---|---|---|---|
+| L-01 | Modular Monolith (Phase 0, Architecture) | PRESERVED | Phase 0, 20; ADR-0001 | ADR-0001 (PROPOSED per ADR log) | Microservice drift without decision |
+| L-02 | No big-bang refactor (Phase 0) | PRESERVED | Global rule 1 | Roadmap v1.2 §1 | Unreviewable change |
+| L-03 | `spring.jpa.hibernate.ddl-auto=validate` (historical Phase 1 and schema section, line ~1515) | UNRESOLVED | Phase 21 AC21-2; ADR-0010 (PROPOSED); OAD-032 | `application.properties` sets `update` (VERIFIED). Requirement dropped from v1.1 | Uncontrolled production schema |
+| L-04 | Schema authority is `db/schema.sql` (historical schema section) | REPLACED | V9 baseline per ADR-0008 (ACCEPTED) and owner confirmation G3 | ADR-0008; owner confirmation in this workspace | Two competing authorities if not recorded |
+| L-05 | Tenant isolation is fail-closed; no `storeId=1` fallback (Phase 1) | PRESERVED | Phase 2 | `StoreContext` fail-closed (VERIFIED); fallback removed (VERIFIED by grep) | Data leakage |
+| L-06 | Role ≠ Capability ≠ Permission (Phase 3) | PRESERVED | Phase 4; ADR-0003 | No capability model exists (VERIFIED) | Hardcoded role logic persists |
+| L-07 | Store Session ≠ Employee Shift ≠ Cash Session (Phase 4, 6) | PRESERVED | Phase 6, 8; ADR-0005 | Only employee shift exists (VERIFIED) | Cash accountability mixed with staff |
+| L-08 | Business Date ≠ Calendar Date (Phase 4) | PRESERVED | Phase 6; OAD-006 | `LocalDate.now()` in `openShift` (VERIFIED) | Wrong reports after midnight |
+| L-09 | Idle Lock ≠ Logout (Phase 5) | PRESERVED | Phase 7 AC7-4 | Not implemented (UNVERIFIED) | Security and UX confusion |
+| L-10 | No silent financial mutation (Phase 6, 8, 10) | PRESERVED | Phase 8, 13; constitution §7 | `openShift` closes previous shift silently (VERIFIED) | Unexplained cash change |
+| L-11 | No fake actor identity (Phase 8) | PRESERVED | Phase 18 AC18-3; constitution §7 | Actor may be null in ledger and audit (VERIFIED) | Accountability loss |
+| L-12 | No timer-based forced closure and no automatic payment (Phase 6, 8; "12 jam → force close" prohibited) | PRESERVED | Phase 6 AC6-4; Phase 8 AC8-4 | Cleanup is detect-only (VERIFIED); 12-hour threshold has no approved policy | Forced close of open cash |
+| L-13 | Lifecycle separation: order, payment, production, fulfillment, inventory, cash (Phase 7) | PRESERVED | Phase 10, 12, 13, 14, 15; ADR-0005; OAD-010 | `ACTIVE` used for production and payment (VERIFIED) | Dead KDS for pay-first orders |
+| L-14 | Payment independent of order lifecycle (Phase 9) | PRESERVED | Phase 12 | No payment table (VERIFIED) | Split and partial payments impossible |
+| L-15 | Refund, void, and cancel are distinct (Phase 10) | PRESERVED | Phase 13; OAD-012 | Void only; no refund (VERIFIED) | Financial corrections ambiguous |
+| L-16 | Inventory movements are traceable through a ledger (Phase 13) | PRESERVED | Phase 14; constitution §8 | Ledger exists; actor may be null (VERIFIED) | Stock drift without explanation |
+| L-17 | Snapshot of line price at creation (roadmap v1.1 decision D6, owner direction) | PRESERVED | Phase 11 AC11-1 | `updateOrder` reprices existing lines (VERIFIED) | Historical totals change |
+| L-18 | Explicit removal of an item restores inventory and removes the line (Phase 8) | PRESERVED (direction) | Phase 10 AC10-5; OAD-010 | Omitted lines are retained (VERIFIED) | Stock locked; totals wrong |
+| L-19 | KDS status per item and per station (roadmap v1.1 decision D2, owner long-term direction) | PRESERVED | Phase 15; OAD-023 | No station routing; no queue (VERIFIED) | Kitchen cannot be served |
+| L-20 | Audit for critical actions (Phase 14) | PRESERVED | Phase 18; OAD-027 | Audit partial (VERIFIED) | Untraceable financial changes |
+| L-21 | Reliable event delivery (Phase 14) | DEFERRED | Phase 18; OAD-019 | In-process async only (VERIFIED) | Lost events; phantom events |
+| L-22 | Evidence-based checkpoint governance (Phase 0 and governance) | PRESERVED | Phase 0; ADR-0006 | Roadmap v1.2 §0 and §1 rule 8 | Claims without proof |
+| L-23 | Frontend is not a security boundary (Phase 17) | PRESERVED | Phase 22; ADR-0004 | Frontend absent (VERIFIED); rule stated | UI-only authorization |
+| L-24 | Target package hierarchy (Phase 16) | REPLACED | Phase 20; ADR-0007 (PROPOSED) | Legacy packages (VERIFIED) | Unplanned move |
+| L-25 | Audit placed after order work (historical Phase 14 after Phase 7 and 8) | DEFERRED | Phase 18; OAD-027 ordering question | Roadmap v1.2 places audit at 18 after 10 and 13 | Order and refund designed without audit contract |
+| L-26 | Payment and pricing together (historical Phase 9) | REPLACED | Phase 11 and 12 | Split in v1.2 | None if both covered |
+| L-27 | Refund, void, and expense together (historical Phase 10) | REPLACED | Phase 8 (expense), 13 (refund, void) | Split in v1.2 | None if both covered |
+| L-28 | Table and KDS (historical Phase 11 and 12) | REPLACED | Phase 15 | Merged into F&B vertical | None if both covered |
+| L-29 | Inventory, recipe, procurement (historical Phase 13) | REPLACED | Phase 14, 15, 16; OAD-016 | Recipe ownership UNRESOLVED between 14 and 15 | Unclear owner for BOM consumption |
+| L-30 | API freeze (historical Phase 15) | REPLACED | Phase 19 | Contract stabilization | None if covered |
+| L-31 | Test and hardening (historical Phase 17) | REPLACED | Phase 21 | Hardening | None if covered |
+| L-32 | Frontend integration (historical Phase 18) | REPLACED | Phase 22 | Frontend last | None if covered |
+| L-33 | Historical header: LOCKED and PRIMARY | UNRESOLVED | G1; OAD-034; ADR-0009 (PROPOSED) | Owner decision pending | Two primary authorities |
+| L-34 | Historical phase order is LOCKED | UNRESOLVED | Owner approval needed for reordering (roadmap v1.2 §0) | v1.2 reorders several phases | Unrecorded reordering |
+| L-35 | No destructive migration without rollback path (historical migration rules) | PRESERVED | Phase 21; roadmap v1.2 rule 5 | Rule restated | Data loss |
+
+## B. Owner gates (not phases)
+
+| Gate | Question | Status | Reference |
+|---|---|---|---|
+| G1 | Which roadmap is primary? | UNRESOLVED | OAD-034; ADR-0009 (PROPOSED) |
+| G2 | Keep `payment_method` as interim baseline or revert in favor of a payment table? | UNRESOLVED | OAD-031 |
+| G3 | Schema authority | REPLACED (owner confirmed V9 baseline) | ADR-0008 |
+| G4 | Creator sets permanent credentials? | UNRESOLVED (current behavior contradicts Phase 3 requirement) | Phase 3 AC3-1 |
+| G5 | PIN lockout and reset | UNRESOLVED | OAD-025 |
+| G9 | ADMIN may create ADMIN? | UNRESOLVED | OAD-024 |
+| G10 | Who may close or add expense to another employee's shift? | UNRESOLVED | OAD-008, OAD-009 |
+| G13 | Status of work committed before its phase completed | UNRESOLVED | Section C below |
+
+## C. Work already committed before its phase exit
+
+These commits changed behavior or schema in areas owned by phases not yet completed. They are recorded for owner review, not reversed. Commit identifiers are those shown in the terminal output during this workspace session.
+
+| Commit or range | Content (from commit message or session record) | Phase affected | Status |
+|---|---|---|---|
+| `4dcd1fa` | Category removal catches only business exceptions; stock ledger adjustment sets store and item | 9 | UNRESOLVED (owner review) |
+| `1d20595` | Catalog write integration tests | 9 (tests) | UNRESOLVED (test evidence, owner review) |
+| `6ae4cb6..29fb375` | Orders: update adds items to managed collection; void restores cash by stored method; `payment_method` column added to `tbl_orders` in V9 baseline | 8, 10, 12, 13, 14 | UNRESOLVED (G2; OAD-031; owner review) |
+| `29fb375` | `fix(orders): simpan metode pembayaran di nota, void mengembalikan kas sesuai metode asli, update nota tanpa mengganti koleksi terkelola` | 10, 12, 13 | UNRESOLVED |
+| `f886b92` | Architecture documentation pack v1.1 (documentation only) | 0 | Documentation only, no code |
+
+Note: the sandbox clone used for this audit has a different local HEAD (`775209f`) and staged changes that are not part of this work. Those staged changes were not touched.
+
+## D. Dropped or unclear requirements requiring owner decision
+
+| Item | Decision needed | Owner reference |
+|---|---|---|
+| `ddl-auto=validate` | Confirm restoration as requirement | OAD-032; ADR-0010 |
+| Item removal semantics | Confirm explicit line operations | OAD-010; OAD-029 |
+| Audit ordering | Confirm contract timing | OAD-027 |
+| BOM ownership 14 vs 15 | Assign owner | Phase 14 and 15 |
