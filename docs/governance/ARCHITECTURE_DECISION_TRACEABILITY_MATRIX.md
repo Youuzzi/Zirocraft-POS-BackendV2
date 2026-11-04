@@ -2,9 +2,9 @@
 
 **Scope:** links between the constitution, decision register (ADR and OAD), domain catalog, roadmap phases, acceptance criteria, and audit findings. Each link can be followed from either end.
 
-**Location:** all nine revision-scope files are in one flat folder (`docs/Claudefile/`). Documents 00 to 09 are in `docs/architecture/` in the repository and are referenced by that path. No file in this matrix is referenced by a subfolder name.
+**Location:** active governance documents are maintained in `docs/governance/`. The canonical decision registers are [Architecture Decision Log](ARCHITECTURE_DECISION_LOG.md) and [Open Architecture Decisions](OPEN_ARCHITECTURE_DECISIONS.md). The proposed implementation sequence is in the [v1.2-draft roadmap](07_FINAL_BACKEND_REFACTOR_ROADMAP_v1.2-draft.md); supporting [Phase Dependency Matrix](PHASE_DEPENDENCY_MATRIX.md), [Phase Acceptance Evidence Matrix](PHASE_ACCEPTANCE_EVIDENCE_MATRIX.md), and this traceability matrix are also maintained here. The [Legacy-to-New Roadmap Preservation Matrix](LEGACY_TO_NEW_ROADMAP_PRESERVATION_MATRIX.md), [Changelog](CHANGELOG_v1.2.md), and [Final Documentation Validation Report](FINAL_DOCUMENTATION_VALIDATION_REPORT.md) provide supporting governance records. Documents 00–09 remain under `docs/architecture/`.
 
-**Important limit (DOC-R07):** documents 00 to 09 do not yet cite ADR or OAD identifiers in their text (VERIFIED). The links below are provided here. Adding them to those documents is the next stage and is NOT claimed as done.
+**Important limit (DOC-R07):** documents 00 to 09 do not yet cite ADR or OAD identifiers in their text (VERIFIED in the prior documentation review). The links below provide traceability from this matrix; adding in-document ADR/OAD references to documents 00–09 remains a separate documentation task and is NOT claimed as done.
 
 ## 1. Constitution section to decision
 
