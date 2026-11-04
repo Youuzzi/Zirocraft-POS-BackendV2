@@ -25,11 +25,8 @@ target/
 .DS_Store
 Thumbs.db
 
-# --- RAHASIA DAPUR (JANGAN DI-UPLOAD) ---
+# --- Rahasia dan file lokal (jangan di-commit) ---
 .env
-.env.local/vendor/
-.env
+.env.local
 *.log
-.DS_Store
 nbproject/
-.vscode/
