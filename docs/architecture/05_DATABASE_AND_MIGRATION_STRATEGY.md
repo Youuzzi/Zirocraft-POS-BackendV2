@@ -248,6 +248,23 @@ Table/domain ownership map. - Relationship and constraint map. -
 Migration sequence. - Data backfill plan. - Verification plan. -
 Rollback/forward-recovery plan.
 
+
+## 14. Audit persistence and historical integrity
+
+The following are target persistence requirements, not an approved physical schema. OAD-027 remains the governing open decision for the detailed audit contract.
+
+- Persist critical audit facts as durable records with stable event identity, tenant/store scope, source domain, target resource/aggregate identity, event type, actor identity/type, event time, recorded time, outcome, and correlation/causation references.
+- Preserve the distinction between event occurrence time, server acceptance/recording time, provider time, and offline device-claimed time. Store source and validation classification with each relevant timestamp.
+- For successful critical business mutations, the audit record must be committed atomically with the business state change. The transaction boundary belongs to the owning application use case; a later asynchronous listener is not sufficient as the only audit evidence.
+- Keep audit history logically append-only. Corrections, reversals, and attribution changes create linked records that preserve the original fact, corrected value, actor, reason, approval, and time. Do not silently overwrite or hard-delete audit history through ordinary application workflows.
+- Record before/after state or a meaningful field-level diff for changes where reconstruction requires it. Use explicit snapshots for high-impact financial/configuration actions where a diff alone would be ambiguous. Do not blindly serialize entire entity graphs.
+- Protect audit data with restricted write/read permissions, tenant/store isolation, tamper detection/evidence, monitored access, secure backups/retention, and controlled export. A hash chain or signature may be evaluated, but must not be treated as sufficient by itself if the same privileged actor can alter both records and integrity keys.
+- Minimize and redact sensitive data. Never persist passwords, access tokens, secrets, full payment-card data, or unnecessary personal data in audit payloads. Store references to protected business records rather than copying sensitive contents.
+- Retention and deletion/anonymization must follow a documented legal, contractual, privacy, and product policy. No universal retention duration is assumed here.
+- Audit records must be queryable by authorized tenant/store, actor, resource, event type, time range, outcome, and correlation/operation identity without allowing broad cross-tenant disclosure.
+
+The physical schema, partitioning/indexing, archive strategy, tamper-evidence mechanism, and retention implementation require separate design and migration review. This section does not authorize a new table or alter the V9 baseline.
+
 ## 13. Business Calendar persistence and temporal integrity
 
 The following are target persistence principles, not an approved physical schema.
