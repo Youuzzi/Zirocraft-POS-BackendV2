@@ -1,0 +1,700 @@
+# ZiroPOS — Operational Lifecycle Specification
+
+**Document ID:** ZP-ARCH-010  
+**Version:** 0.1 (initial architecture specification)  
+**Status:** PROPOSED — Owner-approved design direction recorded; detailed lifecycle rules pending review and approval  
+**Applies to:** Store operating modes, Business Date, register operations, employee shifts, cash accountability, order/payment cross-date behavior, period finalization, and operational recovery  
+**Document type:** Operational lifecycle specification (target behavior; not an implementation or persistence contract)
+
+**Related documents:**
+- `00_ZIROPOS_MASTER_ARCHITECTURE_PLAN.md` — approved product direction and high-level architecture.
+- `01_ARCHITECTURE_CONSTITUTION.md` — cross-cutting architecture principles.
+- `03_DOMAIN_CATALOG_AND_BOUNDARIES.md` — domain ownership and boundaries.
+- `04_DEPENDENCY_AND_INTEGRATION_RULES.md` — module communication, transaction, and security boundaries.
+- `05_DATABASE_AND_MIGRATION_STRATEGY.md` — persistence ownership, schema evolution, and migration safety.
+- `06_API_CONTRACT_STRATEGY.md` — API contract principles.
+- `07_FINAL_BACKEND_REFACTOR_ROADMAP.md` — approved implementation sequence and gates.
+- `09_VERIFICATION_AND_QUALITY_MATRIX.md` — verification and quality expectations.
+
+---
+
+## 1. Purpose
+
+This document defines the target operational behavior of ZiroPOS across scheduled and continuous operations. It establishes lifecycle boundaries, state-transition expectations, cross-lifecycle invariants, exception handling, and recovery principles.
+
+Its purpose is to prevent unrelated operational cycles from being coupled to a single "open/close day" action. A store may continue trading while registers roll over, employees change shifts, cash is handed over or reconciled, orders remain open, payments settle later, and a prior Business Date awaits financial finalization.
+
+This specification is intended to guide later domain design, API contracts, database design, implementation, and verification. It is not proof that current code or the V9 database already implements these behaviors.
+
+## 2. Authority, scope, and decision status
+
+### 2.1 Owner-approved direction recorded on 2026-11-05
+
+The owner approved the following high-level design direction:
+
+1. Scheduled and Continuous are configurable Store operating modes, not separate Business Types or separate systems.
+2. The shared Core operational foundation must support both modes across supported verticals, subject to actual business operations, applicable law, plan entitlements, and platform constraints.
+3. Business Date, Store lifecycle, any optional Store Session, Register Session, Employee Shift, Cash Session, Order, Payment, and financial finalization are distinct concepts/lifecycles.
+4. A Business Date transition must not automatically close or terminate the other lifecycles.
+5. Continuous operations must support register rolling close and deferred cash reconciliation where the operating policy permits.
+6. Order origin attribution and payment/settlement event dates must remain distinguishable.
+7. Operating-policy changes must be versioned and must not silently rewrite historical attribution.
+8. Finalized financial periods must not be silently edited; corrections must be traceable adjustment or supplementary records.
+9. Offline and recovery behavior must preserve event timing, receipt timing, transaction identity, and explicit pending/conflict states.
+10. UMKM and enterprise workflows should use the same domain foundation with configurable controls, not separate core systems.
+
+### 2.2 What this document proposes, not approves
+
+The following details are proposed architecture and remain subject to review:
+
+- The exact state names and transition guards in this document.
+- The exact Business Date assignment algorithm for each event type.
+- Whether an explicit Store Session domain is required.
+- Register, drawer, and cash-point cardinality and concurrency rules.
+- The exact policy for finalizing a period with unresolved exceptions.
+- The approval thresholds and separation-of-duty requirements.
+- The final domain owner for Business Date orchestration and financial period finalization.
+- Database entities, columns, indexes, constraints, APIs, event schemas, and implementation sequence.
+
+State names below are conceptual vocabulary. They are not approved database enums, API values, or instructions to create tables with identical names.
+
+### 2.3 Out of scope
+
+This document does not define:
+- Detailed accounting standards or revenue-recognition policy.
+- Payment-provider-specific capture, authorization, settlement, or dispute rules.
+- Vertical-specific fulfillment workflows (for example, kitchen preparation, table service, appointment execution, or delivery dispatch).
+- Final database schema, SQL migrations, endpoint definitions, UI screens, or role catalog.
+- A promise that all payment methods can operate offline.
+- Legal permission for a particular business to operate continuously in a given jurisdiction.
+
+Those concerns must be handled by their owning domains, vertical specifications, provider integrations, and applicable compliance requirements.
+
+## 3. Core terminology and lifecycle boundaries
+
+| Concept | Responsibility | Must not be confused with |
+|---|---|---|
+| Store lifecycle | Whether a branch exists and is active, suspended, or permanently closed | A daily operating period or Business Date |
+| Store Operating Mode | Store-level Scheduled or Continuous operating configuration | Business Type |
+| Business Date | Operational date attribution for a Store under an effective policy | Calendar date, server date, or settlement date |
+| Business Date Transition | The controlled process that advances the Store's active Business Date | The Business Date period itself |
+| Store Session | A possible explicit operational session for the Store; necessity and ownership remain unresolved | Store lifecycle or Business Date |
+| Register Session | A period during which a POS register/device is open for operation | Employee Shift or Cash Session |
+| Employee Shift | A person's working period and work accountability | Register or cash accountability |
+| Cash Drawer / Cash Point | The physical or logical location holding cash | A Cash Session |
+| Cash Session | A period of accountability for cash associated with a defined cash point/accountability scope | Employee Shift or Register Session |
+| Cash Handover | A recorded transfer of cash responsibility | Mere employee logout or shift completion |
+| Cash Reconciliation | Comparison of expected cash and counted cash, including variance handling | Cash Session closure |
+| Order | The commercial request/transaction and its lifecycle | Payment lifecycle |
+| Payment | A payment attempt and financial events associated with it | Order status or cash drawer balance |
+| Financial Period Finalization | The controlled finalization of a reporting/financial period | Register close, Store close, or Business Date transition |
+
+**Boundary principle:** lifecycles may coordinate through explicit business rules, but one lifecycle must not silently own or mutate another lifecycle's state.
+
+## 4. Store operating configuration
+
+### 4.1 Operating modes
+
+A Store may use one of two broad operating modes:
+
+- **Scheduled:** the Store follows configured operating hours and may have planned opening and closing periods.
+- **Continuous:** the Store may continue trading across calendar and Business Date boundaries without requiring a full Store shutdown at each boundary.
+
+These modes share the same domain foundation. Continuous mode does not mean every register, employee, or cash session remains open indefinitely.
+
+A tenant may operate Stores with different modes. The Business Type may supply defaults, but the Store's effective configuration determines actual operating behavior, within plan/capability and platform constraints.
+
+### 4.2 Store operating policy
+
+The effective Store operating policy may include:
+
+- Store timezone.
+- Operating mode and, where relevant, opening hours.
+- Business Date cutoff or calendar-date policy.
+- Register rollover/grace-period policy.
+- Cash accountability, handover, and reconciliation policy.
+- Finalization requirements and exception-approval policy.
+- Offline operation and delayed synchronization policy.
+
+Policy inheritance, tenant defaults, Store overrides, and capability gating require separate detailed design. A change must be versioned and effective-dated.
+
+### 4.3 Timezone and clock rules
+
+1. Store-local timezone is authoritative for interpreting Store operating schedules and Business Date boundaries.
+2. Server timestamps should be stored using a consistent instant/time representation; presentation and Business Date calculation use the Store timezone and the applicable policy version.
+3. A device-supplied clock is evidence of claimed occurrence time, not automatically a trusted authority.
+4. Daylight-saving transitions, where applicable, must be handled using timezone rules rather than fixed UTC offsets.
+5. Tenant-wide reporting must distinguish Store-local Business Dates from absolute time windows, especially when Stores use different timezones.
+
+## 5. Business Date lifecycle and transition
+
+### 5.1 Business Date period states
+
+The following conceptual states are proposed:
+
+| State | Meaning |
+|---|---|
+| OPEN | The period is the Store's active Business Date for normal transaction attribution. |
+| PENDING_REVIEW | The period is no longer active for new normal operations but still has reconciliation, delayed-event, or other review work outstanding. |
+| FINALIZED | The period's financial/reporting result has been finalized and is immutable through ordinary editing. |
+
+A Store may have one active Business Date and multiple prior periods awaiting review/finalization. A prior period awaiting review must not, by itself, prevent the next Business Date from becoming active.
+
+The exact relationship between operational Business Date closure and financial finalization remains subject to detailed domain ownership and reporting design.
+
+### 5.2 Business Date assignment
+
+Business Date assignment must be deterministic under a known Store policy version. The system must preserve:
+
+- The relevant event's occurrence time and its source.
+- Server receipt/acceptance time.
+- Store timezone and effective policy version used.
+- Assigned Business Date.
+- Any trust/validation result and subsequent review decision.
+
+A single timestamp must not be reused as the universal date for order creation, payment, provider capture, settlement, refund, fulfillment, and server receipt.
+
+For an online event, the authoritative event time depends on the event's semantics and trusted server/provider evidence. For an offline event, device occurrence time may be used only under a defined validation policy. If the system cannot confidently assign a Business Date, it must retain the evidence and mark the event for review rather than silently inventing or rewriting attribution.
+
+Once a Business Date attribution is committed, later policy changes must not silently recalculate it. A correction must be an explicit, audited operation.
+
+### 5.3 Business Date Transition process
+
+The transition is a separate process with conceptual states:
+
+| State | Meaning |
+|---|---|
+| REQUESTED | A transition has been scheduled or requested. |
+| RUNNING | The transition is being processed. |
+| SUCCEEDED | The target Business Date is active and the prior period is recorded as no longer active. |
+| FAILED_RETRYABLE | A transient failure occurred; a safe retry is possible. |
+| NEEDS_REVIEW | The system found an ambiguity or conflict that must not be resolved automatically. |
+
+Transition requirements:
+
+1. Each Store/date-target/policy-version transition must have a stable unique operation identity.
+2. Repeating the same request must not create duplicate periods or duplicate side effects.
+3. The process must record start, completion/failure, actor (human or system), policy version, and correlation information.
+4. A process interrupted by server failure must be recoverable by checking durable state, not by assuming that a scheduled time proves success.
+5. A policy change must not take effect halfway through a transition. It must be rejected, deferred, or handled through an explicitly designed safe boundary.
+6. A failed transition must not silently assign transactions to an uncertain period.
+
+### 5.4 Cutoff example
+
+For a Store configured with a 04:00 local cutoff:
+
+| Local event time | Illustrative Business Date |
+|---|---|
+| 4 Nov, 23:00 | 4 Nov |
+| 5 Nov, 00:30 | 4 Nov |
+| 5 Nov, 03:59 | 4 Nov |
+| 5 Nov, 04:00 | 5 Nov |
+| 5 Nov, 04:30 | 5 Nov |
+
+This example assumes a valid trusted event time and a policy that changes the Business Date at exactly 04:00. Boundary inclusivity, clock skew, DST, offline evidence, and delayed event rules must be explicitly defined before implementation.
+
+## 6. Register Session lifecycle
+
+### 6.1 Conceptual states
+
+| State | Meaning |
+|---|---|
+| OPEN | The register is available for permitted operations. |
+| CLOSING | Close checks and required register-level actions are in progress. |
+| CLOSED | The register session is complete. |
+
+A failed close must not be represented as a successful close. The system records the failure and permits a safe retry or review.
+
+### 6.2 Invariants
+
+- A register must not have conflicting concurrent active sessions for the same register identity.
+- Register Session may span a Business Date transition if policy permits.
+- Closing a Register Session does not automatically close its Cash Session, complete an Employee Shift, close the Store, or finalize a Business Date.
+- An open Order must be completed, explicitly transferred, suspended, or otherwise handled under a defined policy before a register is considered safely closed. It must never be silently discarded.
+- In Continuous mode, registers may roll over one by one. Where operationally possible, at least one usable register should remain available during rolling close.
+- Register/device identity, Store scope, opening/closing actor, and relevant cash accountability association must be traceable.
+
+The exact relationship between a register, physical cash drawer, assigned till, and cashier accountability remains a detailed design decision.
+
+## 7. Employee Shift lifecycle
+
+### 7.1 Conceptual states
+
+| State | Meaning |
+|---|---|
+| PLANNED | A work period has been scheduled. |
+| ACTIVE | The employee has started the shift. |
+| COMPLETED | The employee's work period has ended. |
+| CANCELLED | The planned shift was cancelled under policy. |
+
+### 7.2 Invariants
+
+- Employee Shift represents work time and employee responsibility, not cash drawer ownership by itself.
+- A Business Date transition does not automatically end a shift.
+- Closing a Register Session does not automatically complete a shift.
+- Completing a shift does not automatically close or reconcile a Cash Session.
+- If an employee's cash responsibility continues beyond the employee's work period, the system must require an explicit handover or an authorized exception with an accountable successor.
+- The system must not assume that an employee remains on site beyond scheduled working time merely because store-level reconciliation is pending.
+
+Multiple shifts and breaks must be supported without assuming that each boundary requires a new Business Date or Store Session.
+
+## 8. Cash accountability lifecycle
+
+### 8.1 Separate cash concepts
+
+Cash accountability is modeled through distinct concepts:
+
+- **Cash Drawer / Cash Point:** where cash is physically or logically held.
+- **Cash Session:** period of accountability for a defined cash scope.
+- **Cash Movement:** recorded inflow, outflow, pickup, payout, deposit, or transfer.
+- **Cash Handover:** controlled transfer of responsibility.
+- **Cash Reconciliation:** expected-versus-actual count and variance handling.
+
+Cash Session's exact aggregate boundary (drawer, till, register, cashier, or a configurable combination) remains open for detailed design. The target model must not assume that every business uses the same physical arrangement.
+
+### 8.2 Cash Session states
+
+Conceptual states:
+
+| State | Meaning |
+|---|---|
+| OPEN | Cash accountability is active and permitted cash movements may be recorded. |
+| CLOSING | The session is undergoing its controlled close procedure. |
+| CLOSED | Normal activity for that session has ended. |
+
+Closure and reconciliation are separate dimensions. A Cash Session may be CLOSED while reconciliation is NOT_STARTED or IN_PROGRESS if the operating policy permits deferred reconciliation. The outstanding cash accountability must remain visible and assigned.
+
+### 8.3 Reconciliation states
+
+Conceptual states:
+
+- NOT_STARTED
+- IN_PROGRESS
+- MATCHED
+- VARIANCE_RECORDED
+- REVIEW_REQUIRED
+- APPROVED_EXCEPTION (only where an authorized policy explicitly permits it)
+
+A variance is evidence of a difference, not an automatic loss write-off or proof of misconduct. The system must preserve expected amount, counted amount, difference, currency, count context, actor, time, reason, and review/approval history.
+
+### 8.4 Handover
+
+A handover must preserve:
+
+- Outgoing responsible actor.
+- Incoming responsible actor.
+- Cash scope being handed over.
+- Declared/count amount and currency where applicable.
+- Time and Store/register context.
+- Acceptance/acknowledgement.
+- Variance or disagreement.
+- Rejection/cancellation and resolution history, if applicable.
+
+Conceptual handover states:
+
+`INITIATED → COUNTED → ACCEPTED → COMPLETED`
+
+Possible terminal exception states include REJECTED or CANCELLED. The prior responsibility must not disappear merely because a handover was initiated. The precise point at which accountability transfers must be defined by the approved policy and evidence of acceptance.
+
+### 8.5 Cash invariants
+
+- Employee Shift and Cash Session are independent lifecycles.
+- Register Session and Cash Session are independent lifecycles.
+- Business Date transition does not automatically close a Cash Session.
+- Cash Session close does not automatically mean cash reconciliation is complete.
+- Cash reconciliation does not automatically finalize the Business Date.
+- Every cash movement must have a defined source/destination or accountable cash scope, amount, currency, actor/system actor, occurrence time, and audit reference.
+- Transfers between till/drawer/safe/bank deposit must be represented as traceable movements, not unexplained balance edits.
+- Concurrent active sessions against the same cash scope must be prevented or explicitly governed to avoid double accountability.
+- UMKM and enterprise may use different approval/counting controls over the same core model.
+
+## 9. Order lifecycle and cross-date behavior
+
+### 9.1 Lifecycle separation
+
+Order status, payment status, fulfillment/preparation status, synchronization status, and refund status are distinct dimensions when their business invariants differ. They must not be overloaded into one status field.
+
+Conceptual Order states may include DRAFT, OPEN, COMPLETED, and CANCELLED. Exact vertical-specific states belong to the relevant business module.
+
+### 9.2 Cross-date invariants
+
+- An Order retains its identity and originating Business Date attribution once committed.
+- A later payment, refund, fulfillment, or synchronization event must not silently reassign the Order to a new Business Date.
+- Order creation time, Business Date attribution, payment event time, fulfillment time, and server receipt time are distinct facts where semantics differ.
+- An Order may remain open across a Business Date transition.
+- Transferring an open Order between registers or employees must preserve the original Order identity, history, actor attribution, and Business Date.
+- Order cancellation or correction must preserve the original event history and reason.
+
+### 9.3 Illustrative cross-date example
+
+A Store uses a 04:00 cutoff:
+
+| Event | Time / attribution |
+|---|---|
+| Order created | 5 Nov 03:58 |
+| Order Business Date | 4 Nov |
+| Business Date transition | 5 Nov 04:00 |
+| Payment event | 5 Nov 04:05 |
+| Payment Business Date | 5 Nov, if the applicable payment-event policy assigns it so |
+
+The Order remains attributed to 4 November. The payment event is recorded with its own time and Business Date. This example does not decide revenue recognition or accounting treatment; those are separate policies.
+
+## 10. Payment, refund, and settlement lifecycle
+
+### 10.1 Payment is not Order status
+
+Payment records and events must be independently traceable to the Order and, where applicable, to a provider transaction.
+
+A conceptual payment workflow may include INITIATED, AUTHORIZED, CAPTURED, SETTLED, FAILED, and VOIDED. These are not a mandatory universal linear sequence: available stages and meanings depend on payment method and provider contract.
+
+### 10.2 Separate financial timestamps
+
+Where applicable, preserve:
+
+- Payment initiation time.
+- Authorization time.
+- Capture/confirmation time.
+- Provider settlement time.
+- Server receipt time.
+- Refund/reversal time.
+- Provider reference and status history.
+
+Do not infer that a payment is successful merely because the client initiated it or because an offline device queued it.
+
+### 10.3 Refunds and reversals
+
+- A refund/reversal is a separately recorded financial event linked to the original payment.
+- The original sale and payment history must not be silently rewritten.
+- Partial refunds and multiple refund events must be representable.
+- Void versus refund semantics depend on payment state, provider, payment method, and settlement rules; the Core must not hard-code a universal time-only rule.
+- Refund reporting must distinguish original sale attribution from refund event date and provider settlement date.
+
+## 11. Operational close, reconciliation, and financial finalization
+
+### 11.1 Three distinct activities
+
+1. **Operational close/rollover:** closes or rolls an operational unit such as a Register Session when required.
+2. **Reconciliation and exception review:** checks cash, payments, open orders, offline events, failed processes, and outstanding accountability.
+3. **Business Date / financial period finalization:** formally records the period's final reporting/financial result under the applicable policy.
+
+These activities may be coordinated, but they are not interchangeable and need not occur at the same time.
+
+### 11.2 Finalization states
+
+Conceptual states:
+
+| State | Meaning |
+|---|---|
+| NOT_STARTED | Finalization review has not begun. |
+| REVIEW_PENDING | Required checks or exception handling remain. |
+| READY_TO_FINALIZE | Required conditions are satisfied or permitted exceptions have been explicitly approved. |
+| FINALIZED | Final result is committed and ordinary mutation is prohibited. |
+| FAILED | Finalization attempt failed and requires safe retry or review. |
+
+### 11.3 Finalization gates
+
+The finalization policy must explicitly define treatment of:
+
+- Open or unreconciled Cash Sessions.
+- Recorded cash variances.
+- Pending/failed payments and provider callbacks.
+- Open/unpaid Orders.
+- Offline transactions not yet received or validated.
+- Inventory/fulfillment events that affect period reports.
+- Failed Business Date transition or background jobs.
+- Unresolved operational exceptions.
+
+An unresolved condition must never disappear merely because the period is finalized. If a policy permits finalization with an exception, the exception, impact, approver, reason, and follow-up responsibility must remain visible.
+
+Whether a particular exception blocks finalization depends on its business and financial impact and the Store/tenant policy. This document does not prescribe a universal "all sessions must be closed" rule.
+
+### 11.4 Finalized period integrity
+
+- A finalized period is immutable through ordinary editing.
+- Late-arriving events and corrections are represented as append-only adjustment/supplementary records linked to the original event and affected period.
+- A correction must record actor/system actor, reason, time, authorization, correlation, and impact.
+- Reopening a finalized period is not a normal correction mechanism. If a controlled exceptional reopen is ever supported, it requires a separate high-risk decision, explicit authorization, and complete audit history.
+- Reports must make original values, adjustments, and current restated views distinguishable.
+
+### 11.5 Report dimensions
+
+Reports must not collapse all activity into one date field. At minimum, the reporting model should distinguish where applicable:
+
+- Order/Sale Business Date.
+- Payment event date.
+- Refund event date.
+- Provider capture/settlement date.
+- Cash Session accountability period.
+- Register Session period.
+- Employee Shift period.
+- Server receipt/synchronization time.
+- Adjustment posting date and affected original period.
+
+Interim reports may be provisional and change as pending events resolve. Final reports must identify the finalized snapshot and subsequent adjustments without silently replacing historical output.
+
+## 12. Offline operation and delayed synchronization
+
+### 12.1 Evidence to preserve
+
+For offline-originated events, preserve as applicable:
+
+- Stable client-generated transaction/event identifier.
+- Device identifier and application/device context.
+- Claimed device occurrence time.
+- Server received/accepted time.
+- Store and tenant scope.
+- Business Date attribution and policy version.
+- Synchronization status and attempt history.
+- Payment provider reference/status where applicable.
+- Clock trust/validation result.
+- Correlation and idempotency identifiers.
+
+The field names above are semantic requirements, not approved column names.
+
+### 12.2 Time trust and attribution
+
+- Device time must not automatically override trusted server/provider time.
+- A large clock discrepancy, missing timezone context, impossible ordering, or conflicting Store/policy context must trigger review.
+- Preserve raw evidence even when the system cannot confidently assign the event to a Business Date.
+- Do not silently backdate or move committed historical records.
+- Offline card/payment support is provider-, device-, and configuration-dependent. ZiroPOS must not promise offline acceptance unless the provider contract supports it and risk controls are explicitly designed.
+
+### 12.3 Idempotency and duplicate protection
+
+- Each client-originated operation must have a stable identity across retries.
+- Repeated delivery of the same operation must not create duplicate Orders, payments, cash movements, refunds, or Business Date transitions.
+- Idempotency scope, retention, conflict behavior, and uniqueness constraints require detailed API/database design.
+- Two distinct operations with identical payloads must not be mistaken for the same operation solely because their amounts and contents match.
+
+### 12.4 Pending and failed states
+
+Pending does not mean successful. A queued offline payment is not necessarily processed, captured, or settled. The system must expose its actual state and avoid reporting it as paid until supported evidence confirms the relevant state.
+
+Recovery must retain failed attempts and provider responses, and must reconcile by stable external/client identifiers before attempting a new financial action.
+
+## 13. Exception handling and recovery matrix
+
+The following matrix defines target behavior. Whether an exception blocks finalization is policy-dependent unless stated otherwise.
+
+| ID | Scenario | Required system behavior | Finalization implication |
+|---|---|---|---|
+| EX-01 | Cash Session remains open | Show session, cash scope, responsible actor, age, and reason; do not silently close it. | Review; policy decides whether it blocks. |
+| EX-02 | Cash variance exists | Preserve expected/count values, difference, reason, actor, and approval history. | Blocks unless an explicit permitted exception is approved. |
+| EX-03 | Order remains open | Preserve Order and original Business Date; require completion, transfer, suspension, or documented disposition. | Policy and materiality dependent. |
+| EX-04 | Payment is pending | Do not report as successful/paid without confirming evidence; reconcile with provider where available. | May block affected financial finalization. |
+| EX-05 | Offline event arrives late | Validate identity, time evidence, Store scope, and policy version; retain receipt time. | May require adjustment or review. |
+| EX-06 | Register close fails | Keep session non-closed; retain failure details and allow safe retry/review. | Usually separate from period finalization; check policy. |
+| EX-07 | Employee Shift ends without cash handover | Keep outstanding accountability assigned; require handover or authorized exception. | May block cash-related finalization. |
+| EX-08 | Server is unavailable during cutoff | Recover from durable transition state and unique operation identity. | Do not finalize while the period assignment is ambiguous. |
+| EX-09 | Policy changes during transition | Reject, defer, or resolve through an explicitly safe effective boundary. | Transition must use one known policy version. |
+| EX-10 | Same event is delivered repeatedly | Deduplicate by stable operation identity; preserve retry evidence. | No impact if safely deduplicated. |
+| EX-11 | Device clock is untrusted | Preserve claimed time, mark trust failure, and require defined review/assignment policy. | May block affected period. |
+| EX-12 | Event arrives after period finalization | Create linked adjustment/supplementary record; preserve original final snapshot. | Original period remains finalized. |
+| EX-13 | Provider succeeded but callback is delayed | Reconcile against provider reference/status; do not initiate a duplicate charge. | May remain pending until confirmed. |
+| EX-14 | Handover is rejected | Preserve outgoing responsibility until a valid alternate handover/resolution occurs. | May block affected cash finalization. |
+| EX-15 | Transition partially completed before crash | Inspect durable operation state and resume only idempotent unfinished work. | Keep transition status explicit until resolved. |
+| EX-16 | Register is closing with open Orders | Require an explicit disposition/transfer; do not discard or silently reassign Orders. | Register close may be blocked by its own policy. |
+
+## 14. Authorization, approval, and audit
+
+### 14.1 Authorization
+
+Backend authorization is authoritative. UI visibility is not an access-control boundary.
+
+Permission checks must consider the authenticated actor, tenant/store scope, resource ownership, action, capability/plan constraints, and relevant policy. A role name alone does not grant every operational action.
+
+### 14.2 High-risk actions
+
+The following actions require explicit permission and auditable reason; some may require dual control according to policy:
+
+- Approving cash variance or exception.
+- Completing or overriding a cash handover.
+- Adjusting a financial record.
+- Finalizing a Business Date/financial period with unresolved exceptions.
+- Changing Store timezone or Business Date policy.
+- Reassigning a committed event's Business Date.
+- Performing exceptional correction against a finalized period.
+
+Dual control must prevent the same actor from satisfying both maker and approver roles when the policy requires independent approval.
+
+### 14.3 Audit facts
+
+Audit records for critical lifecycle actions should preserve:
+
+- Tenant and Store scope.
+- Resource/aggregate identity.
+- Previous and resulting state.
+- Actor identity and actor type (human/system/provider).
+- Action and reason.
+- Event/processing time and relevant source time.
+- Policy/version context.
+- Correlation and idempotency reference.
+- Approval/exception reference where applicable.
+
+Audit is not a substitute for domain state, and domain state is not a substitute for an immutable audit history.
+
+## 15. Owner and multi-Store operational visibility
+
+A tenant-level operational view should provide Store-level drill-down and clearly distinguish:
+
+- Store lifecycle and current operating mode.
+- Active Business Date and prior periods awaiting finalization.
+- Register availability and failed close/rollover operations.
+- Employee shifts and unresolved responsibility handovers.
+- Open Cash Sessions, reconciliation status, and variance.
+- Open Orders and cross-date Orders.
+- Pending, failed, or delayed payments.
+- Offline events awaiting synchronization or review.
+- Finalization state, outstanding exceptions, approver, and responsible owner.
+- Failed/retryable background transitions and last successful processing time.
+
+A dashboard must not present an unresolved value as final. It should expose why a period is pending and which actor/team is responsible for the next action.
+
+Cross-Store reports must support both Store-local Business Date comparisons and a common absolute time range. The selected reporting basis must be explicit.
+
+## 16. Configuration profiles: UMKM through enterprise
+
+The Core lifecycle model is shared. Complexity is introduced through approved policy and capability configuration, not by creating separate foundational domains.
+
+Examples of configurable controls:
+
+| Control | Simpler profile | More controlled profile |
+|---|---|---|
+| Cash opening | Operator enters float | Supervisor verifies float |
+| Cash handover | One outgoing/incoming acknowledgement | Dual acknowledgement and optional supervisor review |
+| Cash count | Declared count | Blind count and controlled reveal |
+| Variance | Owner review | Thresholds, reason codes, escalation, independent approval |
+| Finalization | Authorized owner finalizes | Review queue and multi-step approval |
+| Monitoring | Store dashboard | Multi-Store control center and exception escalation |
+
+These are examples, not mandatory package definitions. Plan/Capability controls feature availability; Permission controls who may perform an action; Store policy controls the allowed operating procedure. These concepts must remain distinct.
+
+## 17. Cross-lifecycle invariants
+
+The following rules are proposed platform-level invariants:
+
+| ID | Invariant |
+|---|---|
+| CL-01 | Business Date transition does not automatically close Register Session. |
+| CL-02 | Business Date transition does not automatically complete Employee Shift. |
+| CL-03 | Business Date transition does not automatically close Cash Session. |
+| CL-04 | Business Date transition does not automatically close Store lifecycle or any optional Store Session. |
+| CL-05 | Employee Shift completion does not automatically close Cash Session. |
+| CL-06 | Register Session closure does not automatically close Cash Session. |
+| CL-07 | Cash Session closure does not automatically imply reconciliation completion. |
+| CL-08 | Cash reconciliation does not automatically finalize Business Date. |
+| CL-09 | A prior period awaiting review does not automatically prevent the next Business Date from becoming active. |
+| CL-10 | An Order retains its committed originating Business Date attribution. |
+| CL-11 | Payment, refund, capture, settlement, and receipt events preserve their own timestamps and references. |
+| CL-12 | Finalized period history is not silently mutated. |
+| CL-13 | Every handover and financial correction preserves actor attribution and audit history. |
+| CL-14 | Retried operations do not create duplicate business or financial effects. |
+| CL-15 | Tenant/store authorization is enforced by backend contracts and persistence/query boundaries. |
+| CL-16 | An unresolved exception remains visible even if policy permits the process to continue. |
+
+## 18. Conceptual end-to-end scenario: Continuous Store
+
+Illustrative minimarket with two registers and a 04:00 Store-local cutoff:
+
+1. At 03:50, Business Date D is OPEN; Register 1 and Register 2 are active; Employee A is working; a Cash Session is open.
+2. At 04:00, the Business Date transition succeeds. D moves to PENDING_REVIEW and D+1 becomes OPEN. No register, shift, cash session, or open Order is automatically closed.
+3. At 04:10, Register 1 performs a controlled rolling close while Register 2 continues serving customers.
+4. At 04:15, Employee A hands over cash responsibility to Employee B. The handover records count/acknowledgement and any variance. Employee A's shift may then complete.
+5. At 04:30, the prior Cash Session may still be awaiting reconciliation. Its status and responsible reviewer remain visible; Store trading continues.
+6. An Order created before cutoff but paid after cutoff retains its originating Business Date while the payment event records its own time/date.
+7. Later, authorized personnel review cash, payments, offline events, and open Orders. The period is finalized only when its required conditions are met or permitted exceptions are approved.
+8. After finalization, a late event is handled through a linked adjustment/supplementary record, not silent editing of the final period.
+
+This is a target behavior example, not a universal sequence. Actual close timing, cash policy, and approval steps are configurable within approved platform constraints.
+
+## 19. Domain ownership and unresolved design decisions
+
+Document 03 remains authoritative for the domain catalog and boundary decisions. This specification does not independently assign ownership where the catalog has left it open.
+
+The following questions require resolution before detailed implementation:
+
+1. Is an explicit Store Session domain necessary, or can Store lifecycle, Business Date, and other operational cycles cover the required use cases without duplication?
+2. Which Core domain/module owns Business Date period creation, transition orchestration, and policy evaluation?
+3. Which domain owns financial period finalization and the immutable reporting snapshot?
+4. What is the exact Register Session owner and how does it relate to terminal/device identity?
+5. Is cash accountability primarily drawer-, till-, register-, cashier-, or policy-scoped, and what concurrent-session combinations are valid?
+6. What are the supported Employee Shift-to-Cash Session and Register-to-Cash Session cardinalities?
+7. Which exception categories block finalization by default, and which may be approved as exceptions?
+8. What is the trusted-time and Business Date assignment policy for each online/offline event type?
+9. How are Business Date attribution corrections represented and approved before versus after finalization?
+10. What report snapshots, adjustment views, and audit retention rules are required?
+11. Which controls are platform invariants, tenant policies, Store policies, vertical defaults, plan capabilities, or permissions?
+12. Which lifecycle events require synchronous atomic transactions versus durable asynchronous processing?
+
+Do not resolve these questions by adding schema or API fields before the owning domain and business rules are approved.
+
+## 20. Verification scenarios required before implementation acceptance
+
+The eventual implementation must prove at least the following with automated tests and, where relevant, integration tests:
+
+- A Business Date transition does not close an active Register Session, Employee Shift, Cash Session, or open Order.
+- One Store can have a new active Business Date while a prior period remains pending review.
+- A retry of the same transition cannot create a second active period or duplicate side effects.
+- A transition interrupted by process/server failure can be recovered deterministically.
+- A register can roll over while another register remains available, subject to configured operational constraints.
+- A Register Session can close without silently closing its Cash Session.
+- An Employee Shift can complete only after required responsibility handover or an explicitly authorized exception.
+- Cash Session can close while reconciliation remains pending where policy permits, and the pending accountability remains visible.
+- Cash handover rejection does not silently transfer responsibility.
+- A cash variance cannot be erased by closing a session or finalizing a period.
+- An Order created before cutoff retains its original Business Date after payment or fulfillment on a later date.
+- Payment, refund, capture, settlement, and receipt dates remain distinguishable.
+- Duplicate offline delivery does not duplicate Order, payment, cash movement, or refund.
+- Untrusted device time cannot silently override Store policy.
+- A late event after finalization creates a traceable adjustment/supplementary record and does not mutate the final snapshot.
+- Backend authorization prevents cross-tenant/store access and unauthorized exception/finalization actions.
+- Audit history identifies human and system actors and correlates related lifecycle actions.
+- Multi-Store reporting can distinguish Store-local Business Date from common absolute time windows.
+
+Detailed test IDs, fixtures, and traceability mapping belong in Document 09 and implementation-phase verification artifacts.
+
+## 21. Relationship to other architecture documents
+
+| Document | Responsibility relative to this specification |
+|---|---|
+| 03 — Domain Catalog and Boundaries | Defines domain ownership and boundaries. This document elaborates operational behavior without replacing it. |
+| 04 — Dependency and Integration Rules | Governs how lifecycle-owning modules coordinate through contracts, events, and transactions. |
+| 05 — Database and Migration Strategy | Governs persistence design, constraints, migration, idempotency storage, and historical data protection. |
+| 06 — API Contract Strategy | Governs external command/query contracts and compatibility. |
+| 07 — Final Backend Refactor Roadmap | Governs when and under what gates implementation work may proceed. |
+| 09 — Verification and Quality Matrix | Defines test strategy and evidence required to prove lifecycle invariants. |
+
+If a conflict is found, do not silently duplicate or override another document's authority. Record the conflict, identify the owning document/decision, and resolve it through the architecture decision process.
+
+## 22. Research basis and operational references
+
+The following vendor documentation informed the operational patterns in this specification. These references are evidence of real product patterns, not instructions to copy a vendor's implementation or proof that every pattern fits every ZiroPOS vertical.
+
+1. **Oracle Retail Xstore — 24/7 Trading Environment (25.0).** Documents rolling register close, keeping at least one register available, distinction between retail period and register session, and deferred cash management.  
+   https://docs.oracle.com/en/industries/retail/retail-xstore-point-of-service/25.0/rpxmo/24-7-trading-environment.htm
+2. **Oracle Retail Xstore — 24/7 Trading Environment (23.0).** Provides additional detail on register rollover, reconciliation separation, and end-retail-period processing.  
+   https://docs.oracle.com/en/industries/retail/retail-xstore-point-of-service/23.0/rpxmo/24-7-trading-environment.htm
+3. **Shopify Help Center — Cash register management.** Describes register sessions, starting float, cash in/out, final count, and session reports.  
+   https://help.shopify.com/en/manual/sell-in-person/shopify-pos/cash-register-management
+4. **Shopify Help Center — Managing register sessions from the Shopify POS app.** Describes session close, counted cash, float, and session history.  
+   https://help.shopify.com/en/manual/sell-in-person/shopify-pos/cash-register-management/register-sessions-in-shopify-pos
+5. **Square Developer — Use the Point of Sale API in Offline Mode.** Describes queued offline payments, client transaction identity, reconnection processing, and limitations.  
+   https://developer.squareup.com/docs/pos-api/cookbook/offline-mode
+6. **Square Developer — Offline Payments (Mobile Payments SDK).** Describes queued/uploaded/failed-to-upload states, device-local queue behavior, and the risk of losing unprocessed offline payments if device data is removed.  
+   https://developer.squareup.com/docs/mobile-payments-sdk/ios/offline-payments
+
+Vendor features and constraints may change. Re-check current provider documentation and contracts during detailed integration design.
+
+## 23. Change history
+
+| Version | Date | Changes | Status |
+|---|---|---|---|
+| 0.1 | 2026-11-05 | Initial operational lifecycle specification: Store operating modes, Business Date, transition process, Register Session, Employee Shift, Cash Session/handover/reconciliation, Order/Payment cross-date rules, finalization, offline/recovery, exception matrix, authorization/audit, and verification scenarios. | PROPOSED |
+
+## 24. Approval record
+
+**Owner-approved design direction (2026-11-05):** The high-level operating and lifecycle separation principles in Section 2.1 are recorded as approved direction.
+
+**Document approval:** Pending. Approval of the high-level direction does not approve every proposed state name, transition guard, exception policy, domain owner, database schema, API contract, or implementation detail in this document.
+
+**Implementation authorization:** This document alone does not authorize implementation or bypass the approved roadmap, phase gates, architecture decisions, security review, or database migration requirements.
