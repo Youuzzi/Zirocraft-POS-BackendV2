@@ -22,18 +22,18 @@ This constitution defines the cross-cutting architectural principles and enginee
 
 This document defines **what properties and boundaries the system must preserve**. It does not define the complete physical package hierarchy, every domain model, database table, API endpoint, or implementation class. Those details belong in their respective architecture documents and approved decisions.
 
-The status of this document remains **PROPOSED** until the project owner explicitly approves the constitution itself. Approval of the Master Architecture or an individual technical recommendation does not automatically approve every rule in this document.
+The project owner approved this constitution on 2026-11-05. Its constitutional principles are therefore the approved cross-cutting architecture baseline. Approval does not automatically approve every detailed package, domain, database, API, or implementation design; those remain governed by their respective documents and decision records.
 
 ### 1.1 Decision-status distinction
 
 The documentation must distinguish:
 
 - **Owner-approved direction:** a product or architecture direction explicitly approved by the project owner.
-- **Proposed constitutional rule:** a rule recommended here that becomes binding only after this constitution is approved, unless already covered by a separately accepted ADR.
+- **Approved constitutional rule:** a principle or constraint established by this owner-approved constitution. Detailed implementation choices remain subject to their respective design and approval processes.
 - **Implementation design:** detailed choices that must be specified in the relevant domain, package, database, API, or integration document.
 - **Verified implementation:** behavior demonstrated by appropriate source, test, or runtime evidence. A proposed rule is not proof that the current code already complies.
 
-The initial Modular Monolith direction is owner-approved and recorded in the Master Architecture. The detailed rules in this constitution remain subject to this document's approval status.
+The initial Modular Monolith direction is owner-approved and recorded in the Master Architecture. The principles in this constitution are also owner-approved; implementation compliance must still be demonstrated with evidence appropriate to each claim.
 
 ## 2. System architecture principles
 
