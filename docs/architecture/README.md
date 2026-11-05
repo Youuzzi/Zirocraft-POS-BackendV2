@@ -7,14 +7,14 @@ This package contains the ZiroPOS architecture and refactoring documentation.
 ## Status and authority
 
 - `07_FINAL_BACKEND_REFACTOR_ROADMAP.md` v1.2 is the **APPROVED PRIMARY IMPLEMENTATION ROADMAP**. Its phase sequence is the owner-approved baseline, subject to phase-specific evidence, open-decision gates, and owner checkpoints.
-- Documents `00`–`06`, `08`, and `09` remain proposed architecture/strategy documents unless their own status or a specific accepted ADR says otherwise. Roadmap approval does not approve the entire architecture document set.
+- Documents `00`–`06`, `08`, `09`, and `10` remain proposed architecture/strategy documents unless their own status or a specific accepted ADR says otherwise. Roadmap approval does not approve the entire architecture document set.
 - Canonical ADR and OAD registers are maintained under `docs/governance/`; files under `decisions/` are migration notices only.
 - Approval of the roadmap does not mean any implementation phase is complete or authorize bypassing its exit criteria.
 - These documents describe target direction and requirements; they are not proof that the architecture is implemented.
 
 ## Files
 
-See `docs/architecture/` for the master plan, constitution, target package structure, domain catalog, dependency rules, database strategy, API strategy, revised roadmap, frontend strategy, verification matrix, and decision registers.
+See `docs/architecture/` for the master plan, constitution, target package structure, domain catalog, dependency rules, database strategy, API strategy, revised roadmap, frontend strategy, verification matrix, operational lifecycle specification, and decision registers.
 
 ## Recommended review order
 
@@ -28,8 +28,9 @@ See `docs/architecture/` for the master plan, constitution, target package struc
 8. `07_FINAL_BACKEND_REFACTOR_ROADMAP.md`
 9. `08_FRONTEND_ARCHITECTURE_AND_INTEGRATION.md`
 10. `09_VERIFICATION_AND_QUALITY_MATRIX.md`
-11. `decisions/ARCHITECTURE_DECISION_LOG.md`
-12. `decisions/OPEN_ARCHITECTURE_DECISIONS.md`
+11. `10_OPERATIONAL_LIFECYCLE_SPECIFICATION.md`
+12. `decisions/ARCHITECTURE_DECISION_LOG.md`
+13. `decisions/OPEN_ARCHITECTURE_DECISIONS.md`
 
 ## Database baseline update (v1.1)
 
