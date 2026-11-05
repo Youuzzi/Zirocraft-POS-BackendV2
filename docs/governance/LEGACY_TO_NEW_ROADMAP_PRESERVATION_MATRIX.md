@@ -1,5 +1,7 @@
 # Legacy-to-New Roadmap Preservation Matrix (v1.2)
 
+**Document ID:** ZP-GOV-MTX-004
+
 **Purpose:** show that no requirement of the historical Phase 0–18 roadmap is dropped silently. Every legacy requirement has a status, a v1.2 phase mapping, evidence, and the consequence if it is not preserved.
 
 **Status values:** PRESERVED (carried into v1.2 unchanged in substance), REPLACED (moved to a different phase or split; scope is covered), REPLACED WITH OWNER APPROVAL (historical ordering/authority intentionally superseded by the owner-approved v1.2 sequence), DEFERRED (carried but scheduled later, with a stated risk), REMOVED WITH APPROVAL (not carried and requires explicit owner approval), UNRESOLVED (cannot be decided from evidence).
