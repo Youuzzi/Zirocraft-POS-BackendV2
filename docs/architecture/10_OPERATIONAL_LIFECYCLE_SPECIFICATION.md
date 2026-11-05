@@ -936,6 +936,7 @@ Vendor features and constraints may change. Re-check current provider documentat
 | 0.2 | 2026-11-05 | Strengthened application-level Period Finalization Coordinator boundary, readiness evidence, consistency barrier, idempotent recovery, period/snapshot ownership gates, Finance-domain qualification criteria, and evidence gate for optional Store Session; aligned transaction/event coordination with Documents 03–05 | PROPOSED |
 | 0.3 | 2026-11-05 | Added Business Calendar candidate ownership, ACTIVE/ENDED Business Date Period lifecycle, CALENDAR_DAY/FIXED_LOCAL_CUTOFF policy, timezone/DST handling, effective-dated policy changes, event-specific and offline attribution, idempotent transition/catch-up, cross-Store reporting, and verification invariants | PROPOSED — detailed design pending owner review |
 | 0.4 | 2026-11-05 | Recorded Owner approval of Business Calendar ownership direction, both initial Business Date policy options, independence from Scheduled/Continuous operating mode, global timezone foundation, domain-owned event instants, and protection against silent historical reattribution; detailed technical rules remain proposed | PROPOSED — detailed design continues |
+| 0.5 | 2026-11-05 | Deepened period-interval resolution, policy-change bridge periods, explicit DST gap/overlap handling, offline time evidence, Store-scoped transition serialization, confirmed-attribution consistency, empty-period catch-up proposal, and cross-document persistence constraints | PROPOSED — technical refinement; owner review remains open |
 
 ## 24. Approval record
 
