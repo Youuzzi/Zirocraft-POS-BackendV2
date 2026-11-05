@@ -204,7 +204,7 @@ For financial finalization, a Period Finalization Coordinator gathers readiness 
 A coordinator must not hold a single database transaction open across a long-running workflow. It must not make Business Date transition, Cash Handover, or financial finalization imply closure of other independent lifecycles.
 
 
-## 14. Critical business audit contract
+## 13. Critical business audit contract
 
 Auditability is a cross-cutting integration requirement, not permission for a central module to own every domain's business facts.
 
@@ -220,7 +220,7 @@ Auditability is a cross-cutting integration requirement, not permission for a ce
 
 The exact event taxonomy, storage/integrity design, retention, privacy controls, and failure policy remain subject to OAD-027. Audit records are not a replacement for domain ledgers, immutable payment-provider evidence, or operational logs; those records must be correlated where needed.
 
-## 13. Business Date attribution contract
+## 14. Business Date attribution contract
 
 Business Date resolution is centralized behind the Business Calendar application contract. A consuming domain supplies the authorized Store scope, semantically correct event instant, event type/attribution basis, and time-evidence classification. Business Calendar resolves the instant against the effective, persisted Store period timeline and returns a stable period identity and Business Date label. Consumers must not reimplement cutoff arithmetic, infer a period from the current server date, or read Business Calendar persistence directly.
 
