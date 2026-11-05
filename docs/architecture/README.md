@@ -2,9 +2,11 @@
 
 This package contains the ZiroPOS architecture and refactoring documentation.
 
-**Package baseline:** architecture pack v1.1-draft; active implementation roadmap v1.2 (owner-approved 2026-11-04).
+**Package baseline:** architecture pack v1.1-draft; active implementation roadmap v1.2 (owner-approved 2026-11-04). The repository-wide Document Registry is maintained at `../governance/DOCUMENT_REGISTRY.md`.
 
 ## Status and authority
+
+- [Document Registry](../governance/DOCUMENT_REGISTRY.md) is the authoritative source for controlled-document IDs, canonical paths, versions, and inventory membership. This README is navigation only.
 
 - `07_FINAL_BACKEND_REFACTOR_ROADMAP.md` v1.2 is the **APPROVED PRIMARY IMPLEMENTATION ROADMAP**. Its phase sequence is the owner-approved baseline, subject to phase-specific evidence, open-decision gates, and owner checkpoints.
 - Documents `00` and `01` are APPROVED within their stated scopes. Documents `02`–`06`, `08`, `09`, and `10` remain PROPOSED unless a specific decision records a narrower approval. Roadmap approval does not approve the entire architecture document set.
