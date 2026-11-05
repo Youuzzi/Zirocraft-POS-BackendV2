@@ -348,9 +348,9 @@ The following table deliberately distinguishes candidate ownership from unresolv
 | Kitchen preparation | Business / F&B | Order status, customer fulfillment | Candidate boundary |
 | Customer fulfillment | Vertical policy with shared contract if semantics match | Kitchen status | Define common contract and vertical-specific states |
 | Stock movement | Core / Inventory | Order lifecycle | Candidate boundary; verticals own triggers |
-| Pricing / commercial calculation | Unresolved cross-cutting domain | Catalog price, order snapshot, payment | Decide owner, policy scope, and calculation lifecycle |
+| Pricing / commercial calculation | Core / Pricing (owner-approved high-level boundary) | Catalog price, order snapshot, payment | High-level ownership approved by owner on 2026-11-05; detailed policy scope, calculation lifecycle, and vertical-specific rules remain to be designed |
 | Tax, discount, service charge, rounding | Pricing/commercial policy (owner unresolved) | Authorization, payment, order status | Define shared versus jurisdiction/vertical policy |
-| Procurement / supplier / receiving | Unassigned domain | Inventory movement, expense, accounts payable | Decide product scope and owner before implementation |
+| Procurement / supplier / receiving | Core / Procurement (owner-approved high-level boundary) | Inventory movement, expense, accounts payable | High-level ownership approved by owner on 2026-11-05; shared lifecycle contracts and vertical-specific workflows remain to be designed |
 | Audit record | Core / Audit (candidate) | Domain state and application telemetry | Candidate boundary |
 
 No unresolved lifecycle in this table should be implemented solely because it appears in the catalog. The relevant domain design must settle its owner, state transitions, invariants, data ownership, and contracts first.
@@ -439,6 +439,21 @@ This section records the physical tables present in the owner-confirmed V9 SQL a
 | Platform audit | `tbl_platform_audit_logs` | Platform-level audit records are represented |
 | Authentication sessions | `tbl_auth_sessions`, `tbl_auth_refresh_tokens` | Authentication session and refresh-token records are represented |
 
+### 9.2 Database evolution and schema-growth principle
+
+The V9 SQL artifact is a snapshot of the currently documented physical schema, not a permanent limit on the future database structure. The target database is expected to evolve as approved domain designs are translated into implementation and as validated product requirements emerge.
+
+Accordingly:
+
+- The current table inventory describes what exists in the referenced V9 SQL artifact at the time of this review. It must not be interpreted as a complete list of every table the final product will ever need.
+- New tables, columns, relationships, indexes, constraints, or other persistence structures may be introduced when a clearly identified domain requirement justifies them.
+- A new table is not required merely because a new domain name or package is introduced. Persistence should be designed around explicit ownership, lifecycle, invariants, query needs, and data integrity.
+- Every proposed schema change must be assessed for tenant/store isolation, referential integrity, consistency with domain boundaries, security, auditability, concurrency, performance, and operational impact.
+- Schema changes must follow the migration, compatibility, backup/recovery, and deployment controls defined by Document 05 and the approved implementation roadmap. Fresh-install schema changes must not be confused with safe upgrades of an existing database.
+- When the physical schema changes, this document's V9 inventory and any related schema evidence must be updated or superseded with a clearly identified schema version and review date.
+
+**Guiding principle:** the database should evolve deliberately to support approved product and domain requirements. The architecture must not be constrained indefinitely by the current V9 table inventory, but database growth must also not become uncontrolled or speculative.
+
 ### 9.1 Important V9 modeling observations
 
 - **Payment:** V9 has no dedicated payment-attempt/payment-record table. `tbl_orders` contains `payment_status` and `payment_method` summary fields. A distinct Payment domain and any new payment tables remain target design work requiring an explicit migration plan.
@@ -460,9 +475,9 @@ The following questions must be resolved in the relevant product/domain design b
 2. Can a tenant operate multiple business verticals across its stores, or is business type fixed at tenant scope?
 3. Are capabilities enabled at tenant scope, store scope, or both with defined inheritance and override rules?
 4. What are the exact lifecycle boundaries for Store Session, Terminal/POS Session, Employee Shift, and Cash Session?
-5. Which domain owns Pricing and the shared tax/discount/service-charge/rounding policy, and which policies remain vertical-specific?
+5. **High-level decision recorded:** Pricing is a distinct Core domain. Detailed ownership boundaries for base/catalog prices, price lists, tax, discount, service charge, rounding, effective dates, and vertical-specific policies remain to be designed.
 6. Does Service booking create a Core Order, a service-specific commercial contract, or a linked combination?
-7. Is Procurement in product scope, and if so, what are its supplier, purchase-order, receiving, and payable boundaries?
+7. **High-level decision recorded:** Procurement is a distinct Core domain. Its shared supplier/purchasing/receiving contracts, vertical-specific workflows, and any accounts-payable boundary remain to be designed.
 8. Which concepts require tenant-level data without a store, and how are they protected from cross-tenant access?
 
 These questions are intentionally visible. They must not be answered by assuming that the current schema or package tree already encodes the desired product policy.
@@ -473,12 +488,17 @@ These questions are intentionally visible. They must not be answered by assuming
 
 | Version | Date | Description | Status |
 |---|---|---|---|
-| 1.0 | 2026-11-05 | Reorganized the catalog into explicit Core, Business, and Platform candidates; clarified lifecycle ownership questions, unresolved Pricing/Procurement boundaries, domain interaction examples, V9 physical-schema facts, and implementation-readiness criteria | PROPOSED — pending owner review |
+| 1.1 | 2026-11-05 | Recorded owner approval of Pricing and Procurement as distinct Core domains at the high-level boundary; clarified that detailed policies/workflows remain open; added the database-evolution principle while retaining V9 as a versioned physical-schema baseline | PROPOSED — partial decisions approved; full catalog pending owner review |
 
 ## Owner approval
 
-**Current status:** PROPOSED — Candidate domain catalog pending explicit owner approval.
+**Current status:** PROPOSED — Partial owner decisions recorded; the complete domain catalog remains pending explicit owner approval.
 
-Approval of this document would confirm the domain catalog and the decisions explicitly marked as approved. It would not claim that the current source code or V9 database already implements the target boundaries, nor authorize package migration, schema changes, or implementation work outside the approved roadmap.
+**Owner decisions recorded:**
+- **2026-11-05 — APPROVED:** Pricing is a distinct Core domain at the high-level ownership/boundary level. Detailed pricing policies, calculation lifecycle, and vertical-specific rules remain subject to domain design.
+- **2026-11-05 — APPROVED:** Procurement is a distinct Core domain at the high-level ownership/boundary level. Shared purchasing/receiving contracts and vertical-specific workflows remain subject to domain design.
+- **Cash Session — NOT YET DECIDED:** Its distinction from Employee Shift and its detailed lifecycle/aggregate relationship remain open for owner review.
 
-**Owner approval date:** Pending.
+These partial approvals do not claim that the current source code or V9 database already implements the target boundaries, and do not authorize package migration, schema changes, or implementation work outside the approved roadmap. The database-evolution principle records that future schema growth is expected when justified by approved requirements and controlled through Document 05 and the roadmap.
+
+**Full document approval date:** Pending.
