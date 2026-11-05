@@ -264,7 +264,6 @@ Official decision and governance records are maintained separately under `docs/g
 - `docs/governance/ARCHITECTURE_DECISION_LOG.md`
 - `docs/governance/OPEN_ARCHITECTURE_DECISIONS.md`
 - `docs/governance/ARCHITECTURE_DECISION_TRACEABILITY_MATRIX.md`
-- `docs/governance/ARCHITECTURE_DECISION_TRACEABILITY_MATRIX.md`
 - `docs/governance/PHASE_DEPENDENCY_MATRIX.md`
 - `docs/governance/PHASE_ACCEPTANCE_EVIDENCE_MATRIX.md`
 - `docs/governance/LEGACY_TO_NEW_ROADMAP_PRESERVATION_MATRIX.md`
@@ -281,7 +280,7 @@ The following rules apply:
 2. The active primary implementation roadmap is `docs/architecture/07_FINAL_BACKEND_REFACTOR_ROADMAP.md`, version 1.2, approved on 2026-11-04.
 3. The historical Phase 0–18 roadmap remains preserved as a historical reference and is not the active implementation sequence.
 4. Accepted governance controls and canonical decision registers under `docs/governance/` govern their respective subjects.
-5. Architecture documents 01–09 have their own approval status. Approval of this master document does not automatically approve every detailed rule in those documents.
+5. Architecture documents 01–10 have their own approval status. Approval of this master document does not automatically approve every detailed rule in those documents.
 6. Repository source code, tests, schema files, migrations, and runtime observations establish what is currently implemented and observed.
 7. AI analysis, generated recommendations, and external advice do not constitute owner approval.
 
@@ -458,6 +457,8 @@ Success requires demonstrable properties:
 - New business verticals can be introduced without destabilizing existing verticals.
 
 ## 17. Immediate Next Actions
+
+The current documentation governance consolidation is tracked in the Document Registry and its validation report. The following items describe ongoing architecture work after that consolidation, not a claim that the architecture pack is fully approved.
 
 1. Maintain the Document Registry as the authoritative inventory and identity source for controlled documents.
 2. Continue reviewing proposed architecture documents against current backend and frontend evidence.
