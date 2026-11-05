@@ -18,8 +18,9 @@ Alternatives. - Consequences. - Evidence. - Owner approval.
 
 ## ADR-0001 --- Modular Monolith as Initial Architecture
 
-**Status:** PROPOSED\
-**Date:** 2026-11-02
+**Status:** ACCEPTED — high-level initial architecture direction only\
+**Proposed:** 2026-11-02\
+**Owner approval:** 2026-11-05
 
 ### Context
 
@@ -27,10 +28,12 @@ ZiroPOS requires shared platform foundations and multiple specialized
 business workflows. Distributed services would add operational
 complexity before module boundaries and domain behavior are proven.
 
-### Proposed decision
+### Accepted decision
 
-Start with a Modular Monolith using shared core, specialized business
-domains, platform modules, and infrastructure adapters.
+Start with one primary backend application as a Modular Monolith using
+shared core, specialized business domains, platform modules, and
+infrastructure adapters. Consider service extraction only when real
+business, scale, team, deployment, or operational evidence justifies it.
 
 ### Alternatives
 
@@ -46,7 +49,15 @@ domains, platform modules, and infrastructure adapters.
 
 ### Approval
 
-Pending project owner approval.
+**Approved by the project owner on 2026-11-05.** The high-level Modular
+Monolith direction is recorded in Document 00 and the approved
+constitutional principles in Document 01.
+
+**Scope limit:** This acceptance confirms the initial architecture
+style and one-primary-application direction only. It does not approve
+the complete package blueprint in Document 02, every domain placement,
+database/API design, or any implementation/package migration. Those
+remain governed by their owning documents and roadmap gates.
 
 ------------------------------------------------------------------------
 
