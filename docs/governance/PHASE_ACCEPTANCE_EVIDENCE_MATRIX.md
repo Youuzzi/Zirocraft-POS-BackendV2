@@ -11,7 +11,7 @@ AC0-1 records the historical roadmap-authority approval only; it does not satisf
 
 **Historical counting rule:** each criterion's evidence status is recorded in this matrix against the superseded v1.2-draft baseline. Where no status was assigned in the historical source, the matrix records `NO TAG`. These statuses are not current phase-exit approvals.
 
-**Evidence column** lists test methods confirmed to **exist** in `origin/main` at the matrix's recorded baseline. Existence is not a pass result. No test was executed in this review; every pass status is UNVERIFIED for this review. The baseline must be refreshed before implementation checkpoints.
+**Evidence column** lists test methods confirmed to **exist** in `origin/main` at the matrix's recorded historical baseline. Existence is not a pass result. No test was executed in this review; every pass status is UNVERIFIED for this review. The baseline must be refreshed and re-mapped before implementation checkpoints.
 
 ## Historical evidence totals (140 criteria)
 
@@ -55,7 +55,7 @@ AC0-1 records the historical roadmap-authority approval only; it does not satisf
 
 COMPLETE is not claimed for any phase.
 
-## Required test evidence per phase (from roadmap)
+## Required test evidence per phase (from superseded historical v1.2-draft)
 
 - **Phase 0:** documentary. No automated test is required in Phase 0. Evidence is the audit report set with file and line references.
 - **Phase 1:** reproducible static-analysis output. No automated test is required in Phase 1.
