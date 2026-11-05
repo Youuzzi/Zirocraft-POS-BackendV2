@@ -286,7 +286,7 @@ Domain modules remain responsible for identifying meaningful business facts and 
 
 ### 3.11 Business Calendar
 
-**Status:** Candidate Core bounded context; detailed design proposed, pending owner approval.
+**Status:** Core bounded-context ownership direction approved by Owner (2026-11-05); detailed domain design remains proposed.
 
 Business Calendar owns Business Date Policy versions, Business Date Period identity and lifecycle, deterministic date resolution, boundary calculation, transition history, idempotent activation, catch-up, and shared attribution contracts.
 
