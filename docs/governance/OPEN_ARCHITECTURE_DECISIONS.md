@@ -89,20 +89,24 @@ permission calculation.
 
 **Technical baseline proposed for detailed design (not yet individually approved):**
 - Bind each immutable Business Date Policy version to the exact effective Store configuration/timezone version.
-- Use half-open period intervals; the boundary instant belongs to the new period.
+- Use half-open persisted period intervals; the boundary instant belongs to the new period. Resolve accepted event instants against the persisted interval, not solely by recalculating the current cutoff formula.
 - Keep Business Date Period operational states (ACTIVE, ENDED) separate from reconciliation review and financial finalization states.
-- Preserve device-claimed occurrence time and server receipt time separately; offline time must be validated and may remain provisional.
-- Make transitions, catch-up, and period creation Store-scoped, serialized, idempotent, and auditable.
+- Treat the first period after a recurring policy change as an explicitly anchored bridge period when needed to preserve continuous Business Date labels/sequences; it may be shorter or longer than 24 elapsed hours.
+- Resolve DST gaps at the first valid instant after the gap and overlaps using the earlier offset; implement with explicit timezone-rule inspection rather than implicit conversion defaults.
+- Use a Store-scoped calendar cursor/state record as the proposed serialization anchor; period transition/materialization and confirmed business-fact attribution share the application use case's consistency boundary.
+- Preserve device-claimed occurrence time, signed server-time anchor/clock-quality evidence, and server receipt time separately; offline time must be validated and may remain provisional.
+- Prefer a continuous sequence of Business Date periods, including empty periods after calendar activation, subject to Store lifecycle policy.
 - Do not automatically close Register Sessions, Employee Shifts, Cash Sessions, Orders, Store lifecycle, or finalize financial periods.
 - Make timezone/cutoff changes effective-dated and non-retroactive. A temporary trading extension does not move the Business Date boundary unless an explicit one-time approved override is recorded.
+- For MySQL 8.4, evaluate DATETIME(6) with an enforced UTC convention for long-lived instants; do not assume TIMESTAMP is an unbounded UTC storage type.
 
 **Still required before implementation:**
-- Exact timezone/DST gap/overlap resolution and timezone-change activation semantics.
-- Domain-by-domain event attribution rules (Order, Payment, Refund, Cash, Inventory, etc.), including event-specific timestamp semantics.
-- Offline device clock trust thresholds, maximum accepted age, and manual-review/fallback policy.
-- Catch-up requirements for empty/missed periods and reporting expectations.
+- Final approval of exact DST gap/overlap resolution and timezone-change activation semantics.
+- Domain-by-domain confirmation of event attribution rules (Order, Payment, Refund, Cash, Inventory, etc.), including timestamp source and late/correction behavior.
+- Offline trust thresholds, maximum offline duration, sequence/clock-skew validation, and manual-review/fallback policy.
+- Whether empty periods are required for all Store lifecycle states, and exact calendar activation/suspension behavior.
 - Authorization, separation-of-duties, and approval rules for policy changes/one-time boundary overrides.
-- Detailed aggregates, API contracts, schema, concurrency constraints, and verification plan.
+- Detailed aggregates, API contracts, physical schema, MySQL locking/uniqueness constraints, migration plan, and verification evidence.
 
 **Why it matters:** Business Date affects sales attribution, payment reporting, cash movements, inventory events, daily reports, auditability, and multi-Store reporting. An inconsistent or retroactively mutable policy can corrupt historical reports and financial reconciliation.
 
