@@ -61,6 +61,7 @@
 | G10 | Who may close or add expense to another employee's shift? | UNRESOLVED | OAD-008, OAD-009 |
 | G13 | Status of work committed before its phase completed | UNRESOLVED | Section C below |
 | G14 | Whether to formalize the proposed contract-gate catalogue (`CG-*`) in the active roadmap or remove/rework it | UNRESOLVED | Active roadmap v1.2 contains no Section 1A; Phase Dependency Matrix and Traceability Matrix contain provisional CG references |
+| G14 | Whether to formalize the proposed contract-gate catalogue (`CG-*`) in the active roadmap or remove/rework it | UNRESOLVED | Active roadmap v1.2 contains no Section 1A; Phase Dependency Matrix and Traceability Matrix contain provisional CG references |
 
 ## C. Work already committed before its phase exit
 
@@ -85,3 +86,8 @@ Historical audit-environment note: the sandbox clone used during the original so
 | Audit ordering | Confirm contract timing | OAD-027 |
 | BOM ownership 14 vs 15 | Assign owner | Phase 14 and 15 |
 | Financial finalization period, snapshot/run/adjustment ownership and readiness consistency | Complete the detailed policy and ownership design; ADR-0011 supplies coordination direction only | OAD-035 (OPEN); ADR-0011 (ACCEPTED limited scope) |
+
+
+## E. Governance audit note — 2026-11-06
+
+The active approved roadmap v1.2 contains no Section 1A and defines no `CG-*` contract gates. The earlier attribution of CG-18 to roadmap Section 1A in L-25 was incorrect and has been removed. Candidate contract-gate mapping remains an owner decision (G14); no existing legacy requirement disposition or ADR/OAD status is changed by this note.
