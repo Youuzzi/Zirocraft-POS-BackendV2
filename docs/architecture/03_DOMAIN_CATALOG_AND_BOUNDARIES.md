@@ -435,7 +435,7 @@ Payment does not universally have to precede kitchen preparation, nor does prepa
 ```text
 Retail Checkout
   → Core Order
-  → Pricing / commercial calculation (owner unresolved)
+  → Core Pricing / commercial calculation (high-level domain ownership approved; detailed policy rules remain subject to design)
   → Payment according to retail policy
   → Retail inventory trigger
   → Core Inventory movement / ledger
