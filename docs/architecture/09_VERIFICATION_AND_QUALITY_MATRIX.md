@@ -246,3 +246,56 @@ positive expense amount; token-hash uniqueness; session scope/expiry
 checks; and append-only enforcement specifically on
 `tbl_platform_audit_logs`. Verify nullability and soft-delete behavior
 per table rather than applying a global assumption.
+
+
+## 12. Business Calendar verification requirements
+
+The following are proposed acceptance scenarios for the Business Calendar design. They are verification requirements, not evidence that implementation already exists. Detailed test IDs and fixtures should be created when the relevant implementation phase is authorized.
+
+### 12.1 Policy calculation and period identity
+- Verify CALENDAR_DAY changes at exactly 00:00 Store-local time.
+- Verify FIXED_LOCAL_CUTOFF immediately before, exactly at, and immediately after the configured boundary (including fractional-second precision where supported).
+- Verify one Store's policy does not affect another Store, including Stores in different IANA timezones.
+- Verify every accepted event instant resolves to exactly one persisted half-open period interval.
+- Verify Business Date label is not treated as the period's unique identity; period ID and Store-scoped sequence remain stable.
+- Verify Scheduled and Continuous Stores can independently use either initial Business Date policy.
+
+### 12.2 Policy changes and historical protection
+- Verify a 04:00-to-05:00 cutoff change activates only at the approved old-policy boundary and creates the explicitly anchored bridge period (25 hours in the illustrative case).
+- Verify the first Business Date label and Store sequence remain continuous across a bridge period, with no duplicate, skipped, overlapping, or unbounded periods.
+- Verify an event inside a bridge period resolves by the persisted interval, not by recalculating the new cutoff formula.
+- Verify saving a future policy draft does not activate it early.
+- Verify historical period boundaries and committed event attribution remain unchanged after Store timezone changes and timezone-rule database updates.
+- Verify a mid-period emergency override requires the approved actor, reason, exact instant, old/new versions, first label/sequence, and audit evidence.
+
+### 12.3 Timezone and DST
+- Verify normal local boundaries use the single valid offset.
+- Verify a cutoff in a DST gap resolves to the first valid instant after the gap under the proposed rule.
+- Verify a cutoff in a DST overlap uses the earlier offset/first occurrence under the proposed rule.
+- Verify the runtime implementation uses explicit timezone-rule inspection and does not accidentally substitute a library's different gap adjustment behavior.
+- Verify the timezone/rules version and resolved offset/instant are retained as provenance for each materialized boundary.
+
+### 12.4 Persistence and concurrency
+- Verify MySQL UTC instant persistence round-trips correctly when connection/session timezone settings differ.
+- Verify the chosen long-lived timestamp representation supports dates beyond the MySQL TIMESTAMP 2038 upper bound.
+- Verify simultaneous scheduler and request-triggered transitions for one Store result in one active period, one transition identity, and no overlapping intervals.
+- Verify duplicate transition requests and retries are idempotent.
+- Verify concurrent business commands at the cutoff cannot commit with a stale or missing period reference.
+- Inject failure between period transition steps and verify transaction rollback or deterministic recovery without a second active period.
+- Verify a confirmed business fact and its period attribution commit atomically under the application use case's consistency boundary.
+
+### 12.5 Downtime, offline, and late events
+- Verify missed boundaries are caught up in order and repeated catch-up does not duplicate periods.
+- Verify empty periods are materialized according to the approved Store calendar activation/lifecycle policy.
+- Verify offline events with valid signed time-anchor and sequence evidence receive the correct historical attribution.
+- Verify tampered device wall clock, expired anchor, reboot without defensible clock continuity, sequence gap, replay, and policy-version mismatch produce provisional/review-required outcomes.
+- Verify uncertain offline timestamps are not silently replaced with server receipt time.
+- Verify late events can reference an ENDED period without reactivating it.
+- Verify a late event affecting a finalized financial snapshot creates a linked adjustment/supplementary record and does not mutate the original snapshot.
+
+### 12.6 Reporting, authorization, and audit
+- Verify Store-local Business Date reports are distinguishable from common UTC/time-window reports across multiple timezones.
+- Verify Order, Payment capture/settlement, Refund, Cash movement, Inventory posting, and server receipt timestamps remain separately reportable where applicable.
+- Verify unauthorized users cannot change timezone, Business Date policy, or create a boundary override through either UI or direct API.
+- Verify policy changes, overrides, corrections, catch-up, and system-initiated transitions retain actor, reason, version, correlation, and before/after evidence.
+- Verify provisional/review-required events are visibly excluded or separately identified in confirmed operational/financial reporting until resolved.
