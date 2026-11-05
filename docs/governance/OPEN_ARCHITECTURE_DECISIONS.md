@@ -134,6 +134,10 @@ multiple stores? Who can transfer or close a shift?
 
 ### OAD-009 --- Cash Session Ownership
 
+**Status:** PARTIALLY RESOLVED — Core Cash ownership and separation from Employee Shift approved 2026-11-05; cash-point scope and lifecycle details remain OPEN.
+
+**Owner-approved direction (2026-11-05):** Cash is a distinct Core domain. Cash Session is a lifecycle separate from Employee Shift; handover and accountability transfer belong to Cash. Exact drawer/register/cash-point scope, cardinality, state transitions, reconciliation, and vertical-specific procedures remain subject to detailed design.
+
 **Question:** Is cash session bound to a drawer, terminal, employee,
 store, or a combination? Can multiple employees share a drawer?
 
@@ -142,6 +146,8 @@ store, or a combination? Can multiple employees share a drawer?
 **Blocks:** Cash session implementation.
 
 ### OAD-010 --- Order Lifecycle
+
+**Status:** PARTIALLY RESOLVED — high-level lifecycle separation and cross-date direction approved 2026-11-05; detailed vertical/channel rules remain OPEN.
 
 **Owner-approved direction (2026-11-05):** Order commitment/acceptance and fulfillment are separate lifecycle dimensions. Payment state is not an Order state. A committed Order retains its origin and history; later payment, preparation, fulfillment, amendment, or cancellation must not silently rewrite earlier facts. The target must support scheduled orders, partial fulfillment, and traceable amendments after acceptance.
 
@@ -163,6 +169,8 @@ payment, kitchen, and fulfillment.
 **Blocks:** Order core and vertical integration.
 
 ### OAD-011 --- Payment Timing Policy
+
+**Status:** PARTIALLY RESOLVED — high-level Order/Payment separation and configurable timing direction approved 2026-11-05; detailed payment gates and provider mapping remain OPEN.
 
 **Owner-approved direction (2026-11-05):** Order and Payment are independent lifecycles. The design must distinguish payment attempts, authorization, successful capture/collection, provider settlement/payout, and server receipt. One Order may have multiple partial/split payments, and payment timing/release rules must be configurable by relevant business context rather than forced into one universal pay-first/pay-later flow. Authorization alone is not universally proof of successful payment.
 
@@ -234,6 +242,10 @@ fields.
 
 ### OAD-015 --- Pricing and Tax Jurisdiction
 
+**Status:** PARTIALLY RESOLVED — Core / Pricing high-level domain ownership approved 2026-11-05; detailed commercial, tax, jurisdictional, and vertical-specific policies remain OPEN.
+
+**Owner-approved direction (2026-11-05):** Pricing is a distinct Core domain. This resolves the high-level ownership question only; it does not settle currency coverage, tax jurisdiction and inclusion rules, discount eligibility/stacking, service-charge/gratuity treatment, rounding by tender, effective dating, calculation order, or accounting/reporting treatment.
+
 **Question:** Which currencies, tax models, service charges, discounts,
 inclusive/exclusive pricing, and rounding rules must be supported
 initially?
@@ -244,6 +256,10 @@ requirements.
 **Blocks:** Pricing implementation.
 
 ### OAD-016 --- Procurement Ownership
+
+**Status:** PARTIALLY RESOLVED — Core / Procurement high-level domain ownership approved 2026-11-05; detailed shared contracts and vertical-specific workflows remain OPEN.
+
+**Owner-approved direction (2026-11-05):** Procurement is a distinct Core domain at the high-level ownership boundary. Supplier/purchasing/receiving shared contracts, vertical-specific workflows, inventory receipt coordination, and any accounts-payable boundary remain subject to detailed design.
 
 **Question:** Is supplier/purchase order/receiving shared core,
 inventory platform, or vertical-specific initially?
