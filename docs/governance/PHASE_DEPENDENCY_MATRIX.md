@@ -1,5 +1,7 @@
 # Phase Dependency Matrix (v1.2-draft)
 
+**Document ID:** ZP-GOV-MTX-002
+
 **Scope:** dependency edges among the 23 phases and the contract gates defined in roadmap section 1A.
 **Status:** PENDING OWNER APPROVAL with the roadmap. Machine-checked for structure only.
 
