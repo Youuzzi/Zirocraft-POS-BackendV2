@@ -1,8 +1,9 @@
 # ZiroPOS — Final Backend Refactor Roadmap (v1.2-draft)
 
-**Document ID:** ZP-ARCH-007-v1.2
-**Status:** PROPOSED — PENDING OWNER APPROVAL
-**Replaces (after approval only):** `07_FINAL_BACKEND_REFACTOR_ROADMAP.md` (v1.1-draft, PROPOSED) and the historical roadmap `🔒 FINAL BACKEND REFACTOR ROADMAP.md` (LOCKED). Both are preserved unchanged; see `LEGACY_TO_NEW_ROADMAP_PRESERVATION_MATRIX.md`.
+**Document ID:** ZP-ARCH-007-v1.2-draft
+**Status:** HISTORICAL DRAFT — SUPERSEDED AS IMPLEMENTATION AUTHORITY
+**Superseded by:** `docs/architecture/07_FINAL_BACKEND_REFACTOR_ROADMAP.md` — owner-approved primary implementation roadmap v1.2 (2026-11-04; ADR-0009 ACCEPTED; OAD-034 DECIDED/CLOSED).
+**Preservation:** This draft is retained for historical traceability. Do not use it as the active roadmap or infer implementation authorization from it. The approved roadmap and `LEGACY_TO_NEW_ROADMAP_PRESERVATION_MATRIX.md` are authoritative for current phase sequence and requirement traceability.
 
 ---
 
@@ -10,8 +11,8 @@
 
 | Item | Status |
 |---|---|
-| Roadmap authority | PENDING OWNER APPROVAL (see Preservation Matrix, item G1) |
-| Phase order | PROPOSED. Reordering requires a decision-log entry and owner approval |
+| Roadmap authority | HISTORICAL DRAFT — superseded by the owner-approved primary roadmap in `docs/architecture/07_FINAL_BACKEND_REFACTOR_ROADMAP.md` |
+| Phase order | Historical draft content only; use the approved primary roadmap for active execution |
 | Target architecture | PROPOSED |
 | Implementation authorization | NOT GRANTED |
 | Phase COMPLETE | Not claimed for any phase in this document |
