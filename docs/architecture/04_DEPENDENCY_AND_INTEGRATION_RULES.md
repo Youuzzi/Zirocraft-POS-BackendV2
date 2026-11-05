@@ -217,13 +217,17 @@ The request/response contract must make explicit, as applicable:
 - Whether the period already existed or was safely materialized during this operation.
 - Correlation and idempotency identity for retries or period materialization.
 
-The consuming domain owns the meaning and selection of the event instant. The initial semantic candidates are:
-- Order: accepted/committed order-origin event, not draft creation by default.
-- Payment: distinct authorization, capture/confirmed receipt, and settlement events; the event used for operational payment reporting must be explicit.
-- Refund: refund execution/confirmation, not merely the request to refund.
-- Cash: accepted cash movement occurrence.
-- Inventory: stock-affecting posting/consumption event, not automatically the originating Order timestamp.
-A generic creation timestamp must not be assumed to represent all events. These candidates require domain-level confirmation before implementation.
+The consuming domain owns the meaning and selection of the event instant. The following are proposed event categories for contract design; the domain-specific rules remain open under OAD-010 through OAD-013 and are described operationally in Document 10:
+- Order: distinguish draft creation, submission receipt, acceptance/commitment, scheduled release, and fulfillment. Only the domain-defined accepted/committed event is the proposed Order-origin attribution.
+- Payment: distinguish attempt initiation, authorization, successful capture/charge, and provider settlement/payout. Authorization is not universally equivalent to successful payment; provider-specific state mapping is required.
+- Refund/void: distinguish request, approval, execution/success, authorization release, reversal, and provider settlement. A refund is a new linked event, not a rewrite of the original payment.
+- Cash: distinguish payment tender, posted drawer movement, physical count, declaration, handover acknowledgement, and reconciliation. Payment and Cash records may be coordinated but retain separate ownership.
+- Inventory: distinguish reservation/allocation, physical receipt/issue/consumption/transfer/return/waste/adjustment, and financial inventory posting. The vertical owns the trigger policy; Inventory owns the resulting movement record.
+- Offline: distinguish device-claimed occurrence, validated occurrence, server receipt, and later review/correction.
+
+A Business Calendar resolution request represents one specific domain event, not an entire Order/Payment/Refund aggregate. If one aggregate produces several events, each event requiring Business Date attribution receives its own stable event identity and its own resolution. A generic aggregate creation timestamp must never be reused as the timestamp for all its later events.
+
+For a confirmed attribution, the conceptual request must carry a stable domain event ID (or equivalent immutable event key), event type, absolute occurred/accepted instant, timestamp source, validation/evidence classification, Store scope, and correlation to its source aggregate. The response returns the immutable Business Date Period ID, Store sequence, Business Date label, policy/configuration versions, and resolution status. The exact DTO, endpoint, and event taxonomy belong to the later API/domain contract design; this document defines the cross-module dependency and information requirements only.
 
 The application use case owns the transaction boundary. When a business fact requires confirmed Business Date attribution, period resolution/materialization and persistence of that fact must participate in a consistency boundary that prevents the fact from committing with a missing, stale, or contradictory period reference. In the current Modular Monolith direction, this should normally be one local database transaction through module-owned application contracts; it must not be implemented by bypassing module boundaries or directly accessing another module's repository. If the fact is intentionally accepted provisionally (for example, an offline event awaiting validation), its provisional state and evidence must be explicit and must not masquerade as confirmed attribution.
 
