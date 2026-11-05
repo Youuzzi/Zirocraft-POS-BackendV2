@@ -107,7 +107,7 @@ Each finding keeps its identifier from the audit. A finding is linked to the cri
 | F-43 | StoreContext.getStoreIdIfPresent has no caller | 1, 21 | D1-4 (dead-code candidate) | — |
 | F-44 | openShift and closeShift race on same shift (INFERRED) | 8, 21 | AC8-1, AC21-4 | — |
 | F-45 | user id (email) in URL path | 19 | AC19-2 (contract) | OAD-028 |
-| F-DOC-01 | roadmap v1.1 lacked preconditions, DoD, acceptance, evidence per phase | 0 (documentation) | Roadmap v1.2 section 1A and per-phase structure | — |
+| F-DOC-01 | roadmap v1.1 lacked preconditions, DoD, acceptance, evidence per phase | 0 (documentation) | Roadmap v1.2 phase structure; no Section 1A or CG gate definitions are present | — |
 
 ## 4. Reverse links: OAD to phase
 
