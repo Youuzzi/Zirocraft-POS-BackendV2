@@ -217,18 +217,31 @@ Core Inventory may own shared movement semantics. Retail and F&B retain their ow
 
 ### 3.9 Cash
 
+**Owner-approved high-level boundary (2026-11-05):** Cash is a distinct Core domain, separate from Employee Shift. The technical design of its aggregates, state transitions, persistence, and integration contracts is delegated for detailed architecture design; this approval does not finalize tables, APIs, or implementation.
+
 **Candidate ownership**
-- Cash movements and cash accountability records.
-- Expected versus actual cash balance.
-- Cash variance, adjustment, and reconciliation rules.
-- Cash-session lifecycle, if approved as a distinct lifecycle.
+- Cash drawer / cash point references and cash accountability records.
+- Cash sessions and their open, handover, close, and reconciliation lifecycle.
+- Cash movements, expected versus actual balances, variances, and controlled corrections.
+- Handover records identifying the outgoing and incoming responsible actors, amounts, timestamps, and acknowledgements.
+- Shared cash-management contracts that can be configured for different business operating models.
 
 **Must remain distinct from**
-- Employee Shift and staff responsibility.
+- Employee Shift and staff responsibility / scheduled working time.
 - Payment processor settlement.
-- Store operating session.
+- Store operating session and business date.
+- Business-specific operational policy that determines when cash is collected, counted, transferred, or reconciled.
 
-The current V9 schema stores several cash totals and balance fields on `tbl_shifts`. This physical coupling does not prove that Employee Shift and Cash Session are the same domain lifecycle.
+**Cross-business operating principles**
+- Employee Shift and Cash Session are separate lifecycles. A shift may be associated with one or more cash sessions when operationally justified; the system must not assume that every break, clock-time boundary, or store closing automatically creates a new cash session.
+- A cash drawer must not have conflicting active sessions. The exact scope of this invariant (for example, drawer, register, or another cash point) must be finalized in detailed design.
+- A shift change can be handled through a controlled handover: record the outgoing responsibility, count/declare cash according to policy, record the incoming responsibility and acknowledgement, and preserve the audit trail.
+- A cash session may be closed with reconciliation or transitioned through an approved handover procedure, depending on the operating policy. Handover must not silently transfer accountability or erase a variance.
+- Closing a cash session does not inherently require the whole store to close. An employee should be able to complete the assigned cash handover/closing procedure and finish their shift, subject to the employer's scheduled work process.
+- Small businesses may use a simpler single-operator workflow; larger businesses may require supervisor approval, dual acknowledgement, multiple drawers/registers, and stricter reconciliation.
+- Vertical modules may configure operational procedures, but shared cash integrity, actor attribution, tenant/store scope, and audit requirements remain enforced by Core.
+
+The current V9 schema stores several cash totals and balance fields on `tbl_shifts`. This physical coupling does not prove that Employee Shift and Cash Session are the same domain lifecycle, and it does not constrain the target design to preserve that coupling.
 
 ### 3.10 Audit
 
@@ -341,7 +354,7 @@ The following table deliberately distinguishes candidate ownership from unresolv
 | Authentication session | Identity/security boundary; technical implementation in Infrastructure | POS Session, Employee Shift | Define session scope and lifecycle |
 | Terminal / POS Session | Terminal/POS domain (not yet assigned) | Authentication session, Idle Lock | Decide whether this is a domain/module |
 | Employee Shift | Workforce/operations domain (not yet assigned) | Cash Session, Store Session | Define responsibility, actor, and closure rules |
-| Cash Session | Core / Cash (candidate) | Employee Shift, payment settlement | Decide whether separate lifecycle/aggregate is required |
+| Cash Session | Core / Cash (owner-approved high-level boundary) | Employee Shift, payment settlement | Separate lifecycle approved on 2026-11-05; detailed aggregate, drawer/register scope, cardinality, handover, and reconciliation rules delegated to detailed design |
 | Order | Core / Order | Payment, preparation, fulfillment | Candidate boundary |
 | Payment | Core / Payment | Order status, cash accountability | Target domain; detailed model required |
 | Refund / reversal | Payment (candidate) with Order/Inventory/Cash effects by contract | Void, expense, cash adjustment | Define separate operation semantics |
@@ -474,7 +487,7 @@ The following questions must be resolved in the relevant product/domain design b
 1. What is the authoritative scope of Business Profile: tenant, store, or both with explicit inheritance?
 2. Can a tenant operate multiple business verticals across its stores, or is business type fixed at tenant scope?
 3. Are capabilities enabled at tenant scope, store scope, or both with defined inheritance and override rules?
-4. What are the exact lifecycle boundaries for Store Session, Terminal/POS Session, Employee Shift, and Cash Session?
+4. Store Session and Terminal/POS Session boundaries remain open. Employee Shift and Cash Session are approved as distinct lifecycles; detailed design must specify their relationship, cash drawer/register scope, handover, and reconciliation rules without conflating them.
 5. **High-level decision recorded:** Pricing is a distinct Core domain. Detailed ownership boundaries for base/catalog prices, price lists, tax, discount, service charge, rounding, effective dates, and vertical-specific policies remain to be designed.
 6. Does Service booking create a Core Order, a service-specific commercial contract, or a linked combination?
 7. **High-level decision recorded:** Procurement is a distinct Core domain. Its shared supplier/purchasing/receiving contracts, vertical-specific workflows, and any accounts-payable boundary remain to be designed.
@@ -488,7 +501,7 @@ These questions are intentionally visible. They must not be answered by assuming
 
 | Version | Date | Description | Status |
 |---|---|---|---|
-| 1.1 | 2026-11-05 | Recorded owner approval of Pricing and Procurement as distinct Core domains at the high-level boundary; clarified that detailed policies/workflows remain open; added the database-evolution principle while retaining V9 as a versioned physical-schema baseline | PROPOSED — partial decisions approved; full catalog pending owner review |
+| 1.2 | 2026-11-05 | Recorded owner approval of Cash as a distinct Core domain separate from Employee Shift; added cross-business cash-session, handover, and reconciliation principles with detailed technical design delegated; retained unresolved Store/Terminal session questions | PROPOSED — partial decisions approved; full catalog pending owner review |
 
 ## Owner approval
 
@@ -497,7 +510,9 @@ These questions are intentionally visible. They must not be answered by assuming
 **Owner decisions recorded:**
 - **2026-11-05 — APPROVED:** Pricing is a distinct Core domain at the high-level ownership/boundary level. Detailed pricing policies, calculation lifecycle, and vertical-specific rules remain subject to domain design.
 - **2026-11-05 — APPROVED:** Procurement is a distinct Core domain at the high-level ownership/boundary level. Shared purchasing/receiving contracts and vertical-specific workflows remain subject to domain design.
-- **Cash Session — NOT YET DECIDED:** Its distinction from Employee Shift and its detailed lifecycle/aggregate relationship remain open for owner review.
+- **2026-11-05 — APPROVED:** Cash is a distinct Core domain, with Cash Session treated as a lifecycle separate from Employee Shift. The owner delegated detailed technical design to the architecture lead, with the requirement that the resulting model be mature, flexible, and applicable across supported business types without conflicting with real operational workflows. This does not approve a final database schema, API, or implementation.
+- **Still open for detailed design:** exact Cash Drawer/register/cash-point scope, Employee Shift-to-Cash Session cardinality, session opening/closing and handover state transitions, reconciliation rules, supervisor controls, and vertical-specific configuration.
+- **Still unresolved product/domain questions:** Store Session and Terminal/POS Session ownership and lifecycle.
 
 These partial approvals do not claim that the current source code or V9 database already implements the target boundaries, and do not authorize package migration, schema changes, or implementation work outside the approved roadmap. The database-evolution principle records that future schema growth is expected when justified by approved requirements and controlled through Document 05 and the roadmap.
 
