@@ -1,7 +1,7 @@
 # Documentation Consolidation Validation Report
 
 **Document ID:** ZP-GOV-VAL-001
-**Version:** 1.0
+**Version:** 1.1
 **Status:** DRAFT — initial consolidation validation results recorded; final acceptance remains pending
 **Validation date:** 2026-11-06
 **Branch:** `docs/package-a-governance-consolidation-2026-11-06`
@@ -81,6 +81,10 @@ The following corrections were made on this branch:
 9. The OAD legacy notice now identifies OAD-035 as present in the canonical register.
 10. The Traceability Matrix includes ADR-0011's accepted high-level lifecycle coordination direction and OAD-035, while leaving OAD-035's precise roadmap phase mapping open rather than inventing one.
 11. The Preservation Matrix's L-01 evidence note now reflects ADR-0001's ACCEPTED status and its limited high-level scope.
+12. AI Implementation Authority was corrected to reflect the individual approval scope of Documents 00, 01, and 07; it now records ADR-0011 as ACCEPTED and OAD-035 as OPEN, and removes an obsolete branch-specific snapshot.
+13. Traceability Matrix's obsolete blanket claim that documents 00–09 contain no ADR/OAD references was replaced with the verified partial-reference position; ADR-0011's limited financial-finalization scope is explicit.
+14. Preservation Matrix now records ADR-0011's lifecycle coordination relevance, clarifies the unresolved `ddl-auto` requirement without implying it was dropped or restored, and labels the old sandbox note as historical.
+15. Document Registry metadata was synchronized to the updated versions of AI Authority, Traceability Matrix, Preservation Matrix, and this report.
 
 The historical validation report `FINAL_DOCUMENTATION_VALIDATION_REPORT.md` remains unchanged. It is retained as a historical snapshot, not overwritten by this current report.
 
@@ -92,7 +96,7 @@ The historical validation report `FINAL_DOCUMENTATION_VALIDATION_REPORT.md` rema
 | All in-scope Markdown documentation is registered or explicitly classified | PASS for inspected recursive Markdown inventory | Registry lists controlled documents and classifies historical, navigation, and supporting artifacts without inventing IDs. |
 | Registry IDs and recorded status correspond to source documents | PARTIAL | IDs and explicit status/version metadata were checked for the controlled architecture/governance documents. Some documents do not declare a version or a single unambiguous status; Registry records that limitation rather than fabricating metadata. |
 | Document 00, architecture README, and Registry are consistent | PASS for identity authority and hierarchy references | Document 00 and README link to the Registry; duplicate matrix entry removed; Document 10 included. |
-| ADR/OAD references checked | PARTIAL | Register identity and latest ADR-0011/OAD-035 presence were checked. Traceability Matrix was extended for ADR-0011/OAD-035. Full semantic bidirectional validation of every ADR/OAD-to-phase/criterion reference remains outstanding. |
+| ADR/OAD references checked | PARTIAL | All explicit ADR/OAD identifiers found in the Traceability Matrix and Preservation Matrix were checked against the canonical registers; no dangling identifier was found in those two matrices. This is a syntactic/reference-existence check, not proof that every semantic mapping to phases and criteria is correct. OAD-035's phase mapping remains intentionally open. |
 | Legacy migration notices point to current canonical register coverage | PASS for latest sequence markers | ADR notice states ADR-0009 through ADR-0011; OAD notice states OAD-023 through OAD-035. |
 | Current validation report records results and limitations | PASS | This report records scope, results, and unresolved checks. |
 | No out-of-scope changes | PASS by Package A change plan and changed-file review | Changes are confined to documentation governance/navigation artifacts on the approved branch; application source, tests, schema, migrations, and frontend repository are not in scope. |
@@ -102,12 +106,12 @@ The historical validation report `FINAL_DOCUMENTATION_VALIDATION_REPORT.md` rema
 The following issues require a later targeted reconciliation. They are not treated as solved merely because document IDs were consolidated.
 
 1. **Traceability completeness:** The Traceability Matrix still contains older decision-to-section and decision-to-phase mappings that require semantic review against all current ADR/OAD entries. OAD-035's exact roadmap phase mapping is intentionally left open.
-2. **Preservation Matrix decision-status drift:** Some explanatory evidence cells may retain historical status descriptions that no longer match the canonical ADR register. The previously stale L-01 note describing ADR-0001 as PROPOSED was corrected to ACCEPTED with its limited high-level scope. Other decision-to-phase and evidence descriptions still require a full semantic pass without changing underlying requirement dispositions.
+2. **Preservation Matrix semantic review:** The stale `ddl-auto=validate` description was corrected so it no longer claims the requirement was dropped from v1.1; it remains unresolved under OAD-032 and proposed ADR-0010. ADR-0011's lifecycle coordination relevance was added without changing any legacy requirement disposition. A full line-by-line revalidation of every historical evidence statement against current source code remains outside this documentation-governance pass.
 3. **Phase Dependency Matrix authority:** It remains marked pending owner approval with the roadmap. Its structural checks do not establish that every dependency is a valid business requirement. Package A does not approve it.
 4. **Phase Acceptance Evidence Matrix:** Its 140 criteria and existing status distribution are preserved. No tests were run as part of this documentation-only consolidation, and no evidence status is promoted by this report.
 5. **Architecture document metadata:** Some architecture documents do not state a version in a consistent machine-readable header format. The Registry records “Not declared in source” rather than inferring a version.
 6. **Status granularity:** Some registers and matrices contain multiple decision statuses or no single document-level approval status. The Registry describes the document-level condition and directs readers to the source for per-entry status.
-7. **Document-level ADR/OAD backlinks:** The Traceability Matrix records that direct ADR/OAD references are not yet present throughout every architecture document. This remains a separate task and is not claimed complete here.
+7. **Document-level ADR/OAD backlinks:** The earlier blanket DOC-R07 statement was inaccurate after later edits: Document 03 directly cites ADR-0011. The updated matrix now records that direct references are partial and not yet proven complete across documents 00–10. A document-by-document backlink pass belongs to Architecture Specification Maturation, not to the governance identity audit.
 8. **Repository inventory boundary:** This report validates the inspected repository documentation tree, not external copies, deployed documentation, or every non-Markdown artifact.
 
 ## 7. Protected content and scope boundary
@@ -125,9 +129,9 @@ The Package A changes are documentation identity, navigation, inventory, and nar
 
 ## 8. Completion assessment
 
-**Current result:** core governance identity and navigation checks are substantially complete; semantic cross-reference validation remains partial.
+**Current result:** governance identity, register metadata, direct-reference corrections, and explicit ADR/OAD identifier existence checks are complete for the audited governance scope. Semantic correctness of every phase/criterion mapping and historical source-code evidence cell remains partial and is not represented as proven.
 
-Package A is **not yet declared complete**. The identity registry and core consistency corrections are in place, but the acceptance review must still verify the final branch diff and confirm that no unintended changes or unresolved duplicate IDs remain. The semantic ADR/OAD traceability and Preservation Matrix status drift are explicitly retained as follow-up limitations rather than hidden.
+Package A is **not yet declared complete**. The governance findings raised in this review have been corrected in the affected files, and identifier existence checks found no dangling ADR/OAD references in the Traceability and Preservation matrices. Final branch-diff review, a fresh inventory/duplicate-ID check, and the remaining semantic acceptance criteria must still pass before closure. The unresolved phase mapping for OAD-035 and the need for source-evidence revalidation are explicit limitations, not hidden approvals.
 
 ---
 
@@ -135,4 +139,5 @@ Package A is **not yet declared complete**. The identity registry and core consi
 
 | Version | Date | Description | Status |
 |---|---|---|---|
-| 1.0 | 2026-11-06 | Initial Package A consolidation results, inventory, ID collision resolution, and validation limitations | DRAFT — pending final branch verification |
+| 1.0 | 2026-11-06 | Initial Package A consolidation results, inventory, ID collision resolution, and validation limitations | Superseded draft |
+| 1.1 | 2026-11-06 | Recorded governance audit corrections to AI Authority, Traceability Matrix, Preservation Matrix, and Registry metadata | DRAFT — pending final branch verification |
