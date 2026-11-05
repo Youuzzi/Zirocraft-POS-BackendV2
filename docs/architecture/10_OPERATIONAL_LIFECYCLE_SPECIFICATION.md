@@ -1,7 +1,7 @@
 # ZiroPOS — Operational Lifecycle Specification
 
 **Document ID:** ZP-ARCH-010  
-**Version:** 0.1 (initial architecture specification)  
+**Version:** 0.2 (coordination and finalization boundary revision)  
 **Status:** PROPOSED — Owner-approved design direction recorded; detailed lifecycle rules pending review and approval  
 **Applies to:** Store operating modes, Business Date, register operations, employee shifts, cash accountability, order/payment cross-date behavior, period finalization, and operational recovery  
 **Document type:** Operational lifecycle specification (target behavior; not an implementation or persistence contract)
@@ -53,7 +53,9 @@ The following details are proposed architecture and remain subject to review:
 - Register, drawer, and cash-point cardinality and concurrency rules.
 - The exact policy for finalizing a period with unresolved exceptions.
 - The approval thresholds and separation-of-duty requirements.
-- The final domain owner for Business Date orchestration and financial period finalization.
+- The exact Business Calendar module placement and persistence model.
+- The detailed finalization readiness contracts, immutable snapshot owner, reporting-period model, and accounting/ledger scope.
+- The event-by-event classification for synchronous, in-process, and durable asynchronous delivery.
 - Database entities, columns, indexes, constraints, APIs, event schemas, and implementation sequence.
 
 State names below are conceptual vocabulary. They are not approved database enums, API values, or instructions to create tables with identical names.
@@ -87,7 +89,7 @@ Those concerns must be handled by their owning domains, vertical specifications,
 | Cash Reconciliation | Comparison of expected cash and counted cash, including variance handling | Cash Session closure |
 | Order | The commercial request/transaction and its lifecycle | Payment lifecycle |
 | Payment | A payment attempt and financial events associated with it | Order status or cash drawer balance |
-| Financial Period Finalization | The controlled finalization of a reporting/financial period | Register close, Store close, or Business Date transition |
+| Financial Period Finalization | The controlled finalization of a defined reporting/financial period, coordinated at application level using domain-owned readiness | Register close, Store close, Business Date transition, cash reconciliation, or payment settlement |
 
 **Boundary principle:** lifecycles may coordinate through explicit business rules, but one lifecycle must not silently own or mutate another lifecycle's state.
 
@@ -432,6 +434,76 @@ Reports must not collapse all activity into one date field. At minimum, the repo
 
 Interim reports may be provisional and change as pending events resolve. Final reports must identify the finalized snapshot and subsequent adjustments without silently replacing historical output.
 
+### 11.6 Period Finalization Coordinator — application-level boundary
+
+The initial design uses an application-level **Period Finalization Coordinator**. This is an orchestration use case/process manager, not a new Core domain and not a central owner of all financial data.
+
+Its responsibilities are limited to:
+- Accept a finalization request for an explicitly identified Store and reporting-period scope, including the relevant Business Date(s), timezone/policy version, and requested finalization basis.
+- Create or resume a durable finalization run with a stable run/operation identity, actor/system actor, correlation reference, and idempotency protection.
+- Query participating domain contracts for scoped readiness and outstanding exceptions. Likely participants include Order, Payment, Cash, Inventory where period reporting requires it, offline synchronization, and operational transition processing. The participant list is policy- and report-dependent, not a hard-coded universal checklist.
+- Evaluate the versioned finalization policy and classify each result as READY, BLOCKED, READY_WITH_APPROVED_EXCEPTION, UNKNOWN, or STALE. UNKNOWN, unavailable, or stale evidence must never be interpreted as READY.
+- Present the reason, materiality, owner, age, and required next action for every blocking or approved exception.
+- Coordinate review/approval and the final commit of the period result, while preserving source-domain ownership.
+- Expose run status, progress, last successful step, retryability, and failure details for operations and support.
+
+It must not:
+- Directly read or mutate another domain's tables/repositories.
+- Recalculate or rewrite Order, Payment, Cash, Inventory, or other source-domain facts.
+- Close independent sessions merely to make readiness pass.
+- Treat a queued payment as captured/settled, an open Order as paid, or a cash variance as resolved.
+- Silently discard unknown, late, or conflicting events.
+- Hold one database transaction open while waiting for provider callbacks, offline devices, employee actions, approvals, or long-running reconciliation.
+- Claim to be an accounting ledger or statutory Finance function.
+
+### 11.7 Readiness evidence and consistency
+
+Each readiness response must identify, as applicable:
+- Domain/source and exact Store/period scope evaluated.
+- Evaluation timestamp and relevant policy/configuration version.
+- Source revision, aggregate version, sequence, watermark, or another explicit consistency reference where available.
+- Counts/identifiers or summarized categories of pending work and exceptions, without leaking unnecessary sensitive data.
+- Whether the response is complete, provisional, stale, unavailable, or requires human review.
+- The contract/version used to interpret the response.
+
+The coordinator must not combine a fresh READY result from one domain with an unknown or stale result from another and call the whole period READY. If a source cannot provide a stable watermark or equivalent evidence, that limitation must be visible and the finalization policy must decide whether human review or a blocking state is required.
+
+Because source-domain activity may continue while readiness is being collected, the finalization design must define a safe boundary between review and commit. Before implementation, choose and verify an appropriate mechanism such as source-domain period watermarks, a controlled cutoff/sequence, optimistic version checks, or explicit domain-issued readiness attestations. A finalization run must be invalidated/re-evaluated when relevant source facts change beyond the captured boundary. Do not solve this by taking broad locks across every domain.
+
+### 11.8 Finalization lifecycle, idempotency, and recovery
+
+A finalization run should distinguish at least:
+- REQUESTED / REVIEW_PENDING — run exists and evidence is being collected or exceptions remain.
+- READY_TO_FINALIZE — all required evidence is current and policy conditions are met, including any separately approved exceptions.
+- FINALIZING — the immutable result is being committed through its explicitly owned persistence boundary.
+- FINALIZED — the result/snapshot is committed and ordinary mutation is prohibited.
+- FAILED_RETRYABLE — a transient technical failure occurred; safe retry is possible using the same run identity.
+- FAILED_REVIEW_REQUIRED — evidence conflicts, policy is ambiguous, or safe automatic retry is not possible.
+
+These are conceptual states, not approved enum/database/API values. A retry of the same logical request must resume or return the same run/result, not create a second finalization. A new run after a materially changed scope or policy must be explicitly linked to the previous attempt.
+
+The final commit must be atomic for the finalization record and the immutable snapshot owned by that persistence boundary. If source domains require their own separately committed work, coordinate it through explicit steps and idempotent contracts; do not pretend those commits are one distributed transaction. Recovery must inspect durable step outcomes and continue only safe unfinished work. Unknown provider outcomes require reconciliation, not a blind repeat.
+
+### 11.9 Period identity, snapshot, and post-finalization adjustments
+
+A Business Date and a financial reporting period are related but not assumed to be identical. A Store may finalize one Business Date at a time, or a reporting policy may aggregate multiple Business Dates into a weekly/monthly/accounting period. The period identity, timezone, included Business Dates, policy version, and cutoff basis must be explicit and immutable for the run.
+
+The immutable finalization snapshot is a reporting/finalization artifact, not a replacement for source-domain records and not automatically a double-entry accounting ledger. Its owning module/bounded context must be explicitly assigned before implementation. Source records remain owned by their domains.
+
+Late-arriving events and corrections after finalization must be represented by linked adjustment/supplementary records with original event reference, affected period, posting/recognition date, actor/system actor, reason, authorization, correlation, and impact. Reports must distinguish the original finalized snapshot from later adjustments and any restated view. Ordinary correction must not mutate the original snapshot. Exceptional reopening, if ever needed, requires a separate high-risk owner decision and explicit controls.
+
+### 11.10 When a Finance domain becomes justified
+
+Reassess a dedicated Finance/Financial Close domain only when requirements establish responsibilities beyond coordinating operational readiness and preserving period reports—for example:
+- A chart of accounts and general ledger.
+- Double-entry journal posting and balancing.
+- Accounts receivable/payable or accrual workflows.
+- Revenue recognition, tax/accounting treatment, or statutory close requirements.
+- Consolidated multi-Store or multi-entity financial close with formal controls.
+- Period locks, adjustment journals, audit trails, and financial statements that must be authoritative independently of operational reports.
+
+Until those requirements are approved, do not create a broad Finance domain merely to house a coordinator or aggregate data from other domains.
+
 ## 12. Offline operation and delayed synchronization
 
 ### 12.1 Evidence to preserve
@@ -613,9 +685,9 @@ Document 03 remains authoritative for the domain catalog and boundary decisions.
 
 The following questions require resolution before detailed implementation:
 
-1. Is an explicit Store Session domain necessary, or can Store lifecycle, Business Date, and other operational cycles cover the required use cases without duplication?
-2. Which Core domain/module owns Business Date period creation, transition orchestration, and policy evaluation?
-3. Which domain owns financial period finalization and the immutable reporting snapshot?
+1. Is there a concrete store-wide operational lifecycle that cannot be represented by Store lifecycle/configuration, Business Date, Register Session, Employee Shift, or Cash Session? If yes, what distinct resource, owner, state transitions, invariants, and operational outcome justify Store Session?
+2. Which Core module placement and persistence boundary will own Business Date policy/period/transition, while Store remains authoritative for timezone and Store-level configuration?
+3. Which module/bounded context owns finalization-run metadata, immutable reporting snapshot, period identity, and post-finalization adjustment records? The application-level Period Finalization Coordinator orchestrates but does not automatically own these data.
 4. What is the exact Register Session owner and how does it relate to terminal/device identity?
 5. Is cash accountability primarily drawer-, till-, register-, cashier-, or policy-scoped, and what concurrent-session combinations are valid?
 6. What are the supported Employee Shift-to-Cash Session and Register-to-Cash Session cardinalities?
@@ -627,6 +699,14 @@ The following questions require resolution before detailed implementation:
 12. Which lifecycle events require synchronous atomic transactions versus durable asynchronous processing?
 
 Do not resolve these questions by adding schema or API fields before the owning domain and business rules are approved.
+
+### 19.1 Store Session introduction gate
+
+Store Session remains deferred and optional. A proposal must include a real operational scenario that spans the Store as a whole, explain why the existing independent lifecycles cannot model it, identify the resource and accountable owner, define state transitions and recovery, and show at least one invariant that cannot be enforced by existing owners. It must also show how Scheduled and Continuous Stores behave without forcing every Store or vertical into the concept. If these tests cannot be met, do not create a Store Session domain or persistence model.
+
+### 19.2 Period Finalization Coordinator implementation gate
+
+Before implementation, the design must assign the period/snapshot/run data owners; define the readiness contracts and consistency boundary; classify which exceptions block versus require approved exception; specify policy versioning and approval separation; define idempotency and recovery; and prove that late events create adjustments without mutating the final snapshot. The coordinator must not bypass source-domain contracts or hold a long-running cross-domain transaction.
 
 ## 20. Verification scenarios required before implementation acceptance
 
@@ -690,10 +770,11 @@ Vendor features and constraints may change. Re-check current provider documentat
 | Version | Date | Changes | Status |
 |---|---|---|---|
 | 0.1 | 2026-11-05 | Initial operational lifecycle specification: Store operating modes, Business Date, transition process, Register Session, Employee Shift, Cash Session/handover/reconciliation, Order/Payment cross-date rules, finalization, offline/recovery, exception matrix, authorization/audit, and verification scenarios. | PROPOSED |
+| 0.2 | 2026-11-05 | Strengthened application-level Period Finalization Coordinator boundary, readiness evidence, consistency barrier, idempotent recovery, period/snapshot ownership gates, Finance-domain qualification criteria, and evidence gate for optional Store Session; aligned transaction/event coordination with Documents 03–05 | PROPOSED |
 
 ## 24. Approval record
 
-**Owner-approved design direction (2026-11-05):** The high-level operating and lifecycle separation principles in Section 2.1 are recorded as approved direction.
+**Owner-approved design direction (2026-11-05):** The high-level operating and lifecycle separation principles in Section 2.1 and the coordination directions for transaction ownership, durable event delivery where required, Business Date transition boundaries, Cash Handover ownership, application-level financial finalization coordination, and optional/evidence-gated Store Session are recorded as approved direction. Detailed state names, readiness policy, snapshot ownership, exception thresholds, schema, API, and implementation remain subject to design and approval.
 
 **Document approval:** Pending. Approval of the high-level direction does not approve every proposed state name, transition guard, exception policy, domain owner, database schema, API contract, or implementation detail in this document.
 

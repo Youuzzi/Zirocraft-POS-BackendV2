@@ -200,13 +200,15 @@ still depends on them.
 
 ## 9. Transaction and consistency
 
-For each domain operation, define: - Database transaction boundary. -
-Isolation expectations. - Locking strategy. - Optimistic versioning
-where relevant. - Unique/idempotency constraints. - Deadlock and retry
-behavior. - Outbox or post-commit strategy for external effects.
+For each domain operation, define: database transaction boundary; owning module and participating contracts; isolation expectations; locking strategy; optimistic versioning where relevant; unique/idempotency constraints; deadlock and retry behavior; and outbox or post-commit strategy for external effects.
 
-Financial and inventory operations require explicit atomicity and
-concurrency verification.
+The domain owns its authoritative data and invariants. An application use case may coordinate a local atomic transaction across approved contracts, but it must not bypass module ownership with direct cross-domain repository access. For a long-running process spanning multiple commits, persist process/run state and recoverable step outcomes rather than holding a database transaction open.
+
+When a durable asynchronous event is required, the outbox record and the source-domain change must be committed in the same local transaction. Outbox delivery is normally at-least-once; consumer deduplication/idempotency, retry/backoff, poison-event handling, observability, retention, and any required aggregate ordering must be designed. An outbox does not provide distributed atomicity with an external payment provider or remote service.
+
+For financial finalization, persist stable run/operation identity and enforce uniqueness so retries cannot create duplicate final snapshots or postings. Preserve source-domain ownership; finalization metadata, snapshot ownership, and adjustment ownership must be explicitly assigned. Finalized historical records must be protected from ordinary update/delete paths. Any schema implementation requires an approved migration and verification of concurrent requests, crash recovery, duplicate delivery, and post-finalization adjustments.
+
+Financial and inventory operations require explicit atomicity and concurrency verification.
 
 ## 10. Schema migration checklist
 

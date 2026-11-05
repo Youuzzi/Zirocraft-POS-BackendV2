@@ -208,13 +208,17 @@ coexist?
 
 ### OAD-019 --- Event Delivery Requirements
 
-**Question:** Which events require durable asynchronous delivery, and
-which can remain synchronous/in-process?
+**Status:** PARTIALLY RESOLVED — baseline principles accepted by ADR-0011; event-by-event inventory remains OPEN.
 
-**Why it matters:** Determines outbox, broker, retry, and operational
-complexity.
+**Question:** Which concrete events require durable asynchronous delivery, and which can remain direct synchronous contracts or in-process notifications?
 
-**Blocks:** Reliable event infrastructure decisions.
+**Accepted baseline (2026-11-05):** Use a transactional outbox or proven equivalent when a committed state change must reliably trigger asynchronous work. Store the outbox record in the same local transaction as the source change; expect at-least-once delivery and require idempotent consumers, retry/backoff, poison-event handling, observability, retention, and ordering only where justified. An outbox is not required for every event, does not create distributed atomicity with providers, and does not mandate a message broker.
+
+**Still required:** Inventory each candidate event with producer/owner, consumers, business criticality, delivery guarantee, duplicate semantics, ordering requirement, retry/replay policy, failure owner, payload/data-minimization rules, retention, and monitoring. Identify events that may remain synchronous or best-effort in-process.
+
+**Why it matters:** Determines outbox, publisher, retry, and operational complexity without overengineering the Modular Monolith.
+
+**Blocks:** Final event catalog and production-grade durable event infrastructure, but not ordinary synchronous module contracts.
 
 ### OAD-020 --- Subscription Billing Scope
 
@@ -437,3 +441,26 @@ Entries below were added in v1.2-draft to close identifiers cited by roadmap v1.
 **Blocks:** Resolved for roadmap authority (Phase 0 AC0-1); other phase-specific OPEN decisions continue to block only the affected implementation choices.
 
 **Owner approval:** Explicitly given in the project conversation on 2026-11-04. See ADR-0009 (ACCEPTED).
+
+
+### OAD-035 --- Financial Finalization Readiness, Snapshot, and Ownership
+
+**Status:** OPEN — coordination pattern accepted; detailed financial/reporting policy and data ownership unresolved.
+
+**Question:** What defines a finalizable period, which domain-owned readiness evidence is required, how is consistency protected between readiness review and final commit, and which bounded context owns finalization-run metadata, immutable reporting snapshots, period identity, and post-finalization adjustments?
+
+**Accepted baseline (ADR-0011):** Start with an application-level Period Finalization Coordinator. It gathers scoped readiness through domain contracts and coordinates a durable, idempotent, recoverable run. It does not own or rewrite Order, Payment, Cash, Inventory, or other source-domain facts. Business Date is not automatically identical to a financial reporting period. Unknown or stale readiness is not READY. A dedicated Finance domain is not introduced merely to host the coordinator.
+
+**Still required before implementation:**
+- Define reporting-period identity and relationship to one or more Business Dates.
+- Assign owners for run metadata, immutable snapshot, and adjustment records.
+- Define readiness contract/version, source watermark or equivalent consistency mechanism, and invalidation behavior when source facts change.
+- Classify blocking exceptions versus policy-approved exceptions and define approval/separation-of-duty rules.
+- Define final snapshot contents, report semantics, retention, and whether accounting ledger requirements exist.
+- Define idempotency, retry, crash recovery, late-event treatment, and monitoring.
+
+**Finance-domain evaluation triggers:** chart of accounts, double-entry ledger, journal posting, accounts payable/receivable, accruals, revenue recognition, statutory close, consolidated multi-entity close, or financial statements that must be authoritative independently of operational reports.
+
+**Why it matters:** Prevents false finality, duplicate financial effects, silent history mutation, and a coordinator becoming a god module.
+
+**Blocks:** Financial finalization implementation and claims of authoritative financial close. It does not block the owner-approved operational Business Date and independent session lifecycles.

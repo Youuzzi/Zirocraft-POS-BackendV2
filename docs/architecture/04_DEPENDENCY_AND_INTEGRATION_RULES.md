@@ -116,30 +116,38 @@ deliberately accepted.
 
 ## 7. Transaction ownership
 
-The application use case that coordinates an atomic business operation
-should own or explicitly coordinate the transaction.
+The application use case that coordinates an atomic business operation owns or explicitly coordinates its transaction boundary. This does not transfer ownership of the participating domains' data or business rules to the coordinator.
 
-Before introducing a module call, document: - Which module starts the
-transaction. - Which data changes are atomic. - Whether the called
-module participates in the same transaction. - Whether an external side
-effect occurs before or after commit. - How retries avoid duplicate
-effects. - What happens if post-commit work fails.
+Keep three responsibilities distinct:
 
-Do not assume a call across package boundaries creates a separate
-transaction.
+1. **Domain/data ownership:** the owning module defines and enforces invariants and is the only module allowed to mutate its authoritative data, through its public contract.
+2. **Transaction ownership:** the application use case defines which local database changes must commit or roll back together for one atomic business operation.
+3. **Process orchestration:** an application-level coordinator sequences multiple steps over time, handles waiting/retry/exception states, and does not hold a database transaction open while waiting for people, providers, devices, or background work.
+
+For a short synchronous use case in the Modular Monolith, one application transaction may span multiple approved module contracts when all participants share the same local database transaction manager and the atomicity requirement is explicit. Each module still validates its own rules and performs its own writes. Cross-module repository access, direct entity mutation, and hidden side effects remain prohibited. A module contract must state whether it joins the caller's transaction or owns an independent transaction; transaction propagation must never be inferred from package boundaries.
+
+Before introducing a module call, document: transaction initiator/owner; participating contracts; exact rows/facts that are atomic; isolation/locking expectations; failure and rollback behavior; whether any external side effect occurs before or after commit; idempotency key and retry behavior; and post-commit recovery. Keep the transaction short. Do not call payment providers, send email, wait for approval, or run long reconciliation while holding a database transaction.
+
+For a multi-step process that spans separate commits, model a durable process/run state and explicit step outcomes. Use compensation only where a true business reversal exists; do not pretend a compensation erases an already-observed financial or audit fact. A saga/process manager is justified by long-running or independently committed steps, not by every cross-module method call.
+
+Do not assume a call across package boundaries creates a separate transaction.
 
 ## 8. Event and side-effect rules
 
-For events that must be reliably published after database commit,
-evaluate a transactional outbox or equivalent durable mechanism. Do not
-claim reliable delivery from a simple in-memory event.
+Choose the simplest communication mechanism that satisfies the use case:
 
-Events should include: - Event identifier. - Event type/version. -
-Occurrence time. - Tenant/store scope where applicable. -
-Aggregate/entity reference. - Correlation identifier. - Minimal payload
-required by consumers.
+- Direct module contract for an immediate synchronous answer or command.
+- In-process event for non-critical local notification when loss on process crash is acceptable and no durable downstream obligation exists.
+- Transactional outbox (or a demonstrably equivalent durable mechanism) when a committed state change must reliably trigger asynchronous work or publish an integration event.
+- External broker only when scale, deployment topology, consumer independence, or delivery requirements justify its operational cost.
 
-Never publish secrets or unnecessary personal data.
+The outbox is not required for every event and is not event sourcing. When required, write the domain change and outbox record in the same local database transaction. A separate publisher delivers committed records and retries failures. Design for at-least-once delivery: consumers must be idempotent, use stable event/operation identity, and prevent duplicate business effects. Define retry/backoff, poison-message quarantine/dead-letter handling, replay controls, monitoring/alerting, retention, and ordering only where a specific aggregate requires it. Do not promise global ordering.
+
+An outbox does not make a remote provider call atomic with the local database. For payments and other external effects, use provider idempotency/reference contracts and reconciliation for uncertain outcomes; preserve the distinction between command accepted, provider outcome known, and settlement confirmed.
+
+Events should include, as applicable: stable event identifier; event type and schema version; aggregate/resource reference; tenant/store scope; occurred and recorded times; correlation/causation identifiers; aggregate sequence/version when ordering matters; and minimal payload required by consumers. Never publish secrets or unnecessary personal data.
+
+Every proposed event must identify its producer, consumers, delivery guarantee, duplicate behavior, failure owner, and whether the consumer may safely process it later. OAD-019 remains open for the event-by-event inventory and delivery classification; the principles above are the approved baseline, not blanket approval to emit events everywhere.
 
 ## 9. Security context propagation
 
@@ -181,3 +189,16 @@ Composite foreign keys in V9 reinforce selected same-store references;
 they do not replace application authorization, tenant/store query
 scoping, or transaction-level invariants. Cross-domain reads/writes must
 use an approved contract or explicitly documented query boundary.
+
+
+## 12. Application-level lifecycle coordination
+
+A coordinator is an application-layer use case/process manager, not an automatic new domain. It may coordinate approved contracts and durable process state, but it must not become a god module or own source-domain business facts.
+
+For Business Date transition, the Business Calendar/Store-operational owner coordinates only the Business Date period transition and its own durable transition record. It must not close Register Sessions, Employee Shifts, Cash Sessions, Orders, or Store lifecycle as hidden side effects. A durable `BusinessDateAdvanced` event is required only when committed transition state must reliably notify asynchronous consumers; consumers may react within their own ownership boundaries.
+
+For Cash Handover, Cash owns the handover command and the atomic accountability change. Any cash movement/snapshot, outgoing/incoming responsibility, acknowledgement, and handover state that must agree must commit together within Cash's transaction boundary. Employee Shift may request/validate a handover through the Cash contract but cannot write Cash tables or declare the transfer complete independently.
+
+For financial finalization, a Period Finalization Coordinator gathers readiness through domain-owned contracts, evaluates the approved policy, and coordinates a durable finalization run. It does not directly mutate source domains. Readiness responses must be scoped and time/version-qualified; UNKNOWN, stale, or unavailable responses cannot be treated as READY. Finalization metadata and immutable report snapshot ownership must be assigned explicitly before implementation. The coordinator must be idempotent, retryable, observable, and recoverable after process failure.
+
+A coordinator must not hold a single database transaction open across a long-running workflow. It must not make Business Date transition, Cash Handover, or financial finalization imply closure of other independent lifecycles.

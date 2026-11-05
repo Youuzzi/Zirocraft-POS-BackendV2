@@ -339,3 +339,53 @@ Constitution §13 forbids uncontrolled ORM auto-DDL for production. The historic
 Pending.
 
 **Cross-reference:** OAD-032; ADR-0008.
+
+
+---
+
+## ADR-0011 --- Operational Lifecycle Coordination and Event Delivery Boundaries
+
+**Status:** ACCEPTED — owner-approved 2026-11-05  
+**Date:** 2026-11-05
+
+### Context
+
+ZiroPOS must support Scheduled and Continuous Store operations without coupling Business Date transition, Register Session, Employee Shift, Cash Session, Orders, Payments, and financial finalization into one universal open/close workflow. The Modular Monolith also needs explicit transaction ownership and reliable post-commit processing without introducing distributed-system complexity prematurely.
+
+### Accepted decision
+
+1. **Domain ownership and transaction ownership are separate.** Each domain owns its authoritative data and business invariants. An application use case may coordinate a short local atomic transaction through approved module contracts. It may not bypass ownership through cross-module repository access.
+2. **Long-running coordination is not one giant transaction.** Workflows spanning separate commits must persist process/run state, explicit step outcomes, idempotency, retry/recovery, and auditable exceptions. A saga/process manager is used only when independently committed or long-running steps justify it.
+3. **Durable event delivery is conditional.** When a committed change must reliably trigger asynchronous work, persist an outbox record in the same local transaction as the source change (or use a proven equivalent). Delivery is expected to be at-least-once; consumers must be idempotent. Not every synchronous module call or in-process notification requires an outbox. A message broker is not mandated at this stage.
+4. **Business Date transition has a narrow boundary.** The Store supplies authoritative timezone and Store-level configuration references. A shared Business Calendar/operational boundary owns Business Date policy/period/transition. Transition advances the Business Date and records its own outcome; it does not automatically close Store lifecycle, Register Sessions, Employee Shifts, Cash Sessions, or Orders.
+5. **Cash Handover is owned by Cash.** Cash owns the handover lifecycle and atomically records the accountability transfer and the cash facts that must agree. Employee Shift and Register workflows interact through contracts and cannot directly mutate Cash-owned data.
+6. **Financial finalization starts as application-level orchestration.** A Period Finalization Coordinator collects domain-owned readiness through contracts, applies approved policy, and coordinates a durable finalization run. It does not own or rewrite source-domain facts and is not a ledger. Finalization-run metadata, immutable snapshot, period identity, and adjustment ownership must be assigned explicitly before implementation. A dedicated Finance domain is evaluated only if accounting/ledger/financial-close requirements justify it.
+7. **Store Session is optional and evidence-gated.** It is not a mandatory Core domain. Introduce it only when a distinct store-wide operational use case, owner, lifecycle, invariants, and value cannot be represented by existing Store, Business Date, Register, Employee Shift, and Cash lifecycles.
+
+### Consequences
+
+- Business Date transition, Cash Handover, and financial finalization have different owners and atomicity boundaries.
+- A coordinator may orchestrate contracts but must not become a god module or a new source of truth for domain facts.
+- Readiness evidence must be scoped and version/time-qualified; unknown or stale evidence is not READY.
+- Finalization is idempotent and recoverable; retries must not create duplicate snapshots or financial effects.
+- Finalized history is immutable through ordinary operations; late events/corrections use linked adjustments.
+- Store Session may be omitted entirely if no qualifying use case is demonstrated.
+- Outbox, retries, monitoring, retention, and consumer deduplication are part of the reliability design when durable async delivery is required.
+
+### Evidence and references
+
+- Owner-approved ZiroPOS operational lifecycle direction recorded on 2026-11-05.
+- `docs/architecture/03_DOMAIN_CATALOG_AND_BOUNDARIES.md` v1.4.
+- `docs/architecture/04_DEPENDENCY_AND_INTEGRATION_RULES.md` transaction ownership and event rules.
+- `docs/architecture/05_DATABASE_AND_MIGRATION_STRATEGY.md` transaction/consistency rules.
+- `docs/architecture/10_OPERATIONAL_LIFECYCLE_SPECIFICATION.md` v0.2.
+- Oracle Retail Xstore 24/7 Trading Environment: rolling register close and deferred cash management patterns.
+- AWS Prescriptive Guidance — Transactional Outbox and Saga patterns: dual-write risk, local transactions, idempotent consumers, and long-running orchestration.
+
+### Migration / compatibility impact
+
+No schema, API, package, runtime, broker, or implementation change is authorized by this ADR. Any implementation requires the relevant domain design, approved migration, roadmap phase gate, and verification evidence.
+
+### Owner approval
+
+Approved explicitly by the project owner in the conversation on 2026-11-05: agreement to the six proposed coordination directions, with a request to strengthen Financial Finalization and Store Session before documenting them.

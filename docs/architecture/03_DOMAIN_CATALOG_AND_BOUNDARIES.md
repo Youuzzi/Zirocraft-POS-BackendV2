@@ -1,7 +1,7 @@
 # ZiroPOS — Domain Catalog and Boundaries
 
 **Document ID:** ZP-ARCH-003  
-**Version:** 1.3 (domain-boundary revision)  
+**Version:** 1.4 (operational ownership and coordination revision)  
 **Status:** PROPOSED — Partial owner decisions recorded; full domain catalog pending owner review  
 **Applies to:** Backend domain ownership, business-vertical boundaries, and cross-domain collaboration  
 **Baseline reference:** `db/v9/ziropos_v9_schema.sql` (physical schema artifact only)
@@ -105,7 +105,7 @@ Core contains concepts whose meaning and invariants are genuinely shared across 
 - Whether users may hold memberships in multiple stores or tenants.
 - Whether roles are always store-scoped or may also be tenant-scoped.
 - Active-store selection, switching, transfer, suspension, and closure behavior.
-- Whether an explicit Store Session domain is needed, and if so, its owner and lifecycle.
+- Whether an explicit Store Session concept is needed for a proven store-wide operational use case; it is not a mandatory Core domain and must not duplicate Store lifecycle, Business Date, Register Session, Employee Shift, or Cash Session.
 - Detailed inheritance, effective dating, and validation rules for Store operating configuration.
 
 ### 3.3 Identity
@@ -375,7 +375,7 @@ The following table deliberately distinguishes candidate ownership from unresolv
 | Tenant lifecycle | Core / Tenant | Store lifecycle | Candidate boundary |
 | Store lifecycle | Core / Store | Actual Store Session | Candidate boundary |
 | Store Operating Mode / policy | Core / Store semantics; configuration mechanism through approved Platform contracts where applicable | Business Type, Store lifecycle, Store Session | High-level direction approved: Store-level Scheduled/Continuous mode; detailed inheritance and policy schema remain open |
-| Actual Store Session | Operational domain (not yet assigned) | Store lifecycle, Business Date, Register Session, Employee Shift | Whether this is a necessary Core domain remains unresolved; do not make it universal by assumption |
+| Actual Store Session | No domain assigned; optional candidate only | Store lifecycle, Business Date, Register Session, Employee Shift, Cash Session | Explicitly deferred as a mandatory Core domain. Introduce only after a distinct store-wide use case, owner, lifecycle, invariants, and independent value are demonstrated |
 | Business Date period and transition | Candidate Core / Business Calendar or Store Operations boundary | Calendar Date, Store lifecycle, Register Session, Employee Shift, Cash Session | High-level direction approved: Store-timezone-aware operational date with configurable policy; exact owner, cutoff rules, and transition state machine require detailed design |
 | Register Session | Register/Terminal operational boundary (not yet assigned) | Authentication session, Employee Shift, Cash Session, Business Date | Must remain an independent lifecycle; domain/module ownership and device/register cardinality remain open |
 | Identity lifecycle | Core / Identity | Authentication session, membership | Candidate boundary |
@@ -392,7 +392,7 @@ The following table deliberately distinguishes candidate ownership from unresolv
 | Pricing / commercial calculation | Core / Pricing (owner-approved high-level boundary) | Catalog price, order snapshot, payment | High-level ownership approved by owner on 2026-11-05; detailed policy scope, calculation lifecycle, and vertical-specific rules remain to be designed |
 | Tax, discount, service charge, rounding | Pricing/commercial policy (owner unresolved) | Authorization, payment, order status | Define shared versus jurisdiction/vertical policy |
 | Procurement / supplier / receiving | Core / Procurement (owner-approved high-level boundary) | Inventory movement, expense, accounts payable | High-level ownership approved by owner on 2026-11-05; shared lifecycle contracts and vertical-specific workflows remain to be designed |
-| Financial period finalization | Cross-domain operational/financial concern (owner not assigned) | Business Date transition, Cash Session reconciliation, Payment settlement, Order lifecycle | Finalization must preserve historical records; exact domain owner and reporting model remain open |
+| Financial period finalization | Application-level Period Finalization Coordinator for orchestration; domain-owned readiness and facts; reporting/snapshot ownership must be explicitly assigned before implementation | Business Date transition, Cash Session reconciliation, Payment settlement, Order lifecycle | Owner-approved coordination pattern. Coordinator does not own or mutate source-domain facts; accounting/ledger scope and immutable snapshot ownership remain gated design decisions |
 | Audit record | Core / Audit (candidate) | Domain state and application telemetry | Candidate boundary |
 
 No unresolved lifecycle in this table should be implemented solely because it appears in the catalog. The relevant domain design must settle its owner, state transitions, invariants, data ownership, and contracts first.
@@ -541,6 +541,26 @@ The following questions must be resolved in the relevant product/domain design b
 
 These questions are intentionally visible. They must not be answered by assuming that the current schema or package tree already encodes the desired product policy.
 
+### 10.1 Financial period finalization boundary
+
+Financial finalization is initially an application-level orchestration use case, not a new Core domain by default. A `Period Finalization Coordinator` may collect readiness and exception information through explicit read-only/domain contracts, apply the approved finalization policy, and coordinate creation of a finalization run. It must not directly query or mutate another domain's repositories, rewrite Order/Payment/Cash/Inventory facts, or become the owner of accounting calculations that belong elsewhere.
+
+The coordinator must distinguish the operational Business Date from a financial reporting period. They may be aligned by policy, but they are not assumed to be one-to-one. Each participating domain remains authoritative for its own facts and readiness. Readiness must expose its scope, source revision/watermark or equivalent consistency reference, evaluation time, policy context, and unresolved exceptions. Unknown or stale readiness is not equivalent to READY.
+
+The finalization process must be idempotent, retryable, attributable, and auditable. A finalization attempt must have a stable identity; duplicate requests must not create duplicate final snapshots or postings. A finalized result is immutable through ordinary operations. Late-arriving events and corrections must be linked adjustments/supplementary records, not silent edits. The initial coordinator is not a general-purpose workflow engine or a substitute for a ledger. If ZiroPOS later requires accounting journals, chart of accounts, statutory close, accruals, or cross-period financial controls, evaluate a dedicated Finance/Financial Close domain through a separate owner decision.
+
+Before implementation, explicitly assign ownership of finalization-run metadata, immutable report snapshot, period identity, source readiness contracts, and adjustment records. This document does not assume that the coordinator owns all of those data sets.
+
+### 10.2 Store Session qualification gate
+
+Store Session remains an optional concept, not a mandatory Core domain. It may be introduced only when a concrete store-wide operational lifecycle exists that cannot be represented correctly by Store lifecycle/configuration, Business Date, Register Session, Employee Shift, and Cash Session.
+
+A proposal for Store Session must demonstrate: (1) a store-wide resource or operational responsibility whose state is independent of the other lifecycles; (2) a clear owner and accountable actor/system actor; (3) explicit start, suspend, resume, close, and exceptional-recovery semantics as applicable; (4) invariants that cannot be enforced by existing lifecycle owners; (5) meaningful behavior for both Scheduled and Continuous modes; (6) tenant/store authorization and audit requirements; and (7) evidence that the concept reduces ambiguity rather than adding a second representation of 'store open'.
+
+Examples worth evaluating—not approved requirements—include a site-wide controlled operating window spanning multiple registers, a premises-level safety/lockdown state, or a coordinated store-wide service activation that must be tracked independently of Business Date. Each example must still be checked against Store lifecycle, facilities/access management, and configuration ownership before creating a domain.
+
+Do not create Store Session merely to represent opening hours, a Business Date, a daily Z-report, a register session, employee attendance, or a cash session. Do not require every Store or vertical to open/close one. If no qualifying use case is demonstrated, omit the domain and keep the existing independent lifecycles.
+
 ---
 
 ## Revision history
@@ -549,6 +569,7 @@ These questions are intentionally visible. They must not be answered by assuming
 |---|---|---|---|
 | 1.2 | 2026-11-05 | Recorded owner approval of Cash as a distinct Core domain separate from Employee Shift; added cross-business cash-session, handover, and reconciliation principles with detailed technical design delegated; retained unresolved Store/Terminal session questions | PROPOSED — partial decisions approved; full catalog pending owner review |
 | 1.3 | 2026-11-05 | Corrected document version metadata; clarified Store operating configuration, Business Date, Order/Payment cross-date boundaries, Cash Session versus reconciliation, Register/Store Session distinctions, and financial-finalization ownership as an open boundary; recorded owner-approved operational lifecycle direction without importing detailed state machines | PROPOSED — partial decisions approved; full catalog pending owner review |
+| 1.4 | 2026-11-05 | Recorded owner-approved transaction/event coordination principles; defined application-level Period Finalization Coordinator boundaries and qualification gates; strengthened Store Session as optional and evidence-gated rather than mandatory Core | PROPOSED — partial decisions approved; full catalog pending owner review |
 
 ## Owner approval
 
