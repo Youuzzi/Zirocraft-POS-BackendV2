@@ -43,6 +43,10 @@ They should not own complex business workflows.
 8.  Define null, omitted, empty, and deletion semantics explicitly.
 9.  Use stable identifiers and predictable pagination/filter semantics.
 
+10. Do not treat a client-supplied timestamp as authoritative business-event time by default. The server records its own accepted/receipt instant; verified provider timestamps and validated offline occurrence evidence require explicit source-specific contracts.
+11. When a command produces multiple domain events, each event must have a distinct stable identity and event-specific timestamp semantics. Do not infer Payment, Refund, Cash, Inventory, or fulfillment event time from the parent Order timestamp.
+12. Expose event timestamps and Business Date attribution as separate response concepts where relevant. Do not expose one ambiguous `date` field that clients may mistake for all lifecycle or accounting dates.
+
 ## 4. Error contract
 
 Define a consistent error response containing, where appropriate: -
@@ -98,6 +102,10 @@ concurrent duplicate requests.
 
 A database unique constraint alone does not define the complete API
 behavior.
+
+For event-producing commands, idempotency must be scoped to the domain event/command identity, not merely the parent aggregate. Retrying a payment, refund, cash movement, or inventory posting must not create a second business event or a second Business Date attribution. The same idempotent result must be returned or safely replayed according to the command contract.
+
+If an API accepts an external/provider event timestamp or offline device-claimed timestamp, the contract must identify its source and validation status. A caller must not be allowed to submit a timestamp and thereby self-assert that it is verified or override the Store's Business Date policy.
 
 ## 8. Versioning and compatibility
 
