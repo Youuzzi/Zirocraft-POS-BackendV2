@@ -1,8 +1,8 @@
 # ZiroPOS — Domain Catalog and Boundaries
 
 **Document ID:** ZP-ARCH-003  
-**Version:** 1.0 (architecture review draft)  
-**Status:** PROPOSED — Candidate domain ownership pending owner approval  
+**Version:** 1.3 (domain-boundary revision)  
+**Status:** PROPOSED — Partial owner decisions recorded; full domain catalog pending owner review  
 **Applies to:** Backend domain ownership, business-vertical boundaries, and cross-domain collaboration  
 **Baseline reference:** `db/v9/ziropos_v9_schema.sql` (physical schema artifact only)
 
@@ -24,9 +24,9 @@ This document catalogs **candidate domain boundaries** for ZiroPOS. It identifie
 The catalog is a target-domain design aid. It is not proof that the current source code or V9 schema already implements these boundaries.
 
 This document:
-- Proposes domain responsibilities and explicit non-responsibilities.
-- Distinguishes shared concepts from vertical-specific policies.
-- Identifies lifecycle ownership questions that remain open.
+- Defines candidate domain responsibilities and explicit non-responsibilities.
+- Distinguishes shared concepts from vertical-specific policies and store-level operating configuration.
+- Identifies lifecycle ownership questions that remain open and records high-level owner-approved boundaries.
 - Records a factual mapping of the current V9 SQL artifact, separately from the target domain model.
 - Provides readiness criteria for later domain design and implementation.
 
@@ -84,20 +84,28 @@ Core contains concepts whose meaning and invariants are genuinely shared across 
 ### 3.2 Store
 
 **Candidate ownership**
-- Store/branch identity and lifecycle metadata.
-- Store-level operational context and timezone reference.
+- Store/branch identity and store lifecycle metadata (for example, active, suspended, or permanently closed).
+- Store-level operational context, including its authoritative timezone.
+- Store operating configuration references, including the selected operating mode (Scheduled or Continuous), opening-hour policy where applicable, and the effective Business Date policy reference.
 - Store membership scope and store-scoped configuration references.
 
 **Outside this boundary**
 - User credential lifecycle.
-- Global payment settlement behavior.
+- Payment attempts, provider settlement, and cash accountability.
+- Employee Shift and Register Session lifecycle.
 - F&B kitchen workflow or other vertical-specific operations.
+
+**Boundary rules**
+- Operating Mode is a Store-level operating configuration, not a Business Type. A business vertical may provide defaults, but each Store's effective operating policy governs its actual operation within the tenant's entitlements and platform constraints.
+- Scheduled and Continuous operation use the same shared domain foundation; Continuous operation does not imply that every register, employee, or cash session remains open indefinitely.
+- Store lifecycle (active/suspended/closed) is not the same as an operational Store Session or a Business Date period.
 
 **Open decisions**
 - Whether users may hold memberships in multiple stores or tenants.
 - Whether roles are always store-scoped or may also be tenant-scoped.
 - Active-store selection, switching, transfer, suspension, and closure behavior.
-- Ownership of actual Store Session and Business Date policy.
+- Whether an explicit Store Session domain is needed, and if so, its owner and lifecycle.
+- Detailed inheritance, effective dating, and validation rules for Store operating configuration.
 
 ### 3.3 Identity
 
@@ -170,6 +178,11 @@ Role, Permission, Capability, and Business Policy are separate concepts. A role 
 
 Order status, payment status, fulfillment status, kitchen/preparation status, and synchronization status are separate dimensions when their invariants differ. A single status field must not be overloaded to represent unrelated lifecycles.
 
+**Cross-date boundary principle (owner-approved direction, 2026-11-05)**
+- An Order must retain its identity and originating Business Date once assigned under the Store policy; a later payment or fulfillment event must not silently reassign the Order to a new Business Date.
+- Order creation time, Business Date attribution, payment event time, and fulfillment time are distinct facts where their semantics differ.
+- Open orders may cross a Business Date transition. Their continuation, transfer between registers or employees, and eventual completion must preserve traceability and must not require the entire Store or all registers to stop.
+
 ### 3.7 Payment
 
 **Candidate ownership**
@@ -192,6 +205,12 @@ Order status, payment status, fulfillment status, kitchen/preparation status, an
 - Failure, reversal, and reconciliation behavior.
 
 The current V9 schema has payment summary fields on `tbl_orders`, but no dedicated payment-record table. The target Payment domain therefore remains a conceptual boundary requiring detailed design and a separately reviewed migration strategy.
+
+**Cross-date boundary principle (owner-approved direction, 2026-11-05)**
+- Payment owns payment attempts, payment events, and their financial lifecycle; it does not own the Store's Business Date policy.
+- Payment event time, provider capture/settlement time, and server receipt time may differ and must not be collapsed into one timestamp.
+- Payment events may occur on a different Business Date from the originating Order. The relationship to the original Order and the relevant event history must be preserved.
+- A refund or reversal is a separately recorded financial event linked to the original payment; it must not silently rewrite the original sale or payment history.
 
 ### 3.8 Inventory
 
@@ -242,6 +261,13 @@ Core Inventory may own shared movement semantics. Retail and F&B retain their ow
 - Vertical modules may configure operational procedures, but shared cash integrity, actor attribution, tenant/store scope, and audit requirements remain enforced by Core.
 
 The current V9 schema stores several cash totals and balance fields on `tbl_shifts`. This physical coupling does not prove that Employee Shift and Cash Session are the same domain lifecycle, and it does not constrain the target design to preserve that coupling.
+
+**Additional lifecycle boundary principles (owner-approved direction, 2026-11-05)**
+- Cash Session has its own lifecycle and must not be opened, closed, or finalized solely because an Employee Shift or Business Date changes.
+- Cash Session closure and cash reconciliation are separate concerns. A session may be operationally closed while its reconciliation remains pending, provided the operating policy permits this and the outstanding accountability remains visible and assigned.
+- A completed handover must explicitly record the outgoing and incoming responsible actors and the acknowledgement required by policy. It must not silently erase an unresolved variance or transfer responsibility without evidence.
+- Business Date finalization may evaluate outstanding cash sessions and reconciliations, but it does not own or rewrite their lifecycle. Any permitted exception must remain visible and attributable.
+- Exact cash-point/register scope, concurrent-session constraints, and the detailed state machine remain subjects for the dedicated operational lifecycle design; this catalog does not finalize their persistence or API representation.
 
 ### 3.10 Audit
 
@@ -347,16 +373,17 @@ The following table deliberately distinguishes candidate ownership from unresolv
 |---|---|---|---|
 | Tenant lifecycle | Core / Tenant | Store lifecycle | Candidate boundary |
 | Store lifecycle | Core / Store | Actual Store Session | Candidate boundary |
-| Operating schedule | Store configuration / Platform configuration | Actual Store Session | Define configuration owner and precedence |
-| Actual Store Session | Operational domain (not yet assigned) | Operating schedule, Employee Shift | Owner and state machine unresolved |
-| Business Date | Store operational policy (not yet assigned) | Calendar Date, timestamp | Define cutoff, timezone, and overnight rules |
+| Store Operating Mode / policy | Core / Store semantics; configuration mechanism through approved Platform contracts where applicable | Business Type, Store lifecycle, Store Session | High-level direction approved: Store-level Scheduled/Continuous mode; detailed inheritance and policy schema remain open |
+| Actual Store Session | Operational domain (not yet assigned) | Store lifecycle, Business Date, Register Session, Employee Shift | Whether this is a necessary Core domain remains unresolved; do not make it universal by assumption |
+| Business Date period and transition | Candidate Core / Business Calendar or Store Operations boundary | Calendar Date, Store lifecycle, Register Session, Employee Shift, Cash Session | High-level direction approved: Store-timezone-aware operational date with configurable policy; exact owner, cutoff rules, and transition state machine require detailed design |
+| Register Session | Register/Terminal operational boundary (not yet assigned) | Authentication session, Employee Shift, Cash Session, Business Date | Must remain an independent lifecycle; domain/module ownership and device/register cardinality remain open |
 | Identity lifecycle | Core / Identity | Authentication session, membership | Candidate boundary |
 | Authentication session | Identity/security boundary; technical implementation in Infrastructure | POS Session, Employee Shift | Define session scope and lifecycle |
 | Terminal / POS Session | Terminal/POS domain (not yet assigned) | Authentication session, Idle Lock | Decide whether this is a domain/module |
 | Employee Shift | Workforce/operations domain (not yet assigned) | Cash Session, Store Session | Define responsibility, actor, and closure rules |
-| Cash Session | Core / Cash (owner-approved high-level boundary) | Employee Shift, payment settlement | Separate lifecycle approved on 2026-11-05; detailed aggregate, drawer/register scope, cardinality, handover, and reconciliation rules delegated to detailed design |
+| Cash Session | Core / Cash (owner-approved high-level boundary) | Employee Shift, Register Session, Business Date, payment settlement | Separate lifecycle approved on 2026-11-05; closure and reconciliation are distinct concerns; detailed aggregate, cash-point scope, cardinality, handover, and reconciliation rules delegated to detailed design |
 | Order | Core / Order | Payment, preparation, fulfillment | Candidate boundary |
-| Payment | Core / Payment | Order status, cash accountability | Target domain; detailed model required |
+| Payment | Core / Payment | Order status, cash accountability, Business Date policy | Target domain; payment event dates and settlement history remain distinct from Order attribution and Store Business Date policy |
 | Refund / reversal | Payment (candidate) with Order/Inventory/Cash effects by contract | Void, expense, cash adjustment | Define separate operation semantics |
 | Kitchen preparation | Business / F&B | Order status, customer fulfillment | Candidate boundary |
 | Customer fulfillment | Vertical policy with shared contract if semantics match | Kitchen status | Define common contract and vertical-specific states |
@@ -364,6 +391,7 @@ The following table deliberately distinguishes candidate ownership from unresolv
 | Pricing / commercial calculation | Core / Pricing (owner-approved high-level boundary) | Catalog price, order snapshot, payment | High-level ownership approved by owner on 2026-11-05; detailed policy scope, calculation lifecycle, and vertical-specific rules remain to be designed |
 | Tax, discount, service charge, rounding | Pricing/commercial policy (owner unresolved) | Authorization, payment, order status | Define shared versus jurisdiction/vertical policy |
 | Procurement / supplier / receiving | Core / Procurement (owner-approved high-level boundary) | Inventory movement, expense, accounts payable | High-level ownership approved by owner on 2026-11-05; shared lifecycle contracts and vertical-specific workflows remain to be designed |
+| Financial period finalization | Cross-domain operational/financial concern (owner not assigned) | Business Date transition, Cash Session reconciliation, Payment settlement, Order lifecycle | Finalization must preserve historical records; exact domain owner and reporting model remain open |
 | Audit record | Core / Audit (candidate) | Domain state and application telemetry | Candidate boundary |
 
 No unresolved lifecycle in this table should be implemented solely because it appears in the catalog. The relevant domain design must settle its owner, state transitions, invariants, data ownership, and contracts first.
@@ -414,6 +442,21 @@ Service Booking
 ```
 
 Do not assume that every appointment is immediately a paid order or that every service must use the same fulfillment states as Retail or F&B.
+
+### 7.4 Store operations across a Business Date transition
+
+```text
+Store Operating Policy (Store timezone + effective Business Date rule)
+  → Business Date period/transition
+  → Order keeps its originating Business Date
+  → Payment records its own event/capture/settlement times
+  → Register Session, Employee Shift, and Cash Session continue or end
+    according to their own lifecycle and applicable operating policy
+  → Cash reconciliation and financial finalization are evaluated separately
+  → Audit facts preserve actor, scope, occurrence, and correlation
+```
+
+This is a boundary illustration, not a universal transaction sequence. A Business Date transition does not automatically close the Store, Register Session, Employee Shift, Cash Session, or open Orders. The detailed state machine, exception handling, recovery, and report behavior belong in the dedicated Operational Lifecycle Specification.
 
 ## 8. Domain design readiness criteria
 
@@ -487,11 +530,13 @@ The following questions must be resolved in the relevant product/domain design b
 1. What is the authoritative scope of Business Profile: tenant, store, or both with explicit inheritance?
 2. Can a tenant operate multiple business verticals across its stores, or is business type fixed at tenant scope?
 3. Are capabilities enabled at tenant scope, store scope, or both with defined inheritance and override rules?
-4. Store Session and Terminal/POS Session boundaries remain open. Employee Shift and Cash Session are approved as distinct lifecycles; detailed design must specify their relationship, cash drawer/register scope, handover, and reconciliation rules without conflating them.
+4. Store Session, Register Session, and Terminal/POS Session must remain distinct concepts. The need and ownership of an explicit Store Session, and the domain/module ownership and lifecycle of Register/Terminal sessions, remain open. Employee Shift and Cash Session are distinct lifecycles; their detailed relationship must not conflate work time, device use, and cash accountability.
 5. **High-level decision recorded:** Pricing is a distinct Core domain. Detailed ownership boundaries for base/catalog prices, price lists, tax, discount, service charge, rounding, effective dates, and vertical-specific policies remain to be designed.
 6. Does Service booking create a Core Order, a service-specific commercial contract, or a linked combination?
 7. **High-level decision recorded:** Procurement is a distinct Core domain. Its shared supplier/purchasing/receiving contracts, vertical-specific workflows, and any accounts-payable boundary remain to be designed.
 8. Which concepts require tenant-level data without a store, and how are they protected from cross-tenant access?
+9. Which Store operating-policy settings require tenant defaults, Store overrides, effective dates, or capability/plan constraints?
+10. What exact rules assign Business Date to orders and late-arriving/offline events, and which operational or financial conditions must be satisfied before a period can be finalized?
 
 These questions are intentionally visible. They must not be answered by assuming that the current schema or package tree already encodes the desired product policy.
 
@@ -502,12 +547,16 @@ These questions are intentionally visible. They must not be answered by assuming
 | Version | Date | Description | Status |
 |---|---|---|---|
 | 1.2 | 2026-11-05 | Recorded owner approval of Cash as a distinct Core domain separate from Employee Shift; added cross-business cash-session, handover, and reconciliation principles with detailed technical design delegated; retained unresolved Store/Terminal session questions | PROPOSED — partial decisions approved; full catalog pending owner review |
+| 1.3 | 2026-11-05 | Corrected document version metadata; clarified Store operating configuration, Business Date, Order/Payment cross-date boundaries, Cash Session versus reconciliation, Register/Store Session distinctions, and financial-finalization ownership as an open boundary; recorded owner-approved operational lifecycle direction without importing detailed state machines | PROPOSED — partial decisions approved; full catalog pending owner review |
 
 ## Owner approval
 
 **Current status:** PROPOSED — Partial owner decisions recorded; the complete domain catalog remains pending explicit owner approval.
 
 **Owner decisions recorded:**
+- **2026-11-05 — APPROVED (high-level operating direction):** Scheduled and Continuous are Store-level operating modes, not separate Business Types or separate systems. The same Core operational foundation must support both, including across retail, F&B, cafe, and other supported verticals. Store timezone and Business Date policy are Store-specific; detailed policy inheritance and date-assignment rules remain subject to domain design.
+- **2026-11-05 — APPROVED (lifecycle separation direction):** Business Date transition must not automatically close Store operations, Register Session, Employee Shift, Cash Session, or open Orders. Register rolling close and deferred reconciliation must be supported where the operating policy permits. Order origin attribution, payment event dates, and financial settlement dates must remain distinguishable.
+- **2026-11-05 — APPROVED (financial integrity direction):** Finalized financial periods must not be silently edited or reopened for ordinary corrections. Late events and corrections must be represented through traceable adjustment or supplementary records, subject to detailed approval and reporting design.
 - **2026-11-05 — APPROVED:** Pricing is a distinct Core domain at the high-level ownership/boundary level. Detailed pricing policies, calculation lifecycle, and vertical-specific rules remain subject to domain design.
 - **2026-11-05 — APPROVED:** Procurement is a distinct Core domain at the high-level ownership/boundary level. Shared purchasing/receiving contracts and vertical-specific workflows remain subject to domain design.
 - **2026-11-05 — APPROVED:** Cash is a distinct Core domain, with Cash Session treated as a lifecycle separate from Employee Shift. The owner delegated detailed technical design to the architecture lead, with the requirement that the resulting model be mature, flexible, and applicable across supported business types without conflicting with real operational workflows. This does not approve a final database schema, API, or implementation.
