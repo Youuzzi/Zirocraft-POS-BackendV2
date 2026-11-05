@@ -1,7 +1,7 @@
 # ZiroPOS — Target Backend Package Structure
 
 **Document ID:** ZP-ARCH-002  
-**Version:** 1.2 (owner decision recorded; document review draft)  
+**Version:** 1.3 (domain ownership alignment; document review draft)  
 **Status:** PROPOSED — Package blueprint pending full owner approval  
 **Target root package:** `com.zirocraft.ziropos` (owner-approved target)  
 **Architecture style:** Modular Monolith  
@@ -282,15 +282,15 @@ Infrastructure implements technical contracts. It must not become the owner of b
 
 ## 5. Concepts requiring domain placement confirmation
 
-The following concepts must not be assigned merely because a package name appears convenient. Their domain owner and lifecycle must be established in Document 03 and relevant decisions before implementation:
+The following concepts must not be assigned merely because a package name appears convenient. Their high-level domain ownership may already be recorded in Document 03; this section distinguishes that domain ownership from the still-proposed physical package placement, detailed lifecycle, and implementation contracts:
 
 - Store Operating Hours and actual Store Session.
 - Terminal and POS Session.
 - Employee Shift and Cash Session.
-- Business Date policy.
-- Pricing, tax, discount, service charge, and rounding.
+- Business Date policy — Core / Business Calendar ownership is approved at the high-level domain boundary in Document 03; detailed package placement and technical contracts remain proposed.
+- Pricing — Core / Pricing ownership is approved at the high-level domain boundary in Document 03; tax, discount, service-charge, rounding, jurisdictional, and vertical-specific policies remain subject to detailed design.
 - Reservation and availability semantics shared across verticals, if any.
-- Procurement, supplier, purchase order, and receiving.
+- Procurement — Core / Procurement ownership is approved at the high-level domain boundary in Document 03; shared lifecycle contracts, vertical workflows, and accounts-payable boundaries remain subject to detailed design.
 - Notification preferences and delivery policy.
 - File/media ownership and storage.
 - Reporting and analytics.
@@ -366,6 +366,7 @@ This package blueprint is ready to be used as an implementation reference when:
 | 1.0 | Previous version | Initial target package hierarchy and package responsibility draft | Superseded by review draft |
 | 1.1 | 2026-11-05 | Aligned the five-group hierarchy with the approved Modular Monolith direction; clarified module layering, ownership, current-versus-target state, infrastructure adapters, and migration constraints | Review draft |
 | 1.2 | 2026-11-05 | Recorded owner approval of `com.zirocraft.ziropos` as the target Java root package; clarified that approval applies to this naming decision only, not the complete package blueprint or migration | Package-name decision approved; document remains proposed |
+| 1.3 | 2026-11-05 | Clarified that high-level ownership for Business Calendar, Pricing, and Procurement is recorded in Document 03 while their physical package placement and detailed contracts remain subject to review; complete package blueprint remains PROPOSED | Package-name decision approved; document remains proposed |
 
 ## Owner decision and document approval
 
