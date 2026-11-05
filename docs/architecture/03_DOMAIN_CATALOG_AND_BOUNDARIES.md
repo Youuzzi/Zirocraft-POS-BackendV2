@@ -288,15 +288,15 @@ Domain modules remain responsible for identifying meaningful business facts and 
 
 **Status:** Core bounded-context ownership direction approved by Owner (2026-11-05); detailed domain design remains proposed.
 
-Business Calendar owns Business Date Policy versions, Business Date Period identity and lifecycle, deterministic date resolution, boundary calculation, transition history, idempotent activation, catch-up, and shared attribution contracts.
+Business Calendar owns Business Date Policy versions, Business Date Period identity and lifecycle, deterministic date resolution, boundary calculation, transition history, idempotent activation, catch-up, and the shared contract through which consuming domains obtain Business Date attribution.
 
-Store Domain remains authoritative for Store identity, timezone, operating mode, and Store configuration versions. Business Calendar binds each effective policy version to the exact Store configuration version used. Consuming domains select the semantically correct event instant; Business Calendar applies the common date calculation.
+Store Domain remains authoritative for Store identity, IANA timezone, operating mode, and Store configuration versions. Business Calendar owns the Business Date Policy itself and binds each effective policy version to the exact Store configuration/timezone version used. The user interface may present Business Date settings within Store settings, but UI placement does not transfer policy ownership to Store Domain. Consuming domains select and own the semantics of their business-event instant; Business Calendar applies the common policy and resolves that instant to a persisted period.
 
-Business Calendar does not own Store opening/closing, Register Session, Employee Shift, Cash Session, Order/Payment lifecycle, provider settlement, accounting treatment, or Financial Finalization.
+Business Calendar enforces its own period and policy invariants; it does not own authorization decisions (Authorization), durable audit-record storage (Audit), report generation, Store opening/closing, Register Session, Employee Shift, Cash Session, Order/Payment lifecycle, provider settlement, accounting treatment, or Financial Finalization.
 
-Business Date is Store-scoped and is not necessarily the Store's local Calendar Date. Operating Mode and opening hours do not determine Business Date. A Business Date Period becoming ENDED does not imply that other lifecycles have closed or that financial finalization is complete. A period has an immutable period ID and Store-scoped sequence; its LocalDate label is a reporting attribute, not by itself a globally unique identity.
+Business Date is Store-scoped and is not necessarily the Store's local Calendar Date. Operating Mode and opening hours do not determine Business Date. A Business Date Period becoming ENDED does not imply that other lifecycles have closed or that financial finalization is complete. A period has an immutable period ID and Store-scoped sequence; its LocalDate label is a reporting attribute, not by itself a globally unique identity. Period intervals, rather than a fresh calculation from the current Store settings, are the authoritative basis for resolving events once materialized.
 
-Final module/package placement, default policy, inheritance, event-specific attribution, offline trust thresholds, timezone/DST rules, schema, API, and concurrency details remain open.
+The domain boundary is approved at principle level. Exact policy activation, DST resolution, event-specific attribution, offline trust, persistence, API, concurrency, and verification rules are elaborated in Documents 04, 05, 06, 09, and 10; they are not duplicated here.
 
 ## 4. Business-vertical domains
 
