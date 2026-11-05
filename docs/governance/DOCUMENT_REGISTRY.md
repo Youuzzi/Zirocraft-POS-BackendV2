@@ -86,7 +86,7 @@ This grammar intentionally allows at most one optional subtype token. New catego
 | ZP-GOV-MTX-003 | Phase Acceptance Evidence Matrix | `docs/governance/PHASE_ACCEPTANCE_EVIDENCE_MATRIX.md` | 1.2 | Maintained evidence matrix; no separate owner-approval status declared; existing criterion statuses are preserved |
 | ZP-GOV-MTX-004 | Legacy-to-New Roadmap Preservation Matrix | `docs/governance/LEGACY_TO_NEW_ROADMAP_PRESERVATION_MATRIX.md` | 1.3 | Maintained preservation matrix; owner-decision references and unresolved gates clarified; no separate owner-approval status declared |
 | ZP-GOV-DOC-REG-001 | Document Registry | `docs/governance/DOCUMENT_REGISTRY.md` | 1.0 | ACTIVE — authoritative document identity and inventory register |
-| ZP-GOV-VAL-001 | Documentation Consolidation Validation Report | `docs/governance/DOCUMENTATION_CONSOLIDATION_VALIDATION_REPORT.md` | 1.1 | DRAFT — governance audit corrections recorded; final Package A acceptance remains pending |
+| ZP-GOV-VAL-001 | Documentation Consolidation Validation Report | `docs/governance/DOCUMENTATION_CONSOLIDATION_VALIDATION_REPORT.md` | 1.2 | DRAFT — governance audit corrections and missing contract-gate source recorded; final Package A acceptance remains pending |
 
 ## 5. Historical and migration artifacts
 
