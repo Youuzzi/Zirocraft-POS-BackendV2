@@ -1,4 +1,4 @@
-# Architecture Decision Traceability Matrix (v1.2, revised after owner approval)
+# Architecture Decision Traceability Matrix (v1.3 — governance consistency review)
 
 **Document ID:** ZP-GOV-MTX-001
 
@@ -6,7 +6,7 @@
 
 **Location:** active governance documents are maintained in `docs/governance/`. The canonical decision registers are [Architecture Decision Log](ARCHITECTURE_DECISION_LOG.md) and [Open Architecture Decisions](OPEN_ARCHITECTURE_DECISIONS.md). The owner-approved implementation sequence is in the [v1.2 primary roadmap](../architecture/07_FINAL_BACKEND_REFACTOR_ROADMAP.md); supporting [Phase Dependency Matrix](PHASE_DEPENDENCY_MATRIX.md), [Phase Acceptance Evidence Matrix](PHASE_ACCEPTANCE_EVIDENCE_MATRIX.md), and this traceability matrix are also maintained here. The [Legacy-to-New Roadmap Preservation Matrix](LEGACY_TO_NEW_ROADMAP_PRESERVATION_MATRIX.md), [Changelog](CHANGELOG_v1.2.md), and [Final Documentation Validation Report](FINAL_DOCUMENTATION_VALIDATION_REPORT.md) provide supporting governance records. Documents 00–10 remain under `docs/architecture/`.
 
-**Important limit (DOC-R07):** documents 00 to 09 do not yet cite ADR or OAD identifiers in their text (VERIFIED in the prior documentation review). The links below provide traceability from this matrix; adding in-document ADR/OAD references to documents 00–09 remains a separate documentation task and is NOT claimed as done.
+**Direct-reference status (rechecked 2026-11-06):** the earlier blanket statement that documents 00–09 contain no ADR/OAD identifiers is obsolete. Document 03 contains direct references to ADR-0011. Direct references are not yet demonstrated as complete or consistent across every document 00–10. This matrix provides cross-document traceability; it does not claim that every architecture document already contains all relevant backlinks. DOC-R07 is retained as a historical review finding, not as a current blanket fact.
 
 ## 1. Constitution section to decision
 
@@ -17,14 +17,14 @@
 | §4 Tenant and store isolation | ADR-0004 | OAD-001 | PROPOSED; OAD OPEN |
 | §5 Role, permission, capability | ADR-0003 | OAD-002, 003, 004, 024 | PROPOSED; OAD OPEN |
 | §6 Lifecycle separation | ADR-0005, ADR-0011 ACCEPTED | OAD-005, 006, 008, 009, 010 | mixed; ADR-0011 records high-level coordination direction |
-| §7 Financial integrity | none | OAD-012, 015, 027, 031, 035 | **gap: no ADR; OAD OPEN; OAD-035 concerns financial-finalization readiness and ownership** |
+| §7 Financial integrity | ADR-0011 (financial-finalization coordination only) | OAD-012, 015, 027, 031, 035 | **partial coverage:** ADR-0011 accepts an orchestration boundary, not the complete financial integrity, accounting, period, snapshot, or adjustment policy; OAD-035 remains OPEN |
 | §8 Inventory integrity | none | OAD-013, 016, 030 | **gap: no ADR; OAD OPEN** |
 | §9 Transactions and concurrency | none | OAD-010, 019, 027 | **gap: no ADR; OAD OPEN** |
 | §10 Time and business date | none | OAD-005, 006 | OAD OPEN |
-| §11 Background processing | ADR-0011 ACCEPTED (post-commit delivery direction) | OAD-006, 008 | high-level direction recorded; detailed delivery design remains open |
+| §11 Background processing | ADR-0011 ACCEPTED (post-commit delivery and coordination direction) | OAD-006, 008 | high-level direction recorded; durable delivery, retries, monitoring, and consumer contracts remain subject to detailed design |
 | §12 API and frontend | none | OAD-018, 028, 029 | OAD OPEN |
 | §13 Persistence and schema | ADR-0008 ACCEPTED; ADR-0010 PROPOSED | OAD-017, 032, 033 | mixed |
-| §14 Decomposition | ADR-0002, 0007 | — | PROPOSED |
+| §14 Decomposition | ADR-0002, ADR-0007 | — | PROPOSED |
 | §15 Audit and observability | none | OAD-019, 027 | **gap: no ADR; OAD OPEN** |
 | §16 Testing and evidence | ADR-0006 | — | PROPOSED |
 | §17 AI and contributor governance | ADR-0006 | — | PROPOSED |
@@ -149,9 +149,16 @@ Source of each row: the `Blocks:` field of the register (`OPEN_ARCHITECTURE_DECI
 | OAD-034 | Roadmap authority | 0 and all execution |
 | OAD-035 | Financial finalization readiness, snapshot, and ownership | Financial finalization; phase mapping to be reconciled with roadmap |
 
-## 5. Known gaps in this matrix
+## 5. Known gaps and validation limits
 
-- OAD-035 is now registered in the reverse-link inventory. Its precise roadmap phase mapping is intentionally left open pending reconciliation with the active roadmap and owner decision; this matrix does not assign a phase by inference.
+- OAD-035 is present in the reverse-link inventory. Its precise roadmap phase mapping remains intentionally open pending reconciliation with the active roadmap and an owner decision; this matrix does not assign a phase by inference.
+- Some register entries describe blocking work more broadly than the exact phase mapping stated in their `Blocks:` text. The phase mapping is a traceability aid and must not be mistaken for an owner-approved change to the register.
+- ADR-0011 provides only a high-level financial-finalization coordination decision. It does not close OAD-035 or supply all policy needed for implementation.
+- Constitution sections §8, §9, §12, and §15 still lack a dedicated accepted ADR for their complete rule sets. ADR-0011 has only a limited financial-finalization coordination scope under §7; it does not fill the broader gaps.
 
-- Several register entries (OAD-002, OAD-004) also block phases whose number the register does not state. Those are listed here with the roadmap phase only.
-- Links from constitution sections §7, §8, §9, §12, and §15 to ADR are missing because no ADR exists for those rules. This is recorded as a gap, not resolved here.
+## 6. Revision history
+
+| Version | Date | Description | Status |
+|---|---|---|---|
+| 1.2 | 2026-11-05 | Added ADR-0011 and OAD-035 traceability after owner approval | Prior revision |
+| 1.3 | 2026-11-06 | Corrected obsolete blanket DOC-R07 statement; clarified ADR-0011's limited financial-finalization scope and explicit ADR identifiers | Governance consistency review |
