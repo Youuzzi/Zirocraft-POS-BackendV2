@@ -79,3 +79,12 @@ The Package A governance audit identified and corrected stale governance snapsho
 4. Document Registry metadata is synchronized with the revised document versions.
 
 These corrections do not close OAD-035, accept ADR-0010, approve the Phase Dependency Matrix, change the 140 acceptance-criteria statuses, or establish application implementation evidence.
+
+
+## 8. Contract-gate source reconciliation — 2026-11-06
+
+A further governance audit compared the Phase Dependency Matrix and Traceability Matrix with the active approved roadmap v1.2. The roadmap contains no Section 1A and defines none of the referenced `CG-*` contract gates. The previous supporting-matrix claims that these gates were roadmap-defined were incorrect.
+
+The Phase Dependency Matrix now labels CG-dependent edges and missing Section 1A references UNRESOLVED; its 97-edge acyclic result is retained strictly as a graph-structure observation, not as proof of approved dependencies. The Traceability Matrix now labels the phase-to-OAD/CG table as a provisional crosswalk. The Phase Acceptance Evidence Matrix preserves all 140 criterion statuses while warning that CG labels are not approved roadmap gates. The Preservation Matrix corrects L-25 so it does not attribute CG-18 to a nonexistent roadmap section.
+
+Owner decision still required: formalize the candidate contract-gate catalogue in an authoritative document with explicit approval, or retire/rework the candidate CG nodes and revalidate the dependency graph. No phase gate is approved by this changelog entry.
