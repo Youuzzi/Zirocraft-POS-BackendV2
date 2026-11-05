@@ -941,6 +941,17 @@ The following vendor documentation informed the operational patterns in this spe
    https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/zone/ZoneRules.html
 9. **MySQL 8.4 Reference Manual — DATE, DATETIME, and TIMESTAMP Types.** Documents the TIMESTAMP range and connection-timezone conversion behavior relevant to UTC persistence design.  
    https://dev.mysql.com/doc/refman/8.4/en/datetime.html
+10. **Midtrans — Transaction Status.** Distinguishes authorization, capture, settlement, refund, partial refund, cancellation, and pending states; provider status semantics must be mapped explicitly.  
+    https://docs.midtrans.com/reference/transaction-status
+11. **DANA — Payment Services Settlement File Specification.** Separates transaction date/time from settlement date/time and identifies distinct capture, refund, cancel, and acquiring-order records.  
+    https://dashboard.dana.id/api-docs-v2/guide/settlement-file/payment-services
+12. **Square Developer — Orders API: Create Orders and Order Fulfillments.** Demonstrates draft versus open order states and separate fulfillment progression/timestamps.  
+    https://developer.squareup.com/docs/orders-api/create-orders
+    https://developer.squareup.com/docs/orders-api/fulfillments
+13. **Toast Developer — Tracking Order Fulfillment.** Describes order receipt, kitchen firing, preparation, and delivery/provision as separate operational steps, including approval and scheduled-order cases.  
+    https://doc.toasttab.com/doc/platformguide/platformOrdersTrackFulfillment.html
+14. **Microsoft Learn — Inventory Posting Profiles.** Distinguishes physical inventory date from financial inventory date and describes separate physical and financial posting stages.  
+    https://learn.microsoft.com/en-us/dynamics365/finance/general-ledger/inventory-posting-profiles
 
 Vendor features and constraints may change. Re-check current provider documentation and contracts during detailed integration design.
 
