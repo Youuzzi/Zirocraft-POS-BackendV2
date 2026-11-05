@@ -11,7 +11,7 @@ Relevant preceding history:
 - [e5763e0](https://github.com/Youuzzi/Zirocraft-POS-BackendV2/commit/e5763e04c68b043ffec98f86a78af27ee5a15212) records the subsequent documentation migration.
 - [20e8f21](https://github.com/Youuzzi/Zirocraft-POS-BackendV2/commit/20e8f216fcbd97831ad31195ffeb17e8732a7692) adds the decision log, preservation matrix, and open-decision register under docs/governance/.
 
-The corrections recorded below are being made on branch docs/governance-consistency-2026-11-04, created from that baseline. They are not represented as changes already present on main.
+The corrections recorded in Sections 2–6 were originally made on the historical branch `docs/governance-consistency-2026-11-04`, created from that baseline; that historical statement does not describe the current Package A branch. The separate Package A governance corrections are recorded in Sections 7–8 below and remain on `docs/package-a-governance-consolidation-2026-11-06`, not on `main`.
 
 ## 2. Canonical decision-register location
 
