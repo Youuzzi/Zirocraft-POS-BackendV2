@@ -248,6 +248,27 @@ checks; and append-only enforcement specifically on
 per table rather than applying a global assumption.
 
 
+
+## 13. Critical auditability verification requirements
+
+These are proposed acceptance requirements. They do not claim that current audit implementation satisfies them. OAD-027 governs the remaining design decisions.
+
+- Verify every designated critical business mutation produces exactly one durable audit fact with stable identity, correct tenant/store scope, target resource, event type, actor, outcome, timestamps, and correlation references.
+- Verify a successful critical business mutation and its required audit fact commit or roll back together. Inject audit persistence failure and prove that no unaudited critical mutation remains committed.
+- Verify rejected/denied attempts and suspicious actions are recorded as failed/denied security events without being misrepresented as successful business mutations.
+- Verify before/after values or field-level changes accurately represent the committed mutation; verify high-impact approvals, discounts, refunds, cash variances, inventory adjustments, policy changes, role/permission changes, and manual overrides preserve reason and approval evidence where required.
+- Verify human, system, provider, and delegated actors are distinguishable; system actions never appear under a real employee identity.
+- Verify a single operation can be reconstructed across Order, Payment, Cash, Inventory, approval, and provider callback events using correlation/causation/idempotency references.
+- Verify retries and duplicate callbacks do not duplicate either the business effect or its audit evidence.
+- Verify audit history cannot be edited/deleted through ordinary application permissions; correction creates a linked record preserving original history.
+- Verify audit reads, searches, exports, privileged configuration changes, and cross-store access are authorized and themselves auditable.
+- Verify tenant/store isolation for audit queries and exports.
+- Verify secrets, credentials, tokens, full payment-card data, and prohibited personal data are not written to audit payloads; verify masking/redaction and log-injection defenses.
+- Verify tampering, deletion, disabled logging, storage exhaustion, and audit subsystem failure are detected or handled according to the approved criticality policy.
+- Verify retention, archive, backup, and restore preserve audit continuity and integrity according to the approved retention policy.
+
+Separate evidence must be collected for domain ledger correctness, security-event logging, operational diagnostics, and audit history; one log stream must not be used as proof of all four.
+
 ## 12. Business Calendar verification requirements
 
 The following are proposed acceptance scenarios for the Business Calendar design. They are verification requirements, not evidence that implementation already exists. Detailed test IDs and fixtures should be created when the relevant implementation phase is authorized.
