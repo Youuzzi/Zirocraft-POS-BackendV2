@@ -1,7 +1,7 @@
 # ZiroPOS — Domain Catalog and Boundaries
 
 **Document ID:** ZP-ARCH-003  
-**Version:** 1.7 (domain ownership consistency and external POS evidence revision)  
+**Version:** 1.8 (domain ownership consistency and editorial consistency revision)  
 **Status:** PROPOSED — Partial owner decisions recorded; full domain catalog pending owner review  
 **Applies to:** Backend domain ownership, business-vertical boundaries, and cross-domain collaboration  
 **Baseline reference:** `db/v9/ziropos_v9_schema.sql` (physical schema artifact only)
@@ -510,7 +510,7 @@ This section records the physical tables present in the owner-confirmed V9 SQL a
 | Platform audit | `tbl_platform_audit_logs` | Platform-level audit records are represented |
 | Authentication sessions | `tbl_auth_sessions`, `tbl_auth_refresh_tokens` | Authentication session and refresh-token records are represented |
 
-### 9.2 Database evolution and schema-growth principle
+### 9.1 Database evolution and schema-growth principle
 
 The V9 SQL artifact is a snapshot of the currently documented physical schema, not a permanent limit on the future database structure. The target database is expected to evolve as approved domain designs are translated into implementation and as validated product requirements emerge.
 
@@ -525,7 +525,7 @@ Accordingly:
 
 **Guiding principle:** the database should evolve deliberately to support approved product and domain requirements. The architecture must not be constrained indefinitely by the current V9 table inventory, but database growth must also not become uncontrolled or speculative.
 
-### 9.1 Important V9 modeling observations
+### 9.2 Important V9 modeling observations
 
 - **Payment:** V9 has no dedicated payment-attempt/payment-record table. `tbl_orders` contains `payment_status` and `payment_method` summary fields. A distinct Payment domain and any new payment tables remain target design work requiring an explicit migration plan.
 - **Subscription and capability:** `tbl_tenants` contains a `plan_code`, and the platform permission seed includes plan/subscription-related permission codes. However, this SQL artifact does not define dedicated plan catalog, subscription lifecycle, invoice, or tenant/store capability-entitlement tables. Do not treat those SaaS domains as fully implemented based on a scalar plan code or permission names.
@@ -610,6 +610,7 @@ The following official product documentation was reviewed as external evidence f
 | 1.5 | 2026-11-05 | Added Business Calendar as a candidate Core bounded context and clarified Store configuration ownership, Business Date period identity, attribution, and lifecycle separation; detailed policy remains proposed and awaits owner approval | PROPOSED — partial decisions approved; full catalog pending owner review |
 | 1.6 | 2026-11-05 | Recorded Owner approval of Business Calendar ownership principles; clarified the boundary between Store timezone/configuration, Business Date Policy ownership, Authorization/Audit responsibilities, and the role of persisted period intervals; detailed lifecycle and technical rules remain in their owning documents | PROPOSED — partial decisions approved; full catalog pending owner review |
 | 1.7 | 2026-11-05 | Aligned the Business Date decision register with approved Business Calendar ownership; clarified that Core Pricing owns the high-level commercial boundary while detailed tax/discount/service-charge/rounding policies remain open; aligned F&B and Retail interaction examples; recorded official POS vendor documentation considered and its evidentiary limits | PROPOSED — partial decisions approved; full catalog pending owner review |
+| 1.8 | 2026-11-05 | Corrected the ordering of V9 schema observations and database-evolution principles; no domain ownership or technical policy decision changed | PROPOSED — partial decisions approved; full catalog pending owner review |
 
 ## Owner approval
 
