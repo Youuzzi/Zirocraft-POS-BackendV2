@@ -14,6 +14,7 @@
 - `05_DATABASE_AND_MIGRATION_STRATEGY.md` — schema baseline, persistence ownership, and migration constraints.
 - `07_FINAL_BACKEND_REFACTOR_ROADMAP.md` — approved implementation sequence and phase controls.
 - `09_VERIFICATION_AND_QUALITY_MATRIX.md` — evidence and verification expectations.
+- `10_OPERATIONAL_LIFECYCLE_SPECIFICATION.md` — detailed operational lifecycle behavior, cross-lifecycle invariants, exceptions, and recovery; this catalog remains authoritative for domain ownership.
 
 ---
 
