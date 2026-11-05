@@ -321,12 +321,14 @@ An AI agent or contributor may analyze and recommend a change but cannot approve
 | Version | Date | Description | Status |
 |---|---|---|---|
 | 1.0 | Previous version | Initial architecture constitution | Superseded by review draft |
-| 1.1 | 2026-11-05 | Clarified authority/status distinctions, separated constitutional principles from package hierarchy, aligned Modular Monolith direction, and expanded cross-cutting engineering principles | PROPOSED — pending owner approval |
+| 1.1 | 2026-11-05 | Clarified authority/status distinctions, separated constitutional principles from package hierarchy, aligned Modular Monolith direction, and expanded cross-cutting engineering principles | APPROVED — owner-approved |
 
 ## Owner approval
 
-**Current status:** PROPOSED — Pending explicit owner approval of this constitution.
+**Current status:** APPROVED — explicitly approved by the project owner.
 
-Approval of the Master Architecture confirms the overall product direction and initial Modular Monolith direction. It does not automatically approve this entire constitution or every detailed package, domain, database, API, or implementation design.
+The project owner approved this Architecture Principles and Constitution document on 2026-11-05. This approval makes the constitutional principles and constraints in this document the approved architecture baseline.
 
-**Owner approval date:** Pending.
+This approval does not automatically approve every detailed package, domain, database, API, or implementation design. Those remain governed by their respective documents and decision records.
+
+**Owner approval date:** 2026-11-05.
