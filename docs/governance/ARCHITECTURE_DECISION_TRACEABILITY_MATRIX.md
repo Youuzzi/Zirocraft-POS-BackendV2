@@ -60,7 +60,7 @@
 
 ## 3. Audit finding to phase and criterion
 
-Each finding keeps its identifier from the audit. A finding is linked to the criteria that would close it; closure still requires evidence.
+Each finding keeps its identifier from the audit. The `AC*` criterion IDs in this table are from the superseded historical v1.2-draft, not the active approved roadmap. A finding is linked to the historical criterion that was proposed to close it; those links must be remapped before they can serve as current phase acceptance criteria. Closure still requires current, reproducible evidence.
 
 | Finding | Description | Phase | Acceptance criteria / deliverables | Gates |
 |---|---|---|---|---|
