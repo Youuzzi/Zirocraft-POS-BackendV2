@@ -147,7 +147,7 @@ tested when relevant. - OpenAPI is updated. - Frontend consumers are
 identified. - Backward compatibility or migration plan is approved.
 
 
-## 10. V9 schema is not the API contract
+## 12. V9 schema is not the API contract
 
 `db/v9/ziropos_v9_schema.sql` is the owner-confirmed persistence
 baseline. API request/response DTOs must not expose database entities
