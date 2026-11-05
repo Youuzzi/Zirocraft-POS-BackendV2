@@ -1,24 +1,51 @@
-# ZiroPOS --- Domain Catalog and Boundaries
+# ZiroPOS — Domain Catalog and Boundaries
 
-**Document ID:** ZP-ARCH-003\
-**Status:** PROPOSED --- Domain ownership requires feasibility
-validation
+**Document ID:** ZP-ARCH-003  
+**Version:** 1.0 (architecture review draft)  
+**Status:** PROPOSED — Candidate domain ownership pending owner approval  
+**Applies to:** Backend domain ownership, business-vertical boundaries, and cross-domain collaboration  
+**Baseline reference:** `db/v9/ziropos_v9_schema.sql` (physical schema artifact only)
 
-------------------------------------------------------------------------
+**Related documents:**
+- `00_ZIROPOS_MASTER_ARCHITECTURE_PLAN.md` — approved product direction and high-level architecture.
+- `01_ARCHITECTURE_CONSTITUTION.md` — approved cross-cutting architecture principles.
+- `02_TARGET_PACKAGE_STRUCTURE.md` — target package placement; the root package name is approved, while the complete package blueprint remains proposed.
+- `04_DEPENDENCY_AND_INTEGRATION_RULES.md` — allowed module dependencies and integration patterns.
+- `05_DATABASE_AND_MIGRATION_STRATEGY.md` — schema baseline, persistence ownership, and migration constraints.
+- `07_FINAL_BACKEND_REFACTOR_ROADMAP.md` — approved implementation sequence and phase controls.
+- `09_VERIFICATION_AND_QUALITY_MATRIX.md` — evidence and verification expectations.
 
-## 1. Purpose
+---
 
-This catalog defines candidate domains, their responsibilities,
-important concepts, and boundaries. It is intended to prevent the shared
-core from becoming a collection of every feature and to prevent
-specialized workflows from leaking into unrelated modules.
+## 1. Purpose and authority
 
-The catalog is conceptual. Existing implementation, missing concepts,
-and proposed models must be separately classified during audit.
+This document catalogs **candidate domain boundaries** for ZiroPOS. It identifies the responsibilities that may belong to Core, Business verticals, and Platform, and highlights lifecycle and ownership decisions that must be resolved before implementation.
 
-## 2. Platform context
+The catalog is a target-domain design aid. It is not proof that the current source code or V9 schema already implements these boundaries.
 
-``` text
+This document:
+- Proposes domain responsibilities and explicit non-responsibilities.
+- Distinguishes shared concepts from vertical-specific policies.
+- Identifies lifecycle ownership questions that remain open.
+- Records a factual mapping of the current V9 SQL artifact, separately from the target domain model.
+- Provides readiness criteria for later domain design and implementation.
+
+This document does **not**:
+- Approve every candidate domain or settle every unresolved product policy.
+- Define complete aggregates, entities, state machines, APIs, or database schemas.
+- Authorize database/schema changes or package migration.
+- Claim that the current application enforces the target boundaries.
+- Override Documents 01, 02, 04, or 05.
+
+**Approval boundary:** The domain catalog remains PROPOSED until the project owner explicitly approves it. Open questions in this document must not be silently converted into implementation decisions.
+
+## 2. Domain model context
+
+The product direction describes a multi-tenant platform with business profiles, plans/entitlements, stores, capabilities, user assignments, and operational workflows.
+
+The following is a conceptual relationship map, not a finalized cardinality or database ERD:
+
+```text
 ZiroPOS Platform
   └── Tenant
        ├── Business Profile
@@ -27,323 +54,431 @@ ZiroPOS Platform
             ├── Store Configuration
             ├── Capabilities
             ├── User Assignments
-            └── Operations
+            └── Business Operations
 ```
 
-The exact data relationships, scope inheritance, and ownership
-cardinalities remain design questions until confirmed against
-requirements and current schema.
+The exact rules for tenant-to-store cardinality, business profile scope, plan assignment, capability inheritance, and user membership scope remain product/domain decisions. They must be specified explicitly before implementation rather than inferred from this diagram.
 
 ## 3. Core domains
 
+Core contains concepts whose meaning and invariants are genuinely shared across supported business verticals. A concept must not be placed in Core merely because multiple modules use a similarly named table or utility.
+
 ### 3.1 Tenant
 
-**Owns:** tenant identity, lifecycle, tenant-level status and tenant
-scope.
+**Candidate ownership**
+- Tenant identity and lifecycle.
+- Tenant-level status and ownership boundary.
+- Tenant context used to scope business data and platform operations.
 
-**Must not own:** individual store operations, employee shifts, orders,
-or vertical-specific workflows.
+**Outside this boundary**
+- Individual store operations.
+- Employee shifts and cash accountability.
+- Orders and vertical-specific workflows.
 
-**Boundary:** tenant context is the upper security and data ownership
-boundary. Store scope may further restrict access.
+**Open decisions**
+- Tenant creation and closure lifecycle.
+- Tenant-to-store cardinality and store transfer rules.
+- Tenant ownership transfer and recovery.
+- Whether any operational data may exist at tenant scope without a store.
 
 ### 3.2 Store
 
-**Owns:** store/branch identity, store lifecycle metadata, and
-store-scoped operational context.
+**Candidate ownership**
+- Store/branch identity and lifecycle metadata.
+- Store-level operational context and timezone reference.
+- Store membership scope and store-scoped configuration references.
 
-**Must not own:** user authentication credentials, payment settlement
-rules for all verticals, or business-specific kitchen workflow.
+**Outside this boundary**
+- User credential lifecycle.
+- Global payment settlement behavior.
+- F&B kitchen workflow or other vertical-specific operations.
 
-**Questions to resolve:** tenant-to-store cardinality, user membership
-scope, cross-store roles, and store transfer behavior.
+**Open decisions**
+- Whether users may hold memberships in multiple stores or tenants.
+- Whether roles are always store-scoped or may also be tenant-scoped.
+- Active-store selection, switching, transfer, suspension, and closure behavior.
+- Ownership of actual Store Session and Business Date policy.
 
 ### 3.3 Identity
 
-**Owns:** user identity, account lifecycle, invitation, activation,
-credential setup/recovery contracts, and identity status.
+**Candidate ownership**
+- Global user identity and account lifecycle.
+- Invitation, activation, credential setup, recovery, and account status concepts.
+- Identity-related security contracts.
 
-**Separate from:** authentication session, authorization policy,
-employee shift, and terminal/POS session.
+**Must remain distinct from**
+- Authentication sessions and refresh-token lifecycle.
+- Authorization roles, permissions, and assignments.
+- Employee Shift and terminal/POS session.
 
-**Security requirement:** creator must not learn the permanent
-credential of an invited user. Setup/recovery tokens must be
-purpose-bound, hashed at rest where appropriate, expiring, single-use,
-and auditable.
+**Security requirements**
+- An inviter must not learn another user's permanent credential.
+- Setup and recovery tokens must be purpose-bound, expiring, single-use, revocable, and stored safely (for example, as hashes).
+- Account status and membership status must be evaluated independently where both apply.
 
 ### 3.4 Authorization
 
-**Owns:** roles, permissions, scoped assignments, and effective
-authorization evaluation.
+**Candidate ownership**
+- Role and permission definitions.
+- Scoped role assignments and permission evaluation.
+- Effective authorization decisions for an authenticated actor.
 
-**Does not own:** plan entitlements or business capability enablement.
+**Does not own**
+- Plan entitlements.
+- Product capability enablement.
+- Business invariants such as whether an order may be refunded in its current state.
 
-**Decision rule:** a user may act only when identity, scope, capability,
-permission, and business policy all permit the operation.
+The operation-level decision must evaluate all applicable conditions:
+
+```text
+Authenticated Actor
+AND Valid Tenant / Store Scope
+AND Required Capability Enabled (when applicable)
+AND Required Permission Granted
+AND Business Policy Allows
+→ Execute Action
+```
+
+Role, Permission, Capability, and Business Policy are separate concepts. A role does not activate a product capability; a capability does not grant a user permission.
 
 ### 3.5 Catalog
 
-**Owns:** shared catalog primitives such as items/products, categories,
-units, and availability contracts where they are genuinely common.
+**Candidate ownership**
+- Shared item/product identity and catalog primitives.
+- Categories, units, and common catalog references.
+- Shared availability or sellability contracts only where semantics match.
 
-**Does not own:** every vertical-specific product behavior. Recipe
-composition, service duration, serial-number handling, and retail
-barcode policy may belong to specialized modules.
+**Outside this boundary**
+- Retail barcode workflow and retail-specific stock policy.
+- F&B recipe composition and ingredient-consumption policy.
+- Service duration, appointment availability, or staff scheduling.
 
 ### 3.6 Order
 
-**Owns:** shared order identity, order lines where shared semantics
-exist, order commands/queries, and order lifecycle invariants.
+**Candidate ownership**
+- Shared order identity and order-line concepts where semantics are common.
+- Common order commands, queries, and lifecycle invariants.
+- Commercial transaction references and immutable snapshots needed to preserve the order record.
 
-**Does not own:** payment settlement, kitchen preparation, or inventory
-policy as if they were one lifecycle.
+**Does not own**
+- Payment attempt/settlement lifecycle.
+- Kitchen preparation lifecycle.
+- Inventory policy or stock ledger.
+- Service appointment scheduling.
 
-**Required separation:** order status, payment status, fulfillment
-status, kitchen/preparation status, and synchronization status are
-independent dimensions when their semantics differ.
+**Required lifecycle separation**
+
+Order status, payment status, fulfillment status, kitchen/preparation status, and synchronization status are separate dimensions when their invariants differ. A single status field must not be overloaded to represent unrelated lifecycles.
 
 ### 3.7 Payment
 
-**Owns:** payment attempts/records, allocations, payment lifecycle,
-payment method reference, and refund relationship contracts.
+**Candidate ownership**
+- Payment attempts and payment records.
+- Payment allocations, including split and partial payments.
+- Payment method references and payment lifecycle.
+- Refund relationships, reversals, settlement references, and idempotency contracts.
 
-**Does not own:** order lifecycle or cash drawer reconciliation.
+**Does not own**
+- Order lifecycle.
+- Cash drawer accountability or cash-session reconciliation.
+- External provider transport implementation.
 
-**Required concerns:** split payments, partial payment, retries,
-idempotency, gateway references, settlement, refund allocation,
-rounding, and payment method configuration.
+**Required concerns**
+- Partial and split payment.
+- Retry and idempotency behavior.
+- Gateway/provider references.
+- Settlement and refund allocation.
+- Rounding and currency precision.
+- Failure, reversal, and reconciliation behavior.
+
+The current V9 schema has payment summary fields on `tbl_orders`, but no dedicated payment-record table. The target Payment domain therefore remains a conceptual boundary requiring detailed design and a separately reviewed migration strategy.
 
 ### 3.8 Inventory
 
-**Owns:** stock balances, stock movements, ledger, reservation
-primitives, and inventory integrity.
+**Candidate ownership**
+- Shared stock balances and stock movement semantics.
+- Stock ledger and inventory integrity.
+- Common reservation, adjustment, transfer, and reconciliation primitives where applicable.
 
-**Does not own:** the business-specific trigger for consumption in every
-vertical.
+**Does not own**
+- The vertical-specific trigger or timing of stock consumption.
+- Recipe/BOM policy.
+- Retail checkout/return policy.
 
-**Required concerns:** movement reason, source reference, actor, scope,
-quantity precision, concurrency, correction, waste, transfer, and
-reconciliation.
+**Required concerns**
+- Movement type/reason and source reference.
+- Actor and tenant/store/location scope.
+- Quantity precision and unit conversion.
+- Concurrency and balance integrity.
+- Waste, correction, transfer, reservation, and reconciliation.
+- Reversal/restoration behavior after voids or refunds.
+
+Core Inventory may own shared movement semantics. Retail and F&B retain their own policies for when and why those movements occur.
 
 ### 3.9 Cash
 
-**Owns:** cash movements, cash session reconciliation, expected/actual
-balances, variance, and adjustments.
+**Candidate ownership**
+- Cash movements and cash accountability records.
+- Expected versus actual cash balance.
+- Cash variance, adjustment, and reconciliation rules.
+- Cash-session lifecycle, if approved as a distinct lifecycle.
 
-**Separate from:** employee responsibility shift and payment processor
-settlement.
+**Must remain distinct from**
+- Employee Shift and staff responsibility.
+- Payment processor settlement.
+- Store operating session.
+
+The current V9 schema stores several cash totals and balance fields on `tbl_shifts`. This physical coupling does not prove that Employee Shift and Cash Session are the same domain lifecycle.
 
 ### 3.10 Audit
 
-**Owns:** durable audit records and actor/action/scope attribution.
+**Candidate ownership**
+- Durable audit records.
+- Actor, action, target, scope, time, and correlation attribution.
+- Audit contracts and access semantics.
 
-**Does not own:** the business operation itself. Domain modules emit
-meaningful audit facts or events through approved contracts.
+**Does not own**
+- The business operation or its state transition.
+- Authorization decisions themselves.
+- Arbitrary application logging or telemetry.
 
-## 4. Business domains
+Domain modules remain responsible for identifying meaningful business facts and emitting them through approved audit contracts. Audit storage and audit access must preserve scope and integrity.
+
+## 4. Business-vertical domains
+
+Business modules own workflows and policies that exist because a particular business vertical operates differently. They may use approved Core and Platform contracts, but Core must not depend on a vertical.
 
 ### 4.1 Retail
 
-Candidate subdomains: - Retail checkout policy. - Barcode and scanning
-workflow. - Returns and exchanges. - Serial/lot/expiry handling where
-required. - Retail-specific inventory policy. - Retail promotions or
-price rules where not shared.
+**Candidate subdomains**
+- Retail checkout and sale policy.
+- Barcode/scanning workflow.
+- Returns and exchanges.
+- Serial, lot, and expiry handling where required.
+- Retail-specific inventory triggers and stock policy.
+- Retail promotions and price rules where not shared.
 
-Retail must reuse shared core only where semantics truly match.
+Retail should reuse Core catalog, order, payment, and inventory contracts only where their semantics are genuinely common.
 
 ### 4.2 F&B
 
-Candidate subdomains: - Zones and tables. - Reservations. - Kitchen
-stations. - Kitchen display and ticket routing. - Preparation
-lifecycle. - Recipe/BOM. - Food-specific fulfillment. - Dining,
-takeaway, and delivery workflow policies.
+**Candidate subdomains**
+- Zones and tables.
+- Reservations and dining-session workflow.
+- Kitchen stations and ticket routing.
+- Kitchen display and preparation lifecycle.
+- Recipe/BOM and ingredient consumption.
+- Food-specific fulfillment.
+- Dine-in, takeaway, and delivery policies.
 
-KDS is not a universal POS requirement. A retail order should not need a
-kitchen state.
+KDS and kitchen state are not universal POS requirements. A retail order must not require kitchen states. Recipe and ingredient-consumption policy remains F&B-owned even if it invokes shared Inventory movement contracts.
 
 ### 4.3 Service
 
-Candidate subdomains: - Appointment. - Availability and scheduling. -
-Service/staff assignment. - Service delivery and completion. -
-Service-specific cancellation and rescheduling policy.
+**Candidate subdomains**
+- Appointment and booking.
+- Availability and scheduling.
+- Staff/service assignment.
+- Service delivery and completion.
+- Service-specific cancellation and rescheduling policy.
 
-Service scheduling should not be forced into kitchen or retail inventory
-models.
+Service scheduling must not be forced into kitchen or retail inventory models. Whether a service booking creates a Core Order, a service-specific commercial contract, or both is an unresolved design decision.
 
 ## 5. Platform domains
 
+Platform owns SaaS product configuration and entitlement concepts. It does not replace Core identity/authorization or vertical business policy.
+
 ### 5.1 Business Profile
 
-Owns the declared business type/profile and associated product setup
-metadata. Business type selection does not itself grant permissions.
+**Candidate ownership**
+- Declared business type/profile.
+- Product setup metadata associated with the tenant or store, as decided by product policy.
+
+Business type selection does not itself grant permissions or prove that a feature is enabled.
 
 ### 5.2 Capability
 
-Owns the catalog of product capabilities and the evaluation of whether a
-tenant/store has a capability enabled.
+**Candidate ownership**
+- Product capability catalog.
+- Capability availability/evaluation for a tenant or store.
+- Capability dependencies and compatibility rules, if required.
 
-Capability examples are illustrative: TABLE_MANAGEMENT, KDS,
-MULTI_STATION, ADVANCED_REPORTING.
+Examples are illustrative only: `TABLE_MANAGEMENT`, `KDS`, `MULTI_STATION`, and `ADVANCED_REPORTING`.
+
+A capability is product availability, not a user authorization grant.
 
 ### 5.3 Subscription
 
-Owns plan/package definitions, subscription lifecycle, and entitlement
-sources. Billing integration may be deferred.
+**Candidate ownership**
+- Plan/package definitions.
+- Subscription lifecycle and assignment.
+- Entitlement sources and effective plan state.
+- Plan changes, renewal, suspension, and cancellation rules.
+
+Billing-provider integration may be deferred. A plan code or platform permission alone is not a complete subscription/billing domain.
 
 ### 5.4 Configuration
 
-Owns validated tenant/store configuration and precedence rules.
-Configuration must not become an untyped key/value dumping ground for
-critical business policy.
+**Candidate ownership**
+- Validated tenant/store configuration.
+- Configuration schema and supported values.
+- Explicit inheritance, override, and precedence rules.
 
-## 6. Lifecycle ownership matrix
+Configuration must not become an untyped key/value dumping ground for critical business policy. Domain invariants remain owned by their respective domains.
 
-  -----------------------------------------------------------------------
-  Lifecycle / concept     Candidate owner         Must remain distinct
-                                                  from
-  ----------------------- ----------------------- -----------------------
-  Tenant lifecycle        Tenant                  Store lifecycle
+## 6. Lifecycle and ownership decision register
 
-  Store lifecycle         Store                   Store Session
+The following table deliberately distinguishes candidate ownership from unresolved decisions. These entries are not approved implementation assignments.
 
-  Operating schedule      Store/platform          Actual Store Session
-                          configuration           
+| Lifecycle / concept | Candidate owner | Must remain distinct from | Status / open decision |
+|---|---|---|---|
+| Tenant lifecycle | Core / Tenant | Store lifecycle | Candidate boundary |
+| Store lifecycle | Core / Store | Actual Store Session | Candidate boundary |
+| Operating schedule | Store configuration / Platform configuration | Actual Store Session | Define configuration owner and precedence |
+| Actual Store Session | Operational domain (not yet assigned) | Operating schedule, Employee Shift | Owner and state machine unresolved |
+| Business Date | Store operational policy (not yet assigned) | Calendar Date, timestamp | Define cutoff, timezone, and overnight rules |
+| Identity lifecycle | Core / Identity | Authentication session, membership | Candidate boundary |
+| Authentication session | Identity/security boundary; technical implementation in Infrastructure | POS Session, Employee Shift | Define session scope and lifecycle |
+| Terminal / POS Session | Terminal/POS domain (not yet assigned) | Authentication session, Idle Lock | Decide whether this is a domain/module |
+| Employee Shift | Workforce/operations domain (not yet assigned) | Cash Session, Store Session | Define responsibility, actor, and closure rules |
+| Cash Session | Core / Cash (candidate) | Employee Shift, payment settlement | Decide whether separate lifecycle/aggregate is required |
+| Order | Core / Order | Payment, preparation, fulfillment | Candidate boundary |
+| Payment | Core / Payment | Order status, cash accountability | Target domain; detailed model required |
+| Refund / reversal | Payment (candidate) with Order/Inventory/Cash effects by contract | Void, expense, cash adjustment | Define separate operation semantics |
+| Kitchen preparation | Business / F&B | Order status, customer fulfillment | Candidate boundary |
+| Customer fulfillment | Vertical policy with shared contract if semantics match | Kitchen status | Define common contract and vertical-specific states |
+| Stock movement | Core / Inventory | Order lifecycle | Candidate boundary; verticals own triggers |
+| Pricing / commercial calculation | Unresolved cross-cutting domain | Catalog price, order snapshot, payment | Decide owner, policy scope, and calculation lifecycle |
+| Tax, discount, service charge, rounding | Pricing/commercial policy (owner unresolved) | Authorization, payment, order status | Define shared versus jurisdiction/vertical policy |
+| Procurement / supplier / receiving | Unassigned domain | Inventory movement, expense, accounts payable | Decide product scope and owner before implementation |
+| Audit record | Core / Audit (candidate) | Domain state and application telemetry | Candidate boundary |
 
-  Store Session           Operational domain;     Employee Shift
-                          ownership to decide     
-
-  Business Date           Store operational       Calendar Date
-                          policy                  
-
-  Identity lifecycle      Identity                Authentication session
-
-  POS Session             Terminal/POS domain;    Login session and Idle
-                          placement to decide     Lock
-
-  Employee Shift          Workforce/operations    Cash Session
-                          domain; placement to    
-                          decide                  
-
-  Cash Session            Cash                    Employee Shift
-
-  Order                   Order                   Payment and fulfillment
-
-  Payment                 Payment                 Order status
-
-  Refund                  Payment/refund domain   Void and expense
-
-  Kitchen preparation     F&B                     Order and customer
-                                                  fulfillment
-
-  Fulfillment             Shared contract plus    Kitchen status
-                          vertical policy         
-
-  Stock movement          Inventory               Order lifecycle
-
-  Audit record            Audit                   Domain state itself
-  -----------------------------------------------------------------------
-
-The ownership of Store Session, Terminal/POS Session, Employee Shift,
-Business Date, and Procurement must be resolved before their
-implementation phase.
+No unresolved lifecycle in this table should be implemented solely because it appears in the catalog. The relevant domain design must settle its owner, state transitions, invariants, data ownership, and contracts first.
 
 ## 7. Domain interaction examples
 
-### F&B order
+The flows below show collaboration, not a mandatory universal sequence. Exact ordering, atomicity, and optional steps depend on approved business policy.
 
-``` text
+### 7.1 F&B order
+
+```text
 F&B Order Intake
   → Core Order
-  → Pricing
-  → Payment (according to store/channel policy)
-  → F&B Kitchen Ticket
-  → Preparation
-  → Fulfillment
-  → Inventory movement according to approved consumption policy
-  → Audit
+  → Pricing / commercial calculation (owner unresolved)
+  → Payment according to channel/store policy
+  → F&B Kitchen Ticket and Preparation
+  → F&B Fulfillment
+  → Core Inventory movement through F&B consumption policy
+  → Audit facts
 ```
 
-The actual sequence is configurable only where explicit policy and state
-invariants support it. It must not be assumed that payment always
-precedes kitchen preparation or vice versa.
+Payment does not universally have to precede kitchen preparation, nor does preparation universally have to precede payment. The selected workflow must define valid transitions and failure/recovery behavior.
 
-### Retail sale
+### 7.2 Retail sale
 
-``` text
+```text
 Retail Checkout
   → Core Order
-  → Pricing
-  → Payment
-  → Retail Inventory Policy
-  → Stock Ledger
-  → Receipt / Fulfillment
-  → Audit
+  → Pricing / commercial calculation (owner unresolved)
+  → Payment according to retail policy
+  → Retail inventory trigger
+  → Core Inventory movement / ledger
+  → Receipt and fulfillment
+  → Audit facts
 ```
 
-### Service booking
+The timing of stock reservation, deduction, and restoration must be specified by retail policy and coordinated with the relevant transaction boundary.
 
-``` text
+### 7.3 Service booking
+
+```text
 Service Booking
-  → Availability / Appointment
-  → Core Order or service-specific commercial contract (decision required)
+  → Service Availability / Appointment
+  → Commercial commitment (Core Order or service-specific contract; decision open)
   → Payment policy
-  → Service fulfillment
-  → Audit
+  → Service delivery / completion
+  → Audit facts
 ```
 
-## 8. Domain design acceptance criteria
+Do not assume that every appointment is immediately a paid order or that every service must use the same fulfillment states as Retail or F&B.
 
-A domain is ready for implementation when: - Its purpose and owner are
-explicit. - Its state and invariants are documented. - Its data
-ownership is explicit. - Its inbound/outbound contracts are known. - It
-has no forbidden dependency. - Its transaction boundaries are known. -
-Tenant/store scope is defined. - Failure, retry, and idempotency
-behavior are defined where applicable. - Its verification strategy is
-agreed.
+## 8. Domain design readiness criteria
 
+A domain is ready for detailed design or implementation only when:
 
-## 8. Current V9 physical-schema mapping (baseline, not target boundary)
+1. Its purpose, owner, and non-responsibilities are explicit.
+2. Its aggregates, state transitions, and invariants are documented.
+3. Its data ownership and tenant/store scope are explicit.
+4. Inbound and outbound contracts are defined.
+5. Allowed dependencies comply with Document 04.
+6. Transaction boundaries and concurrency behavior are understood.
+7. Failure, retry, idempotency, and recovery behavior are defined where applicable.
+8. Security and authorization requirements are explicit.
+9. Audit and observability requirements are identified.
+10. Verification evidence and acceptance criteria are agreed.
+11. Required product decisions have explicit owner approval.
+12. Persistence and migration impact is reviewed under Document 05.
 
-The owner-confirmed `db/v9/ziropos_v9_schema.sql` currently groups
-physical tables as follows. This is an inventory of the existing V9
-artifact, not a claim that the target domain boundaries are already
-implemented in code.
+## 9. Current V9 physical-schema mapping
 
-| Domain / concern | V9 tables |
-|---|---|
-| Tenant and store | `tbl_tenants`, `tbl_stores` |
-| Global identity and store access | `tbl_users`, `tbl_store_memberships`, `tbl_account_tokens` |
-| Store policy/configuration | `tbl_store_policies`, `tbl_settings` |
-| Catalog | `tbl_category`, `tbl_items` |
-| Shift and numbering | `tbl_shifts`, `tbl_order_counters` |
-| Order and item production/fulfillment fields | `tbl_orders`, `tbl_order_items` |
-| Expense/cash-related records | `tbl_expenses` |
-| Inventory and recipe | `tbl_stock_ledger`, `tbl_recipes` |
-| Sensitive-action approval | `tbl_approvals` |
-| Store audit | `tbl_audit_logs` |
-| Platform authorization/audit | `tbl_platform_memberships`, `tbl_platform_permissions`, `tbl_platform_membership_permissions`, `tbl_platform_audit_logs` |
-| Authentication sessions | `tbl_auth_sessions`, `tbl_auth_refresh_tokens` |
+This section records the physical tables present in the owner-confirmed V9 SQL artifact. It is a **schema inventory**, not a target domain map and not evidence that the running application fully implements these domains.
 
-Important modeling observations to carry into feasibility review:
+| Current concern | V9 physical tables | What this does and does not establish |
+|---|---|---|
+| Tenant and store | `tbl_tenants`, `tbl_stores` | Tenant/store records exist in the SQL artifact; full lifecycle policy is not established by table presence |
+| Global identity and store membership | `tbl_users`, `tbl_store_memberships`, `tbl_account_tokens` | Global users, store memberships, and account tokens are represented |
+| Store policy and settings | `tbl_store_policies`, `tbl_settings` | Store-level policy/settings storage exists; it does not by itself define a complete configuration domain |
+| Catalog | `tbl_category`, `tbl_items` | Store-scoped categories/items are represented |
+| Employee shift and numbering | `tbl_shifts`, `tbl_order_counters` | Shift and per-store/business-date numbering records exist; `tbl_shifts` also contains cash totals/balances |
+| Order and line snapshots | `tbl_orders`, `tbl_order_items` | Order, payment summary fields, fulfillment fields, line snapshots, and kitchen/void fields are stored together |
+| Expenses | `tbl_expenses` | Store/shift-linked expense records exist; this alone does not define a full Cash or Accounts Payable domain |
+| Inventory and recipes | `tbl_stock_ledger`, `tbl_recipes` | Stock ledger and item-to-ingredient recipe relationships are represented |
+| Sensitive-action approval | `tbl_approvals` | Approval requests for selected sensitive actions are represented |
+| Store audit | `tbl_audit_logs` | Store-scoped audit records are represented |
+| Platform membership and authorization | `tbl_platform_memberships`, `tbl_platform_permissions`, `tbl_platform_membership_permissions` | Internal platform roles/memberships and permissions are represented; this is not the tenant/store capability model |
+| Platform audit | `tbl_platform_audit_logs` | Platform-level audit records are represented |
+| Authentication sessions | `tbl_auth_sessions`, `tbl_auth_refresh_tokens` | Authentication session and refresh-token records are represented |
 
-- V9 has no dedicated `Payment` table. `tbl_orders` currently contains
-  `payment_status` and `payment_method`; a distinct payment domain/table
-  remains a proposed redesign and requires an explicit migration plan.
-- `tbl_order_items` stores item name, price, cost, discount, service, tax,
-  modifier, and kitchen snapshots; it also contains `kitchen_status`
-  and void fields. This does not by itself settle the target lifecycle
-  ownership between order, production, and fulfillment.
-- Recipe ingredients reference `tbl_items` through
-  `ingredient_item_id`; the V9 artifact does not define a separate
-  ingredient master table or `ingredient_id` relationship.
-- `tbl_users` is global; store-scoped roles live on
-  `tbl_store_memberships`. Platform roles/permissions are modeled
-  separately from store roles.
-- V9 contains platform permissions and platform audit, but no dedicated
-  plan, subscription, invoice, or capability-entitlement tables in this
-  script. Do not infer those domains are implemented from the product
-  vision alone.
+### 9.1 Important V9 modeling observations
 
-The complete column, key, enum, and constraint inventory must be
-maintained against the SQL artifact and verified against live databases
-before schema-changing work.
+- **Payment:** V9 has no dedicated payment-attempt/payment-record table. `tbl_orders` contains `payment_status` and `payment_method` summary fields. A distinct Payment domain and any new payment tables remain target design work requiring an explicit migration plan.
+- **Subscription and capability:** `tbl_tenants` contains a `plan_code`, and the platform permission seed includes plan/subscription-related permission codes. However, this SQL artifact does not define dedicated plan catalog, subscription lifecycle, invoice, or tenant/store capability-entitlement tables. Do not treat those SaaS domains as fully implemented based on a scalar plan code or permission names.
+- **Order, kitchen, and fulfillment:** `tbl_orders` contains order, payment-summary, and fulfillment fields. `tbl_order_items` contains item/price/cost/discount/service/tax/modifier snapshots plus kitchen and void fields. This physical grouping does not settle target lifecycle ownership between Order, F&B preparation, and customer fulfillment.
+- **Shift and cash:** `tbl_shifts` contains employee/store shift fields together with opening balance, sales totals, expense totals, expected balance, actual balance, and variance. The artifact has no separate `tbl_cash_sessions` table. This is a current schema coupling, not proof that Shift and Cash Session must remain one target domain.
+- **Recipe ingredients:** `tbl_recipes` references `tbl_items` through `ingredient_item_id`. The artifact does not define a separate ingredient master table.
+- **Identity and authorization:** `tbl_users` is global; store roles are held on `tbl_store_memberships`. Platform membership/permission tables are separate from store membership roles. This does not by itself define the complete future role/permission/capability model.
+- **Pricing:** order and line tables store several monetary snapshots, while store settings contain tax/service rates. This does not establish a complete pricing policy owner, inheritance model, or calculation lifecycle.
+- **Audit:** store audit and platform audit are separate physical tables. Their retention, access, completeness, and application-level enforcement require separate verification.
+
+The complete column, key, enum, index, foreign-key, and constraint inventory must remain tied to the SQL artifact and be verified against the intended live/deployment databases before schema-changing work. A fresh-install SQL artifact is not, by itself, proof of upgrade safety or production parity.
+
+## 10. Review questions requiring explicit owner decisions
+
+The following questions must be resolved in the relevant product/domain design before the affected implementation phase:
+
+1. What is the authoritative scope of Business Profile: tenant, store, or both with explicit inheritance?
+2. Can a tenant operate multiple business verticals across its stores, or is business type fixed at tenant scope?
+3. Are capabilities enabled at tenant scope, store scope, or both with defined inheritance and override rules?
+4. What are the exact lifecycle boundaries for Store Session, Terminal/POS Session, Employee Shift, and Cash Session?
+5. Which domain owns Pricing and the shared tax/discount/service-charge/rounding policy, and which policies remain vertical-specific?
+6. Does Service booking create a Core Order, a service-specific commercial contract, or a linked combination?
+7. Is Procurement in product scope, and if so, what are its supplier, purchase-order, receiving, and payable boundaries?
+8. Which concepts require tenant-level data without a store, and how are they protected from cross-tenant access?
+
+These questions are intentionally visible. They must not be answered by assuming that the current schema or package tree already encodes the desired product policy.
+
+---
+
+## Revision history
+
+| Version | Date | Description | Status |
+|---|---|---|---|
+| 1.0 | 2026-11-05 | Reorganized the catalog into explicit Core, Business, and Platform candidates; clarified lifecycle ownership questions, unresolved Pricing/Procurement boundaries, domain interaction examples, V9 physical-schema facts, and implementation-readiness criteria | PROPOSED — pending owner review |
+
+## Owner approval
+
+**Current status:** PROPOSED — Candidate domain catalog pending explicit owner approval.
+
+Approval of this document would confirm the domain catalog and the decisions explicitly marked as approved. It would not claim that the current source code or V9 database already implements the target boundaries, nor authorize package migration, schema changes, or implementation work outside the approved roadmap.
+
+**Owner approval date:** Pending.
