@@ -1,4 +1,4 @@
-# Legacy-to-New Roadmap Preservation Matrix (v1.2)
+# Legacy-to-New Roadmap Preservation Matrix (v1.3 — governance consistency review)
 
 **Document ID:** ZP-GOV-MTX-004
 
@@ -14,17 +14,17 @@
 |---|---|---|---|---|---|
 | L-01 | Modular Monolith (Phase 0, Architecture) | PRESERVED | Phase 0, 20; ADR-0001 | ADR-0001 (ACCEPTED — high-level initial architecture direction only, per canonical ADR register) | Microservice drift without decision |
 | L-02 | No big-bang refactor (Phase 0) | PRESERVED | Global rule 1 | Roadmap v1.2 §1 | Unreviewable change |
-| L-03 | `spring.jpa.hibernate.ddl-auto=validate` (historical Phase 1 and schema section, line ~1515) | UNRESOLVED | Phase 21 AC21-2; ADR-0010 (PROPOSED); OAD-032 | `application.properties` sets `update` (VERIFIED). Requirement dropped from v1.1 | Uncontrolled production schema |
+| L-03 | `spring.jpa.hibernate.ddl-auto=validate` (historical Phase 1 and schema section, line ~1515) | UNRESOLVED | Phase 21 AC21-2; ADR-0010 (PROPOSED); OAD-032 (OPEN) | `application.properties` sets `update` (VERIFIED). The v1.2 roadmap does not establish the production schema mode; the historical `validate` requirement remains unresolved, not accepted or silently restored. | Uncontrolled production schema |
 | L-04 | Schema authority is `db/schema.sql` (historical schema section) | REPLACED | V9 baseline per ADR-0008 (ACCEPTED) and owner confirmation G3 | ADR-0008; owner confirmation in this workspace | Two competing authorities if not recorded |
 | L-05 | Tenant isolation is fail-closed; no `storeId=1` fallback (Phase 1) | PRESERVED | Phase 2 | `StoreContext` fail-closed (VERIFIED); fallback removed (VERIFIED by grep) | Data leakage |
 | L-06 | Role ≠ Capability ≠ Permission (Phase 3) | PRESERVED | Phase 4; ADR-0003 | No capability model exists (VERIFIED) | Hardcoded role logic persists |
-| L-07 | Store Session ≠ Employee Shift ≠ Cash Session (Phase 4, 6) | PRESERVED | Phase 6, 8; ADR-0005 | Only employee shift exists (VERIFIED) | Cash accountability mixed with staff |
-| L-08 | Business Date ≠ Calendar Date (Phase 4) | PRESERVED | Phase 6; OAD-006 | `LocalDate.now()` in `openShift` (VERIFIED) | Wrong reports after midnight |
+| L-07 | Store Session ≠ Employee Shift ≠ Cash Session (Phase 4, 6) | PRESERVED | Phase 6, 8; ADR-0005; ADR-0011 (Store Session remains optional/evidence-gated; Cash Handover has separate ownership) | Only employee shift exists (VERIFIED) | Cash accountability mixed with staff |
+| L-08 | Business Date ≠ Calendar Date (Phase 4) | PRESERVED | Phase 6; OAD-006; ADR-0011 (narrow Business Date transition boundary) | `LocalDate.now()` in `openShift` (VERIFIED) | Wrong reports after midnight |
 | L-09 | Idle Lock ≠ Logout (Phase 5) | PRESERVED | Phase 7 AC7-4 | Not implemented (UNVERIFIED) | Security and UX confusion |
 | L-10 | No silent financial mutation (Phase 6, 8, 10) | PRESERVED | Phase 8, 13; constitution §7 | `openShift` closes previous shift silently (VERIFIED) | Unexplained cash change |
 | L-11 | No fake actor identity (Phase 8) | PRESERVED | Phase 18 AC18-3; constitution §7 | Actor may be null in ledger and audit (VERIFIED) | Accountability loss |
 | L-12 | No timer-based forced closure and no automatic payment (Phase 6, 8; "12 jam → force close" prohibited) | PRESERVED | Phase 6 AC6-4; Phase 8 AC8-4 | Cleanup is detect-only (VERIFIED); 12-hour threshold has no approved policy | Forced close of open cash |
-| L-13 | Lifecycle separation: order, payment, production, fulfillment, inventory, cash (Phase 7) | PRESERVED | Phase 10, 12, 13, 14, 15; ADR-0005; OAD-010 | `ACTIVE` used for production and payment (VERIFIED) | Dead KDS for pay-first orders |
+| L-13 | Lifecycle separation: order, payment, production, fulfillment, inventory, cash (Phase 7) | PRESERVED | Phase 10, 12, 13, 14, 15; ADR-0005, ADR-0011; OAD-010 | `ACTIVE` used for production and payment (VERIFIED) | Dead KDS for pay-first orders |
 | L-14 | Payment independent of order lifecycle (Phase 9) | PRESERVED | Phase 12 | No payment table (VERIFIED) | Split and partial payments impossible |
 | L-15 | Refund, void, and cancel are distinct (Phase 10) | PRESERVED | Phase 13; OAD-012 | Void only; no refund (VERIFIED) | Financial corrections ambiguous |
 | L-16 | Inventory movements are traceable through a ledger (Phase 13) | PRESERVED | Phase 14; constitution §8 | Ledger exists; actor may be null (VERIFIED) | Stock drift without explanation |
@@ -73,13 +73,14 @@ These commits changed behavior or schema in areas owned by phases not yet comple
 | `29fb375` | `fix(orders): simpan metode pembayaran di nota, void mengembalikan kas sesuai metode asli, update nota tanpa mengganti koleksi terkelola` | 10, 12, 13 | UNRESOLVED |
 | `f886b92` | Architecture documentation pack v1.1 (documentation only) | 0 | Documentation only, no code |
 
-Note: the sandbox clone used for this audit has a different local HEAD (`775209f`) and staged changes that are not part of this work. Those staged changes were not touched.
+Historical audit-environment note: the sandbox clone used during the original source audit had a different local HEAD (`775209f`) and staged changes. This is not a statement about the current GitHub branch or the owner's current local working tree; those states must be inspected independently.
 
 ## D. Dropped or unclear requirements requiring owner decision
 
 | Item | Decision needed | Owner reference |
 |---|---|---|
-| `ddl-auto=validate` | Confirm restoration as requirement | OAD-032; ADR-0010 |
+| Production Hibernate schema mode | Owner decision required; compare `validate` with any explicitly accepted exception and migration controls | OAD-032; ADR-0010 (PROPOSED) |
 | Item removal semantics | Confirm explicit line operations | OAD-010; OAD-029 |
 | Audit ordering | Confirm contract timing | OAD-027 |
 | BOM ownership 14 vs 15 | Assign owner | Phase 14 and 15 |
+| Financial finalization period, snapshot/run/adjustment ownership and readiness consistency | Complete the detailed policy and ownership design; ADR-0011 supplies coordination direction only | OAD-035 (OPEN); ADR-0011 (ACCEPTED limited scope) |
