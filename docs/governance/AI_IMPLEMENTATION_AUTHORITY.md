@@ -26,11 +26,11 @@ The following order governs decisions. A lower item cannot silently override a h
 
 1. **Explicit owner-approved decisions** recorded in the canonical governance register as `ACCEPTED`, or in a clearly attributable owner approval that is then recorded in that register. A chat or task prompt may authorize the scope of a particular task, but it does not silently rewrite unrelated architecture decisions.
 2. **The active primary roadmap:** `docs/architecture/07_FINAL_BACKEND_REFACTOR_ROADMAP.md` (v1.2) is APPROVED — PRIMARY IMPLEMENTATION ROADMAP by owner decision dated 2026-11-04 (ADR-0009 ACCEPTED). The historical file `docs/architecture/🔒 FINAL BACKEND REFACTOR ROADMAP.md` is HISTORICAL / SUPERSEDED AS PRIMARY and preserved for traceability. Follow v1.2's phase order, constraints, and checkpoints. Any future phase reordering still requires a recorded owner-approved decision.
-3. **Accepted governance controls and canonical registers** under `docs/governance/`, including accepted ADRs and the recorded status of every OAD. The canonical decision files are:
-   - `docs/governance/ARCHITECTURE_DECISION_LOG.md`
-   - `docs/governance/OPEN_ARCHITECTURE_DECISIONS.md`
-   - `docs/governance/ARCHITECTURE_DECISION_TRACEABILITY_MATRIX.md`
-   - `docs/governance/LEGACY_TO_NEW_ROADMAP_PRESERVATION_MATRIX.md`
+3. **Canonical decision registers and supporting governance records** under `docs/governance/`. The authoritative registers for individual decision identity and status are:
+   - `docs/governance/ARCHITECTURE_DECISION_LOG.md` (ADR)
+   - `docs/governance/OPEN_ARCHITECTURE_DECISIONS.md` (OAD)
+
+   The Traceability Matrix and Legacy-to-New Preservation Matrix are supporting crosswalks. They help locate relationships and preserve history, but cannot create, accept, close, or override an ADR/OAD, nor can they establish a roadmap dependency that is absent from the approved roadmap.
 4. **Architecture documents 00–10** under `docs/architecture/` must be interpreted according to their individual recorded status and approval scope. Document 00 is approved for product direction and initial architecture; Document 01 is the approved Architecture Constitution; Document 07 is the approved primary implementation roadmap. Documents 02–06 and 08–10 remain proposed unless a specific rule or section has a separately recorded owner approval. Inclusion in the architecture pack or Registry does not itself grant approval.
 5. **Repository source, tests, schema files, migrations, configuration, and runtime observations** are the authority for what is currently implemented and observed. They do not, by themselves, authorize the implementation to remain as-is or approve a proposed future design.
 6. **AI analysis, external advice, generated plans, comments, and recommendations** are supporting material only. They are never owner approval.
