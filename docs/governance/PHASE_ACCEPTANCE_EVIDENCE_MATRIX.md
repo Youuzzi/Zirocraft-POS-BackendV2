@@ -1,16 +1,19 @@
-# Phase Acceptance Criteria and Evidence Matrix (v1.2, post-owner-approval revision)
+# Phase Acceptance Criteria and Evidence Matrix (historical v1.2-draft baseline)
 
 **Document ID:** ZP-GOV-MTX-003
+**Status:** HISTORICAL / PROVISIONAL EVIDENCE CROSSWALK — not an acceptance authority for the active approved roadmap.
 
-**Maintained** as a supporting evidence crosswalk against roadmap v1.2 and the existing criterion-level evidence mapping. 140 criteria. AC0-1 records the roadmap-authority approval only; it does not satisfy the full Phase 0 exit criteria (approval of the architecture document set and no unresolved blocking decision for the next phase).
+**Source:** `docs/governance/07_FINAL_BACKEND_REFACTOR_ROADMAP_v1.2-draft.md` (HISTORICAL DRAFT — SUPERSEDED AS IMPLEMENTATION AUTHORITY). The 140 unique AC identifiers and their phase grouping originate from that superseded draft. The active approved roadmap v1.2 does not carry those AC identifiers forward. This matrix is retained to preserve the prior analysis and evidence annotations; it must be remapped or replaced before it is used as a current phase acceptance checklist.
 
-**Contract-gate limitation (verified 2026-11-06):** this matrix contains references such as `CG-18`, `CG-19`, and `CG-13`, but the active approved roadmap v1.2 has no Section 1A and defines no `CG-*` gates. These labels are provisional cross-reference identifiers from supporting analysis, not approved roadmap gates. Their meaning, source, and dependency semantics require owner-approved reconciliation. Existing criterion statuses and totals below are preserved; this note does not promote or demote any implementation evidence status.
+AC0-1 records the historical roadmap-authority approval only; it does not satisfy the full Phase 0 exit criteria of the active roadmap (approval of the architecture document set and no unresolved blocking decision for the next phase).
 
-**Counting rule:** each criterion carries exactly one status tag in the roadmap (verified: after revision no criterion has more than one). Where a tag is absent the status is `NO TAG`.
+**Contract-gate limitation (verified 2026-11-06):** references such as `CG-18`, `CG-19`, and `CG-13` originate in the superseded historical v1.2-draft, not the active approved roadmap. They are not approved current roadmap gates. Existing criterion statuses and totals below are preserved as historical evidence annotations; this note does not promote or demote any implementation evidence status.
+
+**Historical counting rule:** each criterion's evidence status is recorded in this matrix against the superseded v1.2-draft baseline. Where no status was assigned in the historical source, the matrix records `NO TAG`. These statuses are not current phase-exit approvals.
 
 **Evidence column** lists test methods confirmed to **exist** in `origin/main` at the matrix's recorded baseline. Existence is not a pass result. No test was executed in this review; every pass status is UNVERIFIED for this review. The baseline must be refreshed before implementation checkpoints.
 
-## Totals (140 criteria)
+## Historical evidence totals (140 criteria)
 
 | Status | Count |
 |---|---|
