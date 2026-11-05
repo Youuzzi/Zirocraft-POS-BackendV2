@@ -80,6 +80,7 @@ The following corrections were made on this branch:
 8. The ADR legacy notice now identifies ADR-0011 as present in the canonical register.
 9. The OAD legacy notice now identifies OAD-035 as present in the canonical register.
 10. The Traceability Matrix includes ADR-0011's accepted high-level lifecycle coordination direction and OAD-035, while leaving OAD-035's precise roadmap phase mapping open rather than inventing one.
+11. The Preservation Matrix's L-01 evidence note now reflects ADR-0001's ACCEPTED status and its limited high-level scope.
 
 The historical validation report `FINAL_DOCUMENTATION_VALIDATION_REPORT.md` remains unchanged. It is retained as a historical snapshot, not overwritten by this current report.
 
@@ -101,7 +102,7 @@ The historical validation report `FINAL_DOCUMENTATION_VALIDATION_REPORT.md` rema
 The following issues require a later targeted reconciliation. They are not treated as solved merely because document IDs were consolidated.
 
 1. **Traceability completeness:** The Traceability Matrix still contains older decision-to-section and decision-to-phase mappings that require semantic review against all current ADR/OAD entries. OAD-035's exact roadmap phase mapping is intentionally left open.
-2. **Preservation Matrix decision-status drift:** Some explanatory evidence cells may retain historical status descriptions that no longer match the canonical ADR register. For example, L-01 cites ADR-0001 as PROPOSED although the canonical register records ADR-0001 as ACCEPTED. This should be corrected in a separate content-consistency pass without changing the underlying requirement disposition.
+2. **Preservation Matrix decision-status drift:** Some explanatory evidence cells may retain historical status descriptions that no longer match the canonical ADR register. The previously stale L-01 note describing ADR-0001 as PROPOSED was corrected to ACCEPTED with its limited high-level scope. Other decision-to-phase and evidence descriptions still require a full semantic pass without changing underlying requirement dispositions.
 3. **Phase Dependency Matrix authority:** It remains marked pending owner approval with the roadmap. Its structural checks do not establish that every dependency is a valid business requirement. Package A does not approve it.
 4. **Phase Acceptance Evidence Matrix:** Its 140 criteria and existing status distribution are preserved. No tests were run as part of this documentation-only consolidation, and no evidence status is promoted by this report.
 5. **Architecture document metadata:** Some architecture documents do not state a version in a consistent machine-readable header format. The Registry records “Not declared in source” rather than inferring a version.
