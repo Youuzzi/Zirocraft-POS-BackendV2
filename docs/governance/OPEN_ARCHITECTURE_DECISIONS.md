@@ -143,6 +143,8 @@ store, or a combination? Can multiple employees share a drawer?
 
 ### OAD-010 --- Order Lifecycle
 
+**Owner-approved direction (2026-11-05):** Order commitment/acceptance and fulfillment are separate lifecycle dimensions. Payment state is not an Order state. A committed Order retains its origin and history; later payment, preparation, fulfillment, amendment, or cancellation must not silently rewrite earlier facts. The target must support scheduled orders, partial fulfillment, and traceable amendments after acceptance.
+
 **Question:** Which states are shared across verticals, and which are
 vertical-specific? What are the rules for editing after payment,
 preparation, or fulfillment?
@@ -161,6 +163,8 @@ payment, kitchen, and fulfillment.
 **Blocks:** Order core and vertical integration.
 
 ### OAD-011 --- Payment Timing Policy
+
+**Owner-approved direction (2026-11-05):** Order and Payment are independent lifecycles. The design must distinguish payment attempts, authorization, successful capture/collection, provider settlement/payout, and server receipt. One Order may have multiple partial/split payments, and payment timing/release rules must be configurable by relevant business context rather than forced into one universal pay-first/pay-later flow. Authorization alone is not universally proof of successful payment.
 
 **Question:** Which channels/business types support pay-first,
 pay-later, deposits, partial payment, or pay-at-counter?
@@ -404,7 +408,20 @@ Entries below were added in v1.2-draft to close identifiers cited by roadmap v1.
 
 ### OAD-027 --- Audit Contract (content, atomicity, timing)
 
-**Status:** OPEN
+**Status:** PARTIALLY RESOLVED — Owner requirement recorded 2026-11-05; technical contract remains open.
+
+**Owner requirement (2026-11-05):** Critical transactions and comparable high-impact actions must have clear, sufficiently complete, easy-to-review history so an authorized reviewer can reconstruct what happened and audit it. This applies across domains, not only Order/Payment. The requirement includes money-impacting actions, important state changes, approvals/overrides, access/permission changes, and other actions with material operational or security impact.
+
+**Technical baseline proposed for review (not individually approved):**
+- Distinguish business audit trail, security event log, operational/diagnostic log, and financial/inventory ledger. They serve different purposes and must be correlated, not conflated.
+- A successful critical business mutation and its audit fact should commit atomically in the same local transaction; an audit failure must not leave a critical business mutation committed without its required audit evidence.
+- Denied/failed attempts and security events must also be recorded through a reliable security-logging path even when no business mutation commits.
+- Audit facts should identify actor (human/system/provider), effective/delegating actor where relevant, tenant/store, target resource, action/event type, outcome, event and recorded times, origin/device/channel, reason, before/after state or meaningful field-level change, approval/exception, and correlation/causation/idempotency references as applicable.
+- Audit history must be append-only by application policy, tamper-evident, access-controlled, monitored, and corrected through linked compensating/correction records rather than silent edits/deletes.
+- Sensitive credentials, tokens, payment-card data, and unnecessary personal data must not be copied into audit payloads; define masking/minimization and retention rules.
+- Domain modules remain owners of business facts and emit domain-meaningful audit facts through an approved shared contract; a central audit capability must not become owner of all domain state.
+
+**Still required before implementation:** exact event taxonomy/severity, actor/delegation model, before/after payload policy, atomicity/failure behavior by event class, tamper-evidence/storage mechanism, read/export permissions, retention/legal basis, privacy controls, and operational monitoring.
 
 **Question:** What must every audit record contain, must it commit in the same transaction as the business change, and must the audit contract be accepted before order and refund transitions are implemented?
 
