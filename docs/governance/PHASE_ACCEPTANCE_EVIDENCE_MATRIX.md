@@ -2,11 +2,13 @@
 
 **Document ID:** ZP-GOV-MTX-003
 
-**Maintained** against the owner-approved roadmap v1.2 and the existing criterion-level evidence mapping. 140 criteria. AC0-1 records the roadmap-authority approval only; it does not satisfy the full Phase 0 exit criteria (approval of the architecture document set and no unresolved blocking decision for the next phase).
+**Maintained** as a supporting evidence crosswalk against roadmap v1.2 and the existing criterion-level evidence mapping. 140 criteria. AC0-1 records the roadmap-authority approval only; it does not satisfy the full Phase 0 exit criteria (approval of the architecture document set and no unresolved blocking decision for the next phase).
+
+**Contract-gate limitation (verified 2026-11-06):** this matrix contains references such as `CG-18`, `CG-19`, and `CG-13`, but the active approved roadmap v1.2 has no Section 1A and defines no `CG-*` gates. These labels are provisional cross-reference identifiers from supporting analysis, not approved roadmap gates. Their meaning, source, and dependency semantics require owner-approved reconciliation. Existing criterion statuses and totals below are preserved; this note does not promote or demote any implementation evidence status.
 
 **Counting rule:** each criterion carries exactly one status tag in the roadmap (verified: after revision no criterion has more than one). Where a tag is absent the status is `NO TAG`.
 
-**Evidence column** lists test methods confirmed to **exist** in `origin/main`. Existence is not a pass result. No test was executed in this review; every pass status is UNVERIFIED for this review.
+**Evidence column** lists test methods confirmed to **exist** in `origin/main` at the matrix's recorded baseline. Existence is not a pass result. No test was executed in this review; every pass status is UNVERIFIED for this review. The baseline must be refreshed before implementation checkpoints.
 
 ## Totals (140 criteria)
 
