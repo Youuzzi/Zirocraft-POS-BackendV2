@@ -1,9 +1,9 @@
 # ZiroPOS — Target Backend Package Structure
 
 **Document ID:** ZP-ARCH-002  
-**Version:** 1.1 (review draft)  
-**Status:** PROPOSED — Pending explicit owner approval  
-**Target root package:** `com.zirocraft.ziropos`  
+**Version:** 1.2 (owner decision recorded; document review draft)  
+**Status:** PROPOSED — Package blueprint pending full owner approval  
+**Target root package:** `com.zirocraft.ziropos` (owner-approved target)  
 **Architecture style:** Modular Monolith  
 **Applies to:** Backend source organization and module placement
 
@@ -40,7 +40,7 @@ The hierarchy is a target blueprint, not a command to create every directory or 
 
 ## 2. Target root and top-level hierarchy
 
-The proposed target root package is:
+The owner-approved target root package is:
 
 ```text
 com.zirocraft.ziropos
@@ -316,7 +316,7 @@ A concept may ultimately belong to Core, a vertical, Platform, or Infrastructure
 
 ## 7. Current repository versus target structure
 
-The target root package in this document is `com.zirocraft.ziropos`. The repository tree inspected on 2026-11-05 still uses `com.zirocraft.billingsoftware` under `src/main/java`, with broad technical packages such as `controller`, `entity`, `repository`, `service`, `config`, and `filter`.
+The owner-approved target root package in this document is `com.zirocraft.ziropos`. The current repository package remains `com.zirocraft.billingsoftware` until a separately planned and authorized migration. The repository tree inspected on 2026-11-05 still uses `com.zirocraft.billingsoftware` under `src/main/java`, with broad technical packages such as `controller`, `entity`, `repository`, `service`, `config`, and `filter`.
 
 Therefore:
 - The hierarchy in Section 2 is a **proposed target**, not a description of current code.
@@ -364,12 +364,17 @@ This package blueprint is ready to be used as an implementation reference when:
 | Version | Date | Description | Status |
 |---|---|---|---|
 | 1.0 | Previous version | Initial target package hierarchy and package responsibility draft | Superseded by review draft |
-| 1.1 | 2026-11-05 | Aligned the five-group hierarchy with the approved Modular Monolith direction; clarified module layering, ownership, current-versus-target state, infrastructure adapters, and migration constraints | PROPOSED — pending owner approval |
+| 1.1 | 2026-11-05 | Aligned the five-group hierarchy with the approved Modular Monolith direction; clarified module layering, ownership, current-versus-target state, infrastructure adapters, and migration constraints | Review draft |
+| 1.2 | 2026-11-05 | Recorded owner approval of `com.zirocraft.ziropos` as the target Java root package; clarified that approval applies to this naming decision only, not the complete package blueprint or migration | Package-name decision approved; document remains proposed |
 
-## Owner approval
+## Owner decision and document approval
 
-**Current status:** PROPOSED — Pending explicit owner approval of this target package structure.
+**Approved decision:** The project owner approved `com.zirocraft.ziropos` as the target Java root package on 2026-11-05.
 
-Approval confirms this package-level target blueprint. It does not claim that the repository already follows it, authorize package migration, approve every domain model, or authorize database/schema changes.
+**Scope of this approval:** The approval confirms the target package name only. It does not constitute approval of the complete five-group package blueprint, every proposed module/domain placement, or the detailed internal module structure.
 
-**Owner approval date:** Pending.
+**Document status:** PROPOSED — The complete package blueprint remains pending explicit owner review and approval.
+
+**Migration authorization:** Not granted. The current repository remains on `com.zirocraft.billingsoftware`. Any root-package rename or package relocation must be planned and authorized separately under the approved roadmap, with no source-code changes implied by this decision.
+
+**Database/schema authorization:** Not granted; governed separately by the database and migration strategy.
