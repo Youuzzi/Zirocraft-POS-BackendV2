@@ -1,8 +1,8 @@
 # ZiroPOS — Architecture Principles and Constitution
 
 **Document ID:** ZP-ARCH-001  
-**Version:** 1.1 (review draft)  
-**Status:** PROPOSED — Pending explicit owner approval of this constitution  
+**Version:** 1.1 (approved)  
+**Status:** APPROVED — Owner-approved architecture constitution  
 **Applies to:** Backend, frontend integration, database, automated jobs, and engineering contributors  
 **Related documents:**  
 - `00_ZIROPOS_MASTER_ARCHITECTURE_PLAN.md` — product direction and high-level architecture authority.
