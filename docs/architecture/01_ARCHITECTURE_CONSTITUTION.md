@@ -8,7 +8,11 @@
 - `00_ZIROPOS_MASTER_ARCHITECTURE_PLAN.md` — product direction and high-level architecture authority.
 - `02_TARGET_PACKAGE_STRUCTURE.md` — concrete backend package hierarchy and module placement.
 - `04_DEPENDENCY_AND_INTEGRATION_RULES.md` — detailed module dependency and integration rules.
+- `05_DATABASE_AND_MIGRATION_STRATEGY.md` — database ownership, schema baseline, and migration lifecycle.
+- `06_API_CONTRACT_STRATEGY.md` — API contracts and versioning.
+- `09_VERIFICATION_AND_QUALITY_MATRIX.md` — evidence labels, verification levels, and quality criteria.
 - `docs/governance/ARCHITECTURE_DECISION_LOG.md` — canonical architecture decision register.
+- `docs/governance/AI_IMPLEMENTATION_AUTHORITY.md` — authority and operating constraints for AI-assisted repository work.
 
 ---
 
@@ -241,7 +245,7 @@ API versioning, compatibility windows, and endpoint-specific contracts are defin
 6. Destructive or compatibility-sensitive changes require a recovery/rollback plan and explicit review.
 7. Database constraints should enforce invariants where appropriate, without replacing application-level authorization.
 
-The owner-confirmed V9 fresh-install schema baseline is `db/v9/ziropos_v9_schema.sql` (MySQL 8.4, new empty database). It is the reference artifact for current V9 schema design; it does not prove live database parity or provide an in-place upgrade migration. Deployment schema, migration history, ORM behavior, and upgrade/recovery paths must be verified separately.
+The current database schema baseline, its engine/version, and the evidence boundary between fresh-install, deployment parity, and upgrade verification are defined in **Document 05** and the verification criteria in **Document 09**. This constitution establishes the principle that schema authority and migration safety must be explicit; it does not duplicate the database baseline inventory.
 
 ## 14. Module decomposition and dependency discipline
 
@@ -262,7 +266,7 @@ Small classes are not automatically good; large classes are not automatically ba
 
 The physical package hierarchy and package-level placement rules are defined in **Document 02**. Detailed allowed/forbidden dependency rules and integration patterns are defined in **Document 04**.
 
-## 15. Auditability and observability
+## 15. Auditability and operational observability
 
 Critical events must be attributable and traceable. At minimum, evaluate recording:
 
@@ -279,6 +283,8 @@ Audit coverage should prioritize authentication/security changes, role and permi
 
 Audit records must not be casually rewritten or deleted. Passwords, tokens, secrets, and other sensitive credentials must never be stored in audit payloads. Retention, access, export, and tamper-resistance requirements must be defined in the relevant governance and operational policies.
 
+Operational observability must provide enough structured logs, metrics, health signals, and correlation context to diagnose failures without exposing credentials or sensitive business data. Detailed telemetry standards and alerting belong in the relevant operational and verification documentation.
+
 ## 16. Testing and evidence
 
 Architecture claims must be verified using evidence appropriate to the claim:
@@ -291,31 +297,9 @@ Architecture claims must be verified using evidence appropriate to the claim:
 - API claims require HTTP-level contract tests where appropriate.
 - Migration claims require schema/migration verification against the stated baseline and supported deployment path.
 
-Use the project's evidence labels consistently:
+Use the project's evidence labels and verification levels exactly as defined in **Document 09**. Every architecture or implementation claim must identify the evidence appropriate to that claim, its scope, and its limitations. A proposed design must never be presented as verified implementation behavior.
 
-- **VERIFIED:** directly supported by reproducible test/runtime evidence or precise source evidence appropriate to the claim.
-- **PARTIALLY VERIFIED:** evidence supports only part of the claim or a limited execution path.
-- **UNVERIFIED:** evidence is insufficient.
-- **INFERRED:** reasoned from structure or indirect evidence, not demonstrated behavior.
-- **PROPOSED:** a future design recommendation, not an existing implementation fact.
-
-These labels must not be used interchangeably. Reports must state test scope, limitations, and the exact claim supported.
-
-## 17. AI and contributor governance
-
-An AI agent or contributor working on ZiroPOS must:
-
-1. Read the relevant current architecture documents before work.
-2. Inspect actual source and tests before making implementation claims.
-3. Separate existing behavior from proposed design.
-4. Never silently change an owner-approved decision.
-5. Respect any read-only audit scope and never modify code when the task is audit-only.
-6. Stop and report when required evidence, contract, or approval is missing.
-7. Report affected files, migration implications, tests, risks, and rollback considerations.
-8. Wait for explicit owner approval at designated decision checkpoints.
-9. Never mark a proposal as accepted or claim a test passed without evidence.
-
-## 18. Amendment and decision process
+## 17. Amendment and architecture decision process
 
 A material change to an approved constitutional rule must be recorded through the canonical Architecture Decision Register. The decision record should include:
 
