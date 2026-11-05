@@ -1,5 +1,7 @@
 # Phase Acceptance Criteria and Evidence Matrix (v1.2, post-owner-approval revision)
 
+**Document ID:** ZP-GOV-MTX-003
+
 **Maintained** against the owner-approved roadmap v1.2 and the existing criterion-level evidence mapping. 140 criteria. AC0-1 records the roadmap-authority approval only; it does not satisfy the full Phase 0 exit criteria (approval of the architecture document set and no unresolved blocking decision for the next phase).
 
 **Counting rule:** each criterion carries exactly one status tag in the roadmap (verified: after revision no criterion has more than one). Where a tag is absent the status is `NO TAG`.
