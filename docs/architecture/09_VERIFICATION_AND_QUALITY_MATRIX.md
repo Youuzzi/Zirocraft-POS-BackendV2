@@ -299,3 +299,20 @@ The following are proposed acceptance scenarios for the Business Calendar design
 - Verify unauthorized users cannot change timezone, Business Date policy, or create a boundary override through either UI or direct API.
 - Verify policy changes, overrides, corrections, catch-up, and system-initiated transitions retain actor, reason, version, correlation, and before/after evidence.
 - Verify provisional/review-required events are visibly excluded or separately identified in confirmed operational/financial reporting until resolved.
+
+### 12.7 Domain event-time attribution
+- Verify a draft Order does not receive confirmed Order-origin attribution merely from draft creation.
+- Verify submitted-but-unapproved Orders remain distinguishable from accepted/committed Orders where the channel requires approval.
+- Verify a scheduled Order preserves acceptance time separately from scheduled release, preparation, and fulfillment times.
+- Verify a later Payment or Refund event does not rewrite the Order's original Business Date attribution.
+- Verify Payment attempt, authorization, capture/charge success, provider settlement/payout, and server callback receipt are separately recorded when applicable.
+- Verify provider-specific payment status mapping does not treat authorization as successful capture unless the provider/channel contract explicitly defines it so.
+- Verify cash tender/payment and its associated Cash movement are correlated, independently attributable, and not double-counted.
+- Verify refund request, approval, execution/success, and provider settlement are distinct; a failed or pending refund is not reported as a completed refund.
+- Verify voiding an uncaptured authorization is not represented as a refund of captured funds.
+- Verify inventory reservation changes availability without falsely creating a physical stock movement.
+- Verify partial fulfillment produces distinct physical Inventory movements with correct event times and source references.
+- Verify F&B/Service consumption triggers follow the approved vertical policy and are not implicitly tied to Order creation.
+- Verify Inventory physical movement time remains distinct from financial inventory posting/valuation time.
+- Verify a provider event timestamp is retained with its source and validation evidence; server receipt time remains separately queryable.
+- Verify reports explicitly choose the relevant event basis (Order accepted, Payment success, settlement, Refund success, Cash movement, physical stock movement) rather than silently filtering every domain by Order date.
