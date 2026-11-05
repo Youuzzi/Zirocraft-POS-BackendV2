@@ -191,6 +191,20 @@ scoping, or transaction-level invariants. Cross-domain reads/writes must
 use an approved contract or explicitly documented query boundary.
 
 
+## 13. Business Date attribution contract
+
+Business Date calculation is centralized behind the Business Calendar contract. A consuming domain supplies the Store scope, semantically correct event instant, and event/attribution basis. Business Calendar resolves the applicable effective policy and returns a stable period identity and Business Date label. Consumers must not reimplement cutoff arithmetic or read Business Calendar tables directly.
+
+The contract must make explicit: Store ID and authorized tenant/store scope; event instant as an absolute instant; event type/attribution basis; effective Store configuration version and Business Date policy version; resolved Business Date Period ID and LocalDate label; Store IANA timezone and resolved offset/boundary context; resolution status (confirmed, provisional, review required, or adjustment required); and correlation/idempotency context where period materialization or transition is performed.
+
+The consuming domain owns the meaning and selection of the event instant. Order determines its accepted/committed event time; Payment distinguishes authorization, capture, and settlement; Cash determines the occurrence time of a cash movement. A generic creation timestamp must not be assumed to represent all events.
+
+A committed attribution is persisted with the business fact/event and is not recalculated from the current Store timezone or current policy. A correction must use an explicit audited correction/adjustment contract.
+
+Online business commands should use a trusted server-side accepted instant unless a domain-specific verified external event time is authoritative. Offline device timestamps are claims and require validation; uncertain timestamps must be provisional/review-required rather than silently substituted with server receipt time.
+
+Business Calendar may publish a durable BusinessDateAdvanced event only when committed transition state must reliably trigger asynchronous consumers. The event notifies; it does not command consumers to close their independent lifecycles.
+
 ## 12. Application-level lifecycle coordination
 
 A coordinator is an application-layer use case/process manager, not an automatic new domain. It may coordinate approved contracts and durable process state, but it must not become a god module or own source-domain business facts.

@@ -284,6 +284,20 @@ The current V9 schema stores several cash totals and balance fields on `tbl_shif
 
 Domain modules remain responsible for identifying meaningful business facts and emitting them through approved audit contracts. Audit storage and audit access must preserve scope and integrity.
 
+### 3.11 Business Calendar
+
+**Status:** Candidate Core bounded context; detailed design proposed, pending owner approval.
+
+Business Calendar owns Business Date Policy versions, Business Date Period identity and lifecycle, deterministic date resolution, boundary calculation, transition history, idempotent activation, catch-up, and shared attribution contracts.
+
+Store Domain remains authoritative for Store identity, timezone, operating mode, and Store configuration versions. Business Calendar binds each effective policy version to the exact Store configuration version used. Consuming domains select the semantically correct event instant; Business Calendar applies the common date calculation.
+
+Business Calendar does not own Store opening/closing, Register Session, Employee Shift, Cash Session, Order/Payment lifecycle, provider settlement, accounting treatment, or Financial Finalization.
+
+Business Date is Store-scoped and is not necessarily the Store's local Calendar Date. Operating Mode and opening hours do not determine Business Date. A Business Date Period becoming ENDED does not imply that other lifecycles have closed or that financial finalization is complete. A period has an immutable period ID and Store-scoped sequence; its LocalDate label is a reporting attribute, not by itself a globally unique identity.
+
+Final module/package placement, default policy, inheritance, event-specific attribution, offline trust thresholds, timezone/DST rules, schema, API, and concurrency details remain open.
+
 ## 4. Business-vertical domains
 
 Business modules own workflows and policies that exist because a particular business vertical operates differently. They may use approved Core and Platform contracts, but Core must not depend on a vertical.

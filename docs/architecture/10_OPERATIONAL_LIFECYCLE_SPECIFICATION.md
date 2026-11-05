@@ -1,7 +1,7 @@
 # ZiroPOS — Operational Lifecycle Specification
 
 **Document ID:** ZP-ARCH-010  
-**Version:** 0.2 (coordination and finalization boundary revision)  
+**Version:** 0.3 (Business Calendar and Business Date policy design)  
 **Status:** PROPOSED — Owner-approved design direction recorded; detailed lifecycle rules pending review and approval  
 **Applies to:** Store operating modes, Business Date, register operations, employee shifts, cash accountability, order/payment cross-date behavior, period finalization, and operational recovery  
 **Document type:** Operational lifecycle specification (target behavior; not an implementation or persistence contract)
@@ -53,7 +53,7 @@ The following details are proposed architecture and remain subject to review:
 - Register, drawer, and cash-point cardinality and concurrency rules.
 - The exact policy for finalizing a period with unresolved exceptions.
 - The approval thresholds and separation-of-duty requirements.
-- The exact Business Calendar module placement and persistence model.
+- The exact Business Calendar module/package placement and persistence model; proposed policy modes, defaults, timezone/DST resolution, effective-date changes, event-specific attribution, offline trust thresholds, and catch-up rules in Section 5.5–5.16.
 - The detailed finalization readiness contracts, immutable snapshot owner, reporting-period model, and accounting/ledger scope.
 - The event-by-event classification for synchronous, in-process, and durable asynchronous delivery.
 - Database entities, columns, indexes, constraints, APIs, event schemas, and implementation sequence.
@@ -136,13 +136,12 @@ The following conceptual states are proposed:
 
 | State | Meaning |
 |---|---|
-| OPEN | The period is the Store's active Business Date for normal transaction attribution. |
-| PENDING_REVIEW | The period is no longer active for new normal operations but still has reconciliation, delayed-event, or other review work outstanding. |
-| FINALIZED | The period's financial/reporting result has been finalized and is immutable through ordinary editing. |
+| ACTIVE | The period is the Store's current Business Date for normal event attribution. |
+| ENDED | The period is no longer current for normal new-event attribution. It may still receive explicitly validated late events under policy and may still be awaiting reconciliation or financial finalization. |
 
-A Store may have one active Business Date and multiple prior periods awaiting review/finalization. A prior period awaiting review must not, by itself, prevent the next Business Date from becoming active.
+A Store has at most one ACTIVE Business Date Period and may have multiple ENDED periods. An ENDED period may still have outstanding reconciliation, late-event review, or financial finalization work. These are separate statuses/processes and must not be represented by changing the Business Date Period back to ACTIVE.
 
-The exact relationship between operational Business Date closure and financial finalization remains subject to detailed domain ownership and reporting design.
+PENDING_REVIEW belongs to reconciliation/finalization or event-attribution review, not to the Business Date Period lifecycle. FINALIZED belongs to the Financial Finalization result, not to the Business Date Period. A Business Date Period becoming ENDED never implies that Cash, Payment, Register, Employee Shift, or Store lifecycles have closed.
 
 ### 5.2 Business Date assignment
 
@@ -194,6 +193,145 @@ For a Store configured with a 04:00 local cutoff:
 | 5 Nov, 04:30 | 5 Nov |
 
 This example assumes a valid trusted event time and a policy that changes the Business Date at exactly 04:00. Boundary inclusivity, clock skew, DST, offline evidence, and delayed event rules must be explicitly defined before implementation.
+
+### 5.5 Business Calendar ownership and shared contract
+
+The proposed shared Core boundary is **Business Calendar**. It owns Business Date Policy versions, Business Date Period identity and operational state, date resolution, boundary calculation, transition history, and period catch-up. Store Domain remains authoritative for Store identity, timezone, operating mode, and Store configuration versions.
+
+Each effective Business Date Policy version must bind to the exact Store configuration version used, including the Store timezone. Business Calendar must not keep an independently editable copy of Store timezone. The binding is a historical reference/snapshot for deterministic interpretation, not a transfer of Store ownership.
+
+A consuming domain supplies the semantically correct event instant and attribution basis. Business Calendar performs the shared conversion and returns Store ID, Business Date Period ID, Business Date LocalDate label, policy version, Store configuration version, IANA timezone and resolved offset/boundary context, attribution basis, resolution status, and whether the period was safely materialized.
+
+Order, Payment, Cash, Inventory, and vertical modules must not implement their own cutoff calculation or read Business Calendar persistence directly. They remain responsible for selecting the event instant that reflects their own business semantics.
+
+### 5.6 Supported Business Date policy model
+
+The initial policy model should support two explicit modes:
+
+| Policy mode | Rule | Typical use |
+|---|---|---|
+| CALENDAR_DAY | Business Date changes at 00:00 Store-local time | Stores using ordinary calendar-day reporting |
+| FIXED_LOCAL_CUTOFF | Business Date changes at a configured Store-local time, such as 04:00 | Overnight retail, cafe, restaurant, or continuous operations |
+
+For a policy with cutoff C, timezone Z, and trusted event instant T:
+1. Convert T to local date/time using the effective timezone rules for Z.
+2. If local time is earlier than C, assign the previous local date as Business Date.
+3. Otherwise assign the current local date.
+4. Resolve the resulting label to its persisted Business Date Period ID under the effective policy version.
+
+The interval for a Business Date label is [periodStartInstant, nextPeriodStartInstant). The start is inclusive and the end is exclusive: an event exactly at cutoff belongs to the new Business Date.
+
+A Business Date Period is not assumed to be exactly 24 elapsed hours. Calendar and timezone transitions can produce periods of different elapsed duration.
+
+The initial default for a new Store should be CALENDAR_DAY at 00:00 in its Store timezone unless onboarding or an approved vertical template explicitly selects another policy. A vertical may recommend a default; the effective Store policy must still be explicit and versioned.
+
+### 5.7 Operating Mode is not Business Date policy
+
+Scheduled and Continuous describe Store operating availability, not the Business Date calculation.
+
+- A Scheduled Store may close at night while its Business Date policy changes at midnight or another configured cutoff.
+- An overnight Store may trade from evening into the next calendar morning while retaining one Business Date until its configured cutoff.
+- A Continuous Store may roll its Business Date while the Store remains open and registers are rolled one by one.
+- Changing opening hours or extending trading hours does not automatically move the Business Date boundary.
+
+A temporary trading extension therefore does not automatically extend the Business Date. If the business explicitly requires one exceptional Business Date boundary to move, use an approved, auditable one-time boundary override with a specific instant and affected period. Do not silently edit the recurring policy.
+
+### 5.8 Timezone, DST, and boundary resolution
+
+Store timezone must be an IANA timezone region identifier (for example, Asia/Jakarta), not only a fixed UTC offset. The region identifier carries political and historical timezone rules. The Store Domain owns the current timezone; Business Calendar binds each policy version to the applicable Store configuration version.
+
+All event instants are represented on the absolute timeline. Business Date labels are Store-local dates. Preserve both rather than converting all timestamps into local date/time fields.
+
+Where timezone rules produce a daylight-saving gap (a local cutoff time does not exist) or overlap (a local cutoff time occurs twice), boundary resolution must be explicit and deterministic. Proposed initial rules:
+- Gap: resolve to the first valid instant after the gap.
+- Overlap: choose the earlier offset/first occurrence.
+- Persist the resolved boundary instant, selected offset, timezone identifier, policy/configuration version, and timezone-rules version where available.
+
+Do not rely on an implicit runtime default without a documented rule. Existing materialized period boundaries are immutable even if the IANA timezone database is later updated. Future boundaries use the applicable updated rules and record the rules version used. The runtime implementation must be verified against the actual Java timezone API behavior.
+
+### 5.9 Policy versioning, effective dates, and timezone changes
+
+Business Date policies are immutable versions. A change creates a new version with Store ID and version identity, policy mode and local cutoff, bound Store configuration version and timezone identifier, effective-from instant, first Business Date label and first period boundary when a transition needs an explicit anchor, approval actor, reason, creation time, and correlation reference.
+
+A recurring cutoff change should normally take effect at the next safe boundary under the currently active policy. A change must not take effect halfway through a period by silently reinterpreting events already committed.
+
+A Store timezone change requires coordinated activation of a new Store configuration version and a matching Business Date policy binding at the same effective instant. Historical periods retain the old timezone/policy context and resolved boundaries. The new policy must explicitly define the first Business Date label and boundary so the transition cannot skip, duplicate, or overlap periods.
+
+If a mid-period change is unavoidable, it is a controlled exceptional transition: define the exact instant, old and new policy versions, first-period label, any shortened/extended period, impact on reports, approving actor, and audit trail. It must not be represented as an ordinary settings edit.
+
+Tenant or Business Type templates may supply defaults for new Stores. A later template change does not silently mutate existing Store policies; existing Stores require explicit migration/activation.
+
+### 5.10 Event-specific Business Date attribution
+
+Business Calendar owns the date calculation, but each domain owns the meaning of the event instant it submits.
+
+| Business fact/event | Candidate attribution instant | Separate timestamps that must remain distinct |
+|---|---|---|
+| Order origin | Domain-defined accepted/committed time, not an uncommitted draft start by assumption | Draft creation, accepted time, later edits, fulfillment |
+| Payment | The relevant payment event (for example, capture/confirmation) | Initiation, authorization, capture, provider settlement, server receipt |
+| Refund | Refund/reversal event time | Original sale date, refund request, provider processing/settlement |
+| Cash movement | Recorded/accepted movement occurrence | Cash Session start/end, count time, server receipt |
+| Inventory movement | Domain-defined stock-affecting event time | Order time, fulfillment time, synchronization time |
+| Offline event | Validated device occurrence time where policy permits | Device-claimed time, server receipt, validation/review time |
+
+These are candidate semantics; each domain must approve its event-specific attribution rules. A single generic created-at timestamp or one universal Business Date must not be assumed to represent every business event.
+
+An Order's committed origin attribution remains stable when it is paid after cutoff. A later Payment or Refund event can have a different Business Date. This does not decide revenue recognition, tax date, or accounting posting; those may require separate financial/legal dates.
+
+### 5.11 Online, provider, and offline time trust
+
+For normal online commands, use a trusted server-side accepted instant unless a domain-specific verified external event timestamp is authoritative. A client-supplied local clock is not sufficient proof of occurrence time.
+
+For provider callbacks, preserve the provider event timestamp and provider reference, plus the server receipt time. The domain must validate the provider message and apply provider-specific event semantics; provider settlement time is not automatically the sale's Business Date.
+
+For offline transactions, preserve device identity and event/sequence identity, device-claimed occurrence instant and clock-quality evidence, server receipt instant, validation result, policy/configuration version, and final attribution decision.
+
+A validated offline event may be assigned to the Business Date implied by its occurrence instant, subject to a defined age/skew/sequence policy. If time evidence is uncertain, retain a provisional candidate and require review or an explicitly approved fallback. Never silently replace device occurrence time with receipt time and describe it as the true occurrence time.
+
+If an offline event arrives after its target period has ENDED, apply the late-event policy. If the affected financial period is already FINALIZED, use a linked adjustment/supplementary record rather than reopening or rewriting the finalized snapshot.
+
+### 5.12 Transition execution, concurrency, and idempotency
+
+The Business Date transition is a Store-scoped operation. It must determine the expected target period from the effective policy and boundary instant; acquire a per-Store serialization mechanism or verify an optimistic version/cursor; validate the current period and policy/configuration version; mark the previous ACTIVE period ENDED and activate/materialize the next period atomically; record a durable transition record with previous/next period IDs, boundary instant, policy version, actor/system actor, reason, and correlation; write an outbox record in the same transaction only if reliable asynchronous notification is required; and commit without closing or mutating independent Store, Register, Employee Shift, Cash, Order, or Payment lifecycles.
+
+The transition identity must be stable and idempotent. Duplicate scheduler runs, manual retries, concurrent requests, or process restarts must not create duplicate periods or multiple ACTIVE periods. Enforce the invariant with database constraints as well as application checks.
+
+A request arriving just after cutoff must not use a stale active-period pointer. It must resolve its event instant under the effective policy and ensure the correct period exists before the business fact commits. The scheduler is a trigger for timely materialization and notification, not the sole authority for date attribution.
+
+### 5.13 Downtime and missed-boundary catch-up
+
+If the scheduler or application is unavailable across one or more Business Date boundaries, recompute expected boundaries from the effective versioned policy; materialize each missing period in order when the Store policy requires a continuous period/reporting sequence, including empty periods where daily reporting requires them; mark prior periods ENDED and only the latest applicable period ACTIVE; use stable idempotency identities and preserve actual boundary instants; record catch-up actor as a system actor, actual processing time, intended boundary time, and reason; and do not close Register Sessions, Employee Shifts, Cash Sessions, Orders, or the Store as a catch-up side effect.
+
+A historical event can be attributed to an ended period without making that period ACTIVE again. If a required policy version or boundary cannot be reconstructed confidently, stop automatic catch-up for the affected scope and mark it NEEDS_REVIEW rather than inventing dates.
+
+### 5.14 Reporting and cross-Store semantics
+
+Business Date is Store-scoped. Two Stores in different timezones may have different active Business Dates at the same instant. A Tenant-wide report must declare whether it is grouped by each Store's local Business Date or by a common absolute time window.
+
+A Business Date Period is not automatically a financial reporting period. A financial period may aggregate multiple Business Dates or use a separately approved accounting calendar. Do not assume one-to-one identity.
+
+Reports must distinguish, where relevant, the Business Date Period ID/label, event instant, Store timezone, policy version, receipt/synchronization time, and any financial posting/adjustment date. Do not collapse these into a single date column.
+
+### 5.15 Authorization, audit, and correction
+
+Only authorized Store/Tenant roles or approved system actors may change Store operating timezone, Business Date policy, or create a one-time boundary override. High-impact changes require reason, effective instant, before/after values, approver, and audit correlation. Separation of duties may be required by plan/tenant policy.
+
+Normal users cannot manually rewrite an ended period's boundary or committed event attribution. An attribution correction preserves original value, corrected value, reason, actor, approval, time, and affected report/financial impact. Reopening a finalized financial period is not a normal Business Date operation and requires a separate high-risk decision.
+
+### 5.16 Business Date invariants
+
+1. A Store has at most one ACTIVE Business Date Period at a time.
+2. Period intervals for a Store do not overlap; a boundary belongs to exactly one period.
+3. Business Date resolution is deterministic for a supplied Store, event instant, policy version, and Store configuration version.
+4. Business Date policy, Store timezone, and operating mode are separate configuration concepts with explicit ownership.
+5. Business Date transition does not close or finalize any independent lifecycle.
+6. An ENDED period may receive validated late events under policy but never becomes ACTIVE again merely to accept them.
+7. Business Date attribution and resolved historical boundaries are immutable through ordinary policy changes.
+8. Transition, period creation, catch-up, and retries are idempotent and auditable.
+9. Financial finalization and its immutable snapshot are separate from Business Date Period state.
+10. A Store timezone or policy change cannot silently reinterpret historical events.
+11. Untrusted event time is never silently treated as authoritative.
+12. Every event's date basis is explicit; a generic creation timestamp is not a universal attribution rule.
 
 ## 6. Register Session lifecycle
 
@@ -686,7 +824,9 @@ Document 03 remains authoritative for the domain catalog and boundary decisions.
 The following questions require resolution before detailed implementation:
 
 1. Is there a concrete store-wide operational lifecycle that cannot be represented by Store lifecycle/configuration, Business Date, Register Session, Employee Shift, or Cash Session? If yes, what distinct resource, owner, state transitions, invariants, and operational outcome justify Store Session?
-2. Which Core module placement and persistence boundary will own Business Date policy/period/transition, while Store remains authoritative for timezone and Store-level configuration?
+2. Should Business Calendar be accepted as a Core bounded context owning Business Date Policy versions, Period identity, resolution, and transition, while Store remains authoritative for timezone and Store configuration?
+3. Should the initial supported policy modes be CALENDAR_DAY (00:00 local) and FIXED_LOCAL_CUTOFF, with explicit Store-level versioning and no automatic link to opening hours?
+4. Are the proposed timezone/DST boundary rules, effective-dated policy changes, event-specific attribution, offline validation, and catch-up behavior acceptable as the target baseline?
 3. Which module/bounded context owns finalization-run metadata, immutable reporting snapshot, period identity, and post-finalization adjustment records? The application-level Period Finalization Coordinator orchestrates but does not automatically own these data.
 4. What is the exact Register Session owner and how does it relate to terminal/device identity?
 5. Is cash accountability primarily drawer-, till-, register-, cashier-, or policy-scoped, and what concurrent-session combinations are valid?
@@ -771,10 +911,11 @@ Vendor features and constraints may change. Re-check current provider documentat
 |---|---|---|---|
 | 0.1 | 2026-11-05 | Initial operational lifecycle specification: Store operating modes, Business Date, transition process, Register Session, Employee Shift, Cash Session/handover/reconciliation, Order/Payment cross-date rules, finalization, offline/recovery, exception matrix, authorization/audit, and verification scenarios. | PROPOSED |
 | 0.2 | 2026-11-05 | Strengthened application-level Period Finalization Coordinator boundary, readiness evidence, consistency barrier, idempotent recovery, period/snapshot ownership gates, Finance-domain qualification criteria, and evidence gate for optional Store Session; aligned transaction/event coordination with Documents 03–05 | PROPOSED |
+| 0.3 | 2026-11-05 | Added Business Calendar candidate ownership, ACTIVE/ENDED Business Date Period lifecycle, CALENDAR_DAY/FIXED_LOCAL_CUTOFF policy, timezone/DST handling, effective-dated policy changes, event-specific and offline attribution, idempotent transition/catch-up, cross-Store reporting, and verification invariants | PROPOSED — detailed design pending owner review |
 
 ## 24. Approval record
 
-**Owner-approved design direction (2026-11-05):** The high-level operating and lifecycle separation principles in Section 2.1 and the coordination directions for transaction ownership, durable event delivery where required, Business Date transition boundaries, Cash Handover ownership, application-level financial finalization coordination, and optional/evidence-gated Store Session are recorded as approved direction. Detailed state names, readiness policy, snapshot ownership, exception thresholds, schema, API, and implementation remain subject to design and approval.
+**Owner-approved design direction (2026-11-05):** The high-level operating and lifecycle separation principles in Section 2.1 and the coordination directions for transaction ownership, durable event delivery where required, Business Date transition boundaries, Cash Handover ownership, application-level financial finalization coordination, and optional/evidence-gated Store Session are recorded as approved direction. The detailed Business Calendar design in Sections 5.5–5.16 is a technical proposal prepared for owner review; it is not yet owner-approved. Detailed state names, policy defaults, timezone/DST rules, attribution thresholds, schema, API, and implementation remain subject to approval.
 
 **Document approval:** Pending. Approval of the high-level direction does not approve every proposed state name, transition guard, exception policy, domain owner, database schema, API contract, or implementation detail in this document.
 

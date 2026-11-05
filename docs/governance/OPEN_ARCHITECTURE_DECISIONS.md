@@ -73,15 +73,37 @@ permission calculation.
 
 **Blocks:** Any implementation that introduces a Store Session domain, table, API, or mandatory workflow. It does not block implementation of the already distinct Store, Business Date, Register, Employee Shift, or Cash lifecycles.
 
-### OAD-006 --- Business Date Policy
+### OAD-006 --- Business Date Policy and Business Calendar
 
-**Question:** How should business date roll over for overnight stores,
-temporary extensions, and timezone changes?
+**Status:** OPEN — detailed technical proposal prepared in Document 10 v0.3; owner approval required before implementation.
 
-**Why it matters:** Reporting, shift, order numbering, and
-reconciliation depend on it.
+**Question:** Should Business Calendar be a Core bounded context owning Store-scoped Business Date Policy versions, Business Date Period identity, date resolution, transition, and catch-up, while Store remains authoritative for timezone, operating mode, and Store configuration?
 
-**Blocks:** Business date implementation.
+**Proposed baseline for owner review:**
+- Support CALENDAR_DAY (00:00 Store-local) and FIXED_LOCAL_CUTOFF (configured local cutoff) as the initial policy modes.
+- Keep Business Date policy independent from Scheduled/Continuous operating mode and opening hours.
+- Use IANA timezone region IDs, absolute event instants, explicit daylight-saving gap/overlap resolution, and persisted resolved period boundaries.
+- Bind each immutable Business Date Policy version to the exact effective Store configuration/timezone version.
+- Use half-open period intervals; boundary instant belongs to the new period.
+- Keep Business Date Period operational states (ACTIVE, ENDED) separate from reconciliation review and financial finalization states.
+- Centralize date calculation in Business Calendar. Each consuming domain chooses its semantically correct event instant; Business Calendar applies the shared policy.
+- Preserve device-claimed occurrence time and server receipt time separately; offline time is validated and may remain provisional.
+- Make transitions, catch-up, and period creation Store-scoped, serialized, idempotent, and auditable.
+- Do not automatically close Register Sessions, Employee Shifts, Cash Sessions, Orders, Store lifecycle, or finalize financial periods.
+- Make timezone/cutoff changes effective-dated and non-retroactive. A temporary trading extension does not move the Business Date boundary unless an explicit one-time approved override is recorded.
+
+**Still required before implementation:**
+- Owner approval of Business Calendar ownership and initial policy modes/default.
+- Approval of timezone/DST gap/overlap resolution and timezone-change activation semantics.
+- Domain-by-domain event attribution basis (Order, Payment, Refund, Cash, Inventory, etc.).
+- Offline device clock trust thresholds, maximum accepted age, and manual-review/fallback policy.
+- Catch-up requirements for empty/missed periods and reporting expectations.
+- Authorization, separation-of-duties, and approval rules for policy changes/one-time boundary overrides.
+- Detailed aggregates, API contracts, schema, concurrency constraints, and verification plan.
+
+**Why it matters:** Business Date affects sales attribution, payment reporting, cash movements, inventory events, daily reports, auditability, and multi-Store reporting. An inconsistent or retroactively mutable policy can corrupt historical reports and financial reconciliation.
+
+**Blocks:** Business Calendar implementation, Business Date attribution in consuming domains, and production financial reporting based on Business Date. It does not block independent Store, Register, Employee Shift, Cash Session, Order, or Payment lifecycle design.
 
 ### OAD-007 --- Terminal and POS Session Model
 
