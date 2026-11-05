@@ -1,24 +1,48 @@
-# ZiroPOS --- Target Package Structure
+# ZiroPOS — Target Backend Package Structure
 
-**Document ID:** ZP-ARCH-002\
-**Status:** PROPOSED --- Validate against repository before package
-migration\
-**Root package:** `com.zirocraft.ziropos`
+**Document ID:** ZP-ARCH-002  
+**Version:** 1.1 (review draft)  
+**Status:** PROPOSED — Pending explicit owner approval  
+**Target root package:** `com.zirocraft.ziropos`  
+**Architecture style:** Modular Monolith  
+**Applies to:** Backend source organization and module placement
 
-------------------------------------------------------------------------
+**Related documents:**
+- `00_ZIROPOS_MASTER_ARCHITECTURE_PLAN.md` — approved product direction and high-level architecture.
+- `01_ARCHITECTURE_CONSTITUTION.md` — approved architecture principles and constraints.
+- `03_DOMAIN_CATALOG_AND_BOUNDARIES.md` — candidate domain ownership and boundaries.
+- `04_DEPENDENCY_AND_INTEGRATION_RULES.md` — allowed dependencies and module communication.
+- `05_DATABASE_AND_MIGRATION_STRATEGY.md` — persistence and schema migration constraints.
+- `07_FINAL_BACKEND_REFACTOR_ROADMAP.md` — approved implementation sequence and phase controls.
+- `09_VERIFICATION_AND_QUALITY_MATRIX.md` — verification expectations.
 
-## 1. Purpose
+---
 
-This document defines the intended physical organization of the backend
-code. It describes package responsibilities and boundaries, not a
-requirement to create every directory or class immediately.
+## 1. Purpose and authority
 
-The structure is a target blueprint. Existing packages must be mapped to
-it before any move or rename.
+This document defines the **target physical package organization** of the ZiroPOS backend. It translates the approved Modular Monolith direction into a package-level blueprint.
 
-## 2. Proposed complete hierarchy
+It defines:
+- The five top-level package groups and their responsibilities.
+- The intended placement of shared Core, business-vertical, SaaS Platform, and technical Infrastructure code.
+- A reusable internal module shape.
+- Package ownership and placement rules.
+- Constraints that must be satisfied before package migration.
 
-``` text
+This document does **not**:
+- Claim that the target structure already exists in the repository.
+- Define every domain's complete data model, state machine, or business policy.
+- Replace the domain ownership catalog in Document 03.
+- Replace the dependency and integration rules in Document 04.
+- Authorize database schema changes, business behavior changes, or broad package relocation by itself.
+
+The hierarchy is a target blueprint, not a command to create every directory or placeholder class immediately. A package is introduced when a real responsibility has an identified owner and implementation need.
+
+## 2. Target root and top-level hierarchy
+
+The proposed target root package is:
+
+```text
 com.zirocraft.ziropos
 │
 ├── bootstrap/
@@ -28,10 +52,6 @@ com.zirocraft.ziropos
 │
 ├── core/
 │   ├── tenant/
-│   │   ├── api/
-│   │   ├── application/
-│   │   ├── domain/
-│   │   └── contract/
 │   ├── store/
 │   ├── identity/
 │   ├── authorization/
@@ -48,12 +68,14 @@ com.zirocraft.ziropos
 │   │   ├── returns/
 │   │   ├── barcode/
 │   │   └── inventory/
+│   │
 │   ├── fnb/
 │   │   ├── table/
 │   │   ├── reservation/
 │   │   ├── kitchen/
 │   │   ├── fulfillment/
 │   │   └── recipe/
+│   │
 │   └── service/
 │       ├── appointment/
 │       ├── scheduling/
@@ -70,229 +92,284 @@ com.zirocraft.ziropos
     │   ├── configuration/
     │   ├── migration/
     │   └── adapter/
+    │
     ├── security/
     │   ├── token/
     │   ├── credential/
     │   └── web/
+    │
     ├── messaging/
     │   ├── publisher/
     │   └── consumer/
+    │
     ├── web/
     │   ├── exception/
     │   ├── filter/
     │   └── documentation/
+    │
     ├── monitoring/
     │   ├── logging/
     │   ├── metrics/
     │   └── health/
+    │
     └── integration/
         ├── email/
         ├── payment/
         └── external/
 ```
 
-This hierarchy is deliberately a planning view. Subpackages are created
-only when their responsibilities exist and their dependencies are
-understood.
+The five top-level groups have distinct responsibilities:
 
-## 3. Standard internal module pattern
+| Package group | Responsibility |
+|---|---|
+| `bootstrap` | Application entry point, module composition, wiring, and startup checks |
+| `core` | Shared business capabilities and domain concepts with genuinely common semantics |
+| `business` | Workflows and policies specific to Retail, F&B, and Service verticals |
+| `platform` | SaaS product configuration, business profile, capabilities, and subscription/entitlement |
+| `infrastructure` | Technical adapters and framework integrations for persistence, security, messaging, web, monitoring, and external systems |
 
-A domain may use this internal shape where justified:
+The groups are logical boundaries within **one deployable backend application**. They do not imply separate services, independent deployments, or a microservices architecture.
 
-``` text
+## 3. Internal module organization
+
+A module may use the following internal structure when its complexity and responsibilities justify it:
+
+```text
 <module>/
 ├── api/
 │   ├── controller/
 │   ├── request/
 │   └── response/
+│
 ├── application/
 │   ├── command/
 │   ├── query/
-│   └── service/
+│   ├── usecase/
+│   └── port/
+│       └── outbound/
+│
 ├── domain/
 │   ├── model/
 │   ├── policy/
 │   ├── service/
 │   └── event/
+│
 └── contract/
     ├── inbound/
     └── outbound/
 ```
 
-Not every domain needs every directory. A small domain may have fewer
-packages. Avoid creating empty folders and placeholder classes merely to
-make all modules look symmetrical.
+Not every module needs every subpackage. Small modules may use a simpler structure. Do not create empty directories or placeholder classes merely to achieve visual symmetry.
 
-### Package responsibilities
+### 3.1 Package responsibilities
 
--   `api`: transport boundary; HTTP-specific controllers and DTOs.
--   `application`: use-case orchestration, command/query handling,
-    transaction coordination.
--   `domain`: business invariants, domain models, policies, and domain
-    events.
--   `contract`: stable interfaces or messages used to communicate across
-    module boundaries.
--   `infrastructure`: persistence, framework, network, and
-    external-system adapters.
+- **`api`:** inbound transport boundary, such as HTTP controllers and request/response DTOs. It translates transport input into application commands or queries; it must not own domain rules.
+- **`application`:** use-case orchestration, command/query handling, authorization coordination, and transaction coordination.
+- **`domain`:** business models, invariants, policies, domain services, and domain events. It must not depend on web, ORM, or external provider frameworks.
+- **`application/port/outbound`:** interfaces needed by a module's use cases for persistence or external technical operations. Infrastructure provides their implementations.
+- **`contract`:** intentional stable interfaces or messages exposed for communication across module boundaries. Contracts express business intent and must not expose persistence entities.
+- **Infrastructure adapters:** live in the top-level `infrastructure` group, not as a second business-logic layer inside every domain module.
 
-A repository interface may be owned by a domain/application module while
-its JPA implementation resides in infrastructure. The exact choice must
-be consistent and documented.
+A repository port may be owned by the application/domain module while its JPA implementation resides in `infrastructure/persistence/adapter`. The owning module must define the required behavior; the adapter must implement it without taking ownership of domain policy.
+
+### 3.2 Layering principles
+
+The intended direction within a module is:
+
+```text
+api → application → domain
+          ↑
+          └── uses module-owned ports/contracts
+
+infrastructure adapters → implement outbound ports
+bootstrap → composes and wires modules/adapters
+```
+
+This is a conceptual placement rule. Exact allowed and forbidden dependencies, including cross-module access, are governed by Document 04.
 
 ## 4. Top-level package responsibilities
 
-### 4.1 `bootstrap`
+### 4.1 `bootstrap` — composition root
 
-Composition root and application startup: - Application entry point. -
-Module wiring and configuration. - Startup validation. - Runtime
-assembly.
+Owns:
+- The Spring Boot application entry point and startup lifecycle.
+- Module configuration and composition.
+- Wiring of module implementations and infrastructure adapters.
+- Startup validation of required application configuration and module availability.
 
-It must not become a place for business logic.
+Placement rules:
+- `application`: application entry point and bootstrap-level startup configuration.
+- `modules`: explicit module registration/composition where needed.
+- `validation`: startup/configuration validation only.
 
-### 4.2 `core`
+Request validation belongs at the relevant API boundary and domain invariants belong in the domain. Bootstrap must not become a general-purpose validation package or contain business use cases.
 
-Shared business concepts genuinely used across verticals.
+### 4.2 `core` — shared business capabilities
 
-  -----------------------------------------------------------------------
-  Module                              Responsibility
-  ----------------------------------- -----------------------------------
-  `tenant`                            Tenant identity, lifecycle,
-                                      ownership and tenant scope
+Core contains domain concepts that are genuinely shared across more than one business vertical and have compatible semantics.
 
-  `store`                             Store/branch identity, store scope
-                                      and store membership context
+| Module | Intended responsibility |
+|---|---|
+| `tenant` | Tenant identity, lifecycle, ownership, and tenant scope |
+| `store` | Store/branch identity, store lifecycle metadata, and store membership context |
+| `identity` | User identity, account lifecycle, invitations, and credential lifecycle concepts |
+| `authorization` | Roles, permissions, scoped assignments, and effective authorization concepts |
+| `catalog` | Shared item/product catalog concepts and contracts |
+| `order` | Shared order identity, common order primitives, and order invariants |
+| `payment` | Shared payment records, allocations, payment lifecycle, and refund relationship concepts |
+| `inventory` | Shared stock movement, stock ledger, reservation primitives, and inventory integrity |
+| `cash` | Shared cash movement and reconciliation primitives |
+| `audit` | Audit records, actor attribution, and historical traceability |
 
-  `identity`                          User identity, account lifecycle,
-                                      invitations and credential
-                                      lifecycle contracts
+A module's presence in this target catalog does not prove that the corresponding domain is fully implemented or that every vertical must use it.
 
-  `authorization`                     Role, permission, user assignment
-                                      and authorization evaluation
+Core placement test:
+1. More than one vertical needs the concept.
+2. The concept has materially equivalent meaning and invariants across those verticals.
+3. A shared owner and stable contract can be identified.
+4. Sharing does not force vertical-specific policy into Core.
 
-  `catalog`                           Shared item/product catalog
-                                      concepts and catalog contracts
+If those conditions are not met, keep the concept in its owning vertical until evidence justifies extraction. Similar names do not prove shared domain semantics.
 
-  `order`                             Shared order primitives and order
-                                      lifecycle invariants
+### 4.3 `business` — vertical-specific workflows
 
-  `payment`                           Payment records, allocation,
-                                      payment lifecycle and
-                                      refund/payment contracts
+Business modules own policies and workflows that exist because a business vertical operates differently.
 
-  `inventory`                         Stock movement, stock ledger, stock
-                                      reservation and shared inventory
-                                      primitives
+- **`retail`:** retail checkout, barcode/scanning workflow, returns/exchanges, and retail-specific inventory policy.
+- **`fnb`:** tables/zones, reservations, kitchen stations, kitchen ticket/preparation workflow, recipes/BOM, and food-specific fulfillment.
+- **`service`:** appointments, availability/scheduling, staff or service assignment, and service delivery/fulfillment.
 
-  `cash`                              Cash movement and reconciliation
-                                      primitives
+Vertical modules may use approved Core and Platform contracts. Core must not import or depend on a vertical module.
 
-  `audit`                             Audit records, actor attribution
-                                      and historical traceability
-  -----------------------------------------------------------------------
+A vertical may contain a subdomain with a name also present in Core—for example, `business/retail/inventory` and `core/inventory`. This is intentional only when the responsibilities differ:
+- Core owns shared stock records, movements, and integrity primitives.
+- Retail owns retail-specific stock triggers and checkout/return policy.
+- F&B owns recipe/ingredient consumption and food-production policy.
 
-A concept belongs in core only if it is meaningfully shared. Similar
-names across verticals do not automatically mean the same domain model.
+Do not duplicate the same business invariant in multiple modules. The owning domain and contract must be explicit.
 
-### 4.3 `business`
+### 4.4 `platform` — SaaS product capabilities
 
-Vertical-specific workflows and policies.
+| Module | Intended responsibility |
+|---|---|
+| `businessprofile` | Declared business type/profile and product setup metadata |
+| `capability` | Capability catalog and tenant/store capability enablement/evaluation |
+| `subscription` | Plan/package definitions, subscription lifecycle, and entitlement sources |
+| `configuration` | Validated tenant/store configuration, inheritance, and precedence |
 
--   `retail`: barcode flows, retail returns, retail checkout policies
-    and retail-specific inventory operations.
--   `fnb`: tables, zones, reservations, kitchen stations, preparation,
-    KDS, recipes/BOM and food fulfillment.
--   `service`: appointments, service scheduling, staff/service
-    assignment and service fulfillment.
+A plan or entitlement determines product availability; it does not grant a user permission. Platform configuration must not become an untyped key/value dumping ground for critical business policy.
 
-Business modules may use core contracts. Core must never import a
-business module.
+Platform modules do not replace Tenant, Store, Identity, Authorization, or vertical domain ownership.
 
-### 4.4 `platform`
+### 4.5 `infrastructure` — technical implementations and adapters
 
-Product-level configuration and entitlement: - `businessprofile`:
-business type and business profile. - `capability`: available and
-enabled product capabilities. - `subscription`: plan/package and
-entitlement lifecycle. - `configuration`: tenant/store configuration,
-validation, inheritance and precedence.
+| Package | Intended responsibility |
+|---|---|
+| `persistence` | ORM/database configuration, migration integration, and persistence adapters |
+| `security` | Framework-level security integration, token handling, credential hashing/verification adapters, and web security integration |
+| `messaging` | Technical event/message publishers and consumers |
+| `web` | HTTP filters, exception translation, and API documentation integration |
+| `monitoring` | Structured logging, metrics, health indicators, and telemetry integration |
+| `integration` | Adapters for email, payment providers, and other external systems |
 
-A plan/entitlement enables product availability; it does not replace
-user authorization.
+The distinction between similarly named packages is important:
+- `core/payment` owns internal payment domain behavior and payment records.
+- `infrastructure/integration/payment` connects that domain to an external payment provider.
+- `core/identity` owns identity/account lifecycle concepts.
+- `infrastructure/security/token` and `credential` implement technical token and credential mechanisms.
 
-### 4.5 `infrastructure`
+Infrastructure implements technical contracts. It must not become the owner of business policy or be used as a shortcut for cross-module access.
 
-Technical implementations: - Persistence and database adapters. -
-Security framework integration. - Messaging adapters. - HTTP
-exception/filter/documentation infrastructure. - Monitoring and
-observability. - External service integrations.
+## 5. Concepts requiring domain placement confirmation
 
-Infrastructure must implement contracts and technical mechanisms;
-business policy remains with the owning domain.
+The following concepts must not be assigned merely because a package name appears convenient. Their domain owner and lifecycle must be established in Document 03 and relevant decisions before implementation:
 
-## 5. Cross-cutting concepts that require explicit placement decisions
+- Store Operating Hours and actual Store Session.
+- Terminal and POS Session.
+- Employee Shift and Cash Session.
+- Business Date policy.
+- Pricing, tax, discount, service charge, and rounding.
+- Reservation and availability semantics shared across verticals, if any.
+- Procurement, supplier, purchase order, and receiving.
+- Notification preferences and delivery policy.
+- File/media ownership and storage.
+- Reporting and analytics.
+- Data export and import.
+- Integration/webhook lifecycle.
 
-The following may not be forced into a package until ownership is
-verified:
+A concept may ultimately belong to Core, a vertical, Platform, or Infrastructure depending on its domain ownership. Infrastructure is appropriate for technical delivery/storage adapters, not for owning the business meaning of the data.
 
--   Store operating hours and Store Session.
--   Terminal and POS Session.
--   Employee Shift and Cash Session.
--   Business Date policy.
--   Pricing, tax, discount, service charge, and rounding.
--   Reservation and availability.
--   Procurement, supplier, purchase order, and receiving.
--   Notification preferences and delivery.
--   Files/media storage.
--   Reporting and analytics.
--   Data export and import.
--   Integration/webhook lifecycle.
+## 6. Package naming and organization rules
 
-Some may become additional core or platform modules; others may belong
-to a vertical or infrastructure adapter. Record the decision before
-implementation.
+1. Use lowercase Java package names.
+2. Organize first by domain/module ownership, not by universal technical-layer roots such as `controller`, `entity`, `repository`, or `service`.
+3. Do not create a universal `common`, `shared`, or `utils` dumping ground.
+4. Place a helper beside its owner unless it is a genuinely shared, narrowly scoped technical component.
+5. Do not duplicate domain models to avoid defining module contracts.
+6. Do not expose JPA entities or persistence-specific types as cross-module APIs.
+7. Do not allow circular module dependencies.
+8. Keep module boundaries testable and enforceable.
+9. Use explicit contracts for cross-module communication.
+10. Do not create a package before its responsibility and owner are understood.
+11. Do not create separate deployable applications merely because the package tree has separate top-level groups.
+12. Do not treat package names as proof of domain ownership; ownership must match the approved domain catalog and dependency rules.
 
-## 6. Package naming and code organization rules
+## 7. Current repository versus target structure
 
-1.  Use lowercase package names.
-2.  Prefer domain ownership over technical-layer root packages such as
-    `controller`, `entity`, or `service`.
-3.  Avoid a universal `common` package.
-4.  Avoid a universal `utils` package; place helpers beside their owner
-    or in a narrowly defined technical module.
-5.  Do not duplicate entities across modules to avoid defining
-    contracts.
-6.  Do not expose JPA entities as public cross-module APIs.
-7.  Avoid circular dependencies.
-8.  Keep module boundaries testable.
-9.  Use explicit contracts for cross-module communication.
-10. Do not create a package before its owner and responsibility are
-    known.
+The target root package in this document is `com.zirocraft.ziropos`. The repository tree inspected on 2026-11-05 still uses `com.zirocraft.billingsoftware` under `src/main/java`, with broad technical packages such as `controller`, `entity`, `repository`, `service`, `config`, and `filter`.
 
-## 7. Migration rule
+Therefore:
+- The hierarchy in Section 2 is a **proposed target**, not a description of current code.
+- The current package root and source layout must be included in the eventual file-by-file mapping.
+- Changing the Java root package is a controlled migration with implications for component scanning, entity scanning, configuration, tests, serialization/reflection, and build/runtime wiring.
+- No package move, root-package rename, or code change is authorized merely by approving this design document.
 
-Package migration is a separate controlled activity:
+## 8. Migration constraints
 
-1.  Inventory current files and references.
-2.  Map each file to a target owner.
-3.  Identify public APIs, reflection, component scanning, entity
-    scanning, serialization, and migration references affected by moves.
-4.  Identify dependency cycles and transaction boundaries.
-5.  Prepare a file-by-file move plan.
-6.  Move one bounded module at a time.
-7.  Run focused tests, full tests, and build.
-8.  Verify runtime wiring and API compatibility.
-9.  Record completion and remaining legacy paths.
+Package migration is a separately planned implementation activity and must follow the approved roadmap and applicable phase gates.
 
-Do not combine broad package relocation with unrelated business behavior
-changes unless the approved phase explicitly requires it.
+Before moving a bounded module:
+1. Inventory current source, test, resource, and configuration references.
+2. Map each file to an approved target owner and package.
+3. Identify component/entity scanning, reflection, serialization, dependency injection, and test references affected by the move.
+4. Review dependency cycles, module contracts, transaction boundaries, and API behavior.
+5. Confirm that the move does not silently change business behavior or public API contracts.
+6. Prepare a file-by-file migration plan with rollback/recovery considerations.
+7. Move one bounded scope at a time.
+8. Run focused tests, the required broader test suite, and build checks.
+9. Verify runtime wiring and externally observable API compatibility.
+10. Record completed moves, exceptions, and remaining legacy paths.
 
+Do not combine broad package relocation with unrelated business behavior changes unless the approved roadmap phase explicitly requires and authorizes that scope.
 
-## 8. V9 database baseline compatibility
+Package migration does not authorize physical database changes. Schema ownership, V9 compatibility, migrations, and data preservation are governed by Document 05.
 
-The target package structure must be introduced without assuming that
-tables can be renamed or moved independently of the owner-confirmed
-`db/v9/ziropos_v9_schema.sql` baseline. Persistence adapters/repositories
-may be reorganized in code while the physical schema remains compatible.
-Any table split, merge, rename, key change, or ownership transfer must
-be a separately reviewed migration with data-preservation and rollback/
-forward-recovery evidence. Package relocation alone is not permission
-to alter the database.
+## 9. Acceptance criteria for this package blueprint
+
+This package blueprint is ready to be used as an implementation reference when:
+- The five top-level package responsibilities are understood and accepted.
+- Each proposed module has a clear owner and does not duplicate another module's invariant.
+- The distinction between shared Core and vertical-specific Business behavior is maintained.
+- Platform entitlement/configuration is kept distinct from user authorization and domain policy.
+- Infrastructure adapters do not own business rules.
+- Internal module layering is applied proportionally rather than mechanically.
+- Dependency rules are consistent with Document 04.
+- Domain ownership is reconciled with Document 03.
+- Migration is treated as a separately authorized, evidence-backed activity.
+
+---
+
+## Revision history
+
+| Version | Date | Description | Status |
+|---|---|---|---|
+| 1.0 | Previous version | Initial target package hierarchy and package responsibility draft | Superseded by review draft |
+| 1.1 | 2026-11-05 | Aligned the five-group hierarchy with the approved Modular Monolith direction; clarified module layering, ownership, current-versus-target state, infrastructure adapters, and migration constraints | PROPOSED — pending owner approval |
+
+## Owner approval
+
+**Current status:** PROPOSED — Pending explicit owner approval of this target package structure.
+
+Approval confirms this package-level target blueprint. It does not claim that the repository already follows it, authorize package migration, approve every domain model, or authorize database/schema changes.
+
+**Owner approval date:** Pending.
