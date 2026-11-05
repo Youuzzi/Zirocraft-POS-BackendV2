@@ -1,7 +1,7 @@
 # ZiroPOS — Domain Catalog and Boundaries
 
 **Document ID:** ZP-ARCH-003  
-**Version:** 1.4 (operational ownership and coordination revision)  
+**Version:** 1.7 (domain ownership consistency and external POS evidence revision)  
 **Status:** PROPOSED — Partial owner decisions recorded; full domain catalog pending owner review  
 **Applies to:** Backend domain ownership, business-vertical boundaries, and cross-domain collaboration  
 **Baseline reference:** `db/v9/ziropos_v9_schema.sql` (physical schema artifact only)
@@ -390,7 +390,7 @@ The following table deliberately distinguishes candidate ownership from unresolv
 | Store lifecycle | Core / Store | Actual Store Session | Candidate boundary |
 | Store Operating Mode / policy | Core / Store semantics; configuration mechanism through approved Platform contracts where applicable | Business Type, Store lifecycle, Store Session | High-level direction approved: Store-level Scheduled/Continuous mode; detailed inheritance and policy schema remain open |
 | Actual Store Session | No domain assigned; optional candidate only | Store lifecycle, Business Date, Register Session, Employee Shift, Cash Session | Explicitly deferred as a mandatory Core domain. Introduce only after a distinct store-wide use case, owner, lifecycle, invariants, and independent value are demonstrated |
-| Business Date period and transition | Candidate Core / Business Calendar or Store Operations boundary | Calendar Date, Store lifecycle, Register Session, Employee Shift, Cash Session | High-level direction approved: Store-timezone-aware operational date with configurable policy; exact owner, cutoff rules, and transition state machine require detailed design |
+| Business Date period and transition | Core / Business Calendar (owner-approved high-level boundary) | Calendar Date, Store lifecycle, Register Session, Employee Shift, Cash Session | Business Calendar ownership approved by Owner on 2026-11-05; detailed policy activation, cutoff rules, attribution, and transition mechanics remain subject to domain design |
 | Register Session | Register/Terminal operational boundary (not yet assigned) | Authentication session, Employee Shift, Cash Session, Business Date | Must remain an independent lifecycle; domain/module ownership and device/register cardinality remain open |
 | Identity lifecycle | Core / Identity | Authentication session, membership | Candidate boundary |
 | Authentication session | Identity/security boundary; technical implementation in Infrastructure | POS Session, Employee Shift | Define session scope and lifecycle |
@@ -404,7 +404,7 @@ The following table deliberately distinguishes candidate ownership from unresolv
 | Customer fulfillment | Vertical policy with shared contract if semantics match | Kitchen status | Define common contract and vertical-specific states |
 | Stock movement | Core / Inventory | Order lifecycle | Candidate boundary; verticals own triggers |
 | Pricing / commercial calculation | Core / Pricing (owner-approved high-level boundary) | Catalog price, order snapshot, payment | High-level ownership approved by owner on 2026-11-05; detailed policy scope, calculation lifecycle, and vertical-specific rules remain to be designed |
-| Tax, discount, service charge, rounding | Pricing/commercial policy (owner unresolved) | Authorization, payment, order status | Define shared versus jurisdiction/vertical policy |
+| Tax, discount, service charge, rounding | Core / Pricing owns the shared commercial-pricing boundary; detailed policy ownership and execution rules remain subject to domain design | Authorization, payment, order status, accounting/tax treatment | Pricing domain ownership approved at high level on 2026-11-05. Do not infer that every tax, discount, service-charge, or rounding rule is universally owned or calculated by one component: jurisdictional requirements, vertical workflows, tender-specific rounding, employee gratuity treatment, and accounting/reporting treatment require explicit contracts and policy ownership during detailed design |
 | Procurement / supplier / receiving | Core / Procurement (owner-approved high-level boundary) | Inventory movement, expense, accounts payable | High-level ownership approved by owner on 2026-11-05; shared lifecycle contracts and vertical-specific workflows remain to be designed |
 | Financial period finalization | Application-level Period Finalization Coordinator for orchestration; domain-owned readiness and facts; reporting/snapshot ownership must be explicitly assigned before implementation | Business Date transition, Cash Session reconciliation, Payment settlement, Order lifecycle | Owner-approved coordination pattern. Coordinator does not own or mutate source-domain facts; accounting/ledger scope and immutable snapshot ownership remain gated design decisions |
 | Audit record | Core / Audit (candidate) | Domain state and application telemetry | Candidate boundary |
@@ -420,7 +420,7 @@ The flows below show collaboration, not a mandatory universal sequence. Exact or
 ```text
 F&B Order Intake
   → Core Order
-  → Pricing / commercial calculation (owner unresolved)
+  → Core Pricing / commercial calculation (high-level domain ownership approved; detailed policy rules remain subject to design)
   → Payment according to channel/store policy
   → F&B Kitchen Ticket and Preparation
   → F&B Fulfillment
@@ -577,6 +577,29 @@ Do not create Store Session merely to represent opening hours, a Business Date, 
 
 ---
 
+## 11. External POS product documentation considered
+
+The following official product documentation was reviewed as external evidence for the domain-boundary discussion. It documents product behavior and configuration in specific vendor systems; it is not a universal industry standard and does not, by itself, determine ZiroPOS domain ownership.
+
+- **Oracle MICROS Simphony — Start of Day:** documents a configurable Business Date transition and explains how an operational business day differs from a calendar day. This supports treating Business Date as an explicit operational concept rather than deriving it blindly from midnight calendar boundaries.  
+  https://docs.oracle.com/en/industries/food-beverage/simphony/19.8/simcg/c_reset_totals_sod.htm
+- **Oracle MICROS Simphony — Start of Business Day:** describes operational business-day boundaries that may begin at times such as 3:00 a.m. or 4:00 a.m., distinct from the calendar day.  
+  https://docs.oracle.com/en/industries/food-beverage/simphony/simcg/c_cruise_sod.htm
+- **Toast — Check Reporting Data API:** exposes `startBusinessDate` and `endBusinessDate` as explicit reporting dimensions, represented as `YYYYMMDD`.  
+  https://doc.toasttab.com/openapi/analytics/tag/Data-definitions/schema/CheckReportingDataRequest/
+- **Toast — Accounting Reports Overview:** presents Sales Summary, Taxes, Payment Summary, and Service Charges as distinct report areas.  
+  https://support.toasttab.com/en/article/Accounting-Reports-Overview?lang=en_US
+- **Toast — Service Charges and Mandatory Gratuity:** distinguishes employer-kept service charges from mandatory gratuity and documents their different treatment in POS configuration, reporting, and payroll.  
+  https://support.toasttab.com/en/article/Mandatory-Gratuity-and-Service-Charges-in-Toast-POS-and-Payroll
+- **Odoo — POS Pricing Features:** documents pricelists and price rules separately from cash rounding configuration, including the option to apply cash rounding only to cash payment methods.  
+  https://www.odoo.com/documentation/19.0/applications/sales/point_of_sale/pricing.html
+- **Odoo — Flexible Taxes / Fiscal Positions:** documents POS tax selection and fiscal-position rules that adapt taxes according to customer/location/business context.  
+  https://www.odoo.com/documentation/18.0/applications/sales/point_of_sale/pricing/fiscal_position.html
+
+**Architectural interpretation for ZiroPOS:** these examples support the need to model Business Date explicitly and to preserve distinct commercial, tax, service-charge, and rounding semantics. They do not establish that every vendor uses the same internal bounded contexts, nor do they settle ZiroPOS jurisdictional, vertical, accounting, or implementation ownership. ZiroPOS retains the Owner-approved Core Pricing boundary while leaving detailed policy boundaries and execution contracts open for dedicated design.
+
+---
+
 ## Revision history
 
 | Version | Date | Description | Status |
@@ -586,6 +609,7 @@ Do not create Store Session merely to represent opening hours, a Business Date, 
 | 1.4 | 2026-11-05 | Recorded owner-approved transaction/event coordination principles; defined application-level Period Finalization Coordinator boundaries and qualification gates; strengthened Store Session as optional and evidence-gated rather than mandatory Core | PROPOSED — partial decisions approved; full catalog pending owner review |
 | 1.5 | 2026-11-05 | Added Business Calendar as a candidate Core bounded context and clarified Store configuration ownership, Business Date period identity, attribution, and lifecycle separation; detailed policy remains proposed and awaits owner approval | PROPOSED — partial decisions approved; full catalog pending owner review |
 | 1.6 | 2026-11-05 | Recorded Owner approval of Business Calendar ownership principles; clarified the boundary between Store timezone/configuration, Business Date Policy ownership, Authorization/Audit responsibilities, and the role of persisted period intervals; detailed lifecycle and technical rules remain in their owning documents | PROPOSED — partial decisions approved; full catalog pending owner review |
+| 1.7 | 2026-11-05 | Aligned the Business Date decision register with approved Business Calendar ownership; clarified that Core Pricing owns the high-level commercial boundary while detailed tax/discount/service-charge/rounding policies remain open; aligned F&B and Retail interaction examples; recorded official POS vendor documentation considered and its evidentiary limits | PROPOSED — partial decisions approved; full catalog pending owner review |
 
 ## Owner approval
 
