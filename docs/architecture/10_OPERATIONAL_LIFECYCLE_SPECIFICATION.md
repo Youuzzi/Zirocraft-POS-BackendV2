@@ -821,12 +821,12 @@ This is a target behavior example, not a universal sequence. Actual close timing
 
 Document 03 remains authoritative for the domain catalog and boundary decisions. This specification does not independently assign ownership where the catalog has left it open.
 
-The following questions require resolution before detailed implementation:
+The following questions require resolution before detailed implementation. The Business Calendar ownership, initial policy-option, global-timezone-foundation, domain-owned-event-time, and historical-protection principles in items 2–4 have been approved by the Owner on 2026-11-05; the remaining technical details are delegated for architecture design and are not yet implementation approvals.
 
 1. Is there a concrete store-wide operational lifecycle that cannot be represented by Store lifecycle/configuration, Business Date, Register Session, Employee Shift, or Cash Session? If yes, what distinct resource, owner, state transitions, invariants, and operational outcome justify Store Session?
-2. Should Business Calendar be accepted as a Core bounded context owning Business Date Policy versions, Period identity, resolution, and transition, while Store remains authoritative for timezone and Store configuration?
-3. Should the initial supported policy modes be CALENDAR_DAY (00:00 local) and FIXED_LOCAL_CUTOFF, with explicit Store-level versioning and no automatic link to opening hours?
-4. Are the proposed timezone/DST boundary rules, effective-dated policy changes, event-specific attribution, offline validation, and catch-up behavior acceptable as the target baseline?
+2. **Principle approved:** Business Calendar is the Core bounded-context owner of shared Business Date policy application and calculation; Store remains authoritative for Store identity, timezone, operating mode, and configuration. **Still to design:** final aggregate responsibilities, policy-version binding, period identity, transition/catch-up contracts, and detailed module interactions.
+3. **Principle approved:** support both CALENDAR_DAY (00:00 Store-local) and FIXED_LOCAL_CUTOFF as initial policy options, independent of Scheduled/Continuous operating mode and opening hours. **Still to design:** defaults, configuration UX, policy validation, effective-date activation, and exceptional boundary changes.
+4. **Principle approved:** establish a global IANA timezone foundation, preserve historical attribution, and let each consuming domain select its semantically correct event instant for Business Calendar to resolve. **Still to design:** exact DST gap/overlap behavior, timezone-change activation, per-domain timestamp rules, offline trust/validation, catch-up, and correction policies.
 5. Which module/bounded context owns finalization-run metadata, immutable reporting snapshot, period identity, and post-finalization adjustment records? The application-level Period Finalization Coordinator orchestrates but does not automatically own these data.
 6. What is the exact Register Session owner and how does it relate to terminal/device identity?
 7. Is cash accountability primarily drawer-, till-, register-, cashier-, or policy-scoped, and what concurrent-session combinations are valid?
