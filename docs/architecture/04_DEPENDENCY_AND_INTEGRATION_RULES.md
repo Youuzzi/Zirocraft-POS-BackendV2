@@ -205,14 +205,30 @@ A coordinator must not hold a single database transaction open across a long-run
 
 ## 13. Business Date attribution contract
 
-Business Date calculation is centralized behind the Business Calendar contract. A consuming domain supplies the Store scope, semantically correct event instant, and event/attribution basis. Business Calendar resolves the applicable effective policy and returns a stable period identity and Business Date label. Consumers must not reimplement cutoff arithmetic or read Business Calendar tables directly.
+Business Date resolution is centralized behind the Business Calendar application contract. A consuming domain supplies the authorized Store scope, semantically correct event instant, event type/attribution basis, and time-evidence classification. Business Calendar resolves the instant against the effective, persisted Store period timeline and returns a stable period identity and Business Date label. Consumers must not reimplement cutoff arithmetic, infer a period from the current server date, or read Business Calendar persistence directly.
 
-The contract must make explicit: Store ID and authorized tenant/store scope; event instant as an absolute instant; event type/attribution basis; effective Store configuration version and Business Date policy version; resolved Business Date Period ID and LocalDate label; Store IANA timezone and resolved offset/boundary context; resolution status (confirmed, provisional, review required, or adjustment required); and correlation/idempotency context where period materialization or transition is performed.
+The request/response contract must make explicit, as applicable:
+- Tenant and Store scope, validated against the caller's security context (never trusted solely from a request body).
+- Absolute event instant and its source (server accepted, verified provider, validated device, or untrusted claim).
+- Event type and domain-defined attribution basis.
+- Effective Store configuration version, Business Date Policy version, IANA timezone, and resolved offset/rules context.
+- Resolved Business Date Period ID, Store-scoped sequence, LocalDate label, and persisted interval boundaries.
+- Resolution status: CONFIRMED, PROVISIONAL, REVIEW_REQUIRED, or ADJUSTMENT_REQUIRED; status names are conceptual until the contract is finalized.
+- Whether the period already existed or was safely materialized during this operation.
+- Correlation and idempotency identity for retries or period materialization.
 
-The consuming domain owns the meaning and selection of the event instant. Order determines its accepted/committed event time; Payment distinguishes authorization, capture, and settlement; Cash determines the occurrence time of a cash movement. A generic creation timestamp must not be assumed to represent all events.
+The consuming domain owns the meaning and selection of the event instant. The initial semantic candidates are:
+- Order: accepted/committed order-origin event, not draft creation by default.
+- Payment: distinct authorization, capture/confirmed receipt, and settlement events; the event used for operational payment reporting must be explicit.
+- Refund: refund execution/confirmation, not merely the request to refund.
+- Cash: accepted cash movement occurrence.
+- Inventory: stock-affecting posting/consumption event, not automatically the originating Order timestamp.
+A generic creation timestamp must not be assumed to represent all events. These candidates require domain-level confirmation before implementation.
 
-A committed attribution is persisted with the business fact/event and is not recalculated from the current Store timezone or current policy. A correction must use an explicit audited correction/adjustment contract.
+The application use case owns the transaction boundary. When a business fact requires confirmed Business Date attribution, period resolution/materialization and persistence of that fact must participate in a consistency boundary that prevents the fact from committing with a missing, stale, or contradictory period reference. In the current Modular Monolith direction, this should normally be one local database transaction through module-owned application contracts; it must not be implemented by bypassing module boundaries or directly accessing another module's repository. If the fact is intentionally accepted provisionally (for example, an offline event awaiting validation), its provisional state and evidence must be explicit and must not masquerade as confirmed attribution.
 
-Online business commands should use a trusted server-side accepted instant unless a domain-specific verified external event time is authoritative. Offline device timestamps are claims and require validation; uncertain timestamps must be provisional/review-required rather than silently substituted with server receipt time.
+A committed attribution is persisted with the business fact/event and is not recalculated from the current Store timezone or current policy. A correction must use an explicit audited correction/adjustment contract that preserves the original attribution and links the replacement decision.
 
-Business Calendar may publish a durable BusinessDateAdvanced event only when committed transition state must reliably trigger asynchronous consumers. The event notifies; it does not command consumers to close their independent lifecycles.
+For normal online commands, use a trusted server-side accepted instant unless a domain-specific verified external event time is authoritative. Provider callbacks must be authenticated and validated by the owning domain; preserve provider event time and server receipt time separately. Offline device timestamps are claims and require validation; uncertain timestamps must be provisional/review-required rather than silently substituted with server receipt time.
+
+Business Calendar may publish a durable BusinessDateAdvanced event only when committed transition state must reliably trigger asynchronous consumers. The event notifies; it does not command consumers to close their independent lifecycles. If publication must be reliable, the transition and outbox record are committed atomically under the existing event-delivery rules.
