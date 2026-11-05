@@ -59,14 +59,19 @@ permission calculation.
 
 **Blocks:** Authorization implementation.
 
-### OAD-005 --- Store Session Ownership
+### OAD-005 --- Store Session Ownership and Necessity
 
-**Question:** Which users can open, extend, prepare, close, or reopen a
-store session? Can stores operate across calendar dates?
+**Status:** OPEN — concept intentionally deferred; not a mandatory Core domain.
 
-**Why it matters:** Defines state machine and audit requirements.
+**Question:** Is there a distinct store-wide operational lifecycle that cannot be represented by Store lifecycle/configuration, Business Date, Register Session, Employee Shift, or Cash Session? If such a lifecycle exists, which users/system actors may start, suspend, resume, close, or recover it, and what independent invariants does it enforce?
 
-**Blocks:** Store operations implementation.
+**Why it matters:** Avoids creating a second and conflicting representation of whether a Store is "open". A Store may trade across calendar dates and may have registers, shifts, and cash sessions that start/end independently.
+
+**Current direction (owner-approved 2026-11-05; ADR-0011):** Do not create Store Session as a mandatory Core domain. It remains optional and evidence-gated. A proposal must identify a real store-wide resource/responsibility, independent lifecycle and state transitions, owner/actor, tenant/store scope, audit/recovery behavior, and at least one invariant not already enforced by existing lifecycle owners. Candidate scenarios such as site-wide safety/lockdown or a coordinated store-wide operating window are hypotheses to test, not approved requirements.
+
+**Do not use Store Session merely for:** opening hours, Business Date, daily Z-report, register open/close, employee attendance, or cash accountability.
+
+**Blocks:** Any implementation that introduces a Store Session domain, table, API, or mandatory workflow. It does not block implementation of the already distinct Store, Business Date, Register, Employee Shift, or Cash lifecycles.
 
 ### OAD-006 --- Business Date Policy
 
