@@ -1,5 +1,7 @@
 # Architecture Decision Traceability Matrix (v1.2, revised after owner approval)
 
+**Document ID:** ZP-GOV-MTX-001
+
 **Scope:** links between the constitution, decision register (ADR and OAD), domain catalog, roadmap phases, acceptance criteria, and audit findings. Each link can be followed from either end.
 
 **Location:** active governance documents are maintained in `docs/governance/`. The canonical decision registers are [Architecture Decision Log](ARCHITECTURE_DECISION_LOG.md) and [Open Architecture Decisions](OPEN_ARCHITECTURE_DECISIONS.md). The owner-approved implementation sequence is in the [v1.2 primary roadmap](../architecture/07_FINAL_BACKEND_REFACTOR_ROADMAP.md); supporting [Phase Dependency Matrix](PHASE_DEPENDENCY_MATRIX.md), [Phase Acceptance Evidence Matrix](PHASE_ACCEPTANCE_EVIDENCE_MATRIX.md), and this traceability matrix are also maintained here. The [Legacy-to-New Roadmap Preservation Matrix](LEGACY_TO_NEW_ROADMAP_PRESERVATION_MATRIX.md), [Changelog](CHANGELOG_v1.2.md), and [Final Documentation Validation Report](FINAL_DOCUMENTATION_VALIDATION_REPORT.md) provide supporting governance records. Documents 00–09 remain under `docs/architecture/`.
