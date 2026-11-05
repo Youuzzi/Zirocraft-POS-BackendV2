@@ -1,7 +1,7 @@
 # ZiroPOS — Operational Lifecycle Specification
 
 **Document ID:** ZP-ARCH-010  
-**Version:** 0.3 (Business Calendar and Business Date policy design)  
+**Version:** 0.7 (Order, Payment, and auditability design refinement)  
 **Status:** PROPOSED — Owner-approved design direction recorded; detailed lifecycle rules pending review and approval  
 **Applies to:** Store operating modes, Business Date, register operations, employee shifts, cash accountability, order/payment cross-date behavior, period finalization, and operational recovery  
 **Document type:** Operational lifecycle specification (target behavior; not an implementation or persistence contract)
@@ -485,9 +485,15 @@ Possible terminal exception states include REJECTED or CANCELLED. The prior resp
 
 ### 9.1 Lifecycle separation
 
-Order status, payment status, fulfillment/preparation status, synchronization status, and refund status are distinct dimensions when their business invariants differ. They must not be overloaded into one status field.
+Order commitment and fulfillment are separate lifecycle dimensions. Payment, synchronization, refund, and settlement are also independent facts where their invariants differ; none should be overloaded into one universal Order status.
 
-Conceptual Order states may include DRAFT, OPEN, COMPLETED, and CANCELLED. Exact vertical-specific states belong to the relevant business module.
+The conceptual commitment flow is DRAFT → SUBMITTED → ACCEPTED/COMMITTED, with REJECTED or CANCELLED outcomes where valid. These are conceptual stages, not approved API/database enums. Draft creation and submission receipt do not automatically mean the Store has accepted a business commitment. The Order-owning workflow defines the acceptance point for each channel/vertical.
+
+Fulfillment progresses independently, conceptually through NOT_STARTED, IN_PROGRESS, PARTIALLY_FULFILLED, and FULFILLED, with cancellation of remaining obligations where permitted. Item/quantity-level progress may be required for split or partial fulfillment. Completing fulfillment does not imply payment settlement, and payment success does not imply fulfillment completion.
+
+A scheduled Order may be accepted now and released to preparation later. Preserve acceptance, scheduled release, preparation, and fulfillment instants independently.
+
+After acceptance, material changes to items, quantities, price, discount, or fulfillment commitment must be represented as traceable amendments/adjustments under authorization, not silent overwrites. Already fulfilled quantities and prior committed snapshots remain reconstructable. The exact amendment policy and state vocabulary remain subject to OAD-010.
 
 ### 9.2 Cross-date invariants
 
@@ -516,23 +522,19 @@ The Order remains attributed to 4 November. The payment event is recorded with i
 
 ### 10.1 Payment is not Order status
 
-Payment records and events must be independently traceable to the Order and, where applicable, to a provider transaction.
+Payment is an independent lifecycle and source of payment facts. An Order may be accepted while unpaid; a Payment may succeed while fulfillment remains incomplete. A summary payment state exposed to the UI is derived from authoritative Payment records and allocations, not manually set by a client or treated as the full payment history.
 
-A conceptual payment workflow may include INITIATED, AUTHORIZED, CAPTURED, SETTLED, FAILED, and VOIDED. These are not a mandatory universal linear sequence: available stages and meanings depend on payment method and provider contract.
+The conceptual stages distinguish payment request, payment attempt, authorization (where supported), successful capture/collection, provider settlement/payout, failure/expiry, and void/reversal. They are not a mandatory universal linear sequence: available stages and meanings depend on method/provider contract. Authorization alone is not universally proof that the customer has been charged or that funds are collected.
+
+The target model should support multiple Payment records/attempts against one Order for deposit, partial payment, retry, and split tender. Each successful or failed attempt retains its own identity and history. For the initial design baseline, one Payment allocation belongs to one Order; cross-order pooled payments are deferred until a proven use case justifies the additional allocation model.
+
+Payment timing is policy-driven by relevant Store/channel/order context. Candidate patterns include prepayment, deposit, partial payment, pay-at-counter, pay-later/credit, and split tender. Separate the Order acceptance gate from the fulfillment-release gate: a Store may accept an Order before payment but prohibit preparation, dispatch, or handover until the required payment/credit condition is met. Exact policy matrix, credit controls, and provider mapping remain subject to OAD-011.
 
 ### 10.2 Separate financial timestamps
 
-Where applicable, preserve:
+Where applicable, preserve payment request time, attempt initiation time, authorization time, capture/collection success time, provider settlement/payout time, server callback/receipt time, and reconciliation time. Preserve provider references and status history. Cash tender acceptance and the corresponding Cash drawer movement are related but distinct domain facts.
 
-- Payment initiation time.
-- Authorization time.
-- Capture/confirmation time.
-- Provider settlement time.
-- Server receipt time.
-- Refund/reversal time.
-- Provider reference and status history.
-
-Do not infer that a payment is successful merely because the client initiated it or because an offline device queued it.
+The event that means "successfully paid" must be mapped explicitly for each payment method/provider. Do not infer success merely because the client initiated payment, a device queued it, a provider authorized it, or the merchant later received settlement.
 
 ### 10.3 Refunds and reversals
 
@@ -760,21 +762,19 @@ The following actions require explicit permission and auditable reason; some may
 
 Dual control must prevent the same actor from satisfying both maker and approver roles when the policy requires independent approval.
 
-### 14.3 Audit facts
+### 14.3 Audit facts and reconstructable history
 
-Audit records for critical lifecycle actions should preserve:
+Owner requirement recorded 2026-11-05: critical transactions and comparable high-impact actions must have clear, sufficiently complete, easy-to-review history so an authorized reviewer can reconstruct what happened and audit it. This is a cross-domain product requirement.
 
-- Tenant and Store scope.
-- Resource/aggregate identity.
-- Previous and resulting state.
-- Actor identity and actor type (human/system/provider).
-- Action and reason.
-- Event/processing time and relevant source time.
-- Policy/version context.
-- Correlation and idempotency reference.
-- Approval/exception reference where applicable.
+For a critical action, the target audit trail should answer: who/what actor performed or initiated it; who was the effective/delegated actor where relevant; what action was attempted; which tenant, Store, resource, and fields were affected; when it occurred and when the server recorded it; where it originated (terminal/device/channel/provider); what the outcome was; why it was performed or rejected; what changed (before/after or meaningful field diff); who approved it; and which related command, event, Order, Payment, Cash, Inventory, or exception records belong to the same operation.
 
-Audit is not a substitute for domain state, and domain state is not a substitute for an immutable audit history.
+Examples of high-impact events include price/discount overrides, Order amendments and cancellation, Payment capture/void/refund, cash movements and variances, handover/reconciliation, stock adjustments/waste/returns, role/permission changes, policy changes, manual lifecycle overrides, exports of sensitive business reports, and privileged audit access. This is a risk-based baseline, not an exhaustive final taxonomy.
+
+The domain that owns the business fact remains responsible for defining its event meaning. Shared audit infrastructure may standardize recording, integrity, search, and export but must not replace domain ledgers or become owner of every domain's state.
+
+For successful critical state changes, the audit fact should be committed atomically with the business mutation. A best-effort asynchronous listener must not be the sole source of critical audit evidence. Denied/failed attempts and security events need their own reliable recording path even when no business mutation commits.
+
+Audit history should be append-only in ordinary application workflows and tamper-evident, access-controlled, monitored, and correctable only through linked correction/compensating records. Do not log passwords, access tokens, secrets, full card data, or unnecessary personal data. Exact event taxonomy, atomicity/failure classes, retention, read/export permissions, privacy controls, and integrity mechanism remain subject to OAD-027 and Documents 04/05.
 
 ## 15. Owner and multi-Store operational visibility
 
@@ -965,12 +965,13 @@ Vendor features and constraints may change. Re-check current provider documentat
 | 0.4 | 2026-11-05 | Recorded Owner approval of Business Calendar ownership direction, both initial Business Date policy options, independence from Scheduled/Continuous operating mode, global timezone foundation, domain-owned event instants, and protection against silent historical reattribution; detailed technical rules remain proposed | PROPOSED — detailed design continues |
 | 0.5 | 2026-11-05 | Deepened period-interval resolution, policy-change bridge periods, explicit DST gap/overlap handling, offline time evidence, Store-scoped transition serialization, confirmed-attribution consistency, empty-period catch-up proposal, and cross-document persistence constraints | PROPOSED — technical refinement; owner review remains open |
 | 0.6 | 2026-11-05 | Expanded event-time attribution across Order, Payment, Refund/Void, Cash, Inventory, and offline events; separated operational events from provider settlement, physical inventory movement, financial posting, and accounting/tax dates; aligned event-specific semantics with Documents 04–06, 09, and OAD-010–013 | PROPOSED — domain policies remain open for Owner review |
+| 0.7 | 2026-11-05 | Recorded Owner-approved Order/Payment lifecycle direction and cross-domain auditability requirement; separated Order commitment from fulfillment, clarified payment gates and multiple payments, and expanded reconstructable critical-action history, atomic audit expectations, and audit integrity principles | PROPOSED — detailed policies and OAD-027 technical contract remain open |
 
 ## 24. Approval record
 
-**Owner-approved design direction (2026-11-05):** The high-level operating and lifecycle separation principles in Section 2.1 and the coordination directions for transaction ownership, durable event delivery where required, Business Date transition boundaries, Cash Handover ownership, application-level financial finalization coordination, and optional/evidence-gated Store Session are recorded as approved direction. The Owner also approved the Business Calendar principles: Business Calendar owns shared Business Date policy application/calculation; both CALENDAR_DAY and FIXED_LOCAL_CUTOFF are supported as initial options independently of Scheduled/Continuous operating mode; the timezone foundation is global and IANA-based; consuming domains select their semantically correct event instants; and historical attribution is protected from silent retroactive changes.
+**Owner-approved design direction (2026-11-05):** The high-level operating and lifecycle separation principles in Section 2.1 and the coordination directions for transaction ownership, durable event delivery where required, Business Date transition boundaries, Cash Handover ownership, application-level financial finalization coordination, and optional/evidence-gated Store Session are recorded as approved direction. The Owner also approved the Order/Payment direction that Order commitment, fulfillment, and Payment remain distinct lifecycles; Order amendments and later events must preserve history; payment timing is policy-driven; and authorization is not universally equivalent to successful payment. The Owner stated that critical transactions and comparable high-impact actions must have clear, complete, easily auditable history across ZiroPOS domains. The Owner also approved the Business Calendar principles: Business Calendar owns shared Business Date policy application/calculation; both CALENDAR_DAY and FIXED_LOCAL_CUTOFF are supported as initial options independently of Scheduled/Continuous operating mode; the timezone foundation is global and IANA-based; consuming domains select their semantically correct event instants; and historical attribution is protected from silent retroactive changes.
 
-**Technical design delegated for further architecture work (2026-11-05):** The Owner delegated detailed technical design to the architecture work, including exact timezone/DST resolution, policy-version activation semantics, per-domain event attribution rules, offline trust/fallback, catch-up, authorization, persistence, API, concurrency, and verification. These details remain proposals until reviewed at the appropriate decision gates. The Owner's approval of the principles does not mean every proposed implementation detail in Sections 5.5–5.16 is approved.
+**Technical design delegated for further architecture work (2026-11-05):** The Owner delegated detailed technical design to the architecture work, including exact timezone/DST resolution, policy-version activation semantics, per-domain event attribution rules, offline trust/fallback, catch-up, authorization, persistence, API, concurrency, verification, vertical-specific Order acceptance and fulfillment rules, payment timing matrices, provider success mapping, and the detailed audit contract (event taxonomy, atomicity/failure handling, integrity, retention, privacy, and audit access). These details remain proposals until reviewed at the appropriate decision gates. The Owner's approval of the principles does not mean every proposed implementation detail in Sections 5.5–5.16 is approved.
 
 **Document approval:** Pending. Approval of the high-level direction does not approve every proposed state name, transition guard, exception policy, domain owner, database schema, API contract, or implementation detail in this document.
 
