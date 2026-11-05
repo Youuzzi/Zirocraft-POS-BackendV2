@@ -806,8 +806,8 @@ The following rules are proposed platform-level invariants:
 
 Illustrative minimarket with two registers and a 04:00 Store-local cutoff:
 
-1. At 03:50, Business Date D is OPEN; Register 1 and Register 2 are active; Employee A is working; a Cash Session is open.
-2. At 04:00, the Business Date transition succeeds. D moves to PENDING_REVIEW and D+1 becomes OPEN. No register, shift, cash session, or open Order is automatically closed.
+1. At 03:50, Business Date D is ACTIVE; Register 1 and Register 2 are active; Employee A is working; a Cash Session is open.
+2. At 04:00, the Business Date transition succeeds. D becomes ENDED and D+1 becomes ACTIVE. No register, shift, cash session, or open Order is automatically closed.
 3. At 04:10, Register 1 performs a controlled rolling close while Register 2 continues serving customers.
 4. At 04:15, Employee A hands over cash responsibility to Employee B. The handover records count/acknowledgement and any variance. Employee A's shift may then complete.
 5. At 04:30, the prior Cash Session may still be awaiting reconciliation. Its status and responsible reviewer remain visible; Store trading continues.
@@ -827,16 +827,16 @@ The following questions require resolution before detailed implementation:
 2. Should Business Calendar be accepted as a Core bounded context owning Business Date Policy versions, Period identity, resolution, and transition, while Store remains authoritative for timezone and Store configuration?
 3. Should the initial supported policy modes be CALENDAR_DAY (00:00 local) and FIXED_LOCAL_CUTOFF, with explicit Store-level versioning and no automatic link to opening hours?
 4. Are the proposed timezone/DST boundary rules, effective-dated policy changes, event-specific attribution, offline validation, and catch-up behavior acceptable as the target baseline?
-3. Which module/bounded context owns finalization-run metadata, immutable reporting snapshot, period identity, and post-finalization adjustment records? The application-level Period Finalization Coordinator orchestrates but does not automatically own these data.
-4. What is the exact Register Session owner and how does it relate to terminal/device identity?
-5. Is cash accountability primarily drawer-, till-, register-, cashier-, or policy-scoped, and what concurrent-session combinations are valid?
-6. What are the supported Employee Shift-to-Cash Session and Register-to-Cash Session cardinalities?
-7. Which exception categories block finalization by default, and which may be approved as exceptions?
-8. What is the trusted-time and Business Date assignment policy for each online/offline event type?
-9. How are Business Date attribution corrections represented and approved before versus after finalization?
-10. What report snapshots, adjustment views, and audit retention rules are required?
-11. Which controls are platform invariants, tenant policies, Store policies, vertical defaults, plan capabilities, or permissions?
-12. Which lifecycle events require synchronous atomic transactions versus durable asynchronous processing?
+5. Which module/bounded context owns finalization-run metadata, immutable reporting snapshot, period identity, and post-finalization adjustment records? The application-level Period Finalization Coordinator orchestrates but does not automatically own these data.
+6. What is the exact Register Session owner and how does it relate to terminal/device identity?
+7. Is cash accountability primarily drawer-, till-, register-, cashier-, or policy-scoped, and what concurrent-session combinations are valid?
+8. What are the supported Employee Shift-to-Cash Session and Register-to-Cash Session cardinalities?
+9. Which exception categories block finalization by default, and which may be approved as exceptions?
+10. What is the trusted-time and Business Date assignment policy for each online/offline event type?
+11. How are Business Date attribution corrections represented and approved before versus after finalization?
+12. What report snapshots, adjustment views, and audit retention rules are required?
+13. Which controls are platform invariants, tenant policies, Store policies, vertical defaults, plan capabilities, or permissions?
+14. Which lifecycle events require synchronous atomic transactions versus durable asynchronous processing?
 
 Do not resolve these questions by adding schema or API fields before the owning domain and business rules are approved.
 
