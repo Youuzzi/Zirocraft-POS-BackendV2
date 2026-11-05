@@ -259,31 +259,36 @@ The following are target persistence principles, not an approved physical schema
 - Business Type or Tenant templates may supply defaults, but each operating Store must have an explicitly resolved effective policy version. Template changes must not silently change existing Stores.
 
 ### 13.2 Business Date Period identity and boundaries
-- Persist an immutable period ID and Store-scoped sequence separately from its Business Date LocalDate label.
-- Persist resolved start/end instants, policy version, Store configuration version, timezone identifier, and boundary-resolution metadata for each materialized period.
-- Period intervals use half-open semantics: start inclusive, end exclusive. An event exactly at a boundary belongs to the new period.
-- Do not use LocalDate alone as a global identity or assume a period is exactly 24 elapsed hours.
-- Historical resolved boundaries must not be recalculated after timezone database updates or Store configuration changes.
+- Persist an immutable period ID and Store-scoped monotonically increasing sequence separately from the Business Date LocalDate label.
+- Persist resolved start/end instants, policy version, Store configuration version, timezone identifier, selected offset, and boundary-resolution metadata for each materialized period.
+- Period intervals use half-open semantics: start inclusive, end exclusive. An event exactly at the boundary belongs to the new period.
+- The persisted period interval is the authoritative resolver for an event instant. A local-date/cutoff calculation is used to derive the recurring boundary schedule and materialize periods; it must not bypass a persisted transition/bridge-period anchor.
+- Do not use LocalDate alone as a global identity or assume a period is exactly 24 elapsed hours. A label is a reporting attribute; period ID and Store sequence identify the actual period.
+- Historical resolved boundaries and committed event attribution must not be recalculated after timezone database updates or Store configuration changes.
 
 ### 13.3 Temporal storage
-- Store event occurrence/acceptance/receipt timestamps as absolute instants using a consistent UTC convention supported by the chosen database and application stack.
-- Store Business Date as a date-only value, and store the IANA timezone ID separately. A UTC offset alone is not a substitute for a timezone region and its rules.
-- Preserve device-claimed occurrence time separately from server receipt time and verified provider event time.
-- Record the timezone database/rules version where available and preserve the resolved offset/instant for each materialized boundary.
+- Represent business event times as absolute instants and use one explicit UTC persistence convention across application, JDBC, and database connections.
+- For the current MySQL 8.4 baseline, evaluate DATETIME(6) with an enforced UTC convention for long-lived event instants rather than relying blindly on TIMESTAMP: MySQL documents a TIMESTAMP upper bound in January 2038 and automatic conversion between the connection timezone and UTC, while DATETIME is not converted that way. The application/JPA mapping must therefore explicitly convert Instant to/from UTC and tests must verify round trips under different connection/session timezone settings.
+- Use a date-only database type for the Business Date LocalDate label and a time-of-day type for a local cutoff. Store the IANA timezone identifier separately; a numeric offset is not a substitute for a timezone region and its rules.
+- Preserve device-claimed occurrence time separately from server receipt/acceptance time and verified provider event time. Preserve the source and validation result for each timestamp.
+- Record the timezone database/rules version where the runtime exposes it, and always preserve the resolved offset and instant for each materialized boundary. A rules-version string is diagnostic provenance, not a substitute for the persisted resolved boundary.
 
 ### 13.4 Concurrency and uniqueness
-- Serialize or safely coordinate concurrent period transitions per Store using a documented lock/version strategy.
-- Enforce at most one active Business Date Period per Store and prevent overlapping period intervals.
-- Use a stable idempotency identity for a transition (Store, target period/boundary, policy version or explicit transition identity) so retries cannot create duplicate periods.
-- Use unique constraints and transactional writes as the final integrity guard; application checks alone are insufficient.
-- A transaction resolving an event at a just-crossed boundary must not trust a stale active-period pointer. It must resolve under the effective policy and ensure the correct period is materialized before committing the business fact.
+- Use a Store-scoped serialization anchor for Business Calendar writes. The preferred initial design is one durable calendar-state/cursor record per Store, locked for update during period transition/materialization; it carries the active period reference, effective policy/configuration version, and a monotonic revision.
+- In one short transaction, validate the cursor and effective policy, end the previous active period, insert or locate the target period by stable identity, update the active-period reference/revision, and persist any required outbox record. Do not hold the lock while calling external providers or performing long-running work.
+- Enforce one active-period reference per Store and unique period sequence/transition identity with database constraints. Prevent overlapping persisted intervals through transaction-level invariant checks and suitable uniqueness/guard structures; application checks alone are insufficient.
+- Use a stable idempotency identity for a transition (Store, target boundary/period, policy version or explicit transition identity) so duplicate scheduler runs, concurrent requests, and retries cannot create duplicate periods.
+- A transaction resolving an event at a just-crossed boundary must not trust a stale active-period pointer. It must resolve against the effective period timeline and ensure the correct period is materialized before committing the business fact.
+- The exact physical schema and locking SQL remain a later design deliverable; this section defines persistence invariants, not an approved migration.
 
 ### 13.5 Policy changes and historical protection
-- Policy and timezone changes are effective-dated and never retroactively recalculate committed Business Date attribution.
-- The default activation point for a recurring cutoff change is the next safe Business Date boundary under the currently effective policy. An exceptional mid-period change requires an explicit transition instant, first-period label/boundary definition, approval, and audit record.
-- A Store timezone change must coordinate a new Store configuration version and matching Business Date policy binding at the same effective instant.
+- Policy and timezone changes are immutable, effective-dated versions and never retroactively recalculate committed Business Date attribution.
+- A recurring cutoff/timezone policy change should normally activate at the next safe boundary generated by the currently effective policy. At that boundary, create a new policy-bound period with an explicit first Business Date label/sequence; the first period under the new policy may be a shortened or extended bridge period so that the label sequence remains continuous. Subsequent boundaries follow the new recurring policy. Example: moving a cutoff from 04:00 to 05:00 may create one 25-hour bridge period; it must not create a duplicate or skipped Business Date merely because the new cutoff is later.
+- The persisted bridge-period interval is authoritative for event resolution. Do not independently reapply the new cutoff formula to events inside that first period.
+- A Store timezone change must coordinate a new Store configuration version and matching Business Date policy binding at the same effective instant, with an explicit first period label and boundary.
+- A mid-period emergency change is a controlled exceptional transition: define the exact instant, old/new policy versions, first label/sequence, shortened/extended period, report impact, approver, and audit trail. It is not an ordinary settings edit.
 - One-time trading extensions do not automatically extend Business Date. If the business explicitly wants to move one boundary, represent it as an approved one-time boundary override, not an unrecorded edit to the recurring policy.
-- Corrections to committed event attribution are append-only/audited and preserve the original value and reason.
+- Corrections to committed event attribution are append-only/audited and preserve the original value, corrected value, reason, actor, approval, and affected financial/reporting references.
 
 ### 13.6 Offline, late events, and finalization
 - Persist device ID, device event identity/sequence, device-claimed occurrence time, server receipt time, validation result, and policy/configuration context used for final attribution.
