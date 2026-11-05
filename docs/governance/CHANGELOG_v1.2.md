@@ -88,3 +88,10 @@ A further governance audit compared the Phase Dependency Matrix and Traceability
 The Phase Dependency Matrix now labels CG-dependent edges and missing Section 1A references UNRESOLVED; its 97-edge acyclic result is retained strictly as a graph-structure observation, not as proof of approved dependencies. The Traceability Matrix now labels the phase-to-OAD/CG table as a provisional crosswalk. The Phase Acceptance Evidence Matrix preserves all 140 criterion statuses while warning that CG labels are not approved roadmap gates. The Preservation Matrix corrects L-25 so it does not attribute CG-18 to a nonexistent roadmap section.
 
 Owner decision still required: formalize the candidate contract-gate catalogue in an authoritative document with explicit approval, or retire/rework the candidate CG nodes and revalidate the dependency graph. No phase gate is approved by this changelog entry.
+
+
+## 9. Historical acceptance-matrix provenance — 2026-11-06
+
+The audit traced the 140 unique `AC*` identifiers and `CG-*` definitions to `docs/governance/07_FINAL_BACKEND_REFACTOR_ROADMAP_v1.2-draft.md`. That file is explicitly HISTORICAL DRAFT — SUPERSEDED AS IMPLEMENTATION AUTHORITY. The active owner-approved roadmap at `docs/architecture/07_FINAL_BACKEND_REFACTOR_ROADMAP.md` contains neither the AC identifiers nor the Section 1A contract-gate catalogue.
+
+The Phase Acceptance Evidence Matrix is now labelled as a historical/provisional evidence crosswalk. Its 140 criteria and existing evidence statuses are preserved without being represented as current phase-exit authority. The Phase Dependency and Traceability Matrices identify the CG catalogue as historical/proposed, not active-roadmap-approved. The Document Registry and validation report now record this provenance and the need for owner-approved remapping or replacement before implementation checkpoints.
