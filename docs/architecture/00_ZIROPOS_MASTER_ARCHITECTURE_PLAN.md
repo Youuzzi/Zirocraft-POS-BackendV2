@@ -1,380 +1,481 @@
-# ZiroPOS --- Master Architecture & Refactoring Plan
+# ZiroPOS — Master Architecture & Product Direction
 
-**Document ID:** ZP-ARCH-000\
-**Status:** PROPOSED --- Pending repository feasibility audit and owner
-approval\
-**Version:** 1.0-draft\
-**Scope:** Backend architecture, platform foundation, business domains,
-frontend integration, database evolution, and engineering governance.
+**Document ID:** ZP-ARCH-000
+**Status:** APPROVED — Product Direction and Initial Architecture
+**Version:** 1.1
+**Approved by:** Project Owner
+**Approval date:** 2026-11-05
+**Last updated:** 2026-11-05
+**Scope:** Product direction, backend architecture, shared platform foundation, business domains, frontend integration, database evolution, and architecture governance.
 
-------------------------------------------------------------------------
+---
 
 ## 1. Purpose
 
-This document establishes the long-term architectural direction and the
-controlled process for evolving ZiroPOS from its legacy POS
-implementation into a professional, configurable, multi-tenant,
-multi-business SaaS platform.
+This document establishes the overall product direction and target architecture for ZiroPOS.
 
-It is the entry point for the architecture documentation set. Detailed
-rules are maintained in the companion documents listed in Section 3.
+Its purpose is to guide the evolution of ZiroPOS from its legacy POS implementation into a professional, configurable, multi-tenant, multi-business SaaS platform.
 
-This plan is a target and governance document. It does **not** assert
-that every target module, domain, entity, API, or capability already
-exists in the repository.
+This document is the main entry point for the architecture documentation set. It explains:
 
-## 2. Product vision
+- What ZiroPOS is intended to become.
+- Which types of businesses the platform intends to support.
+- Which system capabilities should be shared.
+- Which business workflows require specialized modules.
+- How the backend should be organized.
+- How architecture decisions and documentation are governed.
 
-ZiroPOS aims to provide a shared SaaS foundation for businesses such as:
+This document describes the target direction. It does not claim that every target module, domain, entity, API, or capability already exists in the current implementation.
 
--   Food and beverage businesses, including cafés and restaurants.
--   Retail businesses.
--   Service businesses.
--   Small businesses through larger multi-branch operations.
+Detailed technical rules are maintained in the relevant architecture and governance documents.
 
-The platform should support different business workflows without forcing
-every business type into one universal workflow or creating a completely
-separate application for every vertical.
+## 2. Product Vision
 
-The intended product model is:
+ZiroPOS aims to become a professional POS SaaS platform that supports different business types through one configurable system.
 
-``` text
-Platform
-  └── Tenant
-       ├── Business Profile / Business Type
-       ├── Plan / Entitlements
-       └── Stores / Branches
-            ├── Store Configuration
-            ├── Enabled Capabilities
-            ├── User Assignments
-            └── Business Operations
+Initial target business categories include:
+
+- Food and Beverage (F&B), including cafés and restaurants.
+- Retail businesses and stores.
+- Service businesses.
+- Small and medium businesses (UMKM).
+- Larger businesses operating multiple stores or branches.
+
+The platform must support different business workflows without forcing every business into one identical operating process.
+
+At the same time, each business type should not require a completely separate application.
+
+The product direction is:
+
+**One shared platform, supported by common foundations and specialized business functionality.**
+
+## 3. Product and Platform Concept
+
+The following diagram describes the intended conceptual relationship:
+
+```text
+ZIROPOS PLATFORM
+└── TENANT
+    ├── Business Profile / Business Type
+    ├── Plan / Entitlements
+    └── STORES / BRANCHES
+        ├── Store Configuration
+        ├── Enabled Capabilities
+        ├── User Assignments
+        └── Business Operations
+            ├── Shared Core Operations
+            ├── Restaurant Operations
+            ├── Retail Operations
+            └── Service Operations
 ```
 
-The exact ownership and cardinality of these concepts must be confirmed
-during domain design. The diagram is a conceptual target, not a verified
-current database model.
+This is a conceptual product model, not a verified database relationship diagram.
 
-## 2A. Confirmed database baseline (2026-11-02)
+The exact ownership, cardinality, inheritance, and assignment rules must be established through domain analysis and the relevant architecture decisions.
 
-The owner-confirmed database baseline is `db/v9/ziropos_v9_schema.sql`
-in the backend repository. The inspected file identifies MySQL 8.4,
-creates/uses `ziropos_v9`, and explicitly targets a new, empty database
-with no `DROP` statements. Treat it as the current V9 schema artifact
-and fresh-install baseline, not as an upgrade migration.
+The concepts must remain distinct:
 
-The script contains 24 tables. Its main structural conventions include
-global user identity with store membership, store-scoped operational
-data, composite foreign keys for important same-store relationships,
-`DECIMAL(19,4)` monetary/quantity fields, BIGINT epoch-millisecond
-timestamps, separate `business_date`, and `deleted_at` soft-delete
-columns where defined. The exact table inventory and exceptions are
-recorded in `05_DATABASE_AND_MIGRATION_STRATEGY.md`.
+- **Tenant:** the business/customer organization.
+- **Store:** an operational location or branch.
+- **Business Type:** describes the nature of the business.
+- **Plan:** determines the product entitlements available to the customer.
+- **Capability:** represents an enabled product feature or business function.
+- **Role:** describes a user's responsibility.
+- **Permission:** determines whether a user may perform a particular action.
 
-**Evidence boundary:** the owner confirmed use of this file and the
-repository artifact was inspected. A live `SHOW CREATE TABLE` /
-`information_schema` comparison, deployed-version inventory, and safe
-upgrade path have not yet been independently verified.
+These concepts must not be treated as interchangeable. In particular, Role, Permission, and Capability are separate concepts.
 
-## 3. Documentation hierarchy and authority
+## 4. Shared Foundation and Specialized Business Modules
 
-The architecture documentation set is:
+ZiroPOS will use one backend application with shared foundations and specialized business modules.
 
-  -----------------------------------------------------------------------------------
-  Document                                        Purpose
-  ----------------------------------------------- -----------------------------------
-  `00_ZIROPOS_MASTER_ARCHITECTURE_PLAN.md`        Overall direction, scope,
-                                                  governance, and document authority
+### 4.1 Shared Foundation
 
-  `01_ARCHITECTURE_CONSTITUTION.md`               Non-negotiable architecture and
-                                                  security principles
+The shared foundation contains functionality genuinely needed by multiple business types.
 
-  `02_TARGET_PACKAGE_STRUCTURE.md`                Target package hierarchy and
-                                                  package responsibilities
+Examples include:
 
-  `03_DOMAIN_CATALOG_AND_BOUNDARIES.md`           Domain ownership, concepts, and
-                                                  lifecycle boundaries
+- Authentication and account management.
+- Tenant and store management.
+- User assignments.
+- Role and permission management.
+- Product and category foundations.
+- Customer and supplier foundations.
+- Order and transaction foundations.
+- Payment foundations.
+- Inventory foundations.
+- Audit logging.
+- Reporting foundations.
 
-  `04_DEPENDENCY_AND_INTEGRATION_RULES.md`        Allowed dependencies and module
-                                                  interaction
+A shared feature must represent a genuinely common business concept. Similar-looking workflows must not automatically be merged into one universal implementation.
 
-  `05_DATABASE_AND_MIGRATION_STRATEGY.md`         Schema authority, data integrity,
-                                                  migration and rollback strategy
+### 4.2 Specialized Business Modules
 
-  `06_API_CONTRACT_STRATEGY.md`                   API design, versioning, errors,
-                                                  compatibility, and frontend
-                                                  contracts
+Specialized modules handle business workflows unique to particular business categories.
 
-  `07_FINAL_BACKEND_REFACTOR_ROADMAP.md`          Phase-by-phase backend execution
-                                                  plan
+Examples:
 
-  `08_FRONTEND_ARCHITECTURE_AND_INTEGRATION.md`   Frontend module design and backend
-                                                  integration
+**Restaurant and F&B**
+- Table management.
+- Kitchen orders.
+- Recipe and ingredient management.
+- Ingredient consumption.
+- Kitchen workflow and fulfillment.
 
-  `09_VERIFICATION_AND_QUALITY_MATRIX.md`         Required evidence, test levels, and
-                                                  release gates
+**Retail**
+- Barcode operations.
+- Product variants.
+- Retail-specific inventory workflows.
+- Purchasing and receiving workflows.
 
-  `decisions/ARCHITECTURE_DECISION_LOG.md`        Accepted architecture decisions and
-                                                  their rationale
+**Service**
+- Service catalog.
+- Appointment scheduling.
+- Service duration.
+- Service-specific fulfillment.
 
-  `decisions/OPEN_ARCHITECTURE_DECISIONS.md`      Unresolved questions requiring
-                                                  explicit approval
-  -----------------------------------------------------------------------------------
+These are examples of intended capabilities, not a declaration that all of them are already implemented or approved for the first release.
 
-### Authority rules
+### 4.3 Module Independence
 
-1.  This master plan governs the purpose and relationship of the
-    documentation set.
-2.  The Architecture Constitution governs cross-cutting principles.
-3.  The Target Package Structure governs intended package organization
-    after feasibility and migration approval.
-4.  The Domain Catalog and Dependency Rules govern ownership and module
-    boundaries.
-5.  The Database and API documents govern their respective
-    contract-evolution strategies.
-6.  The Refactor Roadmap governs implementation sequence only after
-    approval.
-7.  The repository is the authority for current implementation, current
-    dependencies, and observed behavior.
-8.  The project owner has confirmed `db/v9/ziropos_v9_schema.sql` as the
-    database schema artifact currently used as the ZiroPOS project
-    baseline. It is the reference for V9 schema structure and fresh
-    database creation. This confirmation does not prove that every
-    deployed database matches the file or that the script upgrades an
-    existing database safely. Deployment parity and upgrade history
-    remain separate verification obligations.
-9.  No AI agent or contributor may silently resolve a conflict between
-    documents and repository evidence.
+Specialized modules must not arbitrarily modify the internal data or business rules of other modules.
 
-If two documents conflict, stop the affected work, record the conflict,
-and request an explicit decision. Do not choose whichever instruction is
-more convenient.
+Modules should communicate through clearly defined contracts and controlled interactions.
 
-## 4. Architectural direction
+The shared foundation must not become dependent on specialized business modules.
 
-The target direction is:
+Detailed rules belong in the documents covering target package structure, domain boundaries, and dependency/integration rules.
 
-**Modular Monolith + Shared Core + Specialized Business Domains +
-Configurable Platform Layer.**
+## 5. Approved Initial Backend Direction
 
-This is the intended starting architecture. Microservices are not a
-default target. A future move to distributed services requires evidence
-of operational, scaling, team, or isolation needs and a separate
-architecture decision.
+**Initial architecture direction: Modular Monolith.**
 
-### 4.1 Top-level modules
+The project owner explicitly approved this direction on 2026-11-05.
 
-``` text
-com.zirocraft.ziropos
-├── bootstrap/
-├── core/
-├── business/
-├── platform/
-└── infrastructure/
+In practical terms:
+
+- ZiroPOS starts with one main backend application.
+- The application is divided into modules with clearly defined responsibilities.
+- Shared foundations are reused by different business types.
+- Specialized business modules handle their respective workflows.
+- Modules follow explicit dependency and interaction rules.
+- The backend remains responsible for security, authorization, financial calculations, inventory state, and business integrity.
+
+The detailed implementation structure remains subject to architecture review, feasibility analysis, and the relevant owner checkpoints.
+
+### 5.1 Future Microservices Consideration
+
+Microservices are not the initial architecture target and are not a mandatory future destination.
+
+A future transition or partial extraction may be considered if actual requirements justify it, such as:
+
+- Independent scaling requirements.
+- Operational isolation requirements.
+- Independent deployment requirements.
+- Team ownership and delivery requirements.
+- Measured performance or reliability constraints.
+
+Any future transition requires:
+
+1. Evidence of the actual requirement.
+2. Analysis of the affected module boundaries.
+3. Data ownership and transaction analysis.
+4. Security and communication analysis.
+5. Migration and rollback planning.
+6. A separate owner-approved architecture decision.
+
+ZiroPOS is not required to become a Microservices system.
+
+## 6. Configurable Platform Capabilities
+
+The platform should allow business customers to use features appropriate to their business type and subscription plan.
+
+The intended conceptual relationship is:
+
+```text
+Business Type
+      +
+Subscription Plan
+      +
+Enabled Capabilities
+      +
+User Authorization
+      =
+Available Business Functionality
 ```
 
-The complete proposed hierarchy and responsibilities are defined in
-`02_TARGET_PACKAGE_STRUCTURE.md`.
+Important distinctions:
 
-### 4.2 Core principles
+- A plan determines which product capabilities a customer is entitled to use.
+- A capability determines whether a product function is available.
+- A role describes a user's responsibility.
+- A permission determines whether that user may perform a particular action.
 
--   Shared core owns concepts that are genuinely common across supported
-    business types.
--   Specialized business modules own workflows and policies unique to
-    their vertical.
--   Platform modules own tenant-level product configuration,
-    capabilities, plans, and entitlements.
--   Infrastructure provides technical adapters and runtime integration.
--   Backend services remain authoritative for security, business state,
-    financial values, inventory state, and audit records.
--   Frontend remains a user experience and client application, not a
-    security or financial authority.
+A user must not gain authorization simply because a feature is enabled for their subscription.
 
-## 5. Scope
+The backend must enforce capability and authorization rules. The frontend may hide unavailable features or present appropriate user experiences, but frontend visibility is never a security boundary.
 
-### In scope
+Detailed assignment, inheritance, and persistence rules remain subject to domain design and open architecture decisions.
 
--   Backend modularization and domain boundaries.
--   Tenant/store isolation.
--   Identity, account lifecycle, authentication, and authorization.
--   Role, permission, capability, and user assignment separation.
--   Store operations, business date, terminal/POS session, employee
-    shift, and cash session.
--   Catalog, order, pricing, payment, refund, inventory, and audit.
--   F&B, Retail, and Service business-specific domains.
--   Platform capability, business profile, subscription/plan, and
-    configuration foundations.
--   Database evolution and data migration.
--   API contract governance.
--   Frontend integration and state ownership.
--   Testing, security hardening, observability, and operational
-    readiness.
+## 7. Confirmed Database Baseline
 
-### Out of scope for the initial foundation
+The owner-confirmed database baseline is:
 
-Unless separately approved, the following are not prerequisites for
-stabilizing the core:
+`db/v9/ziropos_v9_schema.sql`
 
--   Microservices decomposition.
--   A complete self-service subscription billing platform.
--   A fully dynamic visual page builder.
--   Every possible business vertical.
--   A universal workflow engine for arbitrary customer-defined
-    processes.
--   Premature distributed event infrastructure.
--   Empty placeholder classes for every conceptual future feature.
+The inspected repository artifact identifies MySQL 8.4 and targets a new, empty database named `ziropos_v9`. The script explicitly states that it contains no `DROP` statements.
 
-## 6. Architecture development strategy
+The recorded structural inventory contains:
 
-The project must proceed in this order:
+- 24 tables.
+- Store-scoped operational data.
+- Global user identity with store membership.
+- Composite foreign keys for important same-store relationships.
+- `DECIMAL(19,4)` monetary and quantity fields.
+- BIGINT epoch-millisecond timestamps.
+- Separate `business_date`.
+- `deleted_at` soft-delete columns where defined.
 
-``` text
+The detailed inventory and exceptions are documented in the database strategy document.
+
+**Evidence limitations:** Owner confirmation and repository inspection establish the V9 artifact as the current project baseline. They do not independently prove that every deployed database matches the script, that an existing populated database can safely upgrade using it, or that production schema drift has been eliminated. Deployment parity and upgrade/recovery procedures remain separate verification obligations.
+
+## 8. Architecture Documentation Hierarchy
+
+The architecture documentation set is organized by responsibility:
+
+| Current document | Responsibility |
+|---|---|
+| `00_ZIROPOS_MASTER_ARCHITECTURE_PLAN.md` | Overall product direction and document authority |
+| `01_ARCHITECTURE_CONSTITUTION.md` | Fundamental architecture and security principles |
+| `02_TARGET_PACKAGE_STRUCTURE.md` | Intended backend package organization |
+| `03_DOMAIN_CATALOG_AND_BOUNDARIES.md` | Domain ownership and business concepts |
+| `04_DEPENDENCY_AND_INTEGRATION_RULES.md` | Module dependencies and interactions |
+| `05_DATABASE_AND_MIGRATION_STRATEGY.md` | Database authority, integrity, and migrations |
+| `06_API_CONTRACT_STRATEGY.md` | API contracts and compatibility |
+| `07_FINAL_BACKEND_REFACTOR_ROADMAP.md` | Approved implementation sequence |
+| `08_FRONTEND_ARCHITECTURE_AND_INTEGRATION.md` | Frontend responsibilities and backend integration |
+| `09_VERIFICATION_AND_QUALITY_MATRIX.md` | Testing and evidence requirements |
+
+Official decision and governance records are maintained separately:
+
+- `docs/governance/AI_IMPLEMENTATION_AUTHORITY.md`
+- `docs/governance/ARCHITECTURE_DECISION_LOG.md`
+- `docs/governance/OPEN_ARCHITECTURE_DECISIONS.md`
+- `docs/governance/ARCHITECTURE_DECISION_TRACEABILITY_MATRIX.md`
+- `docs/governance/LEGACY_TO_NEW_ROADMAP_PRESERVATION_MATRIX.md`
+
+The governance directory is the canonical location for decision registers. The legacy decision-register location under `docs/architecture/decisions/` must not be treated as a parallel source of authority. The complete repository-wide filename and numbering convention will be established through a separate naming inventory before files are renamed.
+
+## 9. Document Authority and Conflict Resolution
+
+The following rules apply:
+
+1. Explicit owner-approved decisions recorded in the canonical governance register are authoritative for their respective scope.
+2. The active primary implementation roadmap is `docs/architecture/07_FINAL_BACKEND_REFACTOR_ROADMAP.md`, version 1.2, approved on 2026-11-04.
+3. The historical Phase 0–18 roadmap remains preserved as a historical reference and is not the active implementation sequence.
+4. Accepted governance controls and canonical decision registers under `docs/governance/` govern their respective subjects.
+5. Architecture documents 01–09 have their own approval status. Approval of this master document does not automatically approve every detailed rule in those documents.
+6. Repository source code, tests, schema files, migrations, and runtime observations establish what is currently implemented and observed.
+7. AI analysis, generated recommendations, and external advice do not constitute owner approval.
+
+If two documents conflict:
+
+- Stop the affected work.
+- Identify the conflicting statements.
+- Determine which authority applies.
+- Record the conflict and its impact.
+- Request owner approval when a new decision is required.
+- Update affected documents and traceability records after the decision.
+
+No contributor or AI agent may silently choose one conflicting instruction.
+
+## 10. Architecture Principles
+
+The following principles guide future design.
+
+### 10.1 Backend Authority
+
+The backend is the source of truth for authentication, authorization, tenant/store access, business rules, financial calculations, inventory changes, transaction state, and audit records.
+
+### 10.2 Separation of Responsibilities
+
+Shared foundations and specialized business workflows must have clear responsibilities.
+
+### 10.3 Tenant and Store Isolation
+
+A tenant or store must not access another tenant's or store's protected data without explicit authorization.
+
+### 10.4 Role, Permission, and Capability Separation
+
+Product entitlement and user authorization are separate checks.
+
+### 10.5 Financial and Inventory Integrity
+
+Money- and stock-impacting operations must be validated, transactional where required, and traceable.
+
+### 10.6 Evidence-Based Engineering
+
+Architecture claims must be supported by appropriate source inspection, tests, or runtime evidence.
+
+### 10.7 Controlled Evolution
+
+Architecture and database changes must preserve business requirements, compatibility, and historical data.
+
+## 11. Development Strategy
+
+The intended development process is:
+
+```text
 Repository Feasibility Audit
-        ↓
-Current Architecture & Dependency Inventory
-        ↓
+          ↓
+Current Architecture Inventory
+          ↓
 Domain Classification
-        ↓
+          ↓
 Target Architecture Design
-        ↓
+          ↓
 Open Decision Resolution
-        ↓
-Roadmap Reconciliation and Approval
-        ↓
+          ↓
+Roadmap Reconciliation
+          ↓
 Migration Design
-        ↓
-Controlled Package / Domain Migration
-        ↓
+          ↓
+Controlled Package and Domain Migration
+          ↓
 Domain-by-Domain Implementation
-        ↓
+          ↓
 Verification and Hardening
-        ↓
+          ↓
 Frontend Integration
-        ↓
+          ↓
 Release Readiness
 ```
 
-No package relocation, schema rewrite, or broad implementation should
-begin merely because the target diagram has been written.
+No package relocation, schema rewrite, or broad implementation should begin merely because a target diagram has been approved.
 
-## 7. Classification vocabulary
+Execution must follow the active primary roadmap and its phase-specific requirements.
 
-Every existing component and important architectural claim must use a
-clear classification.
+## 12. Component and Evidence Classification
 
-### Component disposition
+Every important implementation claim must use the appropriate classification.
 
--   **KEEP:** Retain in its current location/design for now.
--   **REFACTOR:** Improve internals while preserving the responsibility
-    or contract.
--   **RELOCATE:** Move to a new package after dependency and migration
-    analysis.
--   **REDESIGN:** Change the domain model or behavior while preserving
-    relevant business requirements.
--   **REBUILD:** Replace an implementation because it cannot safely meet
-    the target.
--   **DEPRECATE:** Keep temporarily while preventing new dependencies
-    and planning removal.
--   **REMOVE:** Delete only after usage, data, and compatibility checks.
--   **MISSING:** Required concept or capability is not found in the
-    inspected implementation.
--   **UNVERIFIED:** Available evidence is insufficient to classify
-    confidently.
+### 12.1 Component Disposition
 
-### Evidence status
+- **KEEP:** Retain current implementation.
+- **REFACTOR:** Improve internal implementation while preserving responsibility or contract.
+- **RELOCATE:** Move after dependency and migration analysis.
+- **REDESIGN:** Change domain model or behavior while preserving relevant requirements.
+- **REBUILD:** Replace an implementation that cannot safely meet the target.
+- **DEPRECATE:** Retain temporarily while preventing new dependencies.
+- **REMOVE:** Delete only after usage, data, and compatibility checks.
+- **MISSING:** Required concept or capability was not found.
+- **UNVERIFIED:** Evidence is insufficient for a confident classification.
 
--   **VERIFIED:** Directly supported by reproducible test/runtime
-    evidence or precise source evidence appropriate to the claim.
--   **PARTIALLY VERIFIED:** Evidence supports only part of the claim or
-    only a limited path.
--   **UNVERIFIED:** Evidence is insufficient.
--   **INFERRED:** Reasoned from structure or indirect evidence, not
-    demonstrated behavior.
--   **PROPOSED:** A future design recommendation, not an existing
-    implementation fact.
+### 12.2 Evidence Status
 
-Do not use these labels interchangeably.
+- **VERIFIED:** Directly supported by reproducible test/runtime evidence or precise source evidence appropriate to the claim.
+- **PARTIALLY VERIFIED:** Evidence supports only part of the claim or a limited execution path.
+- **UNVERIFIED:** Evidence is insufficient.
+- **INFERRED:** Reasoned from structure or indirect evidence, not demonstrated behavior.
+- **PROPOSED:** A future design recommendation, not an existing implementation fact.
 
-## 8. Engineering execution protocol
+These labels must not be used interchangeably.
 
-Every phase follows:
+## 13. Engineering Execution Protocol
 
-``` text
+Every implementation phase follows:
+
+```text
 AUDIT
   → DEPENDENCY MAP
   → CURRENT BEHAVIOR / CONTRACT
   → CONFLICT ANALYSIS
   → DESIGN
-  → DESIGN CHECKPOINT APPROVAL
+  → OWNER APPROVAL
   → IMPLEMENT
-  → TEST / TYPE CHECK
+  → TEST
   → BUILD
   → VERIFY
   → CHECKPOINT
 ```
 
-A green build proves only that the build succeeded under the tested
-conditions. It does not prove tenant isolation, authorization
-correctness, accounting correctness, transaction integrity, or business
-workflow correctness.
+A successful build proves only that the build succeeded under the tested conditions. It does not independently prove tenant isolation, authorization correctness, financial integrity, inventory correctness, or business workflow correctness.
 
-## 9. Change governance
+## 14. Change Governance
 
-Any change to an approved architecture rule, phase order, database
-authority, domain boundary, or public API contract must include:
+Changes to an approved architecture rule, phase order, database authority, domain boundary, or public API contract require:
 
-1.  The current approved decision.
-2.  The evidence or new requirement motivating change.
-3.  Alternatives considered.
-4.  Security, data, transaction, API, and frontend impact.
-5.  Migration and rollback impact.
-6.  Tests required.
-7.  Explicit owner approval.
-8.  An entry in the Architecture Decision Log.
+1. The current approved decision.
+2. Evidence or requirements motivating the change.
+3. Alternatives considered.
+4. Security, data, transaction, API, and frontend impact.
+5. Migration and rollback impact.
+6. Required verification.
+7. Explicit owner approval.
+8. A corresponding entry in the Architecture Decision Log.
 
-An AI agent may recommend a change but may not approve it on behalf of
-the project owner.
+An AI agent may recommend a change but cannot approve it on behalf of the owner.
 
-## 10. Definition of architecture readiness
+Changes to this document must also update its version and revision history.
+
+## 15. Definition of Architecture Readiness
 
 The architecture is ready for implementation only when:
 
--   Current repository inventory has documented coverage and
-    limitations.
--   Target modules and domain responsibilities are defined.
--   Allowed and forbidden dependencies are explicit.
--   Critical transaction boundaries are mapped.
--   Tenant and store security boundaries are mapped.
--   Database authority and migration strategy are verified.
--   API compatibility strategy is defined.
--   Open decisions blocking the next phase are resolved.
--   The revised roadmap has explicit approval.
+- Current repository inventory has documented coverage and limitations.
+- Target modules and domain responsibilities are defined.
+- Allowed and forbidden dependencies are explicit.
+- Critical transaction boundaries are mapped.
+- Tenant and store security boundaries are mapped.
+- Database authority and migration strategy are verified.
+- API compatibility strategy is defined.
+- Open decisions blocking the next phase are resolved.
+- The active roadmap's phase-specific exit criteria are satisfied.
+- Required owner checkpoints have been approved.
 
-## 11. Definition of project success
+## 16. Definition of Project Success
 
-ZiroPOS is not considered architecturally successful merely because it
-has the desired folder structure.
+ZiroPOS is not architecturally successful merely because its packages and folders match a target diagram.
 
 Success requires demonstrable properties:
 
--   Cross-tenant and cross-store access is rejected.
--   Authorization is enforced server-side.
--   Capabilities and permissions are evaluated independently.
--   Financial and inventory changes are traceable.
--   Payment, refund, order, fulfillment, shift, and cash lifecycles are
-    not conflated.
--   Business-specific workflows do not contaminate shared core.
--   Database changes preserve integrity and historical data.
--   API contracts are explicit and compatible with the frontend.
--   Critical workflows pass repeatable tests, including failure and
-    concurrency scenarios.
--   The system can add a business vertical without destabilizing
-    existing verticals.
+- Cross-tenant and cross-store access is rejected.
+- Authorization is enforced server-side.
+- Capabilities and permissions are evaluated independently.
+- Financial and inventory changes are traceable.
+- Payment, refund, order, fulfillment, shift, and cash lifecycles are not incorrectly conflated.
+- Business-specific workflows do not contaminate shared foundations.
+- Database changes preserve integrity and historical data.
+- API contracts are explicit and compatible with the frontend.
+- Critical workflows pass repeatable tests, including failure and concurrency scenarios.
+- New business verticals can be introduced without destabilizing existing verticals.
 
-## 12. Immediate next action
+## 17. Immediate Next Actions
 
-Perform a read-only feasibility audit and reconcile the existing Phase
-0--18 roadmap against this target. Do not mutate source code, database
-schema, API contracts, or package paths during that activity.
+1. Synchronize ADR-0001 with the owner's approved Modular Monolith direction.
+2. Continue reviewing the remaining architecture documents.
+3. Reconcile conflicting governance matrices and document references.
+4. Establish the final document naming and numbering convention across the complete documentation set.
+5. Complete documentation consistency validation before treating the architecture pack as an approved foundation.
+6. Resume backend implementation according to the approved roadmap and phase checkpoints.
 
-The owner must review and approve the final architecture documents
-before they become the new primary implementation authority.
+No source code, database schema, application configuration, or production environment is modified merely by approving this document.
+
+---
+
+## Revision History
+
+| Version | Date | Description | Status |
+|---|---|---|---|
+| 1.0-draft | Previous version | Initial master architecture and refactoring direction | Superseded |
+| 1.1 | 2026-11-05 | Clarified product vision, owner-approved Modular Monolith direction, specialized business modules, authority hierarchy, and governance | Approved |
+
+## Owner Approval
+
+**Status:** APPROVED — Product Direction and Initial Architecture.
+
+**Approved by:** Project Owner  
+**Approval date:** 2026-11-05
+
+Approval confirms the overall product direction and architectural principles described here. It does not automatically approve every detailed package, domain, database, API, or implementation design. Those remain subject to their respective reviews and decisions.
