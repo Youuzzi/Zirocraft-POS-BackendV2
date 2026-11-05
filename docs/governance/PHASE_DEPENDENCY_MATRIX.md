@@ -5,14 +5,14 @@
 **Scope:** proposed dependency edges among the 23 roadmap phases and candidate contract-gate nodes collected during architecture review.
 **Status:** PENDING OWNER APPROVAL. The graph has been checked for structural cycles only; source authority and semantic correctness are not established.
 
-**Critical source limitation (verified 2026-11-06):** the active approved roadmap `docs/architecture/07_FINAL_BACKEND_REFACTOR_ROADMAP.md` contains no `Section 1A` and no definitions for `CG-8`, `CG-9`, `CG-10`, `CG-11`, `CG-12`, `CG-13`, `CG-14`, `CG-18`, `CG-19`, or `CG-23`. These `CG-*` identifiers are therefore candidate/proposed nodes in this draft matrix, not roadmap-approved contract gates. Any edge whose source depends on those definitions is UNRESOLVED until the gates are formally specified in an authoritative document and approved by the owner.
+**Critical source limitation (verified 2026-11-06):** the superseded historical draft `docs/governance/07_FINAL_BACKEND_REFACTOR_ROADMAP_v1.2-draft.md` contains Section 1A and the candidate `CG-*` definitions. The active owner-approved roadmap `docs/architecture/07_FINAL_BACKEND_REFACTOR_ROADMAP.md` contains no Section 1A and does not carry those gate definitions forward. The `CG-*` nodes and their source edges are therefore historical/proposed material, not approved active-roadmap gates. Any edge whose authority depends on those definitions is UNRESOLVED until the owner decides whether to incorporate a revised gate catalogue into an authoritative current document or retire/rework it.
 
 ## 1. Classifications
 
 - **EXPLICIT:** written in a document (roadmap text, register `Blocks:` field, or constitution).
 - **VERIFIED:** supported by a real schema constraint, code path, or test.
 - **INFERRED:** technical analysis, not written as a requirement.
-- **UNRESOLVED:** cannot be determined from current evidence. None of the revised edges is left UNRESOLVED; the items previously UNRESOLVED are resolved by contract gates or listed in section 5.
+- **UNRESOLVED:** cannot be established from the current authoritative source, or requires an owner decision. This matrix currently contains unresolved edges; see Sections 2, 3, and 5.
 
 **Kind:** `EXIT` = implementation exit of the named phase or a register OAD. `CG` = candidate contract-gate node proposed in this draft matrix only; it is not currently defined by the approved roadmap.
 
@@ -23,7 +23,7 @@ Each row states that the Dependent cannot pass its gate until the Prerequisite i
 | # | Dependent | Prerequisite | Kind | Classification | Source |
 |---|---|---|---|---|---|
 | 1 | P1 | P0 | EXIT | EXPLICIT | Roadmap Phase 1 preconditions |
- | 2 | CG-18 | P0 | EXIT | UNRESOLVED | UNRESOLVED — cited Section 1A is absent from active roadmap v1.2 | 
+ | 2 | CG-18 | P0 | EXIT | UNRESOLVED | UNRESOLVED — Section 1A exists only in superseded v1.2-draft, not active roadmap | 
  | 3 | CG-18 | P1 | EXIT | UNRESOLVED | UNRESOLVED — cited Section 1A is absent from active roadmap v1.2 | 
 | 4 | P2 | P1 | EXIT | EXPLICIT | Roadmap Phase 2 explicit deps |
 | 5 | P2 | OAD-001 | EXIT | EXPLICIT | Register OAD-001 blocks Phase 2 |
@@ -125,19 +125,19 @@ Each row states that the Dependent cannot pass its gate until the Prerequisite i
 Check: the graph over phase nodes and contract-gate nodes was tested for cycles with depth-first search. Register OAD identifiers are external inputs and are not graph nodes.
 
 - Declared graph: **97 edges, no cycles** in the graph-only check recorded for this draft. This establishes only that the current edge list is acyclic; it does not validate the dependencies as product requirements.
-- **FAILED source validation:** the active roadmap v1.2 has no Section 1A and does not define any of the candidate `CG-*` nodes. Rows involving those nodes, and rows previously attributed to Section 1A, are marked UNRESOLVED above.
-- **Control run:** the recorded control run on the pre-review edge set detected cycles. This supports the graph-check method's ability to detect a cycle, but does not repair the missing source definitions.
+- **FAILED active-authority validation:** Section 1A and `CG-*` definitions exist in the superseded historical v1.2-draft, but not in the active owner-approved roadmap v1.2. Rows that rely on the historical definitions are marked UNRESOLVED above.
+- **Control run:** the recorded control run on the pre-review edge set detected cycles. This supports the graph-check method's ability to detect a cycle, but does not restore active-roadmap authority to the historical gate definitions.
 
-Limit: no CG node or CG-dependent edge may be treated as an approved roadmap gate until the owner-approved source definition and its phase dependencies are recorded. The graph's acyclic property is not an approval or a proof of semantic correctness.
+Limit: no CG node or CG-dependent edge may be treated as an approved roadmap gate until the owner explicitly adopts a revised source definition and its phase dependencies. The graph's acyclic property is not an approval or a proof of semantic correctness.
 
 ## 4. Resolution of review findings
 
 | Finding | Resolution | Where |
 |---|---|---|
-| DOC-R03 (13 and 14 cycle) | The draft graph records candidate CG-13/CG-14 edges and a Phase 13-to-14 exit dependency. These are graph-edit assumptions only; the cited Section 1A source is absent from active roadmap v1.2. | Rows 45, 49, 54; source unresolved |
-| DOC-R04 (13 and 18 cycle) | The draft graph records candidate CG-18 dependencies; OAD-027 is PARTIALLY RESOLVED and its technical audit contract remains open. No approved CG-18 definition was found in the roadmap. | Rows 2, 3, 46, 56; source unresolved |
+| DOC-R03 (13 and 14 cycle) | The draft graph records candidate CG-13/CG-14 edges and a Phase 13-to-14 exit dependency. These are graph-edit assumptions only; the cited Section 1A source exists only in the superseded historical draft, not active roadmap v1.2. | Rows 45, 49, 54; source unresolved |
+| DOC-R04 (13 and 18 cycle) | The draft graph records candidate CG-18 dependencies; OAD-027 is PARTIALLY RESOLVED and its technical audit contract remains open. CG-18 appears in the superseded historical draft but has no active-roadmap authority. | Rows 2, 3, 46, 56; source unresolved |
 | DOC-R05 (10 and 12) | The graph records Phase 12 depending on Phase 10. The relationship must still be confirmed against the authoritative phase specifications; the cycle check alone does not establish it. | Row 33; semantic confirmation pending |
-| Phase 15 and 19 (KDS and API) | The graph records candidate CG-19/CG-23 relationships; the gate definitions are not present in active roadmap v1.2. | Rows 60, 61, 77, 88; source unresolved |
+| Phase 15 and 19 (KDS and API) | The graph records candidate CG-19/CG-23 relationships; the gate definitions appear in the superseded draft, not active roadmap v1.2. | Rows 60, 61, 77, 88; source unresolved |
 
 ## 5. Items still open
 
