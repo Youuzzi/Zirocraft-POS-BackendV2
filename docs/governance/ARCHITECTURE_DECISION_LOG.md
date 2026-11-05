@@ -1,6 +1,6 @@
 # ZiroPOS --- Architecture Decision Log
 
-**Document ID:** ZP-ARCH-010\
+**Document ID:** ZP-GOV-ADR-REG-001\
 **Status:** Active draft register\
 **Rule:** Only explicitly approved decisions are marked ACCEPTED.
 
