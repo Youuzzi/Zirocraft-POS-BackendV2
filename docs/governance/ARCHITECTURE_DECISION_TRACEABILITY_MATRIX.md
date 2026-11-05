@@ -32,7 +32,7 @@
 
 ## 2. Phase-to-OAD / candidate contract-gate crosswalk
 
-**Source limitation:** the active roadmap v1.2 does not contain the cited Section 1A or define `CG-*` gates. OAD-to-phase associations below are a crosswalk assembled from the OAD register's `Blocks:` fields and supporting phase analysis; they are not direct roadmap citations. Every `CG-*` entry is a candidate node from the draft Phase Dependency Matrix, not an approved roadmap gate. Do not use this table as authority to pass a phase gate.
+**Source limitation:** the active roadmap v1.2 does not contain the cited Section 1A or define `CG-*` gates; those definitions exist only in the superseded historical draft `docs/governance/07_FINAL_BACKEND_REFACTOR_ROADMAP_v1.2-draft.md`. OAD-to-phase associations below are a crosswalk assembled from the OAD register's `Blocks:` fields and supporting phase analysis; they are not direct roadmap citations. Every `CG-*` entry is historical/proposed material from that superseded draft, not an approved active-roadmap gate. Do not use this table as authority to pass a phase gate.
 
 | Phase | OAD / candidate CG crosswalk |
 |---|---|
@@ -154,7 +154,7 @@ Source of each row: the `Blocks:` field of the register (`OPEN_ARCHITECTURE_DECI
 ## 5. Known gaps and validation limits
 
 - OAD-035 is present in the reverse-link inventory. Its precise roadmap phase mapping remains intentionally open pending reconciliation with the active roadmap and an owner decision; this matrix does not assign a phase by inference.
-- The active roadmap v1.2 contains no Section 1A and defines no `CG-*` contract gates. The Phase-to-OAD/CG table is therefore a provisional crosswalk, not an explicit roadmap mapping. The draft Phase Dependency Matrix has the same source limitation; all CG-dependent relationships remain unresolved until formally specified and approved.
+- The active roadmap v1.2 contains no Section 1A and defines no `CG-*` contract gates; those definitions were present only in the superseded historical v1.2-draft. The Phase-to-OAD/CG table is therefore a provisional crosswalk, not an explicit roadmap mapping. The draft Phase Dependency Matrix has the same source limitation; all CG-dependent relationships remain unresolved until formally specified and approved.
 - Some register entries describe blocking work more broadly than the exact phase mapping stated in their `Blocks:` text. The phase mapping is a traceability aid and must not be mistaken for an owner-approved change to the register.
 - ADR-0011 provides only a high-level financial-finalization coordination decision. It does not close OAD-035 or supply all policy needed for implementation.
 - Constitution sections §8, §9, §12, and §15 still lack a dedicated accepted ADR for their complete rule sets. ADR-0011 has only a limited financial-finalization coordination scope under §7; it does not fill the broader gaps.
