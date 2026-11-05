@@ -36,7 +36,7 @@
 | L-22 | Evidence-based checkpoint governance (Phase 0 and governance) | PRESERVED | Phase 0; ADR-0006 | Roadmap v1.2 §0 and §1 rule 8 | Claims without proof |
 | L-23 | Frontend is not a security boundary (Phase 17) | PRESERVED | Phase 22; ADR-0004 | Frontend absent (VERIFIED); rule stated | UI-only authorization |
 | L-24 | Target package hierarchy (Phase 16) | REPLACED | Phase 20; ADR-0007 (PROPOSED) | Legacy packages (VERIFIED) | Unplanned move |
-| L-25 | Audit placed after order work (historical Phase 14 after Phase 7 and 8) | PRESERVED WITH PHASED DELIVERY | CG-18 minimum audit contract before affected work in Phases 10 and 13; full audit implementation in Phase 18; OAD-027 remains OPEN | Owner-approved roadmap v1.2 §1A defines CG-18 as a minimum contract gate; Phase 18 retains full audit implementation | If CG-18 is not satisfied, affected order and refund work could proceed without minimum actor, scope, and audit requirements |
+| L-25 | Audit placed after order work (historical Phase 14 after Phase 7 and 8) | PRESERVED | Phase 18 retains the full audit and observability implementation; an earlier minimum audit-contract gate is a candidate proposal only and is not defined in the active roadmap v1.2. OAD-027 is PARTIALLY RESOLVED; technical contract remains open. | Roadmap v1.2 Phase 18; OAD-027 owner requirement recorded 2026-11-05. No authoritative CG-18 definition found in roadmap v1.2. | Without a separately approved minimum audit contract, affected money-impacting work could proceed without agreed actor, scope, atomicity, and audit evidence requirements |
 | L-26 | Payment and pricing together (historical Phase 9) | REPLACED | Phase 11 and 12 | Split in v1.2 | None if both covered |
 | L-27 | Refund, void, and expense together (historical Phase 10) | REPLACED | Phase 8 (expense), 13 (refund, void) | Split in v1.2 | None if both covered |
 | L-28 | Table and KDS (historical Phase 11 and 12) | REPLACED | Phase 15 | Merged into F&B vertical | None if both covered |
@@ -60,6 +60,7 @@
 | G9 | ADMIN may create ADMIN? | UNRESOLVED | OAD-024 |
 | G10 | Who may close or add expense to another employee's shift? | UNRESOLVED | OAD-008, OAD-009 |
 | G13 | Status of work committed before its phase completed | UNRESOLVED | Section C below |
+| G14 | Whether to formalize the proposed contract-gate catalogue (`CG-*`) in the active roadmap or remove/rework it | UNRESOLVED | Active roadmap v1.2 contains no Section 1A; Phase Dependency Matrix and Traceability Matrix contain provisional CG references |
 
 ## C. Work already committed before its phase exit
 
