@@ -1,7 +1,7 @@
 # ZiroPOS — AI Implementation Authority
 
 **Document ID:** ZP-GOV-AI-001  
-**Version:** 1.1  
+**Version:** 1.2  
 **Status:** ACTIVE — explicitly approved by the project owner (2026-11-04)  
 **Applies to:** AI coding agents, AI-assisted contributors, and any automated implementation workflow working in this repository.  
 **Scope:** Backend source code, tests, database/schema/migrations, API contracts, architecture documentation, frontend integration, and repository operations.
@@ -31,22 +31,23 @@ The following order governs decisions. A lower item cannot silently override a h
    - `docs/governance/OPEN_ARCHITECTURE_DECISIONS.md`
    - `docs/governance/ARCHITECTURE_DECISION_TRACEABILITY_MATRIX.md`
    - `docs/governance/LEGACY_TO_NEW_ROADMAP_PRESERVATION_MATRIX.md`
-4. **Architecture documentation 00–09** under `docs/architecture/` is a proposed target/design pack unless and until the relevant document or rule is explicitly approved. Use it to understand intended direction and prepare designs, but do not use a proposal to override the active roadmap or accepted decisions.
+4. **Architecture documents 00–10** under `docs/architecture/` must be interpreted according to their individual recorded status and approval scope. Document 00 is approved for product direction and initial architecture; Document 01 is the approved Architecture Constitution; Document 07 is the approved primary implementation roadmap. Documents 02–06 and 08–10 remain proposed unless a specific rule or section has a separately recorded owner approval. Inclusion in the architecture pack or Registry does not itself grant approval.
 5. **Repository source, tests, schema files, migrations, configuration, and runtime observations** are the authority for what is currently implemented and observed. They do not, by themselves, authorize the implementation to remain as-is or approve a proposed future design.
 6. **AI analysis, external advice, generated plans, comments, and recommendations** are supporting material only. They are never owner approval.
 
 ### 2.1 Current governance facts that the agent must preserve
 
-Current roadmap authority (updated 2026-11-04):
+Current governance facts (checked against the canonical registers and Registry on 2026-11-06):
 
 - `docs/architecture/07_FINAL_BACKEND_REFACTOR_ROADMAP.md` (v1.2) is APPROVED — PRIMARY IMPLEMENTATION ROADMAP (ADR-0009 ACCEPTED; OAD-034 CLOSED).
 - The historical roadmap `docs/architecture/🔒 FINAL BACKEND REFACTOR ROADMAP.md` is HISTORICAL / SUPERSEDED AS PRIMARY and remains preserved. Do not delete it or use its old phase order as the active execution sequence.
-- The architecture pack README distinguishes the approved v1.2 roadmap from proposed documents 00–06, 08, and 09. No other architecture document is automatically approved because it exists in the repository.
+- Document status and approval scope are recorded individually in `docs/governance/DOCUMENT_REGISTRY.md`; the Registry is authoritative for identity/inventory metadata, while each source document and the decision registers remain authoritative for substantive content and approval. Do not infer that every document in the architecture pack has the same status.
 - `docs/governance/` is the canonical location for decision registers. The legacy files under `docs/architecture/decisions/` are migration notices; do not recreate parallel registers there.
 - ADR-0008 accepts `db/v9/ziropos_v9_schema.sql` as the owner-confirmed V9 fresh-install schema artifact. It does NOT prove deployed schema parity or a safe upgrade path.
-- ADR-0009 is `ACCEPTED` (owner-approved 2026-11-04); ADR-0010 remains `PROPOSED` and is not accepted.
+- ADR-0009 is `ACCEPTED` (owner-approved 2026-11-04); ADR-0010 remains `PROPOSED`; ADR-0011 is `ACCEPTED` within its explicitly recorded coordination scope.
+- OAD-035 remains `OPEN`. ADR-0011 establishes only its accepted high-level financial-finalization coordination baseline; reporting-period identity, snapshot/run/adjustment ownership, readiness consistency, exception policy, and detailed financial-close rules remain unresolved. Its roadmap phase mapping is intentionally not inferred.
 - OAD status must be read from the individual entry. `OPEN`, `RECOMMENDED`, and `PARTIALLY RESOLVED` do not mean accepted or closed.
-- The documentation correction branch `docs/governance-consistency-2026-11-04` is separate from `main`. Its existence does not mean it has been merged.
+- Branch names and commit history do not change decision authority. Always inspect the actual target branch and its current commit before acting; never assume that a historical branch is current or merged.
 
 These are a dated governance snapshot. Before each task, re-read the current branch and register because the owner may have approved or superseded a decision later.
 
@@ -359,8 +360,16 @@ This policy may be amended only through a focused documentation change that:
 
 An AI agent may propose an amendment but MUST NOT approve its own amendment.
 
+### 13.1 Revision history
+
+| Version | Date | Description | Approval / status |
+|---|---|---|---|
+| 1.1 | 2026-11-04 | Initial owner-approved AI implementation authority | APPROVED |
+| 1.2 | 2026-11-06 | Corrected architecture-document approval scope; synchronized ADR-0011/OAD-035 facts; removed obsolete branch-specific governance snapshot | Owner-authorized governance correction; ACTIVE |
+
 ---
 
 **Effective date:** 2026-11-04  
+**Last governance review:** 2026-11-06  
 **Owner approval:** The project owner explicitly approved this policy on 2026-11-04. Approval covers the governance rules in this document; it does not authorize every future repository operation. Any repository write or Git operation by the AI still requires task-specific delegation under §5.1.  
-**Important:** This policy governs AI execution behavior. Roadmap v1.2 approval is recorded separately in ADR-0009 and OAD-034. It does not accept ADR-0010 or unrelated OADs, nor does it mark any implementation phase complete.
+**Important:** This policy governs AI execution behavior. Roadmap v1.2 approval is recorded separately in ADR-0009 and OAD-034. ADR-0011 is accepted only within its recorded coordination scope; OAD-035 remains open for detailed financial-finalization policy and ownership. ADR-0010 and unrelated OADs retain their individual statuses. This policy does not mark any implementation phase complete.
