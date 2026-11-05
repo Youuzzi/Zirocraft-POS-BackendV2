@@ -2,10 +2,10 @@
 
 **Document ID:** ZP-ARCH-000
 **Status:** APPROVED — Product Direction and Initial Architecture
-**Version:** 1.1
+**Version:** 1.2
 **Approved by:** Project Owner
 **Approval date:** 2026-11-05
-**Last updated:** 2026-11-05
+**Last updated:** 2026-11-06
 **Scope:** Product direction, backend architecture, shared platform foundation, business domains, frontend integration, database evolution, and architecture governance.
 
 ---
@@ -256,16 +256,22 @@ The architecture documentation set is organized by responsibility:
 | `07_FINAL_BACKEND_REFACTOR_ROADMAP.md` | Approved implementation sequence |
 | `08_FRONTEND_ARCHITECTURE_AND_INTEGRATION.md` | Frontend responsibilities and backend integration |
 | `09_VERIFICATION_AND_QUALITY_MATRIX.md` | Testing and evidence requirements |
+| `10_OPERATIONAL_LIFECYCLE_SPECIFICATION.md` | Store operating modes, Business Date, register, shift, cash, order/payment, and financial-finalization lifecycle boundaries |
 
-Official decision and governance records are maintained separately:
+Official decision and governance records are maintained separately under `docs/governance/`. The [Document Registry](../governance/DOCUMENT_REGISTRY.md) is the authoritative inventory and identity source for controlled documents; this master plan remains the architectural overview and hierarchy, not the document-ID registry.
 
 - `docs/governance/AI_IMPLEMENTATION_AUTHORITY.md`
 - `docs/governance/ARCHITECTURE_DECISION_LOG.md`
 - `docs/governance/OPEN_ARCHITECTURE_DECISIONS.md`
 - `docs/governance/ARCHITECTURE_DECISION_TRACEABILITY_MATRIX.md`
+- `docs/governance/ARCHITECTURE_DECISION_TRACEABILITY_MATRIX.md`
+- `docs/governance/PHASE_DEPENDENCY_MATRIX.md`
+- `docs/governance/PHASE_ACCEPTANCE_EVIDENCE_MATRIX.md`
 - `docs/governance/LEGACY_TO_NEW_ROADMAP_PRESERVATION_MATRIX.md`
+- `docs/governance/FINAL_DOCUMENTATION_VALIDATION_REPORT.md` (historical snapshot; retained for traceability)
+- `docs/governance/DOCUMENTATION_CONSOLIDATION_VALIDATION_REPORT.md` (current consolidation validation report)
 
-The governance directory is the canonical location for decision registers. The legacy decision-register location under `docs/architecture/decisions/` must not be treated as a parallel source of authority. The complete repository-wide filename and numbering convention will be established through a separate naming inventory before files are renamed.
+The governance directory is the canonical location for decision registers. The legacy decision-register location under `docs/architecture/decisions/` contains migration notices only and must not be treated as a parallel source of authority. Document IDs are assigned and tracked in the Document Registry; filenames remain human-readable paths and are not themselves document IDs.
 
 ## 9. Document Authority and Conflict Resolution
 
@@ -453,12 +459,11 @@ Success requires demonstrable properties:
 
 ## 17. Immediate Next Actions
 
-1. Synchronize ADR-0001 with the owner's approved Modular Monolith direction.
-2. Continue reviewing the remaining architecture documents.
-3. Reconcile conflicting governance matrices and document references.
-4. Establish the final document naming and numbering convention across the complete documentation set.
-5. Complete documentation consistency validation before treating the architecture pack as an approved foundation.
-6. Resume backend implementation according to the approved roadmap and phase checkpoints.
+1. Maintain the Document Registry as the authoritative inventory and identity source for controlled documents.
+2. Continue reviewing proposed architecture documents against current backend and frontend evidence.
+3. Resolve open architecture decisions before the affected implementation phases.
+4. Keep governance matrices and traceability records synchronized with the canonical ADR/OAD registers and approved roadmap.
+5. Resume backend implementation according to the approved roadmap and phase checkpoints.
 
 No source code, database schema, application configuration, or production environment is modified merely by approving this document.
 
@@ -470,6 +475,7 @@ No source code, database schema, application configuration, or production enviro
 |---|---|---|---|
 | 1.0-draft | Previous version | Initial master architecture and refactoring direction | Superseded |
 | 1.1 | 2026-11-05 | Clarified product vision, owner-approved Modular Monolith direction, specialized business modules, authority hierarchy, and governance | Approved |
+| 1.2 | 2026-11-06 | Added Document 10 to the architecture hierarchy and clarified the Document Registry as the source of document identity without changing this document's master-architecture purpose or approved product direction | Editorial governance alignment |
 
 ## Owner Approval
 
