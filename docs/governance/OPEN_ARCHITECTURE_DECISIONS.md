@@ -1,6 +1,6 @@
 # ZiroPOS --- Open Architecture Decisions
 
-**Document ID:** ZP-ARCH-011\
+**Document ID:** ZP-GOV-OAD-REG-001\
 **Status:** OPEN --- Requires product owner and technical review
 
 ------------------------------------------------------------------------
