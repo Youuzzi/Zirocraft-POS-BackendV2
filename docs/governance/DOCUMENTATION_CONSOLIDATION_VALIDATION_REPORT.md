@@ -1,7 +1,7 @@
 # Documentation Consolidation Validation Report
 
 **Document ID:** ZP-GOV-VAL-001
-**Version:** 1.2
+**Version:** 1.3
 **Status:** DRAFT — initial consolidation validation results recorded; final acceptance remains pending
 **Validation date:** 2026-11-06
 **Branch:** `docs/package-a-governance-consolidation-2026-11-06`
@@ -85,6 +85,8 @@ The following corrections were made on this branch:
 13. Traceability Matrix's obsolete blanket claim that documents 00–09 contain no ADR/OAD references was replaced with the verified partial-reference position; ADR-0011's limited financial-finalization scope is explicit.
 14. Preservation Matrix now records ADR-0011's lifecycle coordination relevance, clarifies the unresolved `ddl-auto` requirement without implying it was dropped or restored, and labels the old sandbox note as historical.
 15. Document Registry metadata was synchronized to the updated versions of AI Authority, Traceability Matrix, Preservation Matrix, and this report.
+16. Phase Dependency Matrix was corrected to distinguish candidate contract gates in the superseded historical v1.2-draft from active-roadmap authority; 37 of its 97 edges are now explicitly UNRESOLVED pending owner-approved reconciliation, while the acyclic result is retained as a graph-only observation.
+17. Phase Acceptance Evidence Matrix was traced to the superseded historical v1.2-draft: all 140 unique AC identifiers and existing status annotations were preserved, but the matrix is now explicitly historical/provisional and not an active phase-acceptance authority.
 
 The historical validation report `FINAL_DOCUMENTATION_VALIDATION_REPORT.md` remains unchanged. It is retained as a historical snapshot, not overwritten by this current report.
 
@@ -131,9 +133,11 @@ The Package A changes are documentation identity, navigation, inventory, and nar
 
 ## 8. Completion assessment
 
-**Current result:** governance identity, register metadata, direct-reference corrections, and explicit ADR/OAD identifier existence checks are complete for the audited governance scope. The contract-gate and acceptance-matrix provenance mismatches are now explicitly identified and corrected in the supporting matrices; the proposed gate catalogue and remapping of the 140 historical criteria remain unresolved and require an owner decision. Semantic correctness of every phase/criterion mapping and historical source-code evidence cell remains partial and is not represented as proven.
+**Current result:** governance identity, Registry metadata, direct-reference corrections, explicit ADR/OAD identifier existence checks, duplicate controlled-ID checks, and final branch-diff scope checks have been completed for the audited Package A branch. The contract-gate and acceptance-matrix provenance mismatches are now explicitly identified and corrected in the supporting matrices. The proposed gate catalogue and remapping of the 140 historical criteria remain unresolved and require owner decisions. Semantic correctness of every phase/criterion mapping and historical source-code evidence cell remains partial and is not represented as proven.
 
-Package A is **not yet declared complete**. The stale governance statements raised in this review have been corrected in the affected files, and identifier existence checks found no dangling ADR/OAD references in the Traceability and Preservation matrices. The proposed CG catalogue is not approved as part of the active roadmap because it exists only in the superseded historical draft; the owner must decide whether to formalize or retire it. The 140-criterion evidence matrix is likewise historical until remapped. Final branch-diff review, a fresh inventory/duplicate-ID check, and remaining semantic acceptance criteria must still pass before closure. OAD-035 phase mapping and source-evidence revalidation remain explicit limitations.
+**Final branch verification (2026-11-06):** comparison against `main` reports 50 commits ahead and 0 behind, with 14 changed Markdown files (2 new and 12 modified). All 14 changed paths are documentation files; no application source, test, schema, migration, configuration, or frontend files changed. The controlled-document Registry lists 20 unique IDs; no duplicate ID was found among the 20 controlled architecture/governance documents. The 140 AC identifiers in the historical evidence matrix match the 140 unique identifiers in the superseded v1.2-draft exactly, with no missing or extra IDs. The Phase Dependency Matrix contains 97 edges; 37 are UNRESOLVED for active-roadmap authority, and the remaining graph-only check reports no cycles. ADR/OAD identifiers in the Traceability and Preservation matrices have no dangling references to the canonical registers.
+
+Package A is **not yet declared complete** because the owner must decide whether to formalize or retire the historical CG gate catalogue and whether to remap or replace the 140 historical acceptance criteria for the active roadmap. OAD-035 phase mapping and full semantic revalidation of legacy source-code evidence also remain open. No approval, phase completion, or implementation readiness is inferred from this validation.
 
 ---
 
@@ -143,4 +147,5 @@ Package A is **not yet declared complete**. The stale governance statements rais
 |---|---|---|---|
 | 1.0 | 2026-11-06 | Initial Package A consolidation results, inventory, ID collision resolution, and validation limitations | Superseded draft |
 | 1.1 | 2026-11-06 | Recorded governance audit corrections to AI Authority, Traceability Matrix, Preservation Matrix, and Registry metadata | Superseded draft |
-| 1.2 | 2026-11-06 | Recorded missing roadmap Section 1A / CG gate source, corrected supporting matrices, and documented owner decision required | DRAFT — pending final branch verification |
+| 1.2 | 2026-11-06 | Recorded missing roadmap Section 1A / CG gate source, corrected supporting matrices, and documented owner decision required | Superseded draft |
+| 1.3 | 2026-11-06 | Completed final branch diff, controlled-ID, historical AC provenance, and cross-reference validation; recorded remaining owner decisions | DRAFT — owner decisions and semantic reconciliation remain open |
