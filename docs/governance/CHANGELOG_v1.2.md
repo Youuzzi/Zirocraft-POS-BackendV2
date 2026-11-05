@@ -68,3 +68,14 @@ Recorded consequences:
 ## 6. Scope boundaries
 
 This governance synchronization changes documentation only. No Java source, database schema, migration, application configuration, or test source is changed. No production operation is performed. Application build/tests and runtime behavior are not verified by this documentation update.
+
+## 7. Governance audit corrections — 2026-11-06
+
+The Package A governance audit identified and corrected stale governance snapshots without changing substantive owner decisions or roadmap authority:
+
+1. AI Implementation Authority v1.2 now reflects the approved scope of Documents 00 and 01, the approved roadmap v1.2, accepted ADR-0011, and still-open OAD-035. Obsolete branch-specific facts were removed.
+2. Architecture Decision Traceability Matrix v1.3 replaces the outdated blanket statement that documents 00–09 contain no direct ADR/OAD references. It records partial direct references and clarifies that ADR-0011 does not resolve the complete financial integrity policy.
+3. Legacy-to-New Roadmap Preservation Matrix v1.3 corrects the `ddl-auto=validate` history and adds the limited lifecycle coordination references from ADR-0011. No legacy requirement disposition or decision status was changed.
+4. Document Registry metadata is synchronized with the revised document versions.
+
+These corrections do not close OAD-035, accept ADR-0010, approve the Phase Dependency Matrix, change the 140 acceptance-criteria statuses, or establish application implementation evidence.
