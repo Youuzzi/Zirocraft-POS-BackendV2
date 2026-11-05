@@ -268,20 +268,36 @@ Tenant or Business Type templates may supply defaults for new Stores. A later te
 
 ### 5.10 Event-specific Business Date attribution
 
-Business Calendar owns the date calculation, but each domain owns the meaning of the event instant it submits.
+Business Calendar owns date resolution, not the business meaning of timestamps. Each domain owns the event definition, determines when that fact becomes effective, and supplies the relevant event instant and evidence. One aggregate may therefore have multiple independently attributed events and multiple Business Dates.
 
-| Business fact/event | Candidate attribution instant | Separate timestamps that must remain distinct |
+| Domain / event | Proposed operational event instant | Must remain separate |
 |---|---|---|
-| Order origin | Domain-defined accepted/committed time, not an uncommitted draft start by assumption | Draft creation, accepted time, later edits, fulfillment |
-| Payment | The relevant payment event (for example, capture/confirmation) | Initiation, authorization, capture, provider settlement, server receipt |
-| Refund | Refund/reversal event time | Original sale date, refund request, provider processing/settlement |
-| Cash movement | Recorded/accepted movement occurrence | Cash Session start/end, count time, server receipt |
-| Inventory movement | Domain-defined stock-affecting event time | Order time, fulfillment time, synchronization time |
-| Offline event | Validated device occurrence time where policy permits | Device-claimed time, server receipt, validation/review time |
+| Order draft | No confirmed Order-origin attribution merely because a draft/cart was started | Draft created, draft updated, abandoned |
+| Order submission / receipt | Server-accepted receipt of the submitted command; useful for intake/SLA analysis, not automatically the committed Order origin | Client submission claim, server receipt |
+| Order acceptance / commitment | When the responsible Store/business workflow accepts the order as a real operational commitment. If approval is required, acceptance is the approval/commit event, not the earlier unapproved submission | Submitted, approved/accepted, rejected, committed snapshot |
+| Scheduled Order | Acceptance may occur now while preparation/fulfillment is scheduled later; preserve both | Accepted time, scheduled fire/release time, preparation, fulfillment |
+| Payment attempt | Attempt initiation is an operational event but is not proof of successful payment | Initiated, authorized, failed, expired |
+| Successful Payment | For provider payments, the provider-confirmed successful capture/charge event according to the channel contract; for cash, the accepted cash-tender event recorded by the POS. Do not treat authorization alone as captured funds | Authorization, capture/charge success, provider settlement/payout, server callback receipt, cash drawer movement |
+| Payment settlement | Provider/bank settlement or payout event when funds are settled to the merchant; it is a separate reconciliation/reporting event and does not rewrite the earlier customer-payment event | Capture/charge success, settlement batch/date, payout receipt |
+| Refund | Successful refund execution: cash disbursement recorded for cash refunds, or provider-confirmed refund success for gateway refunds. A request or approval alone is not a completed refund | Request, approval, execution/success, provider settlement, original payment/sale |
+| Void / cancellation | The accepted cancellation/void event, with separate rules for voiding an uncaptured authorization versus reversing/refunding a captured payment | Request, approval, authorization release, reversal/refund |
+| Cash movement | The accepted and posted cash accountability movement (receipt, payout, float, drop, handover, adjustment); physical count time is separate evidence | Payment event, drawer movement, count observation, declaration, handover acknowledgement, server receipt |
+| Inventory reservation | Reservation/allocation event; it changes availability, not necessarily physical on-hand quantity | Reservation, release, physical movement |
+| Inventory physical movement | The actual domain-authorized stock-affecting posting: receipt, issue/consumption, transfer, return, waste, or adjustment. Partial fulfillment may produce multiple movements | Order acceptance, reservation, pick/preparation, physical issue/receipt, financial inventory posting |
+| Inventory financial posting | The date/time cost or financial value is posted/recognized by the relevant financial process; it must not overwrite physical movement time | Physical movement, invoice, costing/valuation close |
+| Offline event | Validated occurrence instant only when device/time evidence supports it; otherwise provisional/review-required | Device-claimed time, trusted time anchor, monotonic sequence, server receipt, validation/review |
 
-These are candidate semantics; each domain must approve its event-specific attribution rules. A single generic created-at timestamp or one universal Business Date must not be assumed to represent every business event.
+The initial Order-origin proposal is the accepted/committed business event, not draft creation or an unapproved submission. A scheduled Order may be accepted on one Business Date and prepared/fulfilled on another. An Order remains linked to its origin period; later events do not reassign that origin.
 
-An Order's committed origin attribution remains stable when it is paid after cutoff. A later Payment or Refund event can have a different Business Date. This does not decide revenue recognition, tax date, or accounting posting; those may require separate financial/legal dates.
+Payment has more than one meaningful event. Midtrans distinguishes authorization from capture and settlement; its documentation describes capture as successful customer payment while settlement is the later point funds are credited to the merchant. Provider-specific state semantics must be mapped by the Payment integration, not generalized across all channels. DANA settlement records separately expose transaction time and settlement time.
+
+Refund request, approval, successful execution, and provider settlement are distinct. A refund event must link to the original payment but must not rewrite the original sale/payment event or reuse its Business Date by default.
+
+Inventory must distinguish reservation/availability from physical on-hand movement and from financial posting. Retail, F&B, and Service verticals determine when their own workflow triggers physical consumption; Core Inventory records the resulting authorized movement. A kitchen ticket, order acceptance, or reservation is not automatically a physical stock issue.
+
+Cash and Payment are related but separate facts. A cash tender may create a successful Payment event and a corresponding Cash movement under one coordinated use case, but neither domain takes ownership of the other's lifecycle. The relationship must be correlated and must not double-count the same cash in reports.
+
+These are proposed initial semantics, not approved domain policies. OAD-010 through OAD-013 remain open for owner review. Each owning domain must confirm its event definitions, timestamp source, late-event behavior, correction rules, and reporting meaning. These operational Business Dates do not by themselves determine revenue recognition, tax date, inventory valuation date, or accounting posting date.
 
 ### 5.11 Online, provider, and offline time trust
 
