@@ -16,6 +16,8 @@ The project owner confirmed that ZiroPOS currently uses
 was inspected from the backend repository on 2026-11-02; Git blob SHA:
 `c287d420c59414412bd8a8283fdf290d6121c4e1`.
 
+## 2. Confirmed V9 baseline and inventory
+
 ### 2.1 Confirmed V9 baseline facts
 
 - MySQL 8.4 is stated in the SQL header.
@@ -50,7 +52,7 @@ Still required before database-changing phases:
 Until those checks are complete, use the status **BASELINE CONFIRMED;
 DEPLOYMENT PARITY / UPGRADE PATH UNVERIFIED**.
 
-## 2.3 V9 table inventory and domain grouping
+### 2.3 V9 table inventory and domain grouping
 
 | Concern | Tables |
 |---|---|
