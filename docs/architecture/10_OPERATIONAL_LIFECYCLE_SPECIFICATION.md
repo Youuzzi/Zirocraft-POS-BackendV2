@@ -206,24 +206,26 @@ Order, Payment, Cash, Inventory, and vertical modules must not implement their o
 
 ### 5.6 Supported Business Date policy model
 
-The initial policy model should support two explicit modes:
+The initial policy model supports two explicit modes:
 
 | Policy mode | Rule | Typical use |
 |---|---|---|
 | CALENDAR_DAY | Business Date changes at 00:00 Store-local time | Stores using ordinary calendar-day reporting |
 | FIXED_LOCAL_CUTOFF | Business Date changes at a configured Store-local time, such as 04:00 | Overnight retail, cafe, restaurant, or continuous operations |
 
-For a policy with cutoff C, timezone Z, and trusted event instant T:
-1. Convert T to local date/time using the effective timezone rules for Z.
-2. If local time is earlier than C, assign the previous local date as Business Date.
-3. Otherwise assign the current local date.
-4. Resolve the resulting label to its persisted Business Date Period ID under the effective policy version.
+For a stable recurring policy with cutoff C, timezone Z, and trusted event instant T, the conceptual label rule is:
+1. Convert T to Store-local date/time using the effective timezone rules for Z.
+2. If local time is earlier than C, the ordinary recurring label is the previous local date.
+3. Otherwise, the ordinary recurring label is the current local date.
+4. Resolve T to the persisted Business Date Period whose half-open interval contains T; return that period's stored label and identity.
 
-The interval for a Business Date label is [periodStartInstant, nextPeriodStartInstant). The start is inclusive and the end is exclusive: an event exactly at cutoff belongs to the new Business Date.
+The fourth step is authoritative. The local-date formula derives the recurring boundary schedule; it is not a substitute for resolving against persisted period intervals. This distinction is necessary for policy-change bridge periods and explicitly approved exceptional boundaries, where a period's interval and first label are deliberately anchored to preserve continuity.
 
-A Business Date Period is not assumed to be exactly 24 elapsed hours. Calendar and timezone transitions can produce periods of different elapsed duration.
+The interval for a Business Date Period is [periodStartInstant, periodEndInstant). The start is inclusive and the end is exclusive: an event exactly at the boundary belongs to the new Business Date. Every accepted event instant must resolve to exactly one persisted period interval.
 
-The initial default for a new Store should be CALENDAR_DAY at 00:00 in its Store timezone unless onboarding or an approved vertical template explicitly selects another policy. A vertical may recommend a default; the effective Store policy must still be explicit and versioned.
+A Business Date Period is not assumed to be exactly 24 elapsed hours. Calendar and timezone transitions, policy changes, and approved boundary overrides can produce periods of different elapsed duration.
+
+The initial default for a new Store should be CALENDAR_DAY at 00:00 in its Store timezone unless onboarding or an approved vertical template explicitly selects another policy. A vertical may recommend a default; the effective Store policy must still be explicit and versioned. Proposed validation: CALENDAR_DAY has no editable cutoff; FIXED_LOCAL_CUTOFF requires one valid local time-of-day in the range 00:00:01–23:59:59. A zero cutoff is represented as CALENDAR_DAY to avoid two configuration modes with identical behavior.
 
 ### 5.7 Operating Mode is not Business Date policy
 
@@ -242,22 +244,25 @@ Store timezone must be an IANA timezone region identifier (for example, Asia/Jak
 
 All event instants are represented on the absolute timeline. Business Date labels are Store-local dates. Preserve both rather than converting all timestamps into local date/time fields.
 
-Where timezone rules produce a daylight-saving gap (a local cutoff time does not exist) or overlap (a local cutoff time occurs twice), boundary resolution must be explicit and deterministic. Proposed initial rules:
-- Gap: resolve to the first valid instant after the gap.
-- Overlap: choose the earlier offset/first occurrence.
+Where timezone rules produce a daylight-saving gap (a configured local cutoff does not exist) or overlap (a configured local cutoff occurs twice), boundary resolution must be explicit and deterministic. Proposed initial rules:
+- Normal local time: use its single valid offset.
+- Gap: resolve to the transition instant itself, which is the first valid instant after the gap. Do not confuse this with shifting the configured local time forward by the full gap duration.
+- Overlap: choose the earlier offset/first occurrence. In Java's ZoneRules API, getValidOffsets(LocalDateTime) exposes zero, one, or two offsets; during an overlap the earlier offset is index 0. Use getTransition(LocalDateTime) to inspect gap/overlap details.
 - Persist the resolved boundary instant, selected offset, timezone identifier, policy/configuration version, and timezone-rules version where available.
 
-Do not rely on an implicit runtime default without a documented rule. Existing materialized period boundaries are immutable even if the IANA timezone database is later updated. Future boundaries use the applicable updated rules and record the rules version used. The runtime implementation must be verified against the actual Java timezone API behavior.
+Do not rely on an implicit runtime default without a documented rule. Java's ZonedDateTime convenience conversion has defined gap/overlap behavior, but the implementation must explicitly verify that its behavior matches the approved ZiroPOS rule; do not assume that "shift by gap duration" means "first valid instant after the gap." Existing materialized period boundaries are immutable even if the IANA timezone database is later updated. Future boundaries use the applicable updated rules and record the rules version used.
 
 ### 5.9 Policy versioning, effective dates, and timezone changes
 
-Business Date policies are immutable versions. A change creates a new version with Store ID and version identity, policy mode and local cutoff, bound Store configuration version and timezone identifier, effective-from instant, first Business Date label and first period boundary when a transition needs an explicit anchor, approval actor, reason, creation time, and correlation reference.
+Business Date policies are immutable versions. A change creates a new version with Store ID and version identity, policy mode and local cutoff, bound Store configuration version and timezone identifier, effective-from instant, first Business Date label and sequence, first period boundary when a transition needs an explicit anchor, approval actor, reason, creation time, and correlation reference.
 
-A recurring cutoff change should normally take effect at the next safe boundary under the currently active policy. A change must not take effect halfway through a period by silently reinterpreting events already committed.
+A recurring cutoff change should normally take effect at the next safe boundary under the currently active policy. The policy version becomes effective at that boundary, not when an administrator merely saves a draft. A change must not take effect halfway through a period by silently reinterpreting events already committed.
+
+At activation, the new policy must define the first Business Date label and sequence explicitly. The first period under the new policy is a bridge period from the old policy's next boundary to the next boundary generated by the new recurring policy; it may therefore be shorter or longer than 24 elapsed hours. Example: when a Store changes from a 04:00 cutoff to a 05:00 cutoff, the old 04:00 boundary ends the prior period and starts the next sequential Business Date. That first new-policy period ends at 05:00 on the following local date, producing one 25-hour bridge period. Later periods follow the recurring 05:00 cutoff. This preserves a continuous Business Date label sequence and avoids duplicate/skipped labels. The persisted bridge interval, not a fresh cutoff formula, resolves events inside it.
 
 A Store timezone change requires coordinated activation of a new Store configuration version and a matching Business Date policy binding at the same effective instant. Historical periods retain the old timezone/policy context and resolved boundaries. The new policy must explicitly define the first Business Date label and boundary so the transition cannot skip, duplicate, or overlap periods.
 
-If a mid-period change is unavoidable, it is a controlled exceptional transition: define the exact instant, old and new policy versions, first-period label, any shortened/extended period, impact on reports, approving actor, and audit trail. It must not be represented as an ordinary settings edit.
+If a mid-period emergency change is unavoidable, it is a controlled exceptional transition: define the exact instant, old and new policy versions, first-period label/sequence, any shortened/extended period, impact on reports, approving actor, and audit trail. It must not be represented as an ordinary settings edit.
 
 Tenant or Business Type templates may supply defaults for new Stores. A later template change does not silently mutate existing Store policies; existing Stores require explicit migration/activation.
 
@@ -284,11 +289,13 @@ For normal online commands, use a trusted server-side accepted instant unless a 
 
 For provider callbacks, preserve the provider event timestamp and provider reference, plus the server receipt time. The domain must validate the provider message and apply provider-specific event semantics; provider settlement time is not automatically the sale's Business Date.
 
-For offline transactions, preserve device identity and event/sequence identity, device-claimed occurrence instant and clock-quality evidence, server receipt instant, validation result, policy/configuration version, and final attribution decision.
+For offline transactions, preserve device identity, stable event UUID and monotonic device sequence where available, device-claimed occurrence instant, last trusted server-time anchor and its signature/expiry, monotonic elapsed-time evidence where available, server receipt instant, validation result, policy/configuration snapshot, and final attribution decision.
 
-A validated offline event may be assigned to the Business Date implied by its occurrence instant, subject to a defined age/skew/sequence policy. If time evidence is uncertain, retain a provisional candidate and require review or an explicitly approved fallback. Never silently replace device occurrence time with receipt time and describe it as the true occurrence time.
+A device wall clock by itself is not trustworthy evidence. The proposed validation model combines a server-issued signed time anchor, device identity, monotonic sequence/elapsed-time evidence, maximum permitted offline duration, clock-skew bounds, and duplicate/replay detection. Exact thresholds are policy/security design parameters and remain open; do not hardcode a universal threshold in this lifecycle document. If the device rebooted, lost its anchor, has a sequence gap, or otherwise cannot establish a defensible occurrence-time window, retain a provisional candidate and require review or an explicitly approved fallback. Never silently replace device occurrence time with receipt time and describe it as the true occurrence time.
 
-If an offline event arrives after its target period has ENDED, apply the late-event policy. If the affected financial period is already FINALIZED, use a linked adjustment/supplementary record rather than reopening or rewriting the finalized snapshot.
+Offline clients should receive the effective Store timezone and the versioned Business Date policy schedule needed for the expected offline window. If an event's claimed instant falls across a policy/timezone version change that the client cannot prove it knew, the event requires review rather than being silently attributed using either the stale client policy or the current server policy.
+
+A validated offline event may be assigned to the Business Date implied by its occurrence instant, subject to the approved age/skew/sequence policy. If an offline event arrives after its target period has ENDED, apply the late-event policy. If the affected financial period is already FINALIZED, use a linked adjustment/supplementary record rather than reopening or rewriting the finalized snapshot.
 
 ### 5.12 Transition execution, concurrency, and idempotency
 
@@ -296,11 +303,17 @@ The Business Date transition is a Store-scoped operation. It must determine the 
 
 The transition identity must be stable and idempotent. Duplicate scheduler runs, manual retries, concurrent requests, or process restarts must not create duplicate periods or multiple ACTIVE periods. Enforce the invariant with database constraints as well as application checks.
 
-A request arriving just after cutoff must not use a stale active-period pointer. It must resolve its event instant under the effective policy and ensure the correct period exists before the business fact commits. The scheduler is a trigger for timely materialization and notification, not the sole authority for date attribution.
+A request arriving just after cutoff must not use a stale active-period pointer. It must resolve its event instant against the effective period timeline and ensure the correct period exists before the business fact commits. The scheduler is a trigger for timely materialization and notification, not the sole authority for date attribution.
+
+The preferred initial coordination design is a Store-scoped calendar cursor/state record used as the serialization anchor. A short transaction locks or version-checks this record, validates the effective policy/configuration version, materializes any missing period boundary, updates the active-period reference and revision, and commits the transition. A concurrent request either observes the committed new cursor or retries after a version conflict; it must never create a second active period. The exact locking strategy and physical schema remain Document 05/implementation design work.
+
+Period resolution/materialization and the business fact's confirmed attribution must share the application use case's consistency boundary. If the system cannot establish a valid period, it must fail/retry or explicitly accept a provisional fact under a separate policy; it must not commit a normal confirmed fact with a null or stale Business Date.
 
 ### 5.13 Downtime and missed-boundary catch-up
 
-If the scheduler or application is unavailable across one or more Business Date boundaries, recompute expected boundaries from the effective versioned policy; materialize each missing period in order when the Store policy requires a continuous period/reporting sequence, including empty periods where daily reporting requires them; mark prior periods ENDED and only the latest applicable period ACTIVE; use stable idempotency identities and preserve actual boundary instants; record catch-up actor as a system actor, actual processing time, intended boundary time, and reason; and do not close Register Sessions, Employee Shifts, Cash Sessions, Orders, or the Store as a catch-up side effect.
+If the scheduler or application is unavailable across one or more Business Date boundaries, recompute expected boundaries from the effective, versioned policy timeline; materialize missing periods in chronological order; mark prior periods ENDED and only the latest applicable period ACTIVE; use stable idempotency identities and preserve intended boundary instant separately from actual catch-up processing time; record the system actor, processing time, policy/configuration version, and reason; and do not close Register Sessions, Employee Shifts, Cash Sessions, Orders, or the Store as a catch-up side effect.
+
+The proposed default is to preserve a continuous Store Business Date sequence, including periods with no transactions, because empty periods provide an explicit reporting and audit interval. A Store that is not yet operational or whose calendar has not been activated must be handled through an explicit calendar activation state, not by fabricating historical operating periods. Whether paused/suspended Stores continue materializing empty periods is a separate Store lifecycle policy.
 
 A historical event can be attributed to an ended period without making that period ACTIVE again. If a required policy version or boundary cannot be reconstructed confidently, stop automatic catch-up for the affected scope and mark it NEEDS_REVIEW rather than inventing dates.
 
@@ -332,6 +345,10 @@ Normal users cannot manually rewrite an ended period's boundary or committed eve
 10. A Store timezone or policy change cannot silently reinterpret historical events.
 11. Untrusted event time is never silently treated as authoritative.
 12. Every event's date basis is explicit; a generic creation timestamp is not a universal attribution rule.
+13. Every accepted event instant resolves to exactly one persisted Store period interval; bridge periods and approved overrides are resolved by their persisted interval, not by recomputing the current cutoff formula.
+14. Policy activation defines a continuous first period label/sequence and cannot create duplicate, skipped, overlapping, or unbounded periods.
+15. An offline event without defensible time evidence cannot receive silently confirmed attribution.
+16. A confirmed business fact cannot commit without a valid Business Date Period reference unless a separately authorized provisional workflow explicitly permits it.
 
 ## 6. Register Session lifecycle
 
@@ -902,6 +919,12 @@ The following vendor documentation informed the operational patterns in this spe
    https://developer.squareup.com/docs/pos-api/cookbook/offline-mode
 6. **Square Developer — Offline Payments (Mobile Payments SDK).** Describes queued/uploaded/failed-to-upload states, device-local queue behavior, and the risk of losing unprocessed offline payments if device data is removed.  
    https://developer.squareup.com/docs/mobile-payments-sdk/ios/offline-payments
+7. **IANA Time Zone Database.** Defines the global regional timezone rule data and documents that political authorities can change boundaries, UTC offsets, and daylight-saving rules.  
+   https://www.iana.org/time-zones
+8. **Oracle Java SE — ZoneRules.** Documents normal, gap, and overlap cases and the explicit APIs for inspecting valid offsets and transitions.  
+   https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/zone/ZoneRules.html
+9. **MySQL 8.4 Reference Manual — DATE, DATETIME, and TIMESTAMP Types.** Documents the TIMESTAMP range and connection-timezone conversion behavior relevant to UTC persistence design.  
+   https://dev.mysql.com/doc/refman/8.4/en/datetime.html
 
 Vendor features and constraints may change. Re-check current provider documentation and contracts during detailed integration design.
 
