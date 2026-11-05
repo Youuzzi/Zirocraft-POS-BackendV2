@@ -75,27 +75,30 @@ permission calculation.
 
 ### OAD-006 --- Business Date Policy and Business Calendar
 
-**Status:** OPEN — detailed technical proposal prepared in Document 10 v0.3; owner approval required before implementation.
+**Status:** PARTIALLY RESOLVED — owner-approved principles recorded 2026-11-05; detailed technical design remains open.
 
-**Question:** Should Business Calendar be a Core bounded context owning Store-scoped Business Date Policy versions, Business Date Period identity, date resolution, transition, and catch-up, while Store remains authoritative for timezone, operating mode, and Store configuration?
+**Question:** How should Business Calendar own and calculate Store-scoped Business Dates while Store remains authoritative for its timezone, operating mode, and configuration?
 
-**Proposed baseline for owner review:**
-- Support CALENDAR_DAY (00:00 Store-local) and FIXED_LOCAL_CUTOFF (configured local cutoff) as the initial policy modes.
-- Keep Business Date policy independent from Scheduled/Continuous operating mode and opening hours.
-- Use IANA timezone region IDs, absolute event instants, explicit daylight-saving gap/overlap resolution, and persisted resolved period boundaries.
+**Owner-approved principles (2026-11-05):**
+- Business Calendar is the shared owner of Business Date policy application and date calculation. Store remains authoritative for Store identity, timezone, operating mode, and Store configuration; consuming domains retain ownership of their business events and data.
+- ZiroPOS will support both CALENDAR_DAY (00:00 Store-local) and FIXED_LOCAL_CUTOFF (a Store-configured local cutoff) as initial Business Date policy options.
+- Business Date policy is independent from Scheduled/Continuous operating mode and Store opening hours. Both operating modes may use either policy.
+- The product foundation will support global IANA timezone identifiers, not only Indonesia or Asia. The architecture will handle timezone rules, including DST where applicable.
+- Each consuming domain chooses the semantically correct event instant; Business Calendar applies the shared Store policy to resolve its Business Date.
+- Historical Business Date attribution must be protected from silent retroactive changes.
+
+**Technical baseline proposed for detailed design (not yet individually approved):**
 - Bind each immutable Business Date Policy version to the exact effective Store configuration/timezone version.
-- Use half-open period intervals; boundary instant belongs to the new period.
+- Use half-open period intervals; the boundary instant belongs to the new period.
 - Keep Business Date Period operational states (ACTIVE, ENDED) separate from reconciliation review and financial finalization states.
-- Centralize date calculation in Business Calendar. Each consuming domain chooses its semantically correct event instant; Business Calendar applies the shared policy.
-- Preserve device-claimed occurrence time and server receipt time separately; offline time is validated and may remain provisional.
+- Preserve device-claimed occurrence time and server receipt time separately; offline time must be validated and may remain provisional.
 - Make transitions, catch-up, and period creation Store-scoped, serialized, idempotent, and auditable.
 - Do not automatically close Register Sessions, Employee Shifts, Cash Sessions, Orders, Store lifecycle, or finalize financial periods.
 - Make timezone/cutoff changes effective-dated and non-retroactive. A temporary trading extension does not move the Business Date boundary unless an explicit one-time approved override is recorded.
 
 **Still required before implementation:**
-- Owner approval of Business Calendar ownership and initial policy modes/default.
-- Approval of timezone/DST gap/overlap resolution and timezone-change activation semantics.
-- Domain-by-domain event attribution basis (Order, Payment, Refund, Cash, Inventory, etc.).
+- Exact timezone/DST gap/overlap resolution and timezone-change activation semantics.
+- Domain-by-domain event attribution rules (Order, Payment, Refund, Cash, Inventory, etc.), including event-specific timestamp semantics.
 - Offline device clock trust thresholds, maximum accepted age, and manual-review/fallback policy.
 - Catch-up requirements for empty/missed periods and reporting expectations.
 - Authorization, separation-of-duties, and approval rules for policy changes/one-time boundary overrides.
