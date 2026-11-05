@@ -203,6 +203,23 @@ For financial finalization, a Period Finalization Coordinator gathers readiness 
 
 A coordinator must not hold a single database transaction open across a long-running workflow. It must not make Business Date transition, Cash Handover, or financial finalization imply closure of other independent lifecycles.
 
+
+## 14. Critical business audit contract
+
+Auditability is a cross-cutting integration requirement, not permission for a central module to own every domain's business facts.
+
+- The source domain defines the meaning of its critical business events and remains authoritative for the underlying Order, Payment, Cash, Inventory, Authorization, or other state.
+- A shared audit capability may provide a common recording contract, schema conventions, integrity controls, query/export facilities, and monitoring. It must not infer business meaning from generic entity diffs or write directly into another domain's tables.
+- For a successful critical state-changing command, the domain mutation and its required audit fact must commit in the same local transaction. If the required audit write fails, the critical mutation must roll back. Do not defer the only authoritative audit record to a best-effort asynchronous listener.
+- For denied attempts, validation failures, suspicious actions, and other events where no business mutation commits, record the security/audit event through a separate reliable path; do not fabricate a successful business change.
+- Where a business action also requires a durable integration event, the domain mutation, audit fact, and required outbox record should share the same transaction when all are local persistence responsibilities. The outbox is not a replacement for the audit fact.
+- Every record must support correlation to the originating command and related events. Use stable event/operation identity, correlation ID, causation ID, and aggregate/resource reference where applicable.
+- Human, system, provider, and delegated/impersonated actors must be distinguishable. A system actor must never be represented as a real employee. Preserve both the initiating actor and effective actor when delegation or approved impersonation is legitimate.
+- Audit readers/exporters must use explicit tenant/store scope and authorization. Access to audit history, exports, and privileged audit configuration is itself auditable.
+- Cross-module workflows must not make one module's audit write depend on unrestricted repository access to another module. Use an explicit contract and transaction boundary owned by the application use case.
+
+The exact event taxonomy, storage/integrity design, retention, privacy controls, and failure policy remain subject to OAD-027. Audit records are not a replacement for domain ledgers, immutable payment-provider evidence, or operational logs; those records must be correlated where needed.
+
 ## 13. Business Date attribution contract
 
 Business Date resolution is centralized behind the Business Calendar application contract. A consuming domain supplies the authorized Store scope, semantically correct event instant, event type/attribution basis, and time-evidence classification. Business Calendar resolves the instant against the effective, persisted Store period timeline and returns a stable period identity and Business Date label. Consumers must not reimplement cutoff arithmetic, infer a period from the current server date, or read Business Calendar persistence directly.
