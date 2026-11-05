@@ -50,7 +50,7 @@ Each row states that the Dependent cannot pass its gate until the Prerequisite i
 | 26 | P10 | P9 | EXIT | EXPLICIT | Phase 10 preconditions |
  | 27 | P10 | CG-10 | CG | UNRESOLVED | Phase 10 exit requires its contract; candidate CG node has no approved source definition | 
  | 28 | P10 | CG-11 | CG | UNRESOLVED | Phase 10 preconditions; candidate CG node has no approved source definition | 
- | 29 | P10 | CG-18 | CG | UNRESOLVED | Phase 10 preconditions (CG-18 accepted); candidate CG node has no approved source definition | 
+ | 29 | P10 | CG-18 | CG | UNRESOLVED | UNRESOLVED — Phase 10 candidate CG-18 prerequisite; no approved definition or acceptance evidence | 
 | 30 | P11 | P9 | EXIT | EXPLICIT | Phase 11 explicit deps (price reference) |
 | 31 | P11 | P5 | EXIT | INFERRED | Phase 11 inferred deps (tax config) |
  | 32 | P11 | CG-18 | CG | UNRESOLVED | Phase 11 inferred deps (discount approval); candidate CG node has no approved source definition | 
@@ -76,7 +76,7 @@ Each row states that the Dependent cannot pass its gate until the Prerequisite i
 | 52 | P13 | P10 | EXIT | EXPLICIT | Phase 13 explicit deps (void command semantics) |
 | 53 | P13 | P12 | EXIT | EXPLICIT | Phase 13 explicit deps (payment reversal) |
 | 54 | P13 | P14 | EXIT | EXPLICIT | Phase 13 explicit deps (inventory consequences) |
- | 55 | P13 | CG-13 | CG | UNRESOLVED | Phase 13 preconditions (CG-13 accepted); candidate CG node has no approved source definition | 
+ | 55 | P13 | CG-13 | CG | UNRESOLVED | UNRESOLVED — Phase 13 candidate CG-13 prerequisite; no approved definition or acceptance evidence | 
  | 56 | P13 | CG-18 | CG | UNRESOLVED | Phase 13 explicit deps (audit minimum contract); candidate CG node has no approved source definition | 
 | 57 | P15 | P4 | EXIT | EXPLICIT | Phase 15 preconditions (capabilities) |
 | 58 | P15 | P10 | EXIT | EXPLICIT | Phase 15 preconditions |
