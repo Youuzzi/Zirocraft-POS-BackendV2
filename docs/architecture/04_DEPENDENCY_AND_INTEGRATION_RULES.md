@@ -191,6 +191,18 @@ scoping, or transaction-level invariants. Cross-domain reads/writes must
 use an approved contract or explicitly documented query boundary.
 
 
+## 12. Application-level lifecycle coordination
+
+A coordinator is an application-layer use case/process manager, not an automatic new domain. It may coordinate approved contracts and durable process state, but it must not become a god module or own source-domain business facts.
+
+For Business Date transition, the Business Calendar/Store-operational owner coordinates only the Business Date period transition and its own durable transition record. It must not close Register Sessions, Employee Shifts, Cash Sessions, Orders, or Store lifecycle as hidden side effects. A durable `BusinessDateAdvanced` event is required only when committed transition state must reliably notify asynchronous consumers; consumers may react within their own ownership boundaries.
+
+For Cash Handover, Cash owns the handover command and the atomic accountability change. Any cash movement/snapshot, outgoing/incoming responsibility, acknowledgement, and handover state that must agree must commit together within Cash's transaction boundary. Employee Shift may request/validate a handover through the Cash contract but cannot write Cash tables or declare the transfer complete independently.
+
+For financial finalization, a Period Finalization Coordinator gathers readiness through domain-owned contracts, evaluates the approved policy, and coordinates a durable finalization run. It does not directly mutate source domains. Readiness responses must be scoped and time/version-qualified; UNKNOWN, stale, or unavailable responses cannot be treated as READY. Finalization metadata and immutable report snapshot ownership must be assigned explicitly before implementation. The coordinator must be idempotent, retryable, observable, and recoverable after process failure.
+
+A coordinator must not hold a single database transaction open across a long-running workflow. It must not make Business Date transition, Cash Handover, or financial finalization imply closure of other independent lifecycles.
+
 ## 13. Business Date attribution contract
 
 Business Date calculation is centralized behind the Business Calendar contract. A consuming domain supplies the Store scope, semantically correct event instant, and event/attribution basis. Business Calendar resolves the applicable effective policy and returns a stable period identity and Business Date label. Consumers must not reimplement cutoff arithmetic or read Business Calendar tables directly.
@@ -204,15 +216,3 @@ A committed attribution is persisted with the business fact/event and is not rec
 Online business commands should use a trusted server-side accepted instant unless a domain-specific verified external event time is authoritative. Offline device timestamps are claims and require validation; uncertain timestamps must be provisional/review-required rather than silently substituted with server receipt time.
 
 Business Calendar may publish a durable BusinessDateAdvanced event only when committed transition state must reliably trigger asynchronous consumers. The event notifies; it does not command consumers to close their independent lifecycles.
-
-## 12. Application-level lifecycle coordination
-
-A coordinator is an application-layer use case/process manager, not an automatic new domain. It may coordinate approved contracts and durable process state, but it must not become a god module or own source-domain business facts.
-
-For Business Date transition, the Business Calendar/Store-operational owner coordinates only the Business Date period transition and its own durable transition record. It must not close Register Sessions, Employee Shifts, Cash Sessions, Orders, or Store lifecycle as hidden side effects. A durable `BusinessDateAdvanced` event is required only when committed transition state must reliably notify asynchronous consumers; consumers may react within their own ownership boundaries.
-
-For Cash Handover, Cash owns the handover command and the atomic accountability change. Any cash movement/snapshot, outgoing/incoming responsibility, acknowledgement, and handover state that must agree must commit together within Cash's transaction boundary. Employee Shift may request/validate a handover through the Cash contract but cannot write Cash tables or declare the transfer complete independently.
-
-For financial finalization, a Period Finalization Coordinator gathers readiness through domain-owned contracts, evaluates the approved policy, and coordinates a durable finalization run. It does not directly mutate source domains. Readiness responses must be scoped and time/version-qualified; UNKNOWN, stale, or unavailable responses cannot be treated as READY. Finalization metadata and immutable report snapshot ownership must be assigned explicitly before implementation. The coordinator must be idempotent, retryable, observable, and recoverable after process failure.
-
-A coordinator must not hold a single database transaction open across a long-running workflow. It must not make Business Date transition, Cash Handover, or financial finalization imply closure of other independent lifecycles.
