@@ -150,6 +150,14 @@ preparation, or fulfillment?
 **Why it matters:** Prevents one status model from conflating order,
 payment, kitchen, and fulfillment.
 
+**Technical baseline for further design (proposal only; not Owner-approved):**
+- Separate draft, submitted/received, accepted/committed, rejected/cancelled, preparation, and fulfillment facts where their invariants differ; do not force them into one universal status.
+- Proposed Order-origin Business Date is assigned at the domain-defined acceptance/commit event, not at draft creation or an unapproved submission.
+- Scheduled orders may be accepted now and released to preparation later; preserve both instants.
+- Later payment, preparation, fulfillment, or cancellation events do not rewrite the original Order-origin attribution.
+
+**Still requires Owner/domain review:** exact shared Order states, acceptance criteria per channel/vertical, post-payment editing, cancellation/void boundary, and rules for split/partial fulfillment.
+
 **Blocks:** Order core and vertical integration.
 
 ### OAD-011 --- Payment Timing Policy
@@ -159,6 +167,15 @@ pay-later, deposits, partial payment, or pay-at-counter?
 
 **Why it matters:** Payment timing affects order, kitchen, fulfillment,
 and cash policy.
+
+**Technical baseline for further design (proposal only; not Owner-approved):**
+- Separate payment attempt, authorization, successful capture/charge, provider settlement/payout, and server callback receipt.
+- Authorization is not universally proof of completed payment. Provider-specific state mapping must define the successful-payment event.
+- For cash tender, record the accepted payment event separately from the corresponding Cash drawer movement; coordinate them without merging domain ownership or double-counting.
+- One Order may have multiple partial/split Payment events, each with its own event identity, timestamp, amount, and Business Date attribution.
+- Payment settlement is a separate reconciliation/reporting event and does not rewrite the earlier customer-payment event.
+
+**Still requires Owner/domain review:** pay-first/pay-later/deposit/partial-payment rules by vertical/channel, when preparation may start, when an order may be fulfilled, and which provider event constitutes successful payment for each integration.
 
 **Blocks:** Payment and F&B workflow finalization.
 
@@ -170,6 +187,15 @@ restoration?
 
 **Why it matters:** Financial and inventory integrity.
 
+**Technical baseline for further design (proposal only; not Owner-approved):**
+- Distinguish refund request, approval, execution/success, provider settlement, and server receipt.
+- A cash refund becomes an operational cash-out event when the cash disbursement is accepted/recorded; a gateway refund uses the provider-confirmed refund-success event. Provider settlement remains separate.
+- Link each refund/reversal to the original payment and preserve the original event and Business Date.
+- Distinguish voiding an uncaptured authorization from refunding/reversing a captured payment; they are not interchangeable.
+- A partial refund is a separate amount-bearing event; inventory restoration is a separate Inventory movement governed by the relevant vertical policy.
+
+**Still requires Owner/domain review:** roles and approval/SoD, refund limits, partial/multiple refunds, cash vs gateway execution, failed/retried refunds, void window, chargeback handling, and whether/when returned goods restore sellable stock.
+
 **Blocks:** Refund/void implementation.
 
 ### OAD-013 --- Inventory Consumption Timing
@@ -178,6 +204,16 @@ restoration?
 are waste, post-production void, and returns handled?
 
 **Why it matters:** Stock ledger correctness and operational reporting.
+
+**Technical baseline for further design (proposal only; not Owner-approved):**
+- Separate reservation/allocation (availability control), physical on-hand movement, and financial inventory posting.
+- Core Inventory records authorized movements; the owning vertical decides when its workflow triggers physical consumption.
+- A retail sale may reserve stock before physical issue; pickup/delivery/partial fulfillment may create one or more physical issue events.
+- F&B recipe consumption must be tied to an explicitly selected operational point (for example, preparation start, completion, or another controlled posting point); order acceptance alone must not be assumed to consume stock.
+- Service materials are consumed at the domain-defined issue/use event. Waste, spoilage, return, reversal, and adjustment are distinct movement reasons/events.
+- Every partial receipt/issue/transfer/return can create its own movement and Business Date attribution.
+
+**Still requires Owner/domain review:** trigger points for Retail, F&B, and Service; reservation expiry/release; post-production void; waste timing; returns and quality disposition; and whether financial inventory posting is in scope for the initial release.
 
 **Blocks:** Inventory and F&B implementation.
 
