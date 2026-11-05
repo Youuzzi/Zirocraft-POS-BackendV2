@@ -249,7 +249,7 @@ Migration sequence. - Data backfill plan. - Verification plan. -
 Rollback/forward-recovery plan.
 
 
-## 14. Audit persistence and historical integrity
+## 13. Audit persistence and historical integrity
 
 The following are target persistence requirements, not an approved physical schema. OAD-027 remains the governing open decision for the detailed audit contract.
 
@@ -265,17 +265,17 @@ The following are target persistence requirements, not an approved physical sche
 
 The physical schema, partitioning/indexing, archive strategy, tamper-evidence mechanism, and retention implementation require separate design and migration review. This section does not authorize a new table or alter the V9 baseline.
 
-## 13. Business Calendar persistence and temporal integrity
+## 14. Business Calendar persistence and temporal integrity
 
 The following are target persistence principles, not an approved physical schema.
 
-### 13.1 Store-scoped policy versions
+### 14.1 Store-scoped policy versions
 - Persist immutable Business Date Policy versions with an explicit Store configuration version reference, effective-from instant, policy mode, local cutoff where applicable, timezone identifier snapshot, and approval/audit metadata.
 - Store Domain remains authoritative for Store timezone and operating configuration. A Business Date policy version binds to the exact Store configuration version used; it must not silently follow mutable configuration.
 - New policy changes create a new version. Do not update a version already used to attribute events or create periods.
 - Business Type or Tenant templates may supply defaults, but each operating Store must have an explicitly resolved effective policy version. Template changes must not silently change existing Stores.
 
-### 13.2 Business Date Period identity and boundaries
+### 14.2 Business Date Period identity and boundaries
 - Persist an immutable period ID and Store-scoped monotonically increasing sequence separately from the Business Date LocalDate label.
 - Persist resolved start/end instants, policy version, Store configuration version, timezone identifier, selected offset, and boundary-resolution metadata for each materialized period.
 - Period intervals use half-open semantics: start inclusive, end exclusive. An event exactly at the boundary belongs to the new period.
@@ -283,14 +283,14 @@ The following are target persistence principles, not an approved physical schema
 - Do not use LocalDate alone as a global identity or assume a period is exactly 24 elapsed hours. A label is a reporting attribute; period ID and Store sequence identify the actual period.
 - Historical resolved boundaries and committed event attribution must not be recalculated after timezone database updates or Store configuration changes.
 
-### 13.3 Temporal storage
+### 14.3 Temporal storage
 - Represent business event times as absolute instants and use one explicit UTC persistence convention across application, JDBC, and database connections.
 - For the current MySQL 8.4 baseline, evaluate DATETIME(6) with an enforced UTC convention for long-lived event instants rather than relying blindly on TIMESTAMP: MySQL documents a TIMESTAMP upper bound in January 2038 and automatic conversion between the connection timezone and UTC, while DATETIME is not converted that way. The application/JPA mapping must therefore explicitly convert Instant to/from UTC and tests must verify round trips under different connection/session timezone settings.
 - Use a date-only database type for the Business Date LocalDate label and a time-of-day type for a local cutoff. Store the IANA timezone identifier separately; a numeric offset is not a substitute for a timezone region and its rules.
 - Preserve device-claimed occurrence time separately from server receipt/acceptance time and verified provider event time. Preserve the source and validation result for each timestamp.
 - Record the timezone database/rules version where the runtime exposes it, and always preserve the resolved offset and instant for each materialized boundary. A rules-version string is diagnostic provenance, not a substitute for the persisted resolved boundary.
 
-### 13.4 Concurrency and uniqueness
+### 14.4 Concurrency and uniqueness
 - Use a Store-scoped serialization anchor for Business Calendar writes. The preferred initial design is one durable calendar-state/cursor record per Store, locked for update during period transition/materialization; it carries the active period reference, effective policy/configuration version, and a monotonic revision.
 - In one short transaction, validate the cursor and effective policy, end the previous active period, insert or locate the target period by stable identity, update the active-period reference/revision, and persist any required outbox record. Do not hold the lock while calling external providers or performing long-running work.
 - Enforce one active-period reference per Store and unique period sequence/transition identity with database constraints. Prevent overlapping persisted intervals through transaction-level invariant checks and suitable uniqueness/guard structures; application checks alone are insufficient.
@@ -298,7 +298,7 @@ The following are target persistence principles, not an approved physical schema
 - A transaction resolving an event at a just-crossed boundary must not trust a stale active-period pointer. It must resolve against the effective period timeline and ensure the correct period is materialized before committing the business fact.
 - The exact physical schema and locking SQL remain a later design deliverable; this section defines persistence invariants, not an approved migration.
 
-### 13.5 Policy changes and historical protection
+### 14.5 Policy changes and historical protection
 - Policy and timezone changes are immutable, effective-dated versions and never retroactively recalculate committed Business Date attribution.
 - A recurring cutoff/timezone policy change should normally activate at the next safe boundary generated by the currently effective policy. At that boundary, create a new policy-bound period with an explicit first Business Date label/sequence; the first period under the new policy may be a shortened or extended bridge period so that the label sequence remains continuous. Subsequent boundaries follow the new recurring policy. Example: moving a cutoff from 04:00 to 05:00 may create one 25-hour bridge period; it must not create a duplicate or skipped Business Date merely because the new cutoff is later.
 - The persisted bridge-period interval is authoritative for event resolution. Do not independently reapply the new cutoff formula to events inside that first period.
@@ -307,14 +307,14 @@ The following are target persistence principles, not an approved physical schema
 - One-time trading extensions do not automatically extend Business Date. If the business explicitly wants to move one boundary, represent it as an approved one-time boundary override, not an unrecorded edit to the recurring policy.
 - Corrections to committed event attribution are append-only/audited and preserve the original value, corrected value, reason, actor, approval, and affected financial/reporting references.
 
-### 13.6 Offline, late events, and finalization
+### 14.6 Offline, late events, and finalization
 - Persist device ID, device event identity/sequence, device-claimed occurrence time, server receipt time, validation result, and policy/configuration context used for final attribution.
 - A validated offline event may be attributed to its actual Business Date even if received later, subject to Store late-event and finalized-period policy.
 - An uncertain offline timestamp must remain provisional or require review. Do not silently replace it with receipt time and present it as the true occurrence time.
 - If a late event targets an ENDED but not financially finalized period, process it through explicit late-event rules and retain its receipt/processing date.
 - If it affects a finalized period, use a linked adjustment/supplementary record; do not reopen or rewrite the original period snapshot through ordinary processing.
 
-### 13.7 Domain event time and attribution persistence
+### 14.7 Domain event time and attribution persistence
 - Persist Business Date attribution against the specific immutable business event/fact that owns it, not only on a mutable aggregate header. An Order, Payment, Refund, Cash Session, or Inventory document may produce multiple independently dated events.
 - Preserve, as applicable, separate fields for event occurrence/effective instant, server accepted/committed instant, server receipt instant, provider-reported event instant, provider settlement instant, and later validation/review/processing instant. Do not overload one `created_at` or `updated_at` field to represent these meanings.
 - Store the event type, source domain, stable domain event identity, source aggregate reference, timestamp source/classification, evidence/validation status, resolved Business Date Period ID, and attribution policy/configuration versions. The exact physical columns or event table are a later schema decision.
