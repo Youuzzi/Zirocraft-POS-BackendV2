@@ -12,7 +12,7 @@
 
 | ID | Legacy requirement (historical phase) | Status | New mapping | Evidence | Consequence if not preserved |
 |---|---|---|---|---|---|
-| L-01 | Modular Monolith (Phase 0, Architecture) | PRESERVED | Phase 0, 20; ADR-0001 | ADR-0001 (PROPOSED per ADR log) | Microservice drift without decision |
+| L-01 | Modular Monolith (Phase 0, Architecture) | PRESERVED | Phase 0, 20; ADR-0001 | ADR-0001 (ACCEPTED — high-level initial architecture direction only, per canonical ADR register) | Microservice drift without decision |
 | L-02 | No big-bang refactor (Phase 0) | PRESERVED | Global rule 1 | Roadmap v1.2 §1 | Unreviewable change |
 | L-03 | `spring.jpa.hibernate.ddl-auto=validate` (historical Phase 1 and schema section, line ~1515) | UNRESOLVED | Phase 21 AC21-2; ADR-0010 (PROPOSED); OAD-032 | `application.properties` sets `update` (VERIFIED). Requirement dropped from v1.1 | Uncontrolled production schema |
 | L-04 | Schema authority is `db/schema.sql` (historical schema section) | REPLACED | V9 baseline per ADR-0008 (ACCEPTED) and owner confirmation G3 | ADR-0008; owner confirmation in this workspace | Two competing authorities if not recorded |
