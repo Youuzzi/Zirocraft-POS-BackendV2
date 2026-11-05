@@ -78,15 +78,15 @@ This grammar intentionally allows at most one optional subtype token. New catego
 
 | Document ID | Title | Canonical path | Version | Recorded status |
 |---|---|---|---|---|
-| ZP-GOV-AI-001 | AI Implementation Authority | `docs/governance/AI_IMPLEMENTATION_AUTHORITY.md` | 1.1 | ACTIVE — explicitly approved by the project owner |
+| ZP-GOV-AI-001 | AI Implementation Authority | `docs/governance/AI_IMPLEMENTATION_AUTHORITY.md` | 1.2 | ACTIVE — owner-approved policy; governance facts synchronized 2026-11-06 |
 | ZP-GOV-ADR-REG-001 | Architecture Decision Log | `docs/governance/ARCHITECTURE_DECISION_LOG.md` | Not declared in source | ACTIVE DRAFT REGISTER — individual ADR statuses remain authoritative within the register |
 | ZP-GOV-OAD-REG-001 | Open Architecture Decisions | `docs/governance/OPEN_ARCHITECTURE_DECISIONS.md` | Not declared in source | OPEN REGISTER — individual OAD statuses remain authoritative within the register |
-| ZP-GOV-MTX-001 | Architecture Decision Traceability Matrix | `docs/governance/ARCHITECTURE_DECISION_TRACEABILITY_MATRIX.md` | 1.2 | Maintained governance matrix; no separate owner-approval status declared |
+| ZP-GOV-MTX-001 | Architecture Decision Traceability Matrix | `docs/governance/ARCHITECTURE_DECISION_TRACEABILITY_MATRIX.md` | 1.3 | Maintained governance matrix; semantic links and known gaps documented; no separate owner-approval status declared |
 | ZP-GOV-MTX-002 | Phase Dependency Matrix | `docs/governance/PHASE_DEPENDENCY_MATRIX.md` | 1.2-draft | PENDING OWNER APPROVAL; structural check only |
 | ZP-GOV-MTX-003 | Phase Acceptance Evidence Matrix | `docs/governance/PHASE_ACCEPTANCE_EVIDENCE_MATRIX.md` | 1.2 | Maintained evidence matrix; no separate owner-approval status declared; existing criterion statuses are preserved |
-| ZP-GOV-MTX-004 | Legacy-to-New Roadmap Preservation Matrix | `docs/governance/LEGACY_TO_NEW_ROADMAP_PRESERVATION_MATRIX.md` | 1.2 | Maintained preservation matrix; no separate owner-approval status declared |
+| ZP-GOV-MTX-004 | Legacy-to-New Roadmap Preservation Matrix | `docs/governance/LEGACY_TO_NEW_ROADMAP_PRESERVATION_MATRIX.md` | 1.3 | Maintained preservation matrix; owner-decision references and unresolved gates clarified; no separate owner-approval status declared |
 | ZP-GOV-DOC-REG-001 | Document Registry | `docs/governance/DOCUMENT_REGISTRY.md` | 1.0 | ACTIVE — authoritative document identity and inventory register |
-| ZP-GOV-VAL-001 | Documentation Consolidation Validation Report | `docs/governance/DOCUMENTATION_CONSOLIDATION_VALIDATION_REPORT.md` | 1.0 | DRAFT — results and limitations to be recorded after validation |
+| ZP-GOV-VAL-001 | Documentation Consolidation Validation Report | `docs/governance/DOCUMENTATION_CONSOLIDATION_VALIDATION_REPORT.md` | 1.1 | DRAFT — governance audit corrections recorded; final Package A acceptance remains pending |
 
 ## 5. Historical and migration artifacts
 
