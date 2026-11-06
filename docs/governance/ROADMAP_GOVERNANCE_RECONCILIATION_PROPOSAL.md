@@ -1,7 +1,7 @@
 # Roadmap Governance Reconciliation Proposal
 
 **Document ID:** ZP-GOV-MTX-005  
-**Version:** 0.1  
+**Version:** 0.2  
 **Status:** PROPOSED — analytical recommendation only; Owner decision required  
 **Date:** 2026-11-06  
 **Branch:** `docs/package-a-governance-consolidation-2026-11-06`  
@@ -55,21 +55,21 @@ The Phase Dependency Matrix should remain a supporting analysis aid, not an inde
 
 ## 3. Proposed disposition of historical contract gates
 
-| Historical ID | Historical contract | Candidate active roadmap location | Recommendation |
+| Historical ID | Historical contract subject | Related current decision/source (not a phase assignment) | Archival recommendation |
 |---|---|---|---|
-| CG-0 | Roadmap governance and phase order | Phase 0 governance / roadmap authority | Retire CG identifier; ADR-0009 and the approved roadmap establish authority. Phase 0 retains its own exit criteria; no extra global gate is needed. |
-| CG-9 | Catalog and price-reference contract | Phase 9 Shared Catalog; Phase 11 Pricing | Do not preserve as one cross-phase gate. Split catalog decisions to OAD-014 / Phase 9 and price snapshot/tax/rounding decisions to OAD-015 / Phase 11. Keep both open until their owners decide. |
-| CG-18 | Audit minimum contract | Cross-cutting design dependency; implementation in Phase 18, with earlier phases consuming approved audit requirements | Retire CG label as active authority. OAD-027 remains the canonical unresolved audit-contract decision. ADR-0011 is not a substitute. Define the required audit contract through OAD-027 and phase-specific exit criteria; do not claim the draft CG-18 contract is approved. |
-| CG-11 | Pricing contract: price/tax/service snapshots and rounding | Phase 11 Pricing & Commercial Rules | Retire CG label; resolve OAD-015 and define required pricing invariants in Phase 11 specification and exit criteria. |
-| CG-10 | Order command/lifecycle contract | Phase 10 Order Core | Retire CG label; resolve OAD-010 and OAD-029 as applicable; capture command, concurrency, idempotency, and lifecycle requirements in Phase 10 contract and tests. |
-| CG-8 | Cash adjustment and cash movement contract | Phase 8 Employee Shift & Cash Session | Retire CG label; resolve OAD-008 and OAD-009. Cash movement and adjustment rules belong to Phase 8; financial correction interactions are separately coordinated with Phase 13. |
-| CG-14 | Stock movement type and direction contract | Phase 14 Inventory & Stock Ledger, coordinated with Phases 10 and 13 | Retire CG label; resolve OAD-013 and relevant procurement ownership OAD-016. Record movement types, direction, reversal, and atomicity in Phase 14 specification. Integration checks are joint cross-phase tests, not a separate CG gate. |
-| CG-12 | Payment contract: method registry, allocation, retry | Phase 12 Payment Foundation | Retire CG label; resolve OAD-011 and OAD-031. Multi-payment foundation is an approved direction, but detailed allocation, retry, split/partial behavior remain scoped and phased. |
-| CG-13 | Correction contract: cancel, void, refund, cash adjustment, payment reversal | Phase 13 Refund, Void & Financial Corrections | Retire CG label; resolve OAD-012 and cross-phase effects with Phases 8, 10, 12, and 14. Keep original-transaction linkage and separate refund lifecycle as approved direction; detailed rules remain open. |
-| CG-19 | API conventions: DTOs, errors, correlation, idempotency, pagination | Phase 19 API Contract Stabilization | Retire CG label; resolve OAD-018 and OAD-028. Use Phase 19 specification and exit criteria for API contract requirements. |
-| CG-23 | Realtime authorization contract (WebSocket/STOMP) | Phase 15 F&B and Phase 22 Frontend Integration; security dependency | Retire CG label; resolve OAD-023. Realtime access must remain backend-authorized; detailed authentication/subscription contract belongs to the affected API/vertical design and Phase 19/15/22 checkpoints. |
+| CG-0 | Roadmap governance and phase order | ADR-0009 and the active approved roadmap establish roadmap authority; no active CG node is defined | Retain only as historical provenance; no additional active gate is needed. |
+| CG-9 | Catalog and price-reference contract | OAD-014 (catalog) and OAD-015 (pricing); consult their current register entries | Do not preserve as one cross-phase gate. Any current requirement must be established in the owning current specifications; do not infer phase ownership from the old gate. |
+| CG-18 | Audit minimum contract | OAD-027 is the canonical unresolved audit-contract decision; ADR-0011 is limited high-level coordination direction | Retire CG label as active authority. Do not infer phase ownership or an approved audit contract from the historical CG-18 text. |
+| CG-11 | Pricing contract: price/tax/service snapshots and rounding | OAD-015; current pricing specification when authored | Retire CG label; detailed pricing rules remain subject to OAD-015 and current Owner decisions. Do not infer a phase assignment from this historical row. |
+| CG-10 | Order command/lifecycle contract | OAD-010 and OAD-029; consult current register entries | Retire CG label; command, concurrency, idempotency, and lifecycle requirements must be established in current authoritative specifications, not inferred from the historical gate. |
+| CG-8 | Cash adjustment and cash movement contract | OAD-008 and OAD-009; consult current register entries | Retire CG label; cash movement and adjustment requirements must be established in current authoritative specifications. No active phase assignment is asserted here. |
+| CG-14 | Stock movement type and direction contract | OAD-013 and OAD-016; consult current register entries | Retire CG label; movement types, direction, reversal, and atomicity require current authoritative specification. No phase assignment or joint dependency is inferred from the historical gate. |
+| CG-12 | Payment contract: method registry, allocation, retry | OAD-011 and OAD-031; current payment direction includes a multi-payment foundation | Retire CG label; detailed allocation, retry, and split/partial behavior remain subject to current scope and decisions. No active phase assignment is asserted. |
+| CG-13 | Correction contract: cancel, void, refund, cash adjustment, payment reversal | OAD-012; current approved direction includes original-payment-linked refunds and a separate refund lifecycle | Retire CG label; detailed correction rules and cross-domain effects must be established in current authoritative specifications. No phase dependency is inferred. |
+| CG-19 | API conventions: DTOs, errors, correlation, idempotency, pagination | OAD-018 and OAD-028; consult current API decisions/specification | Retire CG label; current API requirements must be established from current authoritative specifications. No phase assignment is inferred. |
+| CG-23 | Realtime authorization contract (WebSocket/STOMP) | OAD-023; backend authorization remains the governing direction | Retire CG label; detailed authentication/subscription requirements must be established in current authoritative API/vertical specifications. No phase assignment is inferred. |
 
-**Important:** This table proposes where the *subject matter* belongs. It does not transfer approval status from the historical draft. The canonical OADs remain open unless their register explicitly says otherwise.
+**Important:** This table does not assign any subject to an active roadmap phase. It only points to related current decision records where identifiable. It does not transfer approval status from the historical draft; canonical OADs retain the status in their register.
 
 ## 4. Recommended rule for cross-phase integration
 
@@ -279,20 +279,20 @@ The following rows are retained for historical lookup only. `NOT ESTABLISHED` me
 | AC22-4 | 22 | no mock data is used in a production workflow | UNVERIFIED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
 | AC22-5 | 22 | error, loading, and empty states are handled for each workflow | UNVERIFIED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
 
-## 6. Cross-cutting review priorities
+## 6. Cross-cutting decision references — no phase mapping
 
-These topics must be reviewed across their owning phases rather than blindly retained under one legacy phase:
+The following are topic-level review prompts only. They do not establish phase ownership, dependencies, acceptance criteria, or changes to the canonical OAD register:
 
-- **Tenant/store scope and authorization:** Phases 2–4, 7, 9–10, 15–17, 19. Reconcile with OAD-001–004 and OAD-024.
-- **Identity, PIN, approvals, and account lifecycle:** Phases 3–4 and 7; reconcile with OAD-004 and OAD-025.
-- **Cash, shift, and financial correction:** Phases 8, 12–14, 18; reconcile with OAD-008, OAD-009, OAD-012, OAD-027, and OAD-035.
-- **Order, pricing, payment, refund, and stock integrity:** Phases 10–14; reconcile with OAD-010–013, OAD-015, and OAD-031. Preserve the Owner-approved multi-payment foundation and original-payment-linked refund direction, while keeping detailed allocation and correction policies open.
-- **F&B workflow, recipes, kitchen and realtime authorization:** Phases 14–15 and 22; reconcile with OAD-013, OAD-023, OAD-029, and OAD-030.
-- **API contracts, error semantics, and compatibility:** Phase 19; reconcile with OAD-018 and OAD-028.
-- **Deployment, schema, backup, and production security:** Phases 0, 20–21; reconcile with OAD-017, OAD-022, and OAD-032.
+- **Tenant/store scope and authorization:** OAD-001–004 and OAD-024.
+- **Identity, PIN, approvals, and account lifecycle:** OAD-004 and OAD-025.
+- **Cash, shift, and financial correction:** OAD-008, OAD-009, OAD-012, OAD-027, and OAD-035.
+- **Order, pricing, payment, refund, and stock integrity:** OAD-010–013, OAD-015, and OAD-031. The approved multi-payment foundation and original-payment-linked refund direction remain high-level product directions; detailed allocation and correction rules remain open.
+- **F&B workflow, recipes, kitchen, and realtime authorization:** OAD-013, OAD-023, OAD-029, and OAD-030.
+- **API contracts, error semantics, and compatibility:** OAD-018 and OAD-028.
+- **Deployment, schema, backup, and production security:** OAD-017, OAD-022, and OAD-032.
 - **Financial finalization:** OAD-035 remains open. ADR-0011 records only limited high-level coordination direction; it does not approve a detailed financial-finalization contract or assign a roadmap phase.
 
-The cross-cutting links are review prompts, not a change to the OAD register's `Blocks:` fields.
+Any future phase ownership must be derived directly from current authoritative documents when those specifications are ready. The references above do not modify any OAD `Blocks:` fields.
 
 ## 7. Owner decisions requested
 
@@ -334,4 +334,5 @@ It is a decision-support artifact only.
 | Version | Date | Description | Status |
 |---|---|---|---|
 | 0.1 | 2026-11-06 | Initial recommendation and candidate 140-criterion phase correspondence; no Owner decision recorded | Superseded draft |
-| 0.2 | 2026-11-06 | Clarified that legacy ACs are archival only, removed implied active phase mapping, and made current-source authority explicit for R-02 through R-05 | PROPOSED — Owner decision required |
+| 0.2 | 2026-11-06 | Clarified legacy AC archival status and current-source authority for R-02 through R-05 | Superseded draft |
+| 0.3 | 2026-11-06 | Removed implied active phase placement from historical CG rows and cross-cutting topic references; proposal now makes no phase mapping claims | PROPOSED — Owner decision required |
