@@ -2,17 +2,17 @@
 
 **Document ID:** ZP-GOV-MTX-002
 
-**Scope:** proposed dependency edges among the 23 roadmap phases and candidate contract-gate nodes collected during architecture review.
-**Status:** PENDING OWNER APPROVAL. The graph has been checked for structural cycles only; source authority and semantic correctness are not established.
+**Scope:** archival analysis of proposed dependency edges among the 23 phases in the superseded historical v1.2-draft and candidate contract-gate nodes collected during that historical architecture review.
+**Status:** HISTORICAL / ARCHIVAL — NOT AN ACTIVE ROADMAP DEPENDENCY AUTHORITY. The graph was checked for structural cycles only; neither source authority nor semantic correctness is established.
 
-**Source provenance and authority limitation (verified 2026-11-06):** the superseded historical draft `docs/governance/07_FINAL_BACKEND_REFACTOR_ROADMAP_v1.2-draft.md` contains Section 1A and the candidate `CG-*` definitions. The active owner-approved roadmap `docs/architecture/07_FINAL_BACKEND_REFACTOR_ROADMAP.md` contains no Section 1A and does not carry those gate definitions forward. The `CG-*` nodes and their source edges are therefore historical/proposed material, not approved active-roadmap gates. Any edge whose authority depends on those definitions is UNRESOLVED until the owner decides whether to incorporate a revised gate catalogue into an authoritative current document or retire/rework it.
+**Source provenance and authority limitation (verified 2026-11-06):** the superseded historical draft `docs/governance/07_FINAL_BACKEND_REFACTOR_ROADMAP_v1.2-draft.md` contains Section 1A and the candidate `CG-*` definitions. The active owner-approved roadmap `docs/architecture/07_FINAL_BACKEND_REFACTOR_ROADMAP.md` does not carry those gate definitions forward. The `CG-*` nodes and their source edges are historical/proposed material only. They do not create active prerequisites, phase blocks, or implementation gates. The edge graph is retained for historical traceability and structural analysis only; no Owner decision is needed to retire its active authority because it has no such authority. If a current requirement needs cross-phase coordination, define it from current authoritative documents and decisions in the relevant active specification; do not revive this historical graph by default.
 
 ## 1. Classifications
 
 - **EXPLICIT:** written in the cited source (roadmap text, register `Blocks:` field, or constitution). If the cited source is the superseded historical v1.2-draft, this classification records historical textual provenance only; it does not grant active-roadmap authority.
 - **VERIFIED:** supported by a real schema constraint, code path, or test.
 - **INFERRED:** technical analysis, not written as a requirement.
-- **UNRESOLVED:** cannot be established from the current authoritative source, or requires an owner decision. This matrix currently contains unresolved edges; see Sections 2, 3, and 5.
+- **UNRESOLVED:** the historical edge cannot be established from a current authoritative source. This label is a provenance/analysis result only; it does not ask the Owner to approve or resolve this archival graph.
 
 **Kind:** `EXIT` = implementation exit of the named phase or a register OAD. `CG` = contract-gate node carried forward from the superseded historical v1.2-draft into this supporting matrix; it is not currently defined by the active approved roadmap.
 
@@ -139,10 +139,10 @@ Limit: no CG node or CG-dependent edge may be treated as an approved roadmap gat
 | DOC-R05 (10 and 12) | The graph records Phase 12 depending on Phase 10. The relationship must still be confirmed against the authoritative phase specifications; the cycle check alone does not establish it. | Row 33; semantic confirmation pending |
 | Phase 15 and 19 (KDS and API) | The graph records candidate CG-19/CG-23 relationships; the gate definitions appear in the superseded draft, not active roadmap v1.2. | Rows 60, 61, 77, 88; source unresolved |
 
-## 5. Items still open
+## 5. Historical notes (not active blockers)
 
 - OAD-027 is PARTIALLY RESOLVED: the owner requirement is recorded, but the technical audit contract remains open. Do not describe CG-18 as accepted or as a defined roadmap gate; first establish its authoritative definition and obtain the required owner decision.
 - OAD-010 and OAD-029 remain open. Their relationship to candidate CG-10 must not be represented as an approved gate until the gate is formally defined and accepted.
 - OAD-013 remains open. Its relationship to candidate CG-14 must not be represented as an approved gate until the gate is formally defined and accepted.
 - The BOM owner question (Phase 14 versus Phase 15) remains unresolved and is not closed by this matrix.
-- The owner must decide whether to add a formal contract-gate section to the roadmap or retire/rework the candidate CG nodes and revalidate the phase graph. This matrix does not choose between those options.
+- The historical CG nodes are not active roadmap gates and this matrix does not request their adoption. If a concrete current cross-phase requirement arises, establish it from the current authoritative specifications and the relevant Owner-approved decision; do not use this historical edge graph as its source.
