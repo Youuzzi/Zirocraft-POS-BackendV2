@@ -1,7 +1,7 @@
 # Documentation Consolidation Validation Report
 
 **Document ID:** ZP-GOV-VAL-001
-**Version:** 1.3
+**Version:** 1.4
 **Status:** DRAFT — initial consolidation validation results recorded; final acceptance remains pending
 **Validation date:** 2026-11-06
 **Branch:** `docs/package-a-governance-consolidation-2026-11-06`
@@ -148,4 +148,10 @@ Package A is **not yet declared complete** because the owner must decide whether
 | 1.0 | 2026-11-06 | Initial Package A consolidation results, inventory, ID collision resolution, and validation limitations | Superseded draft |
 | 1.1 | 2026-11-06 | Recorded governance audit corrections to AI Authority, Traceability Matrix, Preservation Matrix, and Registry metadata | Superseded draft |
 | 1.2 | 2026-11-06 | Recorded missing roadmap Section 1A / CG gate source, corrected supporting matrices, and documented owner decision required | Superseded draft |
-| 1.3 | 2026-11-06 | Completed final branch diff, controlled-ID, historical AC provenance, and cross-reference validation; recorded remaining owner decisions | DRAFT — owner decisions and semantic reconciliation remain open |
+| 1.3 | 2026-11-06 | Completed final branch diff, controlled-ID, historical AC provenance, and cross-reference validation; recorded remaining owner decisions | Superseded draft |
+| 1.4 | 2026-11-06 | Added Owner decision proposal for historical CG disposition and 140-criterion candidate phase remapping | DRAFT — Owner decisions remain open |
+
+
+## 9. Roadmap governance reconciliation proposal
+
+Added `ZP-GOV-MTX-005` (`docs/governance/ROADMAP_GOVERNANCE_RECONCILIATION_PROPOSAL.md`) as a PROPOSED decision-support artifact. It recommends not reinstating the historical CG namespace as a parallel gate system, provides candidate dispositions for the ten historical CG entries, and includes a row-level candidate phase correspondence for all 140 historical AC identifiers. All 140 remain explicitly CANDIDATE — REVIEW; no criterion was promoted to an active acceptance criterion and no historical evidence status was changed. The proposal requests five explicit Owner decisions. The Registry was updated to include the proposal; active roadmap, ADR/OAD decisions, and implementation files remain unchanged.
