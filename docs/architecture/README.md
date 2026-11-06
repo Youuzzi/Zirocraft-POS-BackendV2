@@ -48,7 +48,7 @@ The package records 24 tables, 51 foreign-key declarations, 13 check constraints
 
 The historical repository roadmap is retained as a traceability artifact and marked HISTORICAL / SUPERSEDED AS PRIMARY. Do not delete it. Before implementation or package migration:
 - The new architecture documents have been reviewed against current backend and frontend code.
-- The historical roadmap has been reconciled against actual code and requirements.
+- The historical roadmap is retained for provenance only; its legacy acceptance criteria, phase mappings, and gate catalogue are not active requirements. Re-establish any current requirement independently from the active roadmap and current authoritative specifications.
 - The existing database deployment/upgrade process and live schema parity are verified separately from the V9 baseline file.
 - Open decisions blocking the next phase are resolved.
 - The applicable phase exit criteria and owner checkpoints are satisfied; approval of roadmap v1.2 alone does not approve every architecture document.
