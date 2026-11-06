@@ -2,6 +2,8 @@
 
 **Status:** UPDATED AFTER OWNER APPROVAL (2026-11-04). This changelog records the roadmap authority transition; it does not approve unrelated proposed architecture decisions.
 
+**Historical chronology notice (2026-11-06):** Sections 8–16 below preserve intermediate audit snapshots and proposals as historical chronology. Where any of those sections says the historical CG/AC catalogue still needs Owner approval, formalization, remapping, replacement, or a decision, that statement is superseded by Section 17. Current disposition: R-01 through R-05 are CLOSED; legacy CG/AC materials are archival only. Do not treat superseded intermediate snapshots as current instructions.
+
 ## 1. Repository baseline
 
 This correction branch is based on the repository's main branch at commit [20e8f216](https://github.com/Youuzzi/Zirocraft-POS-BackendV2/commit/20e8f216fcbd97831ad31195ffeb17e8732a7692).
