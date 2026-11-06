@@ -168,3 +168,8 @@ The Legacy-to-New Roadmap Preservation Matrix now labels its former dropped/uncl
 ## 22. Final Registry path and metadata check — 2026-11-06
 
 The recursive Registry path check fetched all 34 registered Markdown artifacts successfully: 21 controlled architecture/governance documents, five historical/migration artifacts, and eight navigation/supporting artifacts. All 21 controlled IDs are unique and match the IDs declared in their source documents. Explicit source versions and document-level statuses match Registry entries; documents without a declared version remain marked "Not declared in source." Traceability Matrix is v1.8, reconciliation record is v0.5, Validation Report is v2.6, and Registry is v2.7. Package A remains open only for the final full-tree stale-authority/backlink scan and branch-diff/scope revalidation; no implementation phase is marked complete.
+
+
+## 23. Active roadmap navigation language — 2026-11-06
+
+The architecture README now states that the historical roadmap and its legacy AC/phase/gate material are provenance only; it no longer presents a blanket reconciliation of that historical roadmap against current code as a pre-implementation requirement. Document 00's development-strategy diagram now uses "Active Roadmap & Requirement Alignment" to distinguish current roadmap/specification alignment from historical artifact reconciliation. Document 00 is version 1.4, Registry is version 2.9, and Validation Report is version 2.7.
