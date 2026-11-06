@@ -141,8 +141,8 @@ Limit: no CG node or CG-dependent edge may be treated as an approved roadmap gat
 
 ## 5. Historical notes (not active blockers)
 
-- OAD-027 is PARTIALLY RESOLVED: the owner requirement is recorded, but the technical audit contract remains open. Do not describe CG-18 as accepted or as a defined roadmap gate; first establish its authoritative definition and obtain the required owner decision.
-- OAD-010 and OAD-029 remain open. Their relationship to candidate CG-10 must not be represented as an approved gate until the gate is formally defined and accepted.
-- OAD-013 remains open. Its relationship to candidate CG-14 must not be represented as an approved gate until the gate is formally defined and accepted.
+- OAD-027 is PARTIALLY RESOLVED: the owner requirement is recorded, but the technical audit contract remains open. This is an OAD status note only; historical CG-18 is not a current gate and needs no adoption decision.
+- OAD-010 and OAD-029 remain open. Historical CG-10 creates no current requirement or gate relationship; consult the canonical OAD entries for current decision status.
+- OAD-013 remains open. Historical CG-14 creates no current requirement or gate relationship; consult the canonical OAD entry for current decision status.
 - The BOM owner question (Phase 14 versus Phase 15) remains unresolved and is not closed by this matrix.
 - The historical CG nodes are not active roadmap gates and this matrix does not request their adoption. If a concrete current cross-phase requirement arises, establish it from the current authoritative specifications and the relevant Owner-approved decision; do not use this historical edge graph as its source.
