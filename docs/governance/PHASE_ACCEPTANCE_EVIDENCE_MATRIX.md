@@ -1,9 +1,9 @@
-# Phase Acceptance Criteria and Evidence Matrix (historical v1.2-draft baseline)
+# Historical Phase Acceptance Criteria and Evidence Matrix (archival v1.2-draft record)
 
 **Document ID:** ZP-GOV-MTX-003
-**Status:** HISTORICAL / PROVISIONAL EVIDENCE CROSSWALK — not an acceptance authority for the active approved roadmap.
+**Status:** HISTORICAL / ARCHIVAL — not a current baseline, backlog, or acceptance authority.
 
-**Source:** `docs/governance/07_FINAL_BACKEND_REFACTOR_ROADMAP_v1.2-draft.md` (HISTORICAL DRAFT — SUPERSEDED AS IMPLEMENTATION AUTHORITY). The 140 unique AC identifiers and their phase grouping originate from that superseded draft. The active approved roadmap v1.2 does not carry those AC identifiers forward. This matrix is retained to preserve the prior analysis and evidence annotations; it must be remapped or replaced before it is used as a current phase acceptance checklist.
+**Source:** `docs/governance/07_FINAL_BACKEND_REFACTOR_ROADMAP_v1.2-draft.md` (HISTORICAL DRAFT — SUPERSEDED AS IMPLEMENTATION AUTHORITY). The 140 unique AC identifiers and their phase grouping originate from that superseded draft. The active approved roadmap v1.2 does not carry those AC identifiers forward. This matrix is retained solely to preserve historical analysis and evidence annotations. It is not intended to be remapped or replaced as an active checklist. Any current acceptance criteria must be authored from current authoritative documents in their owning specifications or phase records.
 
 AC0-1 records the historical roadmap-authority approval only; it does not satisfy the full Phase 0 exit criteria of the active roadmap (approval of the architecture document set and no unresolved blocking decision for the next phase).
 
@@ -11,9 +11,9 @@ AC0-1 records the historical roadmap-authority approval only; it does not satisf
 
 **Historical counting rule:** each criterion's evidence status is recorded in this matrix against the superseded v1.2-draft baseline. Where no status was assigned in the historical source, the matrix records `NO TAG`. These statuses are not current phase-exit approvals.
 
-**Evidence column** lists test methods confirmed to **exist** in `origin/main` at the matrix's recorded historical baseline. Existence is not a pass result. No test was executed in this review; every pass status is UNVERIFIED for this review. The baseline must be refreshed and re-mapped before implementation checkpoints.
+**Evidence column** lists test methods confirmed to **exist** in `origin/main` at the matrix's recorded historical baseline. Existence is not a pass result. No test was executed in this review; every pass status is UNVERIFIED for this review. These historical test-existence references are not current implementation evidence. They do not need automatic refresh or retesting. If a current authoritative requirement requires verification at an implementation checkpoint, define and execute current evidence for that requirement independently.
 
-## Historical evidence totals (140 criteria)
+## Historical evidence totals (140 archived criteria)
 
 | Status | Count |
 |---|---|
