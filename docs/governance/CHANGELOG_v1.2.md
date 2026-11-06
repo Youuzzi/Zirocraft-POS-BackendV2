@@ -107,3 +107,8 @@ Package A remains open pending owner decisions on the historical contract-gate c
 ## 11. Roadmap governance reconciliation proposal — 2026-11-06
 
 Added `ZP-GOV-MTX-005` at `docs/governance/ROADMAP_GOVERNANCE_RECONCILIATION_PROPOSAL.md`. The proposal recommends retiring the historical CG namespace as active gate authority, retaining its source as historical, and expressing prerequisites and exit evidence through the approved roadmap's phase specifications. It includes proposed dispositions for all ten historical CG entries and a candidate phase-level/row-level correspondence for all 140 historical AC identifiers. Each row remains CANDIDATE — REVIEW; historical evidence statuses remain unchanged. Five Owner decisions are requested. The approved roadmap, ADR/OAD statuses, implementation code, database, tests, and frontend are not changed.
+
+
+## 12. Proposal cross-link and final controlled-document count — 2026-11-06
+
+The Traceability Matrix now links `ROADMAP_GOVERNANCE_RECONCILIATION_PROPOSAL.md` and explicitly states that it is a proposed, non-authoritative decision-support artifact. The Document Registry is version 1.2 and records 21 controlled architecture/governance document IDs, including the new proposal. The validation report is version 1.5. No active roadmap phase, ADR/OAD decision status, or implementation authorization is changed.
