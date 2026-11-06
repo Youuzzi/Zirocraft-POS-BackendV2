@@ -1,7 +1,7 @@
 # Documentation Consolidation Validation Report
 
 **Document ID:** ZP-GOV-VAL-001
-**Version:** 2.0
+**Version:** 2.1
 **Status:** DRAFT — reconciliation Owner decisions closed; final Package A acceptance remains pending validation
 **Validation date:** 2026-11-06
 **Branch:** `docs/package-a-governance-consolidation-2026-11-06`
@@ -133,7 +133,7 @@ The Package A changes are documentation identity, navigation, inventory, and nar
 
 **Current result:** governance identity, Registry metadata, direct-reference corrections, explicit ADR/OAD identifier existence checks, duplicate controlled-ID checks, and branch-diff scope checks have been performed on the audited Package A branch. The Owner has closed R-01 through R-05: historical CG/AC material is archival only, with no active gate authority, acceptance baseline, phase mapping, or automatic retest obligation. Current requirements and evidence must be established independently from current authoritative documents. The semantic validity of historical source-code evidence remains unverified and is not represented as current proof.
 
-**Historical-record verification (2026-11-06):** the reconciliation proposal contains 140 unique legacy AC IDs, exactly matching the 140 unique IDs in the historical evidence matrix. All 140 are marked ARCHIVED — NOT ACTIVE REQUIREMENT; no active phase mapping is asserted. The Phase Dependency Matrix contains 97 historical edges, 37 of which remain UNRESOLVED as historical provenance/authority classifications; its graph-only cycle check does not establish current dependencies. ADR/OAD identifiers in the Traceability and Preservation matrices have no dangling references to the canonical registers.
+**Historical-record verification (2026-11-06):** the reconciliation record contains 140 unique legacy AC IDs, exactly matching the 140 unique IDs in the historical evidence matrix. All 140 are marked ARCHIVED — NOT ACTIVE REQUIREMENT; no active phase mapping is asserted. The Phase Dependency Matrix contains 97 historical edges, 37 of which remain UNRESOLVED as historical provenance/authority classifications; its graph-only cycle check does not establish current dependencies. ADR/OAD identifiers in the Traceability and Preservation matrices have no dangling references to the canonical registers.
 
 Package A is **not yet declared complete**. The reconciliation decisions R-01 through R-05 are CLOSED and no further Owner decision is pending for the historical CG/AC records. Package A still requires final semantic review of traceability/preservation references, a complete check for stale active-authority language and cross-document metadata, and a fresh branch-diff/inventory validation. OAD-035's exact phase mapping remains an open architecture question in its canonical register; it must not be inferred from historical material. No phase completion or implementation readiness is inferred.
 
@@ -153,9 +153,10 @@ Package A is **not yet declared complete**. The reconciliation decisions R-01 th
 | 1.7 | 2026-11-06 | Updated the comparison snapshot after proposal cross-link and final metadata synchronization | Superseded draft |
 | 1.8 | 2026-11-06 | Clarified historical CG/AC material is archival only and not an active requirement baseline | Superseded draft |
 | 1.9 | 2026-11-06 | Removed residual remapping/phase-placement language; confirmed legacy CG/AC records are archival only | Superseded draft |
-| 2.0 | 2026-11-06 | Recorded Owner closure of R-01 through R-05; removed obsolete owner-approval blockers and synchronized Registry/proposal status | DRAFT — Package A final validation pending |
+| 2.0 | 2026-11-06 | Recorded Owner closure of R-01 through R-05; removed obsolete owner-approval blockers and synchronized Registry/reconciliation status | Superseded draft |
+| 2.1 | 2026-11-06 | Renamed the closed reconciliation artifact as a historical record and synchronized canonical references | DRAFT — Package A final validation pending |
 
 
 ## 9. Roadmap governance reconciliation record
 
-`ZP-GOV-MTX-005` (`docs/governance/ROADMAP_GOVERNANCE_RECONCILIATION_PROPOSAL.md`) is now version 0.4 and CLOSED / HISTORICAL. The Owner accepted and closed R-01 through R-05 on 2026-11-06. The historical CG catalogue and 140 legacy AC records remain preserved only for traceability: they are not active gates, requirements, acceptance criteria, baselines, backlogs, phase mappings, or automatic retest obligations. The active roadmap, canonical ADR/OAD statuses, and implementation files remain unchanged.
+`ZP-GOV-MTX-005` (`docs/governance/ROADMAP_GOVERNANCE_RECONCILIATION_RECORD.md`) is now version 0.4 and CLOSED / HISTORICAL. The Owner accepted and closed R-01 through R-05 on 2026-11-06. The historical CG catalogue and 140 legacy AC records remain preserved only for traceability: they are not active gates, requirements, acceptance criteria, baselines, backlogs, phase mappings, or automatic retest obligations. The active roadmap, canonical ADR/OAD statuses, and implementation files remain unchanged.
