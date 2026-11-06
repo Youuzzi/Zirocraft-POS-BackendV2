@@ -112,3 +112,8 @@ Added `ZP-GOV-MTX-005` at `docs/governance/ROADMAP_GOVERNANCE_RECONCILIATION_PRO
 ## 12. Proposal cross-link and final controlled-document count — 2026-11-06
 
 The Traceability Matrix now links `ROADMAP_GOVERNANCE_RECONCILIATION_PROPOSAL.md` and explicitly states that it is a proposed, non-authoritative decision-support artifact. The Document Registry is version 1.2 and records 21 controlled architecture/governance document IDs, including the new proposal. The validation report is version 1.5. No active roadmap phase, ADR/OAD decision status, or implementation authorization is changed.
+
+
+## 13. Final branch snapshot after proposal integration — 2026-11-06
+
+The final comparison against `main` now reports 62 commits ahead and 0 behind, with 15 changed Markdown files (3 new and 12 modified). The Document Registry lists 21 unique controlled IDs with no duplicates. The reconciliation proposal's 140 unique legacy AC IDs exactly match the 140 historical matrix IDs; all 140 row-level candidate mappings remain marked CANDIDATE — REVIEW. The 97-edge Phase Dependency Matrix retains 37 UNRESOLVED edges for active-roadmap authority. All changed paths remain documentation-only. Validation report updated to v1.6 and Registry to v1.3.
