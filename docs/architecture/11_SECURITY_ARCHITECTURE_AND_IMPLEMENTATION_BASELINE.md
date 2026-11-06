@@ -1,7 +1,7 @@
 # ZiroPOS — Security Architecture & Implementation Baseline
 
 **Document ID:** ZP-ARCH-011  
-**Version:** 0.1  
+**Version:** 0.2  
 **Status:** PROPOSED — Owner review required; implementation baseline candidate  
 **Applies to:** Backend, frontend integration, database, POS terminals, background workers, integrations, and operational tooling  
 **Related documents:** Architecture Documents 00–10, AI Implementation Authority, canonical ADR/OAD registers.
@@ -51,6 +51,8 @@ Approved constraints include:
 | Business type and capability scope | OAD-002, OAD-003 | Do not infer entitlement inheritance or override behavior |
 | Role assignment scope | OAD-004 | Do not finalize global/tenant/store/terminal assignment rules |
 | Identity and token design | OAD-033 and Phase 3 | Detailed token/session model belongs to Phase 3 design |
+| Terminal and POS session security | OAD-007 | Do not finalize terminal binding, device trust, or POS session security lifecycle |
+| Realtime channel security | OAD-023 | WebSocket/STOMP authentication, destination authorization, and subscription scope require explicit decisions |
 | Authorization model | OAD-024 | Do not finalize role catalogue or permission taxonomy |
 | Supervisor PIN and approvals | OAD-025 | Exact thresholds, retries, lockout, and approval policy require decision |
 | Audit contract | OAD-019, OAD-027 | Minimum principles apply; event taxonomy, payload, storage, retention, and failure policy require acceptance |
@@ -374,4 +376,5 @@ Adaptation:
 
 | Version | Date | Description | Status |
 |---|---|---|---|
-| 0.1 | 2026-11-06 | Initial security architecture and implementation baseline for Owner review | PROPOSED |
+| 0.1 | 2026-11-06 | Initial security architecture and implementation baseline for Owner review | Superseded |
+| 0.2 | 2026-11-06 | Added explicit OAD-007 terminal-session and OAD-023 realtime security decision boundaries | PROPOSED |
