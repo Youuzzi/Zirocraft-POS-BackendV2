@@ -81,208 +81,203 @@ Use three separate concepts, without reviving the old CG namespace:
 
 The Owner should approve any additional formal cross-phase gate only when the phase-level mechanism demonstrably cannot express the requirement.
 
-## 5. Reconciliation baseline for the 140 historical acceptance criteria
+## 5. Historical traceability of the 140 legacy acceptance criteria — not an active baseline
 
 ### 5.1 Provenance and preservation
 
-The 140 unique `AC*` identifiers in `PHASE_ACCEPTANCE_EVIDENCE_MATRIX.md` match the 140 unique identifiers in the superseded historical roadmap draft. Their old phase numbers 0–22 correspond numerically and by phase title to the active roadmap's Phase 0–22.
+The 140 unique `AC*` identifiers in `PHASE_ACCEPTANCE_EVIDENCE_MATRIX.md` match the 140 unique identifiers in the superseded historical roadmap draft. This is a provenance check only: it confirms which historical records belong together. It does **not** make the old roadmap, old phase mapping, old criterion wording, or old evidence references a baseline for current ZiroPOS documentation or implementation.
 
-This creates a useful **phase-level correspondence baseline**, but it does not prove that each old criterion remains valid, complete, correctly worded, or appropriate as an active exit criterion.
+The current approved architecture documents and active roadmap remain the sole sources of requirements according to their respective authority/status. The historical 140-row matrix is retained only as an archival traceability record. It must not create an obligation to re-adopt, remap, implement, or retest every legacy criterion. A legacy item may be considered only when a current active document independently identifies the same requirement or an actual documentation gap. Any resulting current criterion must be newly authored from the active document and its approved decisions; the old AC ID remains a historical reference, not the new criterion's authority.
 
-The historical evidence labels and test references are preserved as historical annotations only. They must not be copied as current implementation evidence without re-running the relevant checks against the current code/schema baseline.
+Historical evidence labels and test references are archival annotations. They are not current implementation evidence and do not need automatic re-execution. Reverification is required only for requirements independently retained in current authoritative documentation and in scope for an implementation or acceptance checkpoint.
 
-### 5.2 Proposed remapping method
+### 5.2 Rule for considering a legacy item
 
-For every historical criterion:
-1. Preserve its legacy ID and original wording in the reconciliation record.
-2. Map its subject to the same-numbered active phase as the initial candidate location (table below).
-3. Review the active phase objective, scope, explicit restrictions, and exit criteria.
-4. Assign one disposition:
-   - **RETAIN-CANDIDATE:** still required and correctly owned; rewrite as a current, testable criterion before approval.
-   - **REVISE:** subject remains relevant, but policy, wording, evidence, or scope must change.
-   - **SPLIT:** one historical criterion mixes multiple independent behaviors or domains.
-   - **MERGE:** duplicates another criterion or is covered by a clearer criterion.
-   - **MOVE:** primary ownership belongs to another active phase; preserve cross-phase links.
-   - **DEFER:** valid requirement, but outside current phase/release scope.
-   - **RETIRE:** obsolete, contradicted by an Owner-approved direction, or no longer required; record rationale and authority.
-   - **OWNER-DECISION:** depends on an unresolved OAD or unapproved policy; do not turn it into an implementation requirement by inference.
-5. Write a new current criterion ID only after the Owner approves the remapped set. Keep a permanent cross-reference from the legacy AC ID.
-6. Define evidence separately: source baseline, reproducible test/inspection, result, date, and reviewer. A historical status is never automatically promoted.
+Do not perform a blanket remapping exercise and do not treat the 140 legacy items as a backlog. Use this controlled, gap-driven rule:
 
-### 5.3 Phase-level correspondence
+1. Start from the current authoritative document and its current requirement, scope, restrictions, and exit criteria.
+2. Only consult a legacy AC when it may provide historical context for a requirement already present in current documentation, or when a reviewer has independently identified a specific current-documentation gap.
+3. Record the active document and exact section that establishes the current requirement. If no such active source exists, the legacy AC remains ARCHIVED — NOT AN ACTIVE REQUIREMENT.
+4. If the active source does establish a requirement, write a new current criterion in the owning active specification/phase acceptance section. Give it a current identifier under the convention adopted for that active document and optionally cross-reference the old AC ID as historical provenance.
+5. Do not carry over old evidence status, test names, wording, phase ownership, or policy without independent validation against current authority.
+6. If active documents leave a policy unresolved, link the relevant OAD and wait for the required Owner decision; do not fill the gap from the legacy AC.
 
-| Historical phase | Historical phase name | Active roadmap phase | Candidate active phase name | Historical criteria count | Mapping status |
-|---|---|---:|---|---:|---|
-| 0 | ARCHITECTURE FEASIBILITY & DOCUMENTATION FREEZE | 5 | 0 | Candidate phase correspondence only; review every criterion before acceptance |
-| 1 | DOMAIN & DEPENDENCY INVENTORY | 4 | 1 | Candidate phase correspondence only; review every criterion before acceptance |
-| 2 | TENANT / STORE FOUNDATION | 8 | 2 | Candidate phase correspondence only; review every criterion before acceptance |
-| 3 | IDENTITY & ACCOUNT LIFECYCLE | 8 | 3 | Candidate phase correspondence only; review every criterion before acceptance |
-| 4 | AUTHORIZATION & CAPABILITY FOUNDATION | 5 | 4 | Candidate phase correspondence only; review every criterion before acceptance |
-| 5 | BUSINESS PROFILE & CONFIGURATION FOUNDATION | 6 | 5 | Candidate phase correspondence only; review every criterion before acceptance |
-| 6 | STORE OPERATIONS & BUSINESS DATE | 5 | 6 | Candidate phase correspondence only; review every criterion before acceptance |
-| 7 | TERMINAL & POS SESSION | 5 | 7 | Candidate phase correspondence only; review every criterion before acceptance |
-| 8 | EMPLOYEE SHIFT & CASH SESSION | 7 | 8 | Candidate phase correspondence only; review every criterion before acceptance |
-| 9 | SHARED CATALOG FOUNDATION | 4 | 9 | Candidate phase correspondence only; review every criterion before acceptance |
-| 10 | ORDER CORE | 9 | 10 | Candidate phase correspondence only; review every criterion before acceptance |
-| 11 | PRICING & COMMERCIAL RULES | 6 | 11 | Candidate phase correspondence only; review every criterion before acceptance |
-| 12 | PAYMENT FOUNDATION | 6 | 12 | Candidate phase correspondence only; review every criterion before acceptance |
-| 13 | REFUND, VOID & FINANCIAL CORRECTIONS | 6 | 13 | Candidate phase correspondence only; review every criterion before acceptance |
-| 14 | INVENTORY & STOCK LEDGER | 7 | 14 | Candidate phase correspondence only; review every criterion before acceptance |
-| 15 | BUSINESS DOMAIN: F&B | 8 | 15 | Candidate phase correspondence only; review every criterion before acceptance |
-| 16 | BUSINESS DOMAIN: RETAIL | 4 | 16 | Candidate phase correspondence only; review every criterion before acceptance |
-| 17 | BUSINESS DOMAIN: SERVICE | 4 | 17 | Candidate phase correspondence only; review every criterion before acceptance |
-| 18 | AUDIT, EVENTS & OBSERVABILITY | 7 | 18 | Candidate phase correspondence only; review every criterion before acceptance |
-| 19 | API CONTRACT STABILIZATION | 9 | 19 | Candidate phase correspondence only; review every criterion before acceptance |
-| 20 | ARCHITECTURE & PACKAGE MIGRATION COMPLETION | 4 | 20 | Candidate phase correspondence only; review every criterion before acceptance |
-| 21 | TEST, SECURITY & PRODUCTION HARDENING | 8 | 21 | Candidate phase correspondence only; review every criterion before acceptance |
-| 22 | FRONTEND INTEGRATION & PRODUCT WORKFLOW COMPLETION | 5 | 22 | Candidate phase correspondence only; review every criterion before acceptance |
+### 5.3 Historical phase provenance
 
-The matching phase numbers are a starting point only. The row-level crosswalk below is deliberately marked CANDIDATE — REVIEW. It is not an acceptance checklist.
+| Historical source phase number | Historical phase name | Historical criteria count | Active phase mapping |
+|---:|---|---:|---|
+| 0 | ARCHITECTURE FEASIBILITY & DOCUMENTATION FREEZE | 5 | NOT ESTABLISHED — derive only from current authoritative documents |
+| 1 | DOMAIN & DEPENDENCY INVENTORY | 4 | NOT ESTABLISHED — derive only from current authoritative documents |
+| 2 | TENANT / STORE FOUNDATION | 8 | NOT ESTABLISHED — derive only from current authoritative documents |
+| 3 | IDENTITY & ACCOUNT LIFECYCLE | 8 | NOT ESTABLISHED — derive only from current authoritative documents |
+| 4 | AUTHORIZATION & CAPABILITY FOUNDATION | 5 | NOT ESTABLISHED — derive only from current authoritative documents |
+| 5 | BUSINESS PROFILE & CONFIGURATION FOUNDATION | 6 | NOT ESTABLISHED — derive only from current authoritative documents |
+| 6 | STORE OPERATIONS & BUSINESS DATE | 5 | NOT ESTABLISHED — derive only from current authoritative documents |
+| 7 | TERMINAL & POS SESSION | 5 | NOT ESTABLISHED — derive only from current authoritative documents |
+| 8 | EMPLOYEE SHIFT & CASH SESSION | 7 | NOT ESTABLISHED — derive only from current authoritative documents |
+| 9 | SHARED CATALOG FOUNDATION | 4 | NOT ESTABLISHED — derive only from current authoritative documents |
+| 10 | ORDER CORE | 9 | NOT ESTABLISHED — derive only from current authoritative documents |
+| 11 | PRICING & COMMERCIAL RULES | 6 | NOT ESTABLISHED — derive only from current authoritative documents |
+| 12 | PAYMENT FOUNDATION | 6 | NOT ESTABLISHED — derive only from current authoritative documents |
+| 13 | REFUND, VOID & FINANCIAL CORRECTIONS | 6 | NOT ESTABLISHED — derive only from current authoritative documents |
+| 14 | INVENTORY & STOCK LEDGER | 7 | NOT ESTABLISHED — derive only from current authoritative documents |
+| 15 | BUSINESS DOMAIN: F&B | 8 | NOT ESTABLISHED — derive only from current authoritative documents |
+| 16 | BUSINESS DOMAIN: RETAIL | 4 | NOT ESTABLISHED — derive only from current authoritative documents |
+| 17 | BUSINESS DOMAIN: SERVICE | 4 | NOT ESTABLISHED — derive only from current authoritative documents |
+| 18 | AUDIT, EVENTS & OBSERVABILITY | 7 | NOT ESTABLISHED — derive only from current authoritative documents |
+| 19 | API CONTRACT STABILIZATION | 9 | NOT ESTABLISHED — derive only from current authoritative documents |
+| 20 | ARCHITECTURE & PACKAGE MIGRATION COMPLETION | 4 | NOT ESTABLISHED — derive only from current authoritative documents |
+| 21 | TEST, SECURITY & PRODUCTION HARDENING | 8 | NOT ESTABLISHED — derive only from current authoritative documents |
+| 22 | FRONTEND INTEGRATION & PRODUCT WORKFLOW COMPLETION | 5 | NOT ESTABLISHED — derive only from current authoritative documents |
 
-### 5.4 Row-level crosswalk (140 historical criteria)
+Historical phase numbers identify only where a record originated in the superseded draft. No active phase correspondence is asserted. Active phase ownership must be derived from current documentation, not from the old phase number.
 
-| Legacy AC ID | Original phase | Candidate active phase | Historical criterion wording | Historical evidence status | Historical evidence reference | Proposed disposition |
-|---|---:|---:|---|---|---|---|
-| AC0-1 | 0 | 0 | owner approval of the primary roadmap is recorded in the decision log | VERIFIED | ADR-0009; OAD-034 | CANDIDATE — REVIEW |
-| AC0-2 | 0 | 0 | every legacy requirement in the preservation matrix has a status (PRESERVED, REPLACED, DEFERRED, REMOVED WITH | NO TAG | — | CANDIDATE — REVIEW |
-| AC0-3 | 0 | 0 | every OPEN decision that blocks Phase 1 has an owner decision or an explicit deferral | NO TAG | — | CANDIDATE — REVIEW |
-| AC0-4 | 0 | 0 | environments that may contain deployed databases are listed by the owner (OAD-022) | NO TAG | — | CANDIDATE — REVIEW |
-| AC0-5 | 0 | 0 | frontend repository access is confirmed or its absence is recorded | NO TAG | — | CANDIDATE — REVIEW |
-| AC1-1 | 1 | 1 | every in-scope file has an owner, a disposition, an evidence level, and a migration risk | NO TAG | — | CANDIDATE — REVIEW |
-| AC1-2 | 1 | 1 | every V9 table has an owning domain and an entity-mapping status. Known unmapped tables: | NO TAG | — | CANDIDATE — REVIEW |
-| AC1-3 | 1 | 1 | dependency edges are reproducible by a documented command | NO TAG | — | CANDIDATE — REVIEW |
-| AC1-4 | 1 | 1 | dead-code candidates are listed; none is deleted in Phase 1 | NO TAG | — | CANDIDATE — REVIEW |
-| AC2-1 | 2 | 2 | at least two tenants and at least two stores per tenant exist in test data | VERIFIED | AbstractDatabaseIntegrationTest | CANDIDATE — REVIEW |
-| AC2-2 | 2 | 2 | cross-tenant read and write are rejected | PARTIALLY VERIFIED | — | CANDIDATE — REVIEW |
-| AC2-3 | 2 | 2 | cross-store read and write follow the approved policy | UNRESOLVED | — | CANDIDATE — REVIEW |
-| AC2-4 | 2 | 2 | missing or invalid store context is rejected | PARTIALLY VERIFIED | tokenForSoftDeletedStoreIsRejectedByTenantFilter | CANDIDATE — REVIEW |
-| AC2-5 | 2 | 2 | background job runs with explicit scope | UNVERIFIED | — | CANDIDATE — REVIEW |
-| AC2-6 | 2 | 2 | database relationship integrity tests: composite FK rejects cross-store references; nullable-scope policy is e | UNVERIFIED | — | CANDIDATE — REVIEW |
-| AC2-7 | 2 | 2 | no implicit default store or tenant | INFERRED | — | CANDIDATE — REVIEW |
-| AC2-8 | 2 | 2 | cross-store tests exist for audit logs, settings, users, and tokens | UNVERIFIED | — | CANDIDATE — REVIEW |
-| AC3-1 | 3 | 3 | the creator of an account never receives or sets its permanent password | CONTRADICTED | — | CANDIDATE — REVIEW |
-| AC3-2 | 3 | 3 | activation succeeds with a valid token | UNVERIFIED | — | CANDIDATE — REVIEW |
-| AC3-3 | 3 | 3 | invalid, expired, and reused tokens are rejected | UNVERIFIED | — | CANDIDATE — REVIEW |
-| AC3-4 | 3 | 3 | revoked session and inactive user are rejected | VERIFIED | revokedMembershipBlocksAccessAndRefresh, suspendedUserCannotLogin | CANDIDATE — REVIEW |
-| AC3-5 | 3 | 3 | refresh rotation and reuse detection | VERIFIED | refreshRotatesTokensAndNewAccessTokenWorks, reusingRotatedRefreshTokenRevokesWholeSession | CANDIDATE — REVIEW |
-| AC3-6 | 3 | 3 | PIN is a separate credential type with lockout and reset | UNVERIFIED | — | CANDIDATE — REVIEW |
-| AC3-7 | 3 | 3 | recovery actions are audited with actor and scope | UNVERIFIED | — | CANDIDATE — REVIEW |
-| AC3-8 | 3 | 3 | re-creating a previously revoked membership does not produce a database unique-key error | UNVERIFIED | — | CANDIDATE — REVIEW |
-| AC4-1 | 4 | 4 | a valid role without the required capability is denied | UNVERIFIED | — | CANDIDATE — REVIEW |
-| AC4-2 | 4 | 4 | a capability without the required permission is denied | UNVERIFIED | — | CANDIDATE — REVIEW |
-| AC4-3 | 4 | 4 | client-supplied role or claim manipulation cannot grant access | PARTIALLY VERIFIED | — | CANDIDATE — REVIEW |
-| AC4-4 | 4 | 4 | an ADMIN cannot create or elevate another ADMIN, per the decision in OAD-024 | UNVERIFIED | — | CANDIDATE — REVIEW |
-| AC4-5 | 4 | 4 | every protected endpoint declares its authorization in one place, not in three places | CONTRADICTED | — | CANDIDATE — REVIEW |
-| AC5-1 | 5 | 5 | precedence is documented and tested | UNVERIFIED | — | CANDIDATE — REVIEW |
-| AC5-2 | 5 | 5 | invalid values are rejected at the API boundary | UNVERIFIED | — | CANDIDATE — REVIEW |
-| AC5-3 | 5 | 5 | store overrides do not leak to other stores | UNVERIFIED | — | CANDIDATE — REVIEW |
-| AC5-4 | 5 | 5 | profile changes are audited | UNVERIFIED | — | CANDIDATE — REVIEW |
-| AC5-5 | 5 | 5 | every key in | CONTRADICTED | — | CANDIDATE — REVIEW |
-| AC5-6 | 5 | 5 | no silent default creation on read | CONTRADICTED | — | CANDIDATE — REVIEW |
-| AC6-1 | 6 | 6 | store session lifecycle states are as approved | UNVERIFIED | — | CANDIDATE — REVIEW |
-| AC6-2 | 6 | 6 | business date is derived from the store policy, not from | CONTRADICTED | — | CANDIDATE — REVIEW |
-| AC6-3 | 6 | 6 | overnight and timezone-boundary tests pass | UNVERIFIED | — | CANDIDATE — REVIEW |
-| AC6-4 | 6 | 6 | stale sessions are marked and never closed automatically | PARTIALLY VERIFIED | — | CANDIDATE — REVIEW |
-| AC6-5 | 6 | 6 | store close does not close employee or cash sessions | UNVERIFIED | — | CANDIDATE — REVIEW |
-| AC7-1 | 7 | 7 | terminal identity is server-verified; a client-supplied terminal identifier is ignored or rejected | CONTRADICTED | — | CANDIDATE — REVIEW |
-| AC7-2 | 7 | 7 | terminal and store mismatch is rejected | UNVERIFIED | — | CANDIDATE — REVIEW |
-| AC7-3 | 7 | 7 | revoked session and disabled terminal are rejected | UNVERIFIED | — | CANDIDATE — REVIEW |
-| AC7-4 | 7 | 7 | idle lock and logout are distinct; idle lock requires re-authentication | UNVERIFIED | — | CANDIDATE — REVIEW |
-| AC7-5 | 7 | 7 | protected operations require PIN re-authentication where OAD-025 requires it | UNVERIFIED | — | CANDIDATE — REVIEW |
-| AC8-1 | 8 | 8 | opening while another OPEN shift exists returns an explicit conflict and changes nothing | CONTRADICTED | — | CANDIDATE — REVIEW |
-| AC8-2 | 8 | 8 | close and expense are restricted to the authorized actor per OAD-008 | CONTRADICTED | — | CANDIDATE — REVIEW |
-| AC8-3 | 8 | 8 | expected, actual, and variance are computed and asserted | PARTIALLY VERIFIED | addExpenseAndCloseShiftReturnOk | CANDIDATE — REVIEW |
-| AC8-4 | 8 | 8 | stale sessions move to review and are never closed automatically | UNVERIFIED | — | CANDIDATE — REVIEW |
-| AC8-5 | 8 | 8 | cash movements are represented; no silent cash mutation | UNVERIFIED | — | CANDIDATE — REVIEW |
-| AC8-6 | 8 | 8 | open, close, and expense are audited with actor and scope | CONTRADICTED | — | CANDIDATE — REVIEW |
-| AC8-7 | 8 | 8 | historical transactions are not modified by any shift operation | CONTRADICTED | — | CANDIDATE — REVIEW |
-| AC9-1 | 9 | 9 | ownership, store scope, variant behavior, and extension points are documented | UNVERIFIED | — | CANDIDATE — REVIEW |
-| AC9-2 | 9 | 9 | no business-specific attribute is forced into the shared entity without evidence | UNVERIFIED | — | CANDIDATE — REVIEW |
-| AC9-3 | 9 | 9 | soft-deleted items are excluded from reads and cannot be written | PARTIALLY VERIFIED | softDeletedItemIsNotListed | CANDIDATE — REVIEW |
-| AC9-4 | 9 | 9 | cross-store item and category writes are rejected | VERIFIED | ownerCannotDeleteItemOfAnotherStore, itemCannotBeCreatedInAnotherStoresCategory | CANDIDATE — REVIEW |
-| AC10-1 | 10 | 10 | every valid transition succeeds and every invalid transition returns a conflict | UNVERIFIED | — | CANDIDATE — REVIEW |
-| AC10-2 | 10 | 10 | duplicate checkout with the same key returns the original order; same key with different payload returns 409 | UNVERIFIED | — | CANDIDATE — REVIEW |
-| AC10-3 | 10 | 10 | a concurrent update with a stale | UNVERIFIED | — | CANDIDATE — REVIEW |
-| AC10-4 | 10 | 10 | line operations ADD_LINE, SET_QUANTITY, VOID_LINE work and update totals and stock once | PARTIALLY VERIFIED | updateOrderAdjustsStockByQuantityDelta | CANDIDATE — REVIEW |
-| AC10-5 | 10 | 10 | omitted items are never silently removed or retained | CONTRADICTED | — | CANDIDATE — REVIEW |
-| AC10-6 | 10 | 10 | paying a VOID order is rejected | CONTRADICTED | voidOfNonCashOrderReversesNonCashNotCash | CANDIDATE — REVIEW |
-| AC10-7 | 10 | 10 | tenant and store scope on every command | PARTIALLY VERIFIED | ownerOfAnotherStoreCannotVoidOrder, checkoutRejectsItemFromAnotherStore | CANDIDATE — REVIEW |
-| AC10-8 | 10 | 10 | order, payment, fulfillment, and kitchen dimensions are stored separately | CONTRADICTED | — | CANDIDATE — REVIEW |
-| AC10-9 | 10 | 10 | a client cannot set fulfillment to a state the server has not derived | CONTRADICTED | — | CANDIDATE — REVIEW |
-| AC11-1 | 11 | 11 | a line's unit price is immutable after creation, except by an approved and audited command | CONTRADICTED | — | CANDIDATE — REVIEW |
-| AC11-2 | 11 | 11 | rounding is documented and tested at boundary values | UNVERIFIED | — | CANDIDATE — REVIEW |
-| AC11-3 | 11 | 11 | tax rate and service rate are stored per order | CONTRADICTED | — | CANDIDATE — REVIEW |
-| AC11-4 | 11 | 11 | mixed adjustments (discount, tax, service, rounding) produce the documented grand total | UNVERIFIED | — | CANDIDATE — REVIEW |
-| AC11-5 | 11 | 11 | discount requires approval per policy and is audited | UNVERIFIED | — | CANDIDATE — REVIEW |
-| AC11-6 | 11 | 11 | a settings change does not alter an existing order's total | CONTRADICTED | — | CANDIDATE — REVIEW |
-| AC12-1 | 12 | 12 | an unregistered payment method is rejected | CONTRADICTED | — | CANDIDATE — REVIEW |
-| AC12-2 | 12 | 12 | partial and split payments allocate correctly; remaining balance is correct | UNVERIFIED | — | CANDIDATE — REVIEW |
-| AC12-3 | 12 | 12 | duplicate and retried payments are idempotent | UNVERIFIED | — | CANDIDATE — REVIEW |
-| AC12-4 | 12 | 12 | a failed payment does not change the balance | UNVERIFIED | — | CANDIDATE — REVIEW |
-| AC12-5 | 12 | 12 | concurrent payments on one order produce a correct balance | UNVERIFIED | — | CANDIDATE — REVIEW |
-| AC12-6 | 12 | 12 | a payment never changes the order lifecycle except through the approved transition | UNVERIFIED | — | CANDIDATE — REVIEW |
-| AC13-1 | 13 | 13 | each correction type is distinct in data and in API | CONTRADICTED | — | CANDIDATE — REVIEW |
-| AC13-2 | 13 | 13 | every correction references its original transaction | UNVERIFIED | — | CANDIDATE — REVIEW |
-| AC13-3 | 13 | 13 | partial refund cannot exceed the refundable amount | UNVERIFIED | — | CANDIDATE — REVIEW |
-| AC13-4 | 13 | 13 | void after shift close creates an adjustment in the current shift and does not change the closed shift | CONTRADICTED | — | CANDIDATE — REVIEW |
-| AC13-5 | 13 | 13 | every correction records actor, reason, and approver | PARTIALLY VERIFIED | — | CANDIDATE — REVIEW |
-| AC13-6 | 13 | 13 | inventory effect of each correction follows the rule in OAD-013 | UNVERIFIED | — | CANDIDATE — REVIEW |
-| AC14-1 | 14 | 14 | ledger reconciles to balance for every item after any sequence of operations | UNVERIFIED | — | CANDIDATE — REVIEW |
-| AC14-2 | 14 | 14 | every movement has a non-null actor | CONTRADICTED | — | CANDIDATE — REVIEW |
-| AC14-3 | 14 | 14 | concurrent sales do not oversell beyond the negative-stock policy | UNVERIFIED | — | CANDIDATE — REVIEW |
-| AC14-4 | 14 | 14 | a duplicate command does not create a second movement | UNVERIFIED | — | CANDIDATE — REVIEW |
-| AC14-5 | 14 | 14 | a failed operation leaves no partial movement | PARTIALLY VERIFIED | checkoutRejectsItemFromAnotherStore | CANDIDATE — REVIEW |
-| AC14-6 | 14 | 14 | REFUND, RESTOCK, TRANSFER, WASTE are supported | CONTRADICTED | — | CANDIDATE — REVIEW |
-| AC14-7 | 14 | 14 | movement direction does not depend on the sign of the quantity argument | CONTRADICTED | — | CANDIDATE — REVIEW |
-| AC15-1 | 15 | 15 | pay-first and pay-later behave per capability | UNVERIFIED | — | CANDIDATE — REVIEW |
-| AC15-2 | 15 | 15 | item lifecycle moves OPEN, PREPARING, READY, SERVED in order; no backward move | CONTRADICTED | — | CANDIDATE — REVIEW |
-| AC15-3 | 15 | 15 | a kitchen station sees only its own queue | UNVERIFIED | — | CANDIDATE — REVIEW |
-| AC15-4 | 15 | 15 | item changes after dispatch follow the OAD-010 rule | UNVERIFIED | — | CANDIDATE — REVIEW |
-| AC15-5 | 15 | 15 | fulfillment is derived from item states and cannot be set directly by the client | CONTRADICTED | — | CANDIDATE — REVIEW |
-| AC15-6 | 15 | 15 | recipe consumption follows the OAD-013 timing and is recorded with a recipe revision | UNVERIFIED | — | CANDIDATE — REVIEW |
-| AC15-7 | 15 | 15 | a realtime subscription requires authentication and authorization for tenant, store, and station | CONTRADICTED | — | CANDIDATE — REVIEW |
-| AC15-8 | 15 | 15 | a KITCHEN user cannot read payment or total fields | UNVERIFIED | — | CANDIDATE — REVIEW |
-| AC16-1 | 16 | 16 | barcode is unique within a store and never across stores | UNVERIFIED | — | CANDIDATE — REVIEW |
-| AC16-2 | 16 | 16 | retail checkout completes and reconciles to payment | UNVERIFIED | — | CANDIDATE — REVIEW |
-| AC16-3 | 16 | 16 | a return reverses stock per OAD-013 and records the original sale | UNVERIFIED | — | CANDIDATE — REVIEW |
-| AC16-4 | 16 | 16 | exchange is recorded as return plus sale with a single reference | UNVERIFIED | — | CANDIDATE — REVIEW |
-| AC17-1 | 17 | 17 | booking conflicts are rejected | UNVERIFIED | — | CANDIDATE — REVIEW |
-| AC17-2 | 17 | 17 | availability changes do not orphan existing bookings | UNVERIFIED | — | CANDIDATE — REVIEW |
-| AC17-3 | 17 | 17 | cancellation and reschedule follow the policy and are audited | UNVERIFIED | — | CANDIDATE — REVIEW |
-| AC17-4 | 17 | 17 | service completion updates fulfillment state only | UNVERIFIED | — | CANDIDATE — REVIEW |
-| AC18-1 | 18 | 18 | identity, permission, money, stock, shift, and configuration changes each produce an audit record with actor a | CONTRADICTED | — | CANDIDATE — REVIEW |
-| AC18-2 | 18 | 18 | audit is written in the same transaction as the business change, or is guaranteed by outbox, per OAD-019 and O | CONTRADICTED | — | CANDIDATE — REVIEW |
-| AC18-3 | 18 | 18 | audit records never store a null actor for an authenticated action. `CONTRADICTED` (VERIFIED: | CONTRADICTED | — | CANDIDATE — REVIEW |
-| AC18-4 | 18 | 18 | event retry and duplicate delivery are tested | UNVERIFIED | — | CANDIDATE — REVIEW |
-| AC18-5 | 18 | 18 | correlation ID appears in logs and error responses | CONTRADICTED | — | CANDIDATE — REVIEW |
-| AC18-6 | 18 | 18 | health and metrics endpoints exist and are protected | CONTRADICTED | — | CANDIDATE — REVIEW |
-| AC18-7 | 18 | 18 | sensitive data is filtered from logs | UNVERIFIED | — | CANDIDATE — REVIEW |
-| AC19-1 | 19 | 19 | no endpoint accepts or returns a persistence entity | CONTRADICTED | — | CANDIDATE — REVIEW |
-| AC19-2 | 19 | 19 | every request body is validated at the boundary | CONTRADICTED | — | CANDIDATE — REVIEW |
-| AC19-3 | 19 | 19 | HTTP status follows the approved table and is tested for each mapping | CONTRADICTED | — | CANDIDATE — REVIEW |
-| AC19-4 | 19 | 19 | every error has a stable code and a correlation ID | CONTRADICTED | — | CANDIDATE — REVIEW |
-| AC19-5 | 19 | 19 | idempotency contract is tested for same-key same-payload and same-key different-payload | CONTRADICTED | — | CANDIDATE — REVIEW |
-| AC19-6 | 19 | 19 | list endpoints enforce a maximum page size | CONTRADICTED | — | CANDIDATE — REVIEW |
-| AC19-7 | 19 | 19 | OpenAPI matches runtime behavior | UNVERIFIED | — | CANDIDATE — REVIEW |
-| AC19-8 | 19 | 19 | frontend consumers are mapped for every changed endpoint | UNVERIFIED | — | CANDIDATE — REVIEW |
-| AC19-9 | 19 | 19 | no error response contains exception text, SQL, stack traces, or secrets | CONTRADICTED | — | CANDIDATE — REVIEW |
-| AC20-1 | 20 | 20 | no forbidden core-to-business dependency | UNVERIFIED | — | CANDIDATE — REVIEW |
-| AC20-2 | 20 | 20 | no unexplained package cycle | UNVERIFIED | — | CANDIDATE — REVIEW |
-| AC20-3 | 20 | 20 | each moved module passes its characterization tests, build, and runtime checks | UNVERIFIED | — | CANDIDATE — REVIEW |
-| AC20-4 | 20 | 20 | legacy packages are deprecated with a removal date tied to a passing migration | UNVERIFIED | — | CANDIDATE — REVIEW |
-| AC21-1 | 21 | 21 | every release-critical risk is closed or accepted by the owner in writing | UNVERIFIED | — | CANDIDATE — REVIEW |
-| AC21-2 | 21 | 21 | production configuration uses | CONTRADICTED | — | CANDIDATE — REVIEW |
-| AC21-3 | 21 | 21 | no literal secret exists in source or test resources | CONTRADICTED | — | CANDIDATE — REVIEW |
-| AC21-4 | 21 | 21 | concurrency tests for order, shift, stock, and idempotency pass repeatedly | UNVERIFIED | — | CANDIDATE — REVIEW |
-| AC21-5 | 21 | 21 | fresh-install and upgrade migrations are tested on representative data (OAD-017) | UNVERIFIED | — | CANDIDATE — REVIEW |
-| AC21-6 | 21 | 21 | backup and restore are rehearsed and documented | UNVERIFIED | — | CANDIDATE — REVIEW |
-| AC21-7 | 21 | 21 | health, metrics, and logs are available and protected | CONTRADICTED | — | CANDIDATE — REVIEW |
-| AC21-8 | 21 | 21 | smoke test and integration tests use the baseline engine version | CONTRADICTED | — | CANDIDATE — REVIEW |
-| AC22-1 | 22 | 22 | frontend inventory exists and is reviewed | UNVERIFIED | — | CANDIDATE — REVIEW |
-| AC22-2 | 22 | 22 | every protected action is rejected by the backend when unauthorized, regardless of UI state | UNVERIFIED | — | CANDIDATE — REVIEW |
-| AC22-3 | 22 | 22 | critical end-to-end workflows pass against real backend data | UNVERIFIED | — | CANDIDATE — REVIEW |
-| AC22-4 | 22 | 22 | no mock data is used in a production workflow | UNVERIFIED | — | CANDIDATE — REVIEW |
-| AC22-5 | 22 | 22 | error, loading, and empty states are handled for each workflow | UNVERIFIED | — | CANDIDATE — REVIEW |
+### 5.4 Archival index (140 historical criteria)
+
+The following rows are retained for historical lookup only. `NOT ESTABLISHED` means this proposal has not identified an authoritative current-document requirement for that legacy row. `ARCHIVED — NOT ACTIVE REQUIREMENT` is the default disposition unless a current authoritative source independently establishes the requirement.
+
+| Legacy AC ID | Historical source phase | Historical criterion wording | Historical evidence status (archival) | Historical evidence reference (archival) | Current authoritative document reference | Current disposition |
+|---|---:|---|---|---|---|---|
+| AC0-1 | 0 | owner approval of the primary roadmap is recorded in the decision log | VERIFIED | ADR-0009; OAD-034 | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC0-2 | 0 | every legacy requirement in the preservation matrix has a status (PRESERVED, REPLACED, DEFERRED, REMOVED WITH | NO TAG | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC0-3 | 0 | every OPEN decision that blocks Phase 1 has an owner decision or an explicit deferral | NO TAG | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC0-4 | 0 | environments that may contain deployed databases are listed by the owner (OAD-022) | NO TAG | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC0-5 | 0 | frontend repository access is confirmed or its absence is recorded | NO TAG | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC1-1 | 1 | every in-scope file has an owner, a disposition, an evidence level, and a migration risk | NO TAG | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC1-2 | 1 | every V9 table has an owning domain and an entity-mapping status. Known unmapped tables: | NO TAG | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC1-3 | 1 | dependency edges are reproducible by a documented command | NO TAG | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC1-4 | 1 | dead-code candidates are listed; none is deleted in Phase 1 | NO TAG | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC2-1 | 2 | at least two tenants and at least two stores per tenant exist in test data | VERIFIED | AbstractDatabaseIntegrationTest | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC2-2 | 2 | cross-tenant read and write are rejected | PARTIALLY VERIFIED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC2-3 | 2 | cross-store read and write follow the approved policy | UNRESOLVED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC2-4 | 2 | missing or invalid store context is rejected | PARTIALLY VERIFIED | tokenForSoftDeletedStoreIsRejectedByTenantFilter | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC2-5 | 2 | background job runs with explicit scope | UNVERIFIED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC2-6 | 2 | database relationship integrity tests: composite FK rejects cross-store references; nullable-scope policy is e | UNVERIFIED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC2-7 | 2 | no implicit default store or tenant | INFERRED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC2-8 | 2 | cross-store tests exist for audit logs, settings, users, and tokens | UNVERIFIED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC3-1 | 3 | the creator of an account never receives or sets its permanent password | CONTRADICTED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC3-2 | 3 | activation succeeds with a valid token | UNVERIFIED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC3-3 | 3 | invalid, expired, and reused tokens are rejected | UNVERIFIED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC3-4 | 3 | revoked session and inactive user are rejected | VERIFIED | revokedMembershipBlocksAccessAndRefresh, suspendedUserCannotLogin | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC3-5 | 3 | refresh rotation and reuse detection | VERIFIED | refreshRotatesTokensAndNewAccessTokenWorks, reusingRotatedRefreshTokenRevokesWholeSession | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC3-6 | 3 | PIN is a separate credential type with lockout and reset | UNVERIFIED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC3-7 | 3 | recovery actions are audited with actor and scope | UNVERIFIED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC3-8 | 3 | re-creating a previously revoked membership does not produce a database unique-key error | UNVERIFIED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC4-1 | 4 | a valid role without the required capability is denied | UNVERIFIED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC4-2 | 4 | a capability without the required permission is denied | UNVERIFIED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC4-3 | 4 | client-supplied role or claim manipulation cannot grant access | PARTIALLY VERIFIED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC4-4 | 4 | an ADMIN cannot create or elevate another ADMIN, per the decision in OAD-024 | UNVERIFIED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC4-5 | 4 | every protected endpoint declares its authorization in one place, not in three places | CONTRADICTED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC5-1 | 5 | precedence is documented and tested | UNVERIFIED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC5-2 | 5 | invalid values are rejected at the API boundary | UNVERIFIED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC5-3 | 5 | store overrides do not leak to other stores | UNVERIFIED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC5-4 | 5 | profile changes are audited | UNVERIFIED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC5-5 | 5 | every key in | CONTRADICTED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC5-6 | 5 | no silent default creation on read | CONTRADICTED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC6-1 | 6 | store session lifecycle states are as approved | UNVERIFIED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC6-2 | 6 | business date is derived from the store policy, not from | CONTRADICTED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC6-3 | 6 | overnight and timezone-boundary tests pass | UNVERIFIED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC6-4 | 6 | stale sessions are marked and never closed automatically | PARTIALLY VERIFIED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC6-5 | 6 | store close does not close employee or cash sessions | UNVERIFIED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC7-1 | 7 | terminal identity is server-verified; a client-supplied terminal identifier is ignored or rejected | CONTRADICTED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC7-2 | 7 | terminal and store mismatch is rejected | UNVERIFIED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC7-3 | 7 | revoked session and disabled terminal are rejected | UNVERIFIED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC7-4 | 7 | idle lock and logout are distinct; idle lock requires re-authentication | UNVERIFIED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC7-5 | 7 | protected operations require PIN re-authentication where OAD-025 requires it | UNVERIFIED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC8-1 | 8 | opening while another OPEN shift exists returns an explicit conflict and changes nothing | CONTRADICTED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC8-2 | 8 | close and expense are restricted to the authorized actor per OAD-008 | CONTRADICTED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC8-3 | 8 | expected, actual, and variance are computed and asserted | PARTIALLY VERIFIED | addExpenseAndCloseShiftReturnOk | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC8-4 | 8 | stale sessions move to review and are never closed automatically | UNVERIFIED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC8-5 | 8 | cash movements are represented; no silent cash mutation | UNVERIFIED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC8-6 | 8 | open, close, and expense are audited with actor and scope | CONTRADICTED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC8-7 | 8 | historical transactions are not modified by any shift operation | CONTRADICTED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC9-1 | 9 | ownership, store scope, variant behavior, and extension points are documented | UNVERIFIED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC9-2 | 9 | no business-specific attribute is forced into the shared entity without evidence | UNVERIFIED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC9-3 | 9 | soft-deleted items are excluded from reads and cannot be written | PARTIALLY VERIFIED | softDeletedItemIsNotListed | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC9-4 | 9 | cross-store item and category writes are rejected | VERIFIED | ownerCannotDeleteItemOfAnotherStore, itemCannotBeCreatedInAnotherStoresCategory | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC10-1 | 10 | every valid transition succeeds and every invalid transition returns a conflict | UNVERIFIED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC10-2 | 10 | duplicate checkout with the same key returns the original order; same key with different payload returns 409 | UNVERIFIED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC10-3 | 10 | a concurrent update with a stale | UNVERIFIED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC10-4 | 10 | line operations ADD_LINE, SET_QUANTITY, VOID_LINE work and update totals and stock once | PARTIALLY VERIFIED | updateOrderAdjustsStockByQuantityDelta | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC10-5 | 10 | omitted items are never silently removed or retained | CONTRADICTED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC10-6 | 10 | paying a VOID order is rejected | CONTRADICTED | voidOfNonCashOrderReversesNonCashNotCash | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC10-7 | 10 | tenant and store scope on every command | PARTIALLY VERIFIED | ownerOfAnotherStoreCannotVoidOrder, checkoutRejectsItemFromAnotherStore | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC10-8 | 10 | order, payment, fulfillment, and kitchen dimensions are stored separately | CONTRADICTED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC10-9 | 10 | a client cannot set fulfillment to a state the server has not derived | CONTRADICTED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC11-1 | 11 | a line's unit price is immutable after creation, except by an approved and audited command | CONTRADICTED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC11-2 | 11 | rounding is documented and tested at boundary values | UNVERIFIED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC11-3 | 11 | tax rate and service rate are stored per order | CONTRADICTED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC11-4 | 11 | mixed adjustments (discount, tax, service, rounding) produce the documented grand total | UNVERIFIED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC11-5 | 11 | discount requires approval per policy and is audited | UNVERIFIED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC11-6 | 11 | a settings change does not alter an existing order's total | CONTRADICTED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC12-1 | 12 | an unregistered payment method is rejected | CONTRADICTED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC12-2 | 12 | partial and split payments allocate correctly; remaining balance is correct | UNVERIFIED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC12-3 | 12 | duplicate and retried payments are idempotent | UNVERIFIED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC12-4 | 12 | a failed payment does not change the balance | UNVERIFIED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC12-5 | 12 | concurrent payments on one order produce a correct balance | UNVERIFIED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC12-6 | 12 | a payment never changes the order lifecycle except through the approved transition | UNVERIFIED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC13-1 | 13 | each correction type is distinct in data and in API | CONTRADICTED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC13-2 | 13 | every correction references its original transaction | UNVERIFIED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC13-3 | 13 | partial refund cannot exceed the refundable amount | UNVERIFIED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC13-4 | 13 | void after shift close creates an adjustment in the current shift and does not change the closed shift | CONTRADICTED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC13-5 | 13 | every correction records actor, reason, and approver | PARTIALLY VERIFIED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC13-6 | 13 | inventory effect of each correction follows the rule in OAD-013 | UNVERIFIED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC14-1 | 14 | ledger reconciles to balance for every item after any sequence of operations | UNVERIFIED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC14-2 | 14 | every movement has a non-null actor | CONTRADICTED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC14-3 | 14 | concurrent sales do not oversell beyond the negative-stock policy | UNVERIFIED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC14-4 | 14 | a duplicate command does not create a second movement | UNVERIFIED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC14-5 | 14 | a failed operation leaves no partial movement | PARTIALLY VERIFIED | checkoutRejectsItemFromAnotherStore | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC14-6 | 14 | REFUND, RESTOCK, TRANSFER, WASTE are supported | CONTRADICTED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC14-7 | 14 | movement direction does not depend on the sign of the quantity argument | CONTRADICTED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC15-1 | 15 | pay-first and pay-later behave per capability | UNVERIFIED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC15-2 | 15 | item lifecycle moves OPEN, PREPARING, READY, SERVED in order; no backward move | CONTRADICTED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC15-3 | 15 | a kitchen station sees only its own queue | UNVERIFIED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC15-4 | 15 | item changes after dispatch follow the OAD-010 rule | UNVERIFIED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC15-5 | 15 | fulfillment is derived from item states and cannot be set directly by the client | CONTRADICTED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC15-6 | 15 | recipe consumption follows the OAD-013 timing and is recorded with a recipe revision | UNVERIFIED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC15-7 | 15 | a realtime subscription requires authentication and authorization for tenant, store, and station | CONTRADICTED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC15-8 | 15 | a KITCHEN user cannot read payment or total fields | UNVERIFIED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC16-1 | 16 | barcode is unique within a store and never across stores | UNVERIFIED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC16-2 | 16 | retail checkout completes and reconciles to payment | UNVERIFIED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC16-3 | 16 | a return reverses stock per OAD-013 and records the original sale | UNVERIFIED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC16-4 | 16 | exchange is recorded as return plus sale with a single reference | UNVERIFIED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC17-1 | 17 | booking conflicts are rejected | UNVERIFIED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC17-2 | 17 | availability changes do not orphan existing bookings | UNVERIFIED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC17-3 | 17 | cancellation and reschedule follow the policy and are audited | UNVERIFIED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC17-4 | 17 | service completion updates fulfillment state only | UNVERIFIED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC18-1 | 18 | identity, permission, money, stock, shift, and configuration changes each produce an audit record with actor a | CONTRADICTED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC18-2 | 18 | audit is written in the same transaction as the business change, or is guaranteed by outbox, per OAD-019 and O | CONTRADICTED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC18-3 | 18 | audit records never store a null actor for an authenticated action. `CONTRADICTED` (VERIFIED: | CONTRADICTED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC18-4 | 18 | event retry and duplicate delivery are tested | UNVERIFIED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC18-5 | 18 | correlation ID appears in logs and error responses | CONTRADICTED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC18-6 | 18 | health and metrics endpoints exist and are protected | CONTRADICTED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC18-7 | 18 | sensitive data is filtered from logs | UNVERIFIED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC19-1 | 19 | no endpoint accepts or returns a persistence entity | CONTRADICTED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC19-2 | 19 | every request body is validated at the boundary | CONTRADICTED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC19-3 | 19 | HTTP status follows the approved table and is tested for each mapping | CONTRADICTED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC19-4 | 19 | every error has a stable code and a correlation ID | CONTRADICTED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC19-5 | 19 | idempotency contract is tested for same-key same-payload and same-key different-payload | CONTRADICTED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC19-6 | 19 | list endpoints enforce a maximum page size | CONTRADICTED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC19-7 | 19 | OpenAPI matches runtime behavior | UNVERIFIED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC19-8 | 19 | frontend consumers are mapped for every changed endpoint | UNVERIFIED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC19-9 | 19 | no error response contains exception text, SQL, stack traces, or secrets | CONTRADICTED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC20-1 | 20 | no forbidden core-to-business dependency | UNVERIFIED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC20-2 | 20 | no unexplained package cycle | UNVERIFIED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC20-3 | 20 | each moved module passes its characterization tests, build, and runtime checks | UNVERIFIED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC20-4 | 20 | legacy packages are deprecated with a removal date tied to a passing migration | UNVERIFIED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC21-1 | 21 | every release-critical risk is closed or accepted by the owner in writing | UNVERIFIED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC21-2 | 21 | production configuration uses | CONTRADICTED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC21-3 | 21 | no literal secret exists in source or test resources | CONTRADICTED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC21-4 | 21 | concurrency tests for order, shift, stock, and idempotency pass repeatedly | UNVERIFIED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC21-5 | 21 | fresh-install and upgrade migrations are tested on representative data (OAD-017) | UNVERIFIED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC21-6 | 21 | backup and restore are rehearsed and documented | UNVERIFIED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC21-7 | 21 | health, metrics, and logs are available and protected | CONTRADICTED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC21-8 | 21 | smoke test and integration tests use the baseline engine version | CONTRADICTED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC22-1 | 22 | frontend inventory exists and is reviewed | UNVERIFIED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC22-2 | 22 | every protected action is rejected by the backend when unauthorized, regardless of UI state | UNVERIFIED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC22-3 | 22 | critical end-to-end workflows pass against real backend data | UNVERIFIED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC22-4 | 22 | no mock data is used in a production workflow | UNVERIFIED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
+| AC22-5 | 22 | error, loading, and empty states are handled for each workflow | UNVERIFIED | — | NOT ESTABLISHED — requires independent active-source reference | ARCHIVED — NOT ACTIVE REQUIREMENT |
 
 ## 6. Cross-cutting review priorities
 
@@ -306,12 +301,12 @@ Please decide explicitly on these items before the proposal is treated as curren
 | Decision | Recommendation | Owner response required |
 |---|---|---|
 | R-01: Historical CG catalogue | Retire as active gate namespace; preserve draft as historical. Express required contracts in phase specifications/exit criteria. | ACCEPT / MODIFY / REJECT |
-| R-02: 140 historical ACs | Preserve as historical baseline; approve row-by-row remapping and rewriting before any become active acceptance criteria. | ACCEPT / MODIFY / REJECT |
-| R-03: Phase correspondence | Use same-numbered Phase 0–22 as candidate mapping baseline, subject to row-level disposition. | ACCEPT / MODIFY / REJECT |
-| R-04: Evidence statuses | Keep historical statuses and test references as annotations; require fresh evidence before current verification. | ACCEPT / MODIFY / REJECT |
-| R-05: Future cross-phase gates | Introduce a new formal gate only for a demonstrable cross-phase contract, with explicit source, owner approval, and cycle-safe dependencies. | ACCEPT / MODIFY / REJECT |
+| R-02: 140 historical ACs | Archive as historical traceability only. Do not treat them as a current baseline, backlog, or mandatory remapping exercise. Create new criteria only from current authoritative documents when needed. | ACCEPT / MODIFY / REJECT |
+| R-03: Phase correspondence | Retain old phase numbers only as historical source metadata. Do not infer active phase ownership from matching numbers; derive ownership from current documents. | ACCEPT / MODIFY / REJECT |
+| R-04: Evidence statuses | Keep old statuses and test references as archival annotations only. Reverify only when a requirement is independently present in current authoritative scope and reaches an implementation/acceptance checkpoint. | ACCEPT / MODIFY / REJECT |
+| R-05: Future cross-phase gates | Do not create a standing gate system now. If a concrete cross-phase contract gap later appears, first express it in the owning active specifications; create a separate formal gate only if necessary and explicitly approved by the Owner. | ACCEPT / MODIFY / REJECT |
 
-Until these decisions are made, the current historical matrices remain provisional and the active roadmap remains unchanged.
+Until these decisions are made, the historical matrices remain archival supporting records only. They do not supplement, override, or create requirements alongside current documentation. The active roadmap remains unchanged.
 
 ## 8. Scope and non-effects
 
@@ -338,4 +333,5 @@ It is a decision-support artifact only.
 
 | Version | Date | Description | Status |
 |---|---|---|---|
-| 0.1 | 2026-11-06 | Initial recommendation and candidate 140-criterion phase correspondence; no Owner decision recorded | PROPOSED |
+| 0.1 | 2026-11-06 | Initial recommendation and candidate 140-criterion phase correspondence; no Owner decision recorded | Superseded draft |
+| 0.2 | 2026-11-06 | Clarified that legacy ACs are archival only, removed implied active phase mapping, and made current-source authority explicit for R-02 through R-05 | PROPOSED — Owner decision required |
