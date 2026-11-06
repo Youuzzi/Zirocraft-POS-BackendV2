@@ -14,7 +14,7 @@ permission for an AI agent or developer to invent a default.
 For each item, record an owner, deadline/phase, decision, rationale, and
 ADR reference.
 
-**Historical-reference clarification (2026-11-06):** R-02, R-03, and R-05 are CLOSED. Legacy `AC*` identifiers and the former roadmap G-C/CG gate concept are archival only; they are not current acceptance criteria or standing gates. Phase references that remain in individual `Blocks` fields are explicit current-roadmap scope references and must be read from the relevant OAD entry, not inferred from legacy AC numbering. No OAD status is changed by this clarification.
+**Historical-reference clarification (2026-11-06):** R-01 through R-05 are CLOSED. Legacy `AC*` identifiers and the former roadmap G-C/CG gate concept are archival only; they are not current acceptance criteria or standing gates. Phase references that remain in individual `Blocks` fields are explicit current-roadmap scope references and must be read from the relevant OAD entry, not inferred from legacy AC numbering. No OAD status is changed by this clarification.
 
 ## Blocking decisions
 
