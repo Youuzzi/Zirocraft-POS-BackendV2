@@ -1,8 +1,8 @@
 # Documentation Consolidation Validation Report
 
 **Document ID:** ZP-GOV-VAL-001
-**Version:** 1.9
-**Status:** DRAFT — initial consolidation validation results recorded; final acceptance remains pending
+**Version:** 2.0
+**Status:** DRAFT — reconciliation Owner decisions closed; final Package A acceptance remains pending validation
 **Validation date:** 2026-11-06
 **Branch:** `docs/package-a-governance-consolidation-2026-11-06`
 **Baseline main commit:** `dc9f660ada5f9506f09828fb40220bb5cecfb3bb`
@@ -85,8 +85,8 @@ The following corrections were made on this branch:
 13. Traceability Matrix's obsolete blanket claim that documents 00–09 contain no ADR/OAD references was replaced with the verified partial-reference position; ADR-0011's limited financial-finalization scope is explicit.
 14. Preservation Matrix now records ADR-0011's lifecycle coordination relevance, clarifies the unresolved `ddl-auto` requirement without implying it was dropped or restored, and labels the old sandbox note as historical.
 15. Document Registry metadata was synchronized to the updated versions of AI Authority, Traceability Matrix, Preservation Matrix, and this report.
-16. Phase Dependency Matrix was corrected to distinguish candidate contract gates in the superseded historical v1.2-draft from active-roadmap authority; 37 of its 97 edges are now explicitly UNRESOLVED pending owner-approved reconciliation, while the acyclic result is retained as a graph-only observation.
-17. Phase Acceptance Evidence Matrix was traced to the superseded historical v1.2-draft: all 140 unique AC identifiers and existing status annotations were preserved, but the matrix is now explicitly historical/provisional and not an active phase-acceptance authority.
+16. Phase Dependency Matrix is classified HISTORICAL / ARCHIVAL. Its 97 edges and graph-only acyclic result are retained solely as historical analysis; 37 source/authority classifications remain unresolved within that historical record and do not represent active roadmap dependencies or pending Owner decisions.
+17. Phase Acceptance Evidence Matrix is classified HISTORICAL / ARCHIVAL. Its 140 unique AC identifiers and existing status annotations are preserved solely for historical traceability; none is an active acceptance criterion, baseline, backlog, or mandatory retest.
 
 The historical validation report `FINAL_DOCUMENTATION_VALIDATION_REPORT.md` remains unchanged. It is retained as a historical snapshot, not overwritten by this current report.
 
@@ -103,20 +103,18 @@ The historical validation report `FINAL_DOCUMENTATION_VALIDATION_REPORT.md` rema
 | Current validation report records results and limitations | PASS | This report records scope, results, and unresolved checks. |
 | No out-of-scope changes | PASS by Package A change plan and changed-file review | Changes are confined to documentation governance/navigation artifacts on the approved branch; application source, tests, schema, migrations, and frontend repository are not in scope. |
 
-## 6. Known inconsistencies and limitations not silently resolved
+## 6. Known inconsistencies and validation limitations
 
-The following issues require a later targeted reconciliation. They are not treated as solved merely because document IDs were consolidated.
+The following are validation limitations or future architecture-maturation work. They are not unresolved decisions about the historical CG/AC material.
 
-1. **Historical contract-gate authority mismatch (RESOLVED AS A DOCUMENTATION GOVERNANCE ISSUE):** Section 1A and `CG-*` definitions exist only in the superseded historical draft. They are not active-roadmap gates. The Phase Dependency Matrix is now explicitly archival and its graph does not create active prerequisites or phase blocks. No Owner adoption decision is needed to retire authority that the historical catalogue does not possess. The 97-edge acyclic result is structural analysis of historical material only.
-2. **Historical acceptance-matrix provenance mismatch (RESOLVED AS A DOCUMENTATION GOVERNANCE ISSUE):** the 140 AC identifiers originate in the superseded historical draft and are retained solely as archival traceability. The matrix is explicitly HISTORICAL / ARCHIVAL; it is not a current baseline, backlog, mandatory remapping exercise, or active acceptance checklist. New acceptance criteria must be authored from current authoritative documents when needed.
-2. **Traceability completeness:** The Traceability Matrix still contains older decision-to-section and decision-to-phase mappings that require semantic review against all current ADR/OAD entries. OAD-035's exact roadmap phase mapping is intentionally left open.
-2. **Preservation Matrix semantic review:** The stale `ddl-auto=validate` description was corrected so it no longer claims the requirement was dropped from v1.1; it remains unresolved under OAD-032 and proposed ADR-0010. ADR-0011's lifecycle coordination relevance was added without changing any legacy requirement disposition. A full line-by-line revalidation of every historical evidence statement against current source code remains outside this documentation-governance pass.
-4. **Phase Dependency Matrix authority:** It remains marked pending owner approval. The active roadmap does not define the candidate CG gates; structural checks do not establish dependency authority or business correctness. Package A does not approve it.
-5. **Phase Acceptance Evidence Matrix:** Its 140 criteria and existing status distribution are preserved as historical annotations from the superseded v1.2-draft. They are not active roadmap acceptance criteria. No tests were run as part of this documentation-only consolidation, and no evidence status is promoted by this report.
-6. **Architecture document metadata:** Some architecture documents do not state a version in a consistent machine-readable header format. The Registry records “Not declared in source” rather than inferring a version.
-7. **Status granularity:** Some registers and matrices contain multiple decision statuses or no single document-level approval status. The Registry describes the document-level condition and directs readers to the source for per-entry status.
-8. **Document-level ADR/OAD backlinks:** The earlier blanket DOC-R07 statement was inaccurate after later edits: Document 03 directly cites ADR-0011. The updated matrix now records that direct references are partial and not yet proven complete across documents 00–10. A document-by-document backlink pass belongs to Architecture Specification Maturation, not to the governance identity audit.
-9. **Repository inventory boundary:** This report validates the inspected repository documentation tree, not external copies, deployed documentation, or every non-Markdown artifact.
+1. **Traceability completeness:** The Traceability Matrix contains historical decision-to-section and decision-to-phase crosswalks. Their semantic accuracy must be reviewed against current ADR/OAD entries and active specifications before anyone relies on an individual mapping for implementation. OAD-035's precise roadmap phase mapping remains intentionally open; this is not a reason to revive historical phase mappings.
+2. **Preservation Matrix semantic review:** The matrix preserves legacy-to-current roadmap disposition history. Its historical evidence statements have not been revalidated line by line against current source code. This documentation-governance pass does not promote those statements into current implementation evidence.
+3. **Architecture document metadata:** Some architecture documents do not state a version in a consistent machine-readable header format. The Registry records "Not declared in source" rather than inferring a version.
+4. **Status granularity:** Some registers and matrices contain multiple decision statuses or no single document-level approval status. The Registry describes the document-level condition and directs readers to the source for per-entry status.
+5. **Document-level ADR/OAD backlinks:** Direct references are partial and have not been proven complete across every document 00–10. The Traceability Matrix records known direct references and limits; a complete backlink review belongs to Architecture Specification Maturation.
+6. **Repository inventory boundary:** This report validates the inspected repository documentation tree, not external copies, deployed documentation, or every non-Markdown artifact.
+7. **Historical graph classifications:** The archival Phase Dependency Matrix retains 37 UNRESOLVED classifications among 97 historical edges. Those classifications are provenance/authority annotations inside an archive only; they do not block, authorize, or define any current roadmap phase.
+8. **Historical acceptance evidence:** The 140 legacy AC rows and their VERIFIED/PARTIALLY VERIFIED/UNVERIFIED/CONTRADICTED/INFERRED/NO TAG annotations remain historical records. Their labels are not current implementation evidence and do not create automatic retesting obligations.
 
 ## 7. Protected content and scope boundary
 
@@ -133,11 +131,11 @@ The Package A changes are documentation identity, navigation, inventory, and nar
 
 ## 8. Completion assessment
 
-**Current result:** governance identity, Registry metadata, direct-reference corrections, explicit ADR/OAD identifier existence checks, duplicate controlled-ID checks, and branch-diff scope checks have been completed for the audited Package A branch. The historical CG catalogue and 140 legacy ACs are explicitly classified as archival records, not active gate or acceptance authorities. No adoption, blanket remapping, or automatic retesting is required. Any current requirement must be established independently from current authoritative documents. The semantic validity of historical source-code evidence remains unverified and is not represented as current proof.
+**Current result:** governance identity, Registry metadata, direct-reference corrections, explicit ADR/OAD identifier existence checks, duplicate controlled-ID checks, and branch-diff scope checks have been performed on the audited Package A branch. The Owner has closed R-01 through R-05: historical CG/AC material is archival only, with no active gate authority, acceptance baseline, phase mapping, or automatic retest obligation. Current requirements and evidence must be established independently from current authoritative documents. The semantic validity of historical source-code evidence remains unverified and is not represented as current proof.
 
 **Historical-record verification (2026-11-06):** the reconciliation proposal contains 140 unique legacy AC IDs, exactly matching the 140 unique IDs in the historical evidence matrix. All 140 are marked ARCHIVED — NOT ACTIVE REQUIREMENT; no active phase mapping is asserted. The Phase Dependency Matrix contains 97 historical edges, 37 of which remain UNRESOLVED as historical provenance/authority classifications; its graph-only cycle check does not establish current dependencies. ADR/OAD identifiers in the Traceability and Preservation matrices have no dangling references to the canonical registers.
 
-Package A is **not yet declared complete** because remaining semantic governance checks and final acceptance criteria still need review. The historical CG catalogue and 140 legacy ACs do not require Owner adoption or blanket remapping; they remain archival. OAD-035 phase mapping and full semantic revalidation of legacy source-code evidence remain open where needed by current authoritative documentation. No approval, phase completion, or implementation readiness is inferred from this validation.
+Package A is **not yet declared complete**. The reconciliation decisions R-01 through R-05 are CLOSED and no further Owner decision is pending for the historical CG/AC records. Package A still requires final semantic review of traceability/preservation references, a complete check for stale active-authority language and cross-document metadata, and a fresh branch-diff/inventory validation. OAD-035's exact phase mapping remains an open architecture question in its canonical register; it must not be inferred from historical material. No phase completion or implementation readiness is inferred.
 
 ---
 
@@ -154,9 +152,10 @@ Package A is **not yet declared complete** because remaining semantic governance
 | 1.6 | 2026-11-06 | Refreshed final branch comparison and verified 140-row candidate crosswalk | Superseded draft |
 | 1.7 | 2026-11-06 | Updated the comparison snapshot after proposal cross-link and final metadata synchronization | Superseded draft |
 | 1.8 | 2026-11-06 | Clarified historical CG/AC material is archival only and not an active requirement baseline | Superseded draft |
-| 1.9 | 2026-11-06 | Removed residual remapping/phase-placement language; confirmed legacy CG/AC records are archival only | DRAFT — final review pending |
+| 1.9 | 2026-11-06 | Removed residual remapping/phase-placement language; confirmed legacy CG/AC records are archival only | Superseded draft |
+| 2.0 | 2026-11-06 | Recorded Owner closure of R-01 through R-05; removed obsolete owner-approval blockers and synchronized Registry/proposal status | DRAFT — Package A final validation pending |
 
 
-## 9. Roadmap governance reconciliation proposal
+## 9. Roadmap governance reconciliation record
 
-Added `ZP-GOV-MTX-005` (`docs/governance/ROADMAP_GOVERNANCE_RECONCILIATION_PROPOSAL.md`) as a PROPOSED decision-support artifact. Version 0.3 clarifies that all 140 legacy ACs are archival traceability records only: they are not a current baseline, backlog, mandatory remapping exercise, or active acceptance checklist. Historical phase numbers do not map to active phase ownership. Historical CG rows and cross-cutting OAD topic references do not assign active phase ownership or dependencies. Old evidence statuses and test references are archival annotations and are not automatically re-executed; current evidence is required only for requirements independently established in current authoritative scope. The proposal recommends retaining historical CG nodes as non-authoritative records, not as active gates. The active roadmap, ADR/OAD decisions, and implementation files remain unchanged.
+`ZP-GOV-MTX-005` (`docs/governance/ROADMAP_GOVERNANCE_RECONCILIATION_PROPOSAL.md`) is now version 0.4 and CLOSED / HISTORICAL. The Owner accepted and closed R-01 through R-05 on 2026-11-06. The historical CG catalogue and 140 legacy AC records remain preserved only for traceability: they are not active gates, requirements, acceptance criteria, baselines, backlogs, phase mappings, or automatic retest obligations. The active roadmap, canonical ADR/OAD statuses, and implementation files remain unchanged.
