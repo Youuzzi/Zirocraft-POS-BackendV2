@@ -1,7 +1,7 @@
 # ZiroPOS Document Registry
 
 **Document ID:** ZP-GOV-DOC-REG-001
-**Version:** 1.4
+**Version:** 1.5
 **Status:** ACTIVE — authoritative document identity and inventory register
 **Last updated:** 2026-11-06
 **Authority:** Repository-wide document identity, canonical path, category, version, and recorded status.
@@ -82,10 +82,10 @@ This grammar intentionally allows at most one optional subtype token. New catego
 | ZP-GOV-ADR-REG-001 | Architecture Decision Log | `docs/governance/ARCHITECTURE_DECISION_LOG.md` | Not declared in source | ACTIVE DRAFT REGISTER — individual ADR statuses remain authoritative within the register |
 | ZP-GOV-OAD-REG-001 | Open Architecture Decisions | `docs/governance/OPEN_ARCHITECTURE_DECISIONS.md` | Not declared in source | OPEN REGISTER — individual OAD statuses remain authoritative within the register |
 | ZP-GOV-MTX-001 | Architecture Decision Traceability Matrix | `docs/governance/ARCHITECTURE_DECISION_TRACEABILITY_MATRIX.md` | 1.3 | Maintained governance matrix; semantic links and known gaps documented; no separate owner-approval status declared |
-| ZP-GOV-MTX-002 | Phase Dependency Matrix | `docs/governance/PHASE_DEPENDENCY_MATRIX.md` | 1.2-draft | HISTORICAL / PROVISIONAL dependency crosswalk sourced from superseded roadmap draft; active-roadmap authority unresolved; owner approval required |
-| ZP-GOV-MTX-003 | Phase Acceptance Evidence Matrix | `docs/governance/PHASE_ACCEPTANCE_EVIDENCE_MATRIX.md` | Historical v1.2-draft baseline | HISTORICAL / PROVISIONAL evidence crosswalk sourced from superseded roadmap draft; not an active roadmap acceptance authority |
+| ZP-GOV-MTX-002 | Phase Dependency Matrix | `docs/governance/PHASE_DEPENDENCY_MATRIX.md` | 1.2-draft | HISTORICAL / ARCHIVAL dependency analysis of superseded draft; not an active roadmap prerequisite or gate authority |
+| ZP-GOV-MTX-003 | Phase Acceptance Evidence Matrix | `docs/governance/PHASE_ACCEPTANCE_EVIDENCE_MATRIX.md` | Historical v1.2-draft | HISTORICAL / ARCHIVAL record of 140 legacy criteria and evidence annotations; not a current baseline, backlog, or acceptance authority |
 | ZP-GOV-MTX-004 | Legacy-to-New Roadmap Preservation Matrix | `docs/governance/LEGACY_TO_NEW_ROADMAP_PRESERVATION_MATRIX.md` | 1.3 | Maintained preservation matrix; owner-decision references and unresolved gates clarified; no separate owner-approval status declared |
-| ZP-GOV-MTX-005 | Roadmap Governance Reconciliation Proposal | `docs/governance/ROADMAP_GOVERNANCE_RECONCILIATION_PROPOSAL.md` | 0.1 | PROPOSED — analytical recommendation and candidate criterion mapping; Owner decision required; no active roadmap or ADR/OAD status changed | 
+| ZP-GOV-MTX-005 | Roadmap Governance Reconciliation Proposal | `docs/governance/ROADMAP_GOVERNANCE_RECONCILIATION_PROPOSAL.md` | 0.2 | PROPOSED — clarifies archival-only status of legacy CG/AC records and current-source authority; no active roadmap or ADR/OAD status changed | 
 | ZP-GOV-DOC-REG-001 | Document Registry | `docs/governance/DOCUMENT_REGISTRY.md` | 1.0 | ACTIVE — authoritative document identity and inventory register |
 | ZP-GOV-VAL-001 | Documentation Consolidation Validation Report | `docs/governance/DOCUMENTATION_CONSOLIDATION_VALIDATION_REPORT.md` | 1.3 | DRAFT — final branch and identity checks recorded; owner decisions and semantic reconciliation remain open |
 
@@ -142,4 +142,5 @@ Non-Markdown assets and application source files are outside this documentation 
 | 1.1 | 2026-11-06 | Added ZP-GOV-MTX-005 proposal to the controlled-document inventory | Prior revision |
 | 1.2 | 2026-11-06 | Synchronized the final Package A controlled-document inventory and proposal metadata | Prior revision |
 | 1.3 | 2026-11-06 | Synchronized validation report v1.6 and the final 21-ID inventory | Prior revision |
-| 1.4 | 2026-11-06 | Synchronized validation report v1.7 and final validation snapshot | Active draft |
+| 1.4 | 2026-11-06 | Synchronized validation report v1.7 and final validation snapshot | Superseded draft |
+| 1.5 | 2026-11-06 | Clarified archival status of phase matrices and proposal version 0.2; synchronized validation report v1.8 | Active draft |
