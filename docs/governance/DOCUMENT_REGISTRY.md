@@ -1,7 +1,7 @@
 # ZiroPOS Document Registry
 
 **Document ID:** ZP-GOV-DOC-REG-001
-**Version:** 2.8
+**Version:** 2.9
 **Status:** ACTIVE — authoritative document identity and inventory register
 **Last updated:** 2026-11-06
 **Authority:** Repository-wide document identity, canonical path, category, version, and recorded status.
@@ -86,8 +86,8 @@ This grammar intentionally allows at most one optional subtype token. New catego
 | ZP-GOV-MTX-003 | Phase Acceptance Evidence Matrix | `docs/governance/PHASE_ACCEPTANCE_EVIDENCE_MATRIX.md` | Historical v1.2-draft | HISTORICAL / ARCHIVAL record of 140 legacy criteria and evidence annotations; not a current baseline, backlog, or acceptance authority |
 | ZP-GOV-MTX-004 | Legacy-to-New Roadmap Preservation Matrix | `docs/governance/LEGACY_TO_NEW_ROADMAP_PRESERVATION_MATRIX.md` | 1.6 | Historical requirement-transition traceability record; phase/evidence references are archival annotations, not active gates or acceptance authority |
 | ZP-GOV-MTX-005 | Roadmap Governance Reconciliation Record | `docs/governance/ROADMAP_GOVERNANCE_RECONCILIATION_RECORD.md` | 0.5 | CLOSED / HISTORICAL — Owner disposition R-01 through R-05 recorded; legacy CG/AC records remain archival only |
-| ZP-GOV-DOC-REG-001 | Document Registry | `docs/governance/DOCUMENT_REGISTRY.md` | 2.8 | ACTIVE — authoritative document identity and inventory register |
-| ZP-GOV-VAL-001 | Documentation Consolidation Validation Report | `docs/governance/DOCUMENTATION_CONSOLIDATION_VALIDATION_REPORT.md` | 2.6 | DRAFT — final Package A acceptance validation in progress; semantic checks and branch revalidation remain |
+| ZP-GOV-DOC-REG-001 | Document Registry | `docs/governance/DOCUMENT_REGISTRY.md` | 2.9 | ACTIVE — authoritative document identity and inventory register |
+| ZP-GOV-VAL-001 | Documentation Consolidation Validation Report | `docs/governance/DOCUMENTATION_CONSOLIDATION_VALIDATION_REPORT.md` | 2.7 | DRAFT — final Package A acceptance validation in progress; semantic checks and branch revalidation remain |
 
 ## 5. Historical and migration artifacts
 
@@ -156,4 +156,5 @@ Non-Markdown assets and application source files are outside this documentation 
 | 2.5 | 2026-11-06 | Synchronized Preservation Matrix v1.6 and Registry self-version | Superseded draft |
 | 2.6 | 2026-11-06 | Synchronized validation report v2.5 and Registry self-version | Superseded draft |
 | 2.7 | 2026-11-06 | Synchronized Traceability Matrix v1.8, reconciliation record v0.5, validation report v2.6, and Registry self-version | Superseded draft |
-| 2.8 | 2026-11-06 | Synchronized Document 00 v1.4 and Registry self-version | Active draft |
+| 2.8 | 2026-11-06 | Synchronized Document 00 v1.4 and Registry self-version | Superseded draft |
+| 2.9 | 2026-11-06 | Synchronized Validation Report v2.7 and Registry self-version | Active draft |
