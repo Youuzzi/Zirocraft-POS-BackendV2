@@ -1,7 +1,7 @@
 # Documentation Consolidation Validation Report
 
 **Document ID:** ZP-GOV-VAL-001
-**Version:** 2.4
+**Version:** 2.5
 **Status:** DRAFT — reconciliation Owner decisions closed; final Package A acceptance remains pending validation
 **Validation date:** 2026-11-06
 **Branch:** `docs/package-a-governance-consolidation-2026-11-06`
@@ -91,6 +91,7 @@ The following corrections were made on this branch:
 19. The canonical OAD register was reconciled with the Owner-closed R-02/R-03/R-05 dispositions: legacy AC identifiers were removed from active `Blocks` fields, and OAD-027 no longer cites the retired roadmap G-C/CG gate. OAD statuses and technical decision questions were not changed.
 20. The Traceability Matrix now distinguishes archival phase/AC/CG provenance from current canonical OAD blocking scope. Its reverse-link section summarizes all 35 canonical OAD `Blocks` fields without inferring phase assignments where the register does not state them.
 21. The Traceability Matrix's constitution crosswalk now reports mixed ADR statuses accurately (including ADR-0001 ACCEPTED only at high-level scope, ADR-0011 ACCEPTED within its limited coordination scope, and ADR-0008 ACCEPTED only as the V9 baseline artifact). The Preservation Matrix now carries explicit HISTORICAL / ARCHIVAL status and states that its row-level labels do not override canonical ADR/OAD registers.
+22. The Preservation Matrix's former 'dropped or unclear requirements requiring owner decision' section is now explicitly an archival open-issue snapshot. It directs readers to canonical ADR/OAD entries and no longer reads as a new Owner decision request; the current OAD-032 / ADR-0010 statuses remain unchanged.
 
 The historical validation report `FINAL_DOCUMENTATION_VALIDATION_REPORT.md` remains unchanged. It is retained as a historical snapshot, not overwritten by this current report.
 
@@ -139,7 +140,7 @@ The Package A changes are documentation identity, navigation, inventory, and nar
 
 **Historical-record verification (2026-11-06):** the reconciliation record contains 140 unique legacy AC IDs, exactly matching the 140 unique IDs in the historical evidence matrix. All 140 are marked ARCHIVED — NOT ACTIVE REQUIREMENT; no active phase mapping is asserted. The Phase Dependency Matrix contains 97 historical edges, 37 of which remain UNRESOLVED as historical provenance/authority classifications; its graph-only cycle check does not establish current dependencies. ADR/OAD identifiers in the Traceability and Preservation matrices have no dangling references to the canonical registers.
 
-Package A is **not yet declared complete**. The reconciliation decisions R-01 through R-05 are CLOSED and no further Owner decision is pending for the historical CG/AC records. Remaining work is a final recursive inventory and metadata/backlink review across the architecture pack, a final search for stale active-authority wording outside the already reviewed files, and a fresh branch-diff/scope validation. The Preservation Matrix's source-code evidence statements remain historical and have not been revalidated against current code. OAD-035's exact phase mapping remains open in its canonical register and must not be inferred from historical material. No phase completion or implementation readiness is inferred.
+Package A is **not yet declared complete**. The reconciliation decisions R-01 through R-05 are CLOSED and no further Owner decision is pending for the historical CG/AC records. Remaining work is a final recursive inventory and metadata/backlink review across the architecture pack, a final search for stale active-authority wording outside the already reviewed files, and a fresh branch-diff/scope validation. The Preservation Matrix's source-code evidence statements remain historical and have not been revalidated against current code. Its open-issue table is an archival snapshot; current decision status is controlled by the canonical ADR/OAD registers. OAD-035's exact phase mapping remains open in its canonical register and must not be inferred from historical material. No phase completion or implementation readiness is inferred.
 
 ---
 
@@ -161,7 +162,8 @@ Package A is **not yet declared complete**. The reconciliation decisions R-01 th
 | 2.1 | 2026-11-06 | Renamed the closed reconciliation artifact as a historical record and synchronized canonical references | Superseded draft |
 | 2.2 | 2026-11-06 | Clarified archival authority in Document 00 and synchronized the master-document governance index | Superseded draft |
 | 2.3 | 2026-11-06 | Reconciled active OAD blocker references and semantic traceability summaries with Owner closure of R-02/R-03/R-05 | Superseded draft |
-| 2.4 | 2026-11-06 | Reconciled inventory counts: 31 pre-existing Markdown artifacts, 3 Package A additions, and 2 additional non-documentation text artifacts | DRAFT — Package A final validation pending |
+| 2.4 | 2026-11-06 | Reconciled inventory counts: 31 pre-existing Markdown artifacts, 3 Package A additions, and 2 additional non-documentation text artifacts | Superseded draft |
+| 2.5 | 2026-11-06 | Clarified the Preservation Matrix historical open-issue snapshot and synchronized its archival status | DRAFT — Package A final validation pending |
 
 
 ## 9. Roadmap governance reconciliation record
