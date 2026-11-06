@@ -163,3 +163,8 @@ The validation report now distinguishes 31 pre-existing Markdown documentation a
 ## 21. Preservation Matrix open-issue archive clarification — 2026-11-06
 
 The Legacy-to-New Roadmap Preservation Matrix now labels its former dropped/unclear-requirements table as a historical open-issue snapshot, not a current Owner decision request. It points to canonical OAD/ADR entries for current status. In particular, OAD-032 remains OPEN and ADR-0010 remains PROPOSED; those are current canonical statuses, not unresolved requests created by the archive. Preservation Matrix is version 1.6, Registry version 2.6, and Validation Report version 2.5.
+
+
+## 22. Final Registry path and metadata check — 2026-11-06
+
+The recursive Registry path check fetched all 34 registered Markdown artifacts successfully: 21 controlled architecture/governance documents, five historical/migration artifacts, and eight navigation/supporting artifacts. All 21 controlled IDs are unique and match the IDs declared in their source documents. Explicit source versions and document-level statuses match Registry entries; documents without a declared version remain marked "Not declared in source." Traceability Matrix is v1.8, reconciliation record is v0.5, Validation Report is v2.6, and Registry is v2.7. Package A remains open only for the final full-tree stale-authority/backlink scan and branch-diff/scope revalidation; no implementation phase is marked complete.
