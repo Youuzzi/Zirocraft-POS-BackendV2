@@ -1,0 +1,165 @@
+# ZiroPOS Document Registry
+
+**Document ID:** ZP-GOV-DOC-REG-001
+**Version:** 3.3
+**Status:** ACTIVE — authoritative document identity and inventory register
+**Last updated:** 2026-11-06
+**Authority:** Repository-wide document identity, canonical path, category, version, and recorded status.
+
+---
+
+## 1. Purpose and authority
+
+This registry is the authoritative inventory for controlled ZiroPOS documentation and supporting documentation artifacts in this repository.
+
+It establishes:
+- the stable identity assigned to each controlled document;
+- the canonical repository path;
+- the document category and recorded version;
+- the status explicitly stated by the source document, or the absence of an explicit status;
+- the distinction between active, historical, migration-notice, navigation, and supporting artifacts.
+
+The registry does not approve a document, change an owner decision, promote a proposal, or establish implementation evidence. The source document remains authoritative for its substantive content and approval status. This registry is authoritative only for document identity and inventory metadata.
+
+A filename or path is not a document ID. Renaming a file does not change its ID. IDs are permanent and must not be reused.
+
+## 2. Document ID grammar
+
+### 2.1 Architecture documents
+
+`ZP-ARCH-NNN`
+
+Examples: `ZP-ARCH-000`, `ZP-ARCH-010`.
+
+### 2.2 Governance documents
+
+`ZP-GOV-CATEGORY[-SUBTYPE]-NNN`
+
+- `CATEGORY` is a required uppercase category token.
+- `SUBTYPE` is one optional uppercase token used to distinguish a register or specialized subtype.
+- `NNN` is a three-digit sequence.
+
+Examples:
+- `ZP-GOV-AI-001`
+- `ZP-GOV-ADR-REG-001`
+- `ZP-GOV-OAD-REG-001`
+- `ZP-GOV-MTX-001`
+- `ZP-GOV-VAL-001`
+- `ZP-GOV-DOC-REG-001`
+
+This grammar intentionally allows at most one optional subtype token. New categories or subtypes must be recorded here before use.
+
+### 2.3 ID lifecycle
+
+- IDs are unique across all active controlled documents.
+- An assigned ID is never reassigned, including after retirement or deletion.
+- A historical document retains its original ID; do not normalize historical IDs silently.
+- Version changes do not create a new document ID.
+- A path change does not create a new document ID.
+- Supporting artifacts that are not controlled documents may be registered without an ID; this is explicit and does not imply an omitted ID assignment.
+
+## 3. Active architecture documents
+
+| Document ID | Title | Canonical path | Version | Recorded status |
+|---|---|---|---|---|
+| ZP-ARCH-000 | Master Architecture & Product Direction | `docs/architecture/00_ZIROPOS_MASTER_ARCHITECTURE_PLAN.md` | 1.4 | APPROVED — Product Direction and Initial Architecture |
+| ZP-ARCH-001 | Architecture Principles and Constitution | `docs/architecture/01_ARCHITECTURE_CONSTITUTION.md` | 1.1 | APPROVED — Owner-approved architecture constitution |
+| ZP-ARCH-002 | Target Backend Package Structure | `docs/architecture/02_TARGET_PACKAGE_STRUCTURE.md` | 1.3 | PROPOSED — Package blueprint pending full owner approval |
+| ZP-ARCH-003 | Domain Catalog and Boundaries | `docs/architecture/03_DOMAIN_CATALOG_AND_BOUNDARIES.md` | 1.8 | PROPOSED — Partial owner decisions recorded; full domain catalog pending owner review |
+| ZP-ARCH-004 | Dependency and Integration Rules | `docs/architecture/04_DEPENDENCY_AND_INTEGRATION_RULES.md` | Not declared in source | PROPOSED — Enforce after module boundaries are approved |
+| ZP-ARCH-005 | Database and Migration Strategy | `docs/architecture/05_DATABASE_AND_MIGRATION_STRATEGY.md` | Not declared in source | PROPOSED — V9 baseline owner-confirmed; deployment parity and upgrade path remain unverified |
+| ZP-ARCH-006 | API Contract Strategy & Implementation Specification | `docs/architecture/06_API_CONTRACT_STRATEGY.md` | 1.1 | PROPOSED — Owner review required; validate against current backend and frontend contracts |
+| ZP-ARCH-007 | Final Backend Refactor Roadmap | `docs/architecture/07_FINAL_BACKEND_REFACTOR_ROADMAP.md` | 1.2 | APPROVED — PRIMARY IMPLEMENTATION ROADMAP |
+| ZP-ARCH-008 | Frontend Architecture and Backend Integration | `docs/architecture/08_FRONTEND_ARCHITECTURE_AND_INTEGRATION.md` | Not declared in source | PROPOSED — Current frontend implementation requires review |
+| ZP-ARCH-009 | Verification and Quality Matrix | `docs/architecture/09_VERIFICATION_AND_QUALITY_MATRIX.md` | Not declared in source | PROPOSED — Tailor test execution to repository and implementation |
+| ZP-ARCH-010 | Operational Lifecycle Specification | `docs/architecture/10_OPERATIONAL_LIFECYCLE_SPECIFICATION.md` | 0.7 | PROPOSED — Owner-approved design direction recorded; detailed lifecycle rules pending review and approval |
+| ZP-ARCH-011 | Security Architecture & Implementation Baseline | `docs/architecture/11_SECURITY_ARCHITECTURE_AND_IMPLEMENTATION_BASELINE.md` | 0.2 | PROPOSED — Owner review required; implementation baseline candidate |
+
+## 4. Active governance documents
+
+| Document ID | Title | Canonical path | Version | Recorded status |
+|---|---|---|---|---|
+| ZP-GOV-AI-001 | AI Implementation Authority | `docs/governance/AI_IMPLEMENTATION_AUTHORITY.md` | 1.2 | ACTIVE — owner-approved policy; governance facts synchronized 2026-11-06 |
+| ZP-GOV-ADR-REG-001 | Architecture Decision Log | `docs/governance/ARCHITECTURE_DECISION_LOG.md` | Not declared in source | ACTIVE DRAFT REGISTER — individual ADR statuses remain authoritative within the register |
+| ZP-GOV-OAD-REG-001 | Open Architecture Decisions | `docs/governance/OPEN_ARCHITECTURE_DECISIONS.md` | Not declared in source | OPEN REGISTER — individual OAD statuses remain authoritative within the register |
+| ZP-GOV-MTX-001 | Architecture Decision Traceability Matrix | `docs/governance/ARCHITECTURE_DECISION_TRACEABILITY_MATRIX.md` | 1.8 | Maintained governance matrix; semantic links and known gaps documented; no separate owner-approval status declared |
+| ZP-GOV-MTX-002 | Phase Dependency Matrix | `docs/governance/PHASE_DEPENDENCY_MATRIX.md` | 1.2-draft | HISTORICAL / ARCHIVAL dependency analysis of superseded draft; not an active roadmap prerequisite or gate authority |
+| ZP-GOV-MTX-003 | Phase Acceptance Evidence Matrix | `docs/governance/PHASE_ACCEPTANCE_EVIDENCE_MATRIX.md` | Historical v1.2-draft | HISTORICAL / ARCHIVAL record of 140 legacy criteria and evidence annotations; not a current baseline, backlog, or acceptance authority |
+| ZP-GOV-MTX-004 | Legacy-to-New Roadmap Preservation Matrix | `docs/governance/LEGACY_TO_NEW_ROADMAP_PRESERVATION_MATRIX.md` | 1.6 | Historical requirement-transition traceability record; phase/evidence references are archival annotations, not active gates or acceptance authority |
+| ZP-GOV-MTX-005 | Roadmap Governance Reconciliation Record | `docs/governance/ROADMAP_GOVERNANCE_RECONCILIATION_RECORD.md` | 0.5 | CLOSED / HISTORICAL — Owner disposition R-01 through R-05 recorded; legacy CG/AC records remain archival only |
+| ZP-GOV-DOC-REG-001 | Document Registry | `docs/governance/DOCUMENT_REGISTRY.md` | 3.1 | ACTIVE — authoritative document identity and inventory register |
+| ZP-GOV-VAL-001 | Documentation Consolidation Validation Report | `docs/governance/DOCUMENTATION_CONSOLIDATION_VALIDATION_REPORT.md` | 2.9 | FINAL — PACKAGE A ACCEPTED (Governance & Document Consistency scope) |
+
+## 5. Historical and migration artifacts
+
+| Title | Path | ID treatment | Recorded status / treatment |
+|---|---|---|---|
+| Historical roadmap v1.2 draft | `docs/governance/07_FINAL_BACKEND_REFACTOR_ROADMAP_v1.2-draft.md` | Preserve historical ID `ZP-ARCH-007-v1.2-draft` as a documented historical exception; do not normalize or reuse | HISTORICAL DRAFT — SUPERSEDED AS IMPLEMENTATION AUTHORITY |
+| Historical roadmap | `docs/architecture/🔒 FINAL BACKEND REFACTOR ROADMAP.md` | No formal document ID declared | HISTORICAL / SUPERSEDED AS PRIMARY; retained for traceability |
+| Historical documentation validation report | `docs/governance/FINAL_DOCUMENTATION_VALIDATION_REPORT.md` | No formal document ID declared | Historical v1.2 snapshot; retained unchanged for traceability |
+| ADR migration notice | `docs/architecture/decisions/ARCHITECTURE_DECISION_LOG.md` | No formal document ID; migration notice only | Legacy path; not an active decision register |
+| OAD migration notice | `docs/architecture/decisions/OPEN_ARCHITECTURE_DECISIONS.md` | No formal document ID; migration notice only | Legacy path; not an active decision register |
+
+## 6. Navigation and supporting documentation artifacts
+
+The following repository artifacts are inventoried for completeness but are not assigned controlled-document IDs.
+
+| Artifact | Path | Classification / treatment |
+|---|---|---|
+| Repository README | `README.md` | Project navigation and overview; no controlled-document ID |
+| Architecture README | `docs/architecture/README.md` | Architecture-pack navigation; no controlled-document ID |
+| Architecture changelog | `docs/architecture/CHANGELOG_v1.1.md` | Historical change record; no controlled-document ID |
+| Governance changelog | `docs/governance/CHANGELOG_v1.2.md` | Governance change record; no controlled-document ID |
+| Database preflight note | `docs/database/01_DATABASE_PREFLIGHT.md` | Supporting database artifact; no controlled-document ID |
+| Database freeze record | `docs/database/02_DATABASE_FREEZE.md` | Supporting database artifact; no controlled-document ID |
+| Database constraint audit | `docs/database/03_DATABASE_CONSTRAINT_AUDIT.md` | Supporting database artifact; no controlled-document ID |
+| Database index audit | `docs/database/04_DATABASE_INDEX_AUDIT.md` | Supporting database artifact; no controlled-document ID |
+
+The root-level `auditdebug.md` is a large diagnostic/debug artifact, not a controlled architecture or governance document; it is excluded from the controlled-document inventory. This exclusion is a classification decision only and does not delete or alter the file.
+
+## 7. Authority and maintenance rules
+
+1. Use this registry to resolve document identity, canonical path, category, and inventory membership.
+2. Use each source document and the canonical governance registers to determine substantive authority and approval.
+3. Do not infer approval from inclusion in this registry.
+4. Do not change an ADR or OAD status while correcting document identity or references.
+5. Preserve historical artifacts and their historical identifiers unless the project owner explicitly authorizes a separate historical migration.
+6. When adding, retiring, renaming, or reclassifying a controlled document, update this registry in the same documentation change set.
+7. Keep navigation documents synchronized with this registry, but do not treat navigation documents as identity authorities.
+
+## 8. Inventory boundary
+
+This registry is based on a recursive repository-tree inventory of Markdown artifacts at the recorded consolidation baseline. The inventory included root documentation, architecture documents 00–10, architecture navigation/changelog files, legacy migration notices, historical roadmaps, database notes, governance registers/matrices/reports/changelog, and the repository README.
+
+Non-Markdown assets and application source files are outside this documentation registry unless separately designated as controlled documentation. Generated/debug artifacts are classified explicitly where relevant.
+
+---
+
+## Revision history
+
+| Version | Date | Description | Status |
+|---|---|---|---|
+| 1.0 | 2026-11-06 | Initial repository-wide document identity and inventory register; establishes consistent ID grammar and preserves historical exceptions | Initial release |
+| 1.1 | 2026-11-06 | Added ZP-GOV-MTX-005 reconciliation record to the controlled-document inventory | Prior revision |
+| 1.2 | 2026-11-06 | Synchronized the final Package A controlled-document inventory and proposal metadata | Prior revision |
+| 1.3 | 2026-11-06 | Synchronized validation report v1.6 and the final 21-ID inventory | Prior revision |
+| 1.4 | 2026-11-06 | Synchronized validation report v1.7 and final validation snapshot | Superseded draft |
+| 1.5 | 2026-11-06 | Clarified archival status of phase matrices and proposal version 0.2; synchronized validation report v1.8 | Superseded draft |
+| 1.6 | 2026-11-06 | Synchronized proposal v0.3 and validation report v1.9; clarified archival-only phase matrix authority | Superseded draft |
+| 1.7 | 2026-11-06 | Recorded closed Owner disposition R-01 through R-05; synchronized reconciliation record v0.4 and validation report v2.0 metadata | Superseded draft |
+| 1.8 | 2026-11-06 | Renamed the closed reconciliation artifact and synchronized its canonical path and validation report v2.1 metadata | Active draft |
+| 1.9 | 2026-11-06 | Synchronized Registry self-version and finalized archival authority descriptions for the preservation record | Superseded draft |
+| 2.0 | 2026-11-06 | Synchronized Document 00 archival authority notes and Registry self-version | Superseded draft |
+| 2.1 | 2026-11-06 | Synchronized the validation report v2.2 and Registry self-version | Superseded draft |
+| 2.2 | 2026-11-06 | Synchronized Traceability Matrix v1.7, Preservation Matrix v1.5, and Registry self-version | Superseded draft |
+| 2.3 | 2026-11-06 | Synchronized validation report v2.3 and Registry self-version | Superseded draft |
+| 2.4 | 2026-11-06 | Synchronized validation report v2.4 and Registry self-version after inventory count reconciliation | Superseded draft |
+| 2.5 | 2026-11-06 | Synchronized Preservation Matrix v1.6 and Registry self-version | Superseded draft |
+| 2.6 | 2026-11-06 | Synchronized validation report v2.5 and Registry self-version | Superseded draft |
+| 2.7 | 2026-11-06 | Synchronized Traceability Matrix v1.8, reconciliation record v0.5, validation report v2.6, and Registry self-version | Superseded draft |
+| 2.8 | 2026-11-06 | Synchronized Document 00 v1.4 and Registry self-version | Superseded draft |
+| 2.9 | 2026-11-06 | Synchronized Validation Report v2.7 and Registry self-version | Superseded draft |
+| 3.0 | 2026-11-06 | Recorded final Package A acceptance and synchronized Registry self-version | Superseded draft |
+| 3.1 | 2026-11-06 | Synchronized final Validation Report v2.9 and Registry self-version | Prior release |
+| 3.2 | 2026-11-06 | Registered proposed API Contract Specification v1.0 and Security Baseline v0.1 | Superseded |
+| 3.3 | 2026-11-06 | Synchronized API v1.1 and Security Baseline v0.2 after OAD traceability review | Active release |

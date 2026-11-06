@@ -1,12 +1,19 @@
-# Phase Acceptance Criteria and Evidence Matrix (v1.2, post-owner-approval revision)
+# Historical Phase Acceptance Criteria and Evidence Matrix (archival v1.2-draft record)
 
-**Maintained** against the owner-approved roadmap v1.2 and the existing criterion-level evidence mapping. 140 criteria. AC0-1 records the roadmap-authority approval only; it does not satisfy the full Phase 0 exit criteria (approval of the architecture document set and no unresolved blocking decision for the next phase).
+**Document ID:** ZP-GOV-MTX-003
+**Status:** HISTORICAL / ARCHIVAL — not a current baseline, backlog, or acceptance authority.
 
-**Counting rule:** each criterion carries exactly one status tag in the roadmap (verified: after revision no criterion has more than one). Where a tag is absent the status is `NO TAG`.
+**Source:** `docs/governance/07_FINAL_BACKEND_REFACTOR_ROADMAP_v1.2-draft.md` (HISTORICAL DRAFT — SUPERSEDED AS IMPLEMENTATION AUTHORITY). The 140 unique AC identifiers and their phase grouping originate from that superseded draft. The active approved roadmap v1.2 does not carry those AC identifiers forward. This matrix is retained solely to preserve historical analysis and evidence annotations. It is not intended to be remapped or replaced as an active checklist. Any current acceptance criteria must be authored from current authoritative documents in their owning specifications or phase records.
 
-**Evidence column** lists test methods confirmed to **exist** in `origin/main`. Existence is not a pass result. No test was executed in this review; every pass status is UNVERIFIED for this review.
+AC0-1 records the historical roadmap-authority approval only; it does not satisfy the full Phase 0 exit criteria of the active roadmap (approval of the architecture document set and no unresolved blocking decision for the next phase).
 
-## Totals (140 criteria)
+**Contract-gate limitation (verified 2026-11-06):** references such as `CG-18`, `CG-19`, and `CG-13` originate in the superseded historical v1.2-draft, not the active approved roadmap. They are not approved current roadmap gates. Existing criterion statuses and totals below are preserved as historical evidence annotations; this note does not promote or demote any implementation evidence status.
+
+**Historical counting rule:** each criterion's evidence status is recorded in this matrix against the superseded v1.2-draft baseline. Where no status was assigned in the historical source, the matrix records `NO TAG`. These statuses are not current phase-exit approvals.
+
+**Evidence column** lists test methods confirmed to **exist** in `origin/main` at the matrix's recorded historical baseline. Existence is not a pass result. No test was executed in this review; every pass status is UNVERIFIED for this review. These historical test-existence references are not current implementation evidence. They do not need automatic refresh or retesting. If a current authoritative requirement requires verification at an implementation checkpoint, define and execute current evidence for that requirement independently.
+
+## Historical evidence totals (140 archived criteria)
 
 | Status | Count |
 |---|---|
@@ -48,7 +55,7 @@
 
 COMPLETE is not claimed for any phase.
 
-## Required test evidence per phase (from roadmap)
+## Required test evidence per phase (from superseded historical v1.2-draft)
 
 - **Phase 0:** documentary. No automated test is required in Phase 0. Evidence is the audit report set with file and line references.
 - **Phase 1:** reproducible static-analysis output. No automated test is required in Phase 1.

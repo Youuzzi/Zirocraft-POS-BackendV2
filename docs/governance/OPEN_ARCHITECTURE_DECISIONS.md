@@ -1,6 +1,6 @@
 # ZiroPOS --- Open Architecture Decisions
 
-**Document ID:** ZP-ARCH-011\
+**Document ID:** ZP-GOV-OAD-REG-001\
 **Status:** OPEN --- Requires product owner and technical review
 
 ------------------------------------------------------------------------
@@ -13,6 +13,8 @@ permission for an AI agent or developer to invent a default.
 
 For each item, record an owner, deadline/phase, decision, rationale, and
 ADR reference.
+
+**Historical-reference clarification (2026-11-06):** R-01 through R-05 are CLOSED. Legacy `AC*` identifiers and the former roadmap G-C/CG gate concept are archival only; they are not current acceptance criteria or standing gates. Phase references that remain in individual `Blocks` fields are explicit current-roadmap scope references and must be read from the relevant OAD entry, not inferred from legacy AC numbering. No OAD status is changed by this clarification.
 
 ## Blocking decisions
 
@@ -447,7 +449,7 @@ Entries below were added in v1.2-draft to close identifiers cited by roadmap v1.
 
 **Options:** (a) Accept the audit contract design in Phase 0 and 1, with implementation in Phase 18. (b) Keep Phase 18 ordering and accept the risk.
 
-**Blocks:** Phase 10, 13, and 18 design; roadmap G-C gate.
+**Blocks:** Phase 10, 13, and 18 design. The former roadmap G-C/CG gate reference was retired by Owner disposition on 2026-11-06; this OAD does not establish a separate standing cross-phase gate.
 
 **RECOMMENDED default (not accepted):** Option (a).
 
@@ -473,7 +475,7 @@ Entries below were added in v1.2-draft to close identifiers cited by roadmap v1.
 
 **Options:** (a) Fulfillment derived only from item states. (b) Derived by default; supervisor manual override recorded with reason and audit.
 
-**Blocks:** Phase 10 (AC10-9) and Phase 15 (AC15-2, AC15-5).
+**Blocks:** Phase 10 order-core/fulfillment contract decisions and Phase 15 F&B fulfillment/KDS decisions. Current acceptance criteria must be authored in the applicable active specifications.
 
 **RECOMMENDED default (not accepted):** Option (b).
 
@@ -485,7 +487,7 @@ Entries below were added in v1.2-draft to close identifiers cited by roadmap v1.
 
 **Known (VERIFIED):** Recipe save deletes all rows for the item and reinserts them. Audit records only the count of ingredients.
 
-**Blocks:** Phase 15 (AC15-6) and inventory audit (Phase 14).
+**Blocks:** Phase 15 recipe-history behavior and Phase 14 inventory audit. Current acceptance criteria must be authored in the applicable active specifications.
 
 **RECOMMENDED default (not accepted):** Revision table with effective dates; each order item records the recipe revision it consumed.
 
@@ -513,7 +515,7 @@ Entries below were added in v1.2-draft to close identifiers cited by roadmap v1.
 
 **Options:** (a) `validate` in every deployed profile, with migrations reviewed. (b) Leave `update` and record as an accepted exception (not recommended).
 
-**Blocks:** Production claim for any schema change (Phase 21 AC21-2).
+**Blocks:** Production-readiness claims for schema changes and applicable Phase 21 schema-management/production-hardening work.
 
 **RECOMMENDED default (not accepted):** Option (a). See ADR-0010 (PROPOSED).
 
@@ -525,7 +527,7 @@ Entries below were added in v1.2-draft to close identifiers cited by roadmap v1.
 
 **Known (VERIFIED):** None of the four has an entity or repository. `tbl_order_counters` is not referenced by source code; order numbers are generated with a count query.
 
-**Blocks:** Phase 1 ownership map (AC1-2), Phase 3 token flow, Phase 10 order number generation.
+**Blocks:** Phase 1 ownership map, Phase 3 token flow, and Phase 10 order-number generation.
 
 **RECOMMENDED default (not accepted):** Map `tbl_order_counters` to the order domain for a locked counter (Phase 10); map `tbl_account_tokens` to identity (Phase 3); decide `tbl_store_policies` under OAD-026; map `tbl_approvals` to authorization approvals (Phase 4).
 
@@ -541,7 +543,7 @@ Entries below were added in v1.2-draft to close identifiers cited by roadmap v1.
 
 **Scope limit:** This decision approves the roadmap direction and baseline phase sequence only. It does not accept unrelated proposed ADRs, close unrelated OADs, approve every architecture document, or mark any implementation phase complete.
 
-**Blocks:** Resolved for roadmap authority (Phase 0 AC0-1); other phase-specific OPEN decisions continue to block only the affected implementation choices.
+**Blocks:** Roadmap authority is resolved under ADR-0009 (ACCEPTED). Other phase-specific OPEN decisions continue to block only the affected implementation choices.
 
 **Owner approval:** Explicitly given in the project conversation on 2026-11-04. See ADR-0009 (ACCEPTED).
 

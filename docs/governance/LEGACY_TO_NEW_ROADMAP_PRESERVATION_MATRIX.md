@@ -1,6 +1,12 @@
-# Legacy-to-New Roadmap Preservation Matrix (v1.2)
+# Legacy-to-New Roadmap Preservation Matrix
 
-**Purpose:** show that no requirement of the historical Phase 0–18 roadmap is dropped silently. Every legacy requirement has a status, a v1.2 phase mapping, evidence, and the consequence if it is not preserved.
+**Document ID:** ZP-GOV-MTX-004
+**Version:** 1.6
+**Status:** HISTORICAL / ARCHIVAL — requirement-transition provenance only; not an active phase, acceptance, or evidence authority.
+
+**Purpose:** preserve the historical review record of how requirements from the earlier Phase 0–18 roadmap were compared with the then-approved v1.2 roadmap. The recorded phase references and evidence are historical traceability annotations; they are not independent active phase gates, current acceptance criteria, or current implementation evidence.
+
+**Historical-use limitation:** Do not use this matrix to create active phase dependencies, acceptance criteria, implementation tasks, or retest obligations. Current scope and acceptance must come from current authoritative documents and the active roadmap.
 
 **Status values:** PRESERVED (carried into v1.2 unchanged in substance), REPLACED (moved to a different phase or split; scope is covered), REPLACED WITH OWNER APPROVAL (historical ordering/authority intentionally superseded by the owner-approved v1.2 sequence), DEFERRED (carried but scheduled later, with a stated risk), REMOVED WITH APPROVAL (not carried and requires explicit owner approval), UNRESOLVED (cannot be decided from evidence).
 
@@ -10,19 +16,19 @@
 
 | ID | Legacy requirement (historical phase) | Status | New mapping | Evidence | Consequence if not preserved |
 |---|---|---|---|---|---|
-| L-01 | Modular Monolith (Phase 0, Architecture) | PRESERVED | Phase 0, 20; ADR-0001 | ADR-0001 (PROPOSED per ADR log) | Microservice drift without decision |
+| L-01 | Modular Monolith (Phase 0, Architecture) | PRESERVED | Phase 0, 20; ADR-0001 | ADR-0001 (ACCEPTED — high-level initial architecture direction only, per canonical ADR register) | Microservice drift without decision |
 | L-02 | No big-bang refactor (Phase 0) | PRESERVED | Global rule 1 | Roadmap v1.2 §1 | Unreviewable change |
-| L-03 | `spring.jpa.hibernate.ddl-auto=validate` (historical Phase 1 and schema section, line ~1515) | UNRESOLVED | Phase 21 AC21-2; ADR-0010 (PROPOSED); OAD-032 | `application.properties` sets `update` (VERIFIED). Requirement dropped from v1.1 | Uncontrolled production schema |
+| L-03 | `spring.jpa.hibernate.ddl-auto=validate` (historical Phase 1 and schema section, line ~1515) | UNRESOLVED | Phase 21 AC21-2; ADR-0010 (PROPOSED); OAD-032 (OPEN) | `application.properties` sets `update` (VERIFIED). The v1.2 roadmap does not establish the production schema mode; the historical `validate` requirement remains unresolved, not accepted or silently restored. | Uncontrolled production schema |
 | L-04 | Schema authority is `db/schema.sql` (historical schema section) | REPLACED | V9 baseline per ADR-0008 (ACCEPTED) and owner confirmation G3 | ADR-0008; owner confirmation in this workspace | Two competing authorities if not recorded |
 | L-05 | Tenant isolation is fail-closed; no `storeId=1` fallback (Phase 1) | PRESERVED | Phase 2 | `StoreContext` fail-closed (VERIFIED); fallback removed (VERIFIED by grep) | Data leakage |
 | L-06 | Role ≠ Capability ≠ Permission (Phase 3) | PRESERVED | Phase 4; ADR-0003 | No capability model exists (VERIFIED) | Hardcoded role logic persists |
-| L-07 | Store Session ≠ Employee Shift ≠ Cash Session (Phase 4, 6) | PRESERVED | Phase 6, 8; ADR-0005 | Only employee shift exists (VERIFIED) | Cash accountability mixed with staff |
-| L-08 | Business Date ≠ Calendar Date (Phase 4) | PRESERVED | Phase 6; OAD-006 | `LocalDate.now()` in `openShift` (VERIFIED) | Wrong reports after midnight |
+| L-07 | Store Session ≠ Employee Shift ≠ Cash Session (Phase 4, 6) | PRESERVED | Phase 6, 8; ADR-0005; ADR-0011 (Store Session remains optional/evidence-gated; Cash Handover has separate ownership) | Only employee shift exists (VERIFIED) | Cash accountability mixed with staff |
+| L-08 | Business Date ≠ Calendar Date (Phase 4) | PRESERVED | Phase 6; OAD-006; ADR-0011 (narrow Business Date transition boundary) | `LocalDate.now()` in `openShift` (VERIFIED) | Wrong reports after midnight |
 | L-09 | Idle Lock ≠ Logout (Phase 5) | PRESERVED | Phase 7 AC7-4 | Not implemented (UNVERIFIED) | Security and UX confusion |
 | L-10 | No silent financial mutation (Phase 6, 8, 10) | PRESERVED | Phase 8, 13; constitution §7 | `openShift` closes previous shift silently (VERIFIED) | Unexplained cash change |
 | L-11 | No fake actor identity (Phase 8) | PRESERVED | Phase 18 AC18-3; constitution §7 | Actor may be null in ledger and audit (VERIFIED) | Accountability loss |
 | L-12 | No timer-based forced closure and no automatic payment (Phase 6, 8; "12 jam → force close" prohibited) | PRESERVED | Phase 6 AC6-4; Phase 8 AC8-4 | Cleanup is detect-only (VERIFIED); 12-hour threshold has no approved policy | Forced close of open cash |
-| L-13 | Lifecycle separation: order, payment, production, fulfillment, inventory, cash (Phase 7) | PRESERVED | Phase 10, 12, 13, 14, 15; ADR-0005; OAD-010 | `ACTIVE` used for production and payment (VERIFIED) | Dead KDS for pay-first orders |
+| L-13 | Lifecycle separation: order, payment, production, fulfillment, inventory, cash (Phase 7) | PRESERVED | Phase 10, 12, 13, 14, 15; ADR-0005, ADR-0011; OAD-010 | `ACTIVE` used for production and payment (VERIFIED) | Dead KDS for pay-first orders |
 | L-14 | Payment independent of order lifecycle (Phase 9) | PRESERVED | Phase 12 | No payment table (VERIFIED) | Split and partial payments impossible |
 | L-15 | Refund, void, and cancel are distinct (Phase 10) | PRESERVED | Phase 13; OAD-012 | Void only; no refund (VERIFIED) | Financial corrections ambiguous |
 | L-16 | Inventory movements are traceable through a ledger (Phase 13) | PRESERVED | Phase 14; constitution §8 | Ledger exists; actor may be null (VERIFIED) | Stock drift without explanation |
@@ -34,7 +40,7 @@
 | L-22 | Evidence-based checkpoint governance (Phase 0 and governance) | PRESERVED | Phase 0; ADR-0006 | Roadmap v1.2 §0 and §1 rule 8 | Claims without proof |
 | L-23 | Frontend is not a security boundary (Phase 17) | PRESERVED | Phase 22; ADR-0004 | Frontend absent (VERIFIED); rule stated | UI-only authorization |
 | L-24 | Target package hierarchy (Phase 16) | REPLACED | Phase 20; ADR-0007 (PROPOSED) | Legacy packages (VERIFIED) | Unplanned move |
-| L-25 | Audit placed after order work (historical Phase 14 after Phase 7 and 8) | PRESERVED WITH PHASED DELIVERY | CG-18 minimum audit contract before affected work in Phases 10 and 13; full audit implementation in Phase 18; OAD-027 remains OPEN | Owner-approved roadmap v1.2 §1A defines CG-18 as a minimum contract gate; Phase 18 retains full audit implementation | If CG-18 is not satisfied, affected order and refund work could proceed without minimum actor, scope, and audit requirements |
+| L-25 | Audit placed after order work (historical Phase 14 after Phase 7 and 8) | PRESERVED | Phase 18 retains the full audit and observability implementation; an earlier minimum audit-contract gate appears in the superseded historical v1.2-draft only and is not defined in the active roadmap v1.2. OAD-027 is PARTIALLY RESOLVED; technical contract remains open. | Roadmap v1.2 Phase 18; OAD-027 owner requirement recorded 2026-11-05. CG-18 is present in superseded historical v1.2-draft §1A, not in the active roadmap v1.2. | Without a separately approved minimum audit contract, affected money-impacting work could proceed without agreed actor, scope, atomicity, and audit evidence requirements |
 | L-26 | Payment and pricing together (historical Phase 9) | REPLACED | Phase 11 and 12 | Split in v1.2 | None if both covered |
 | L-27 | Refund, void, and expense together (historical Phase 10) | REPLACED | Phase 8 (expense), 13 (refund, void) | Split in v1.2 | None if both covered |
 | L-28 | Table and KDS (historical Phase 11 and 12) | REPLACED | Phase 15 | Merged into F&B vertical | None if both covered |
@@ -53,11 +59,12 @@
 | G1 | Which roadmap is primary? | DECIDED — v1.2 APPROVED | OAD-034 CLOSED; ADR-0009 ACCEPTED |
 | G2 | Keep `payment_method` as interim baseline or revert in favor of a payment table? | UNRESOLVED | OAD-031 |
 | G3 | Schema authority | REPLACED (owner confirmed V9 baseline) | ADR-0008 |
-| G4 | Creator sets permanent credentials? | UNRESOLVED (current behavior contradicts Phase 3 requirement) | Phase 3 AC3-1 |
+| G4 | Creator sets permanent credentials? | UNRESOLVED — historical question only; do not use this row as current implementation direction | Historical AC3-1 provenance only; consult canonical OAD-004 for current decision status and requirements |
 | G5 | PIN lockout and reset | UNRESOLVED | OAD-025 |
 | G9 | ADMIN may create ADMIN? | UNRESOLVED | OAD-024 |
 | G10 | Who may close or add expense to another employee's shift? | UNRESOLVED | OAD-008, OAD-009 |
 | G13 | Status of work committed before its phase completed | UNRESOLVED | Section C below |
+| G14 | Historical CG catalogue authority | CLOSED — RETIRED AS ACTIVE AUTHORITY (Owner disposition 2026-11-06) | Historical CG records remain archival only; see `ROADMAP_GOVERNANCE_RECONCILIATION_RECORD.md` (ZP-GOV-MTX-005) |
 
 ## C. Work already committed before its phase exit
 
@@ -71,13 +78,34 @@ These commits changed behavior or schema in areas owned by phases not yet comple
 | `29fb375` | `fix(orders): simpan metode pembayaran di nota, void mengembalikan kas sesuai metode asli, update nota tanpa mengganti koleksi terkelola` | 10, 12, 13 | UNRESOLVED |
 | `f886b92` | Architecture documentation pack v1.1 (documentation only) | 0 | Documentation only, no code |
 
-Note: the sandbox clone used for this audit has a different local HEAD (`775209f`) and staged changes that are not part of this work. Those staged changes were not touched.
+Historical audit-environment note: the sandbox clone used during the original source audit had a different local HEAD (`775209f`) and staged changes. This is not a statement about the current GitHub branch or the owner's current local working tree; those states must be inspected independently.
 
-## D. Dropped or unclear requirements requiring owner decision
+## D. Historical open-issue snapshot (archive only; consult canonical registers)
 
-| Item | Decision needed | Owner reference |
+| Topic | Historical question at the time of review (not a new decision request) | Current authoritative reference |
 |---|---|---|
-| `ddl-auto=validate` | Confirm restoration as requirement | OAD-032; ADR-0010 |
-| Item removal semantics | Confirm explicit line operations | OAD-010; OAD-029 |
-| Audit ordering | Confirm contract timing | OAD-027 |
-| BOM ownership 14 vs 15 | Assign owner | Phase 14 and 15 |
+| Production Hibernate schema mode | Schema mode was unresolved in the historical review; compare deployed-profile validation with explicit exceptions and migration controls only through the current decision process | OAD-032 (OPEN); ADR-0010 (PROPOSED) |
+| Item removal semantics | Explicit line-operation semantics were not settled in the historical review | OAD-010; OAD-029 |
+| Audit ordering | Audit contract timing and implementation sequencing remained open in the historical review; the former G-C gate is retired | OAD-027 |
+| BOM ownership 14 vs 15 | Domain ownership needed confirmation in the historical review | Current domain specifications and the active roadmap; do not infer from this archive |
+| Financial finalization period, snapshot/run/adjustment ownership and readiness consistency | Detailed policy and ownership remained open; ADR-0011 supplied coordination direction only | OAD-035 (OPEN); ADR-0011 (ACCEPTED limited scope) |
+
+
+## E. Governance audit note — 2026-11-06
+
+The active approved roadmap v1.2 contains no Section 1A and defines no `CG-*` contract gates. The earlier attribution of CG-18 to roadmap Section 1A in L-25 was incorrect and has been removed. The Owner closed the historical CG/AC reconciliation items R-01 through R-05 on 2026-11-06. The CG catalogue, dependency graph, and 140 AC matrix remain archival only; no active gate, acceptance baseline, phase mapping, or automatic retest obligation is created. This note does not change any canonical ADR/OAD status.
+
+
+## F. Owner disposition update — 2026-11-06
+
+G14 is closed as a historical governance question. R-02 through R-05 are retired as pending recommendations: the 140 ACs, same-number phase correspondence, historical evidence statuses, and proposed standing gate system have no active authority. Preserve this matrix as historical requirement-transition traceability only; current implementation decisions must use the active roadmap and current authoritative specifications.
+
+**Interpretation rule:** The status labels in Sections A–D describe the historical review at the time it was made. They do not independently determine present-day requirements or approval. Where a row cites an ADR/OAD, consult that canonical register for its current status and scope. In particular, `UNRESOLVED` in this archive is not a new Owner decision request and does not override a CLOSED/ACCEPTED/OPEN status in the canonical registers.
+
+
+## G. Revision history
+
+| Version | Date | Description | Status |
+|---|---|---|---|
+| 1.4 | 2026-11-06 | Clarified historical traceability and archival-only authority following Owner closure of R-01 through R-05 | Prior revision |
+| 1.5 | 2026-11-06 | Added explicit document-level archival status and clarified that row statuses do not override canonical ADR/OAD registers | Active draft |

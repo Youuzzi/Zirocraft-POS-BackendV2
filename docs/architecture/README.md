@@ -2,19 +2,21 @@
 
 This package contains the ZiroPOS architecture and refactoring documentation.
 
-**Package baseline:** architecture pack v1.1-draft; active implementation roadmap v1.2 (owner-approved 2026-11-04).
+**Package baseline:** architecture pack v1.1-draft; active implementation roadmap v1.2 (owner-approved 2026-11-04). The repository-wide Document Registry is maintained at `../governance/DOCUMENT_REGISTRY.md`.
 
 ## Status and authority
 
+- [Document Registry](../governance/DOCUMENT_REGISTRY.md) is the authoritative source for controlled-document IDs, canonical paths, versions, and inventory membership. This README is navigation only.
+
 - `07_FINAL_BACKEND_REFACTOR_ROADMAP.md` v1.2 is the **APPROVED PRIMARY IMPLEMENTATION ROADMAP**. Its phase sequence is the owner-approved baseline, subject to phase-specific evidence, open-decision gates, and owner checkpoints.
-- Documents `00` and `01` are APPROVED within their stated scopes. Documents `02`–`06`, `08`, `09`, and `10` remain PROPOSED unless a specific decision records a narrower approval. Roadmap approval does not approve the entire architecture document set.
+- Documents `00` and `01` are APPROVED within their stated scopes. Documents `02`–`06`, `08`–`11` remain PROPOSED unless a specific decision records a narrower approval. Roadmap approval does not approve the entire architecture document set.
 - Canonical ADR and OAD registers are maintained under `docs/governance/`; files under `decisions/` are migration notices only.
 - Approval of the roadmap does not mean any implementation phase is complete or authorize bypassing its exit criteria.
 - These documents describe target direction and requirements; they are not proof that the architecture is implemented.
 
 ## Files
 
-See `docs/architecture/` for the master plan, constitution, target package structure, domain catalog, dependency rules, database strategy, API strategy, revised roadmap, frontend strategy, verification matrix, operational lifecycle specification, and decision registers.
+See `docs/architecture/` for the master plan, constitution, target package structure, domain catalog, dependency rules, database strategy, API strategy, revised roadmap, frontend strategy, verification matrix, operational lifecycle specification, Security Architecture & Implementation Baseline, and decision registers.
 
 ## Recommended review order
 
@@ -29,8 +31,9 @@ See `docs/architecture/` for the master plan, constitution, target package struc
 9. `08_FRONTEND_ARCHITECTURE_AND_INTEGRATION.md`
 10. `09_VERIFICATION_AND_QUALITY_MATRIX.md`
 11. `10_OPERATIONAL_LIFECYCLE_SPECIFICATION.md`
-12. `../governance/ARCHITECTURE_DECISION_LOG.md`
-13. `../governance/OPEN_ARCHITECTURE_DECISIONS.md`
+12. `11_SECURITY_ARCHITECTURE_AND_IMPLEMENTATION_BASELINE.md`
+13. `../governance/ARCHITECTURE_DECISION_LOG.md`
+14. `../governance/OPEN_ARCHITECTURE_DECISIONS.md`
 
 ## Database baseline update (v1.1)
 
@@ -46,7 +49,12 @@ The package records 24 tables, 51 foreign-key declarations, 13 check constraints
 
 The historical repository roadmap is retained as a traceability artifact and marked HISTORICAL / SUPERSEDED AS PRIMARY. Do not delete it. Before implementation or package migration:
 - The new architecture documents have been reviewed against current backend and frontend code.
-- The historical roadmap has been reconciled against actual code and requirements.
+- The historical roadmap is retained for provenance only; its legacy acceptance criteria, phase mappings, and gate catalogue are not active requirements. Re-establish any current requirement independently from the active roadmap and current authoritative specifications.
 - The existing database deployment/upgrade process and live schema parity are verified separately from the V9 baseline file.
 - Open decisions blocking the next phase are resolved.
 - The applicable phase exit criteria and owner checkpoints are satisfied; approval of roadmap v1.2 alone does not approve every architecture document.
+
+
+## API and security specification update (2026-11-06)
+
+Document 06 v1.0 expands the API contract strategy into an implementation-oriented specification and remains PROPOSED pending Owner review. Document 11 v0.1 introduces the cross-cutting Security Architecture & Implementation Baseline and remains PROPOSED pending Owner review. Neither document closes unresolved OADs, approves detailed domain policy, proves current implementation compliance, or overrides roadmap v1.2. See each document's authority notice and decision-boundary sections.

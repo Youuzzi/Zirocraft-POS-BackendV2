@@ -1,36 +1,42 @@
-# Architecture Decision Traceability Matrix (v1.2, revised after owner approval)
+# Architecture Decision Traceability Matrix
 
-**Scope:** links between the constitution, decision register (ADR and OAD), domain catalog, roadmap phases, acceptance criteria, and audit findings. Each link can be followed from either end.
+**Document ID:** ZP-GOV-MTX-001
+**Version:** 1.8
+**Status:** MAINTAINED SUPPORTING MATRIX — traceability aid only; canonical ADR/OAD registers and active specifications remain authoritative.
 
-**Location:** active governance documents are maintained in `docs/governance/`. The canonical decision registers are [Architecture Decision Log](ARCHITECTURE_DECISION_LOG.md) and [Open Architecture Decisions](OPEN_ARCHITECTURE_DECISIONS.md). The owner-approved implementation sequence is in the [v1.2 primary roadmap](../architecture/07_FINAL_BACKEND_REFACTOR_ROADMAP.md); supporting [Phase Dependency Matrix](PHASE_DEPENDENCY_MATRIX.md), [Phase Acceptance Evidence Matrix](PHASE_ACCEPTANCE_EVIDENCE_MATRIX.md), and this traceability matrix are also maintained here. The [Legacy-to-New Roadmap Preservation Matrix](LEGACY_TO_NEW_ROADMAP_PRESERVATION_MATRIX.md), [Changelog](CHANGELOG_v1.2.md), and [Final Documentation Validation Report](FINAL_DOCUMENTATION_VALIDATION_REPORT.md) provide supporting governance records. Documents 00–09 remain under `docs/architecture/`.
+**Scope:** traceability among the constitution, canonical ADR/OAD registers, domain catalog, active roadmap, historical audit findings, and supporting records. Historical phase/AC/CG references are retained only as provenance and must not be treated as active phase mappings, acceptance criteria, or gates.
 
-**Important limit (DOC-R07):** documents 00 to 09 do not yet cite ADR or OAD identifiers in their text (VERIFIED in the prior documentation review). The links below provide traceability from this matrix; adding in-document ADR/OAD references to documents 00–09 remains a separate documentation task and is NOT claimed as done.
+**Location:** active governance documents are maintained in `docs/governance/`. The canonical decision registers are [Architecture Decision Log](ARCHITECTURE_DECISION_LOG.md) and [Open Architecture Decisions](OPEN_ARCHITECTURE_DECISIONS.md). The owner-approved implementation sequence is in the [v1.2 primary roadmap](../architecture/07_FINAL_BACKEND_REFACTOR_ROADMAP.md); archival [Phase Dependency Matrix](PHASE_DEPENDENCY_MATRIX.md) and [Phase Acceptance Evidence Matrix](PHASE_ACCEPTANCE_EVIDENCE_MATRIX.md), plus this traceability matrix, are also maintained here. The two phase matrices are historical supporting records only: neither is an active phase dependency or acceptance authority. The [Legacy-to-New Roadmap Preservation Matrix](LEGACY_TO_NEW_ROADMAP_PRESERVATION_MATRIX.md), [Changelog](CHANGELOG_v1.2.md), [Documentation Consolidation Validation Report](DOCUMENTATION_CONSOLIDATION_VALIDATION_REPORT.md), and [Roadmap Governance Reconciliation Record](ROADMAP_GOVERNANCE_RECONCILIATION_RECORD.md) provide supporting governance records. The reconciliation record v0.5 is CLOSED / HISTORICAL following Owner disposition of R-01 through R-05. Legacy ACs and historical CG edges remain archival records, not current requirements, active phase mappings, or gate authority. Documents 00–10 remain under `docs/architecture/`.
+
+**Direct-reference status (rechecked 2026-11-06):** the earlier blanket statement that documents 00–09 contain no ADR/OAD identifiers is obsolete. Document 03 contains direct references to ADR-0011. Direct references are not yet demonstrated as complete or consistent across every document 00–10. This matrix provides cross-document traceability; it does not claim that every architecture document already contains all relevant backlinks. DOC-R07 is retained as a historical review finding, not as a current blanket fact.
 
 ## 1. Constitution section to decision
 
 | Constitution section | ADR | OAD | Linked decision status |
 |---|---|---|---|
-| §2 System architecture | ADR-0001, 0002, 0007 | — | PROPOSED |
+| §2 System architecture | ADR-0001 ACCEPTED (high-level only); ADR-0002 and ADR-0007 PROPOSED | — | MIXED — one limited accepted decision; two proposals |
 | §3 Backend authority | ADR-0004 | — | PROPOSED |
 | §4 Tenant and store isolation | ADR-0004 | OAD-001 | PROPOSED; OAD OPEN |
 | §5 Role, permission, capability | ADR-0003 | OAD-002, 003, 004, 024 | PROPOSED; OAD OPEN |
-| §6 Lifecycle separation | ADR-0005 | OAD-005, 006, 008, 009, 010 | PROPOSED; OAD OPEN |
-| §7 Financial integrity | none | OAD-012, 015, 027, 031 | **gap: no ADR; OAD OPEN** |
+| §6 Lifecycle separation | ADR-0005 PROPOSED; ADR-0011 ACCEPTED (limited coordination scope) | OAD-005, 006, 008, 009, 010 OPEN | MIXED — ADR-0011 does not approve the full lifecycle rule set |
+| §7 Financial integrity | ADR-0011 (financial-finalization coordination only) | OAD-012, 015, 027, 031, 035 | **partial coverage:** ADR-0011 accepts an orchestration boundary, not the complete financial integrity, accounting, period, snapshot, or adjustment policy; OAD-035 remains OPEN |
 | §8 Inventory integrity | none | OAD-013, 016, 030 | **gap: no ADR; OAD OPEN** |
 | §9 Transactions and concurrency | none | OAD-010, 019, 027 | **gap: no ADR; OAD OPEN** |
 | §10 Time and business date | none | OAD-005, 006 | OAD OPEN |
-| §11 Background processing | none | OAD-006, 008 | OAD OPEN |
+| §11 Background processing | ADR-0011 ACCEPTED (post-commit delivery and coordination direction) | OAD-006, 008 | high-level direction recorded; durable delivery, retries, monitoring, and consumer contracts remain subject to detailed design |
 | §12 API and frontend | none | OAD-018, 028, 029 | OAD OPEN |
-| §13 Persistence and schema | ADR-0008 ACCEPTED; ADR-0010 PROPOSED | OAD-017, 032, 033 | mixed |
-| §14 Decomposition | ADR-0002, 0007 | — | PROPOSED |
+| §13 Persistence and schema | ADR-0008 ACCEPTED (V9 baseline artifact only); ADR-0010 PROPOSED | OAD-017, 032, 033 OPEN | MIXED — deployment parity, schema mode, and ownership remain unresolved |
+| §14 Decomposition | ADR-0002, ADR-0007 | — | PROPOSED |
 | §15 Audit and observability | none | OAD-019, 027 | **gap: no ADR; OAD OPEN** |
 | §16 Testing and evidence | ADR-0006 | — | PROPOSED |
 | §17 AI and contributor governance | ADR-0006 | — | PROPOSED |
 | §18 Amendment | ADR-0009 ACCEPTED | OAD-034 CLOSED | Roadmap authority decision accepted 2026-11-04 |
 
-## 2. Phase to gates (from roadmap)
+## 2. Historical phase and decision-reference crosswalk (archival provenance only)
 
-| Phase | OAD and CG referenced in roadmap |
+**Source limitation:** the active roadmap v1.2 does not contain the cited Section 1A or define `CG-*` gates; those definitions exist only in the superseded historical draft `docs/governance/07_FINAL_BACKEND_REFACTOR_ROADMAP_v1.2-draft.md`. OAD-to-phase associations below are a crosswalk assembled from the OAD register's `Blocks:` fields and supporting phase analysis; they are not direct roadmap citations. Every `CG-*` entry is historical/proposed material from that superseded draft, not an approved active-roadmap gate. Do not use this table as authority to pass a phase gate.
+
+| Phase | OAD / candidate CG crosswalk |
 |---|---|
 | 0 | OAD-017, OAD-022 |
 | 2 | OAD-001 |
@@ -54,11 +60,11 @@
 | 21 | OAD-017, OAD-022, OAD-032 |
 | 22 | OAD-021 |
 
-## 3. Audit finding to phase and criterion
+## 3. Historical audit-finding crosswalk (provenance only)
 
-Each finding keeps its identifier from the audit. A finding is linked to the criteria that would close it; closure still requires evidence.
+Each finding keeps its identifier from the audit. The `AC*` criterion IDs in this table are from the superseded historical v1.2-draft, not the active approved roadmap. Any AC link shown is historical provenance only; it is not a current acceptance criterion and is not to be remapped as part of this governance reconciliation. Current finding closure requires current, reproducible evidence under the relevant active specification or implementation checkpoint.
 
-| Finding | Description | Phase | Acceptance criteria / deliverables | Gates |
+| Finding | Historical audit description | Historical phase reference | Historical AC / deliverable reference | Decision/source references (canonical OAD status controls; CG is historical only) |
 |---|---|---|---|---|
 | F-02 | ddl-auto=update in production configuration | 21 | AC21-2 | OAD-032, ADR-0010 |
 | F-04 | openShift silently closes previous OPEN shift | 8 | AC8-1, AC8-7 | OAD-008, OAD-009 |
@@ -103,50 +109,67 @@ Each finding keeps its identifier from the audit. A finding is linked to the cri
 | F-43 | StoreContext.getStoreIdIfPresent has no caller | 1, 21 | D1-4 (dead-code candidate) | — |
 | F-44 | openShift and closeShift race on same shift (INFERRED) | 8, 21 | AC8-1, AC21-4 | — |
 | F-45 | user id (email) in URL path | 19 | AC19-2 (contract) | OAD-028 |
-| F-DOC-01 | roadmap v1.1 lacked preconditions, DoD, acceptance, evidence per phase | 0 (documentation) | Roadmap v1.2 section 1A and per-phase structure | — |
+| F-DOC-01 | roadmap v1.1 lacked preconditions, DoD, acceptance, evidence per phase | 0 (documentation) | Roadmap v1.2 phase structure; no Section 1A or CG gate definitions are present | — |
 
-## 4. Reverse links: OAD to phase
+## 4. Reverse links: OAD to blocking scope
 
-Source of each row: the `Blocks:` field of the register (`OPEN_ARCHITECTURE_DECISIONS.md`). Checked in this revision against the register text.
+This table summarizes the current canonical `Blocks` field for each OAD. It deliberately does not assign phase numbers where the OAD itself does not specify them. Phase references that appear in a `Blocks` description are current register content, not a reconstruction from the retired legacy AC catalogue. The canonical OAD register remains authoritative.
 
-| OAD | Blocks (register) | Phases |
-|---|---|---|
-| OAD-001 | Tenant/store foundation and authorization finalization | 2, 4 |
-| OAD-002 | Business profile and capability design | 4, 5 |
-| OAD-003 | Capability and subscription persistence design | 4, 5 |
-| OAD-004 | Authorization implementation | 3, 4 |
-| OAD-005 | Store operations implementation | 6 |
-| OAD-006 | Business date implementation | 6 |
-| OAD-007 | POS session implementation | 7 |
-| OAD-008 | Employee shift implementation | 8 |
-| OAD-009 | Cash session implementation | 8 |
-| OAD-010 | Order core and vertical integration | 10, 15 |
-| OAD-011 | Payment and F&B workflow finalization | 12, 15 |
-| OAD-012 | Refund/void implementation | 13 |
-| OAD-013 | Inventory and F&B implementation | 14, 15 |
-| OAD-014 | Catalog foundation | 9 |
-| OAD-015 | Pricing implementation | 11 |
-| OAD-016 | Procurement implementation | 14 to 16 |
-| OAD-017 | Destructive DB changes, production rollout | 0, 21 |
-| OAD-018 | Breaking API changes | 19 |
-| OAD-019 | Reliable event infrastructure decisions | 18 |
-| OAD-020 | Subscription implementation | 4, 20 |
-| OAD-021 | Vertical delivery planning | 15 to 17, 22 |
-| OAD-022 | Production hardening and release | 21 |
-| OAD-023 | Realtime KDS and frontend realtime | 15, 22 |
-| OAD-024 | Phase 4 authorization model | 4 |
-| OAD-025 | PIN credential, approval, PIN re-authentication | 3, 4, 7 |
-| OAD-026 | Phase 5 configuration model | 5 |
-| OAD-027 | Phases 10, 13, 18 design; audit contract | 10, 13, 18 |
-| OAD-028 | Phase 19 contract and error handling | 19 |
-| OAD-029 | Fulfillment and kitchen-status authority | 10, 15 |
-| OAD-030 | Recipe history | 14, 15 |
-| OAD-031 | payment_method baseline and payment fields | 12 |
-| OAD-032 | Schema management for production | 21 |
-| OAD-033 | Ownership of four unmapped V9 tables | 1, 3, 10 |
-| OAD-034 | Roadmap authority | 0 and all execution |
+| OAD | Blocking scope recorded in canonical register |
+|---|---|
+| OAD-001 | Tenant/store foundation and authorization finalization |
+| OAD-002 | Business profile and capability design |
+| OAD-003 | Capability and subscription persistence design |
+| OAD-004 | Authorization implementation |
+| OAD-005 | Any implementation that introduces a Store Session domain, table, API, or mandatory workflow; it does not block the already distinct Store, Business Date, Register, Employee Shift, or Cash lifecycles |
+| OAD-006 | Business Calendar implementation, Business Date attribution in consuming domains, and production financial reporting based on Business Date; it does not block independent Store, Register, Employee Shift, Cash Session, Order, or Payment lifecycle design |
+| OAD-007 | POS session implementation |
+| OAD-008 | Employee shift implementation |
+| OAD-009 | Cash session implementation |
+| OAD-010 | Order core and vertical integration |
+| OAD-011 | Payment and F&B workflow finalization |
+| OAD-012 | Refund/void implementation |
+| OAD-013 | Inventory and F&B implementation |
+| OAD-014 | Catalog foundation |
+| OAD-015 | Pricing implementation |
+| OAD-016 | Procurement implementation |
+| OAD-017 | Destructive database changes and production rollout of schema |
+| OAD-018 | Breaking API changes |
+| OAD-019 | Final event catalog and production-grade durable event infrastructure, but not ordinary synchronous module contracts |
+| OAD-020 | Subscription implementation |
+| OAD-021 | Vertical delivery planning |
+| OAD-022 | Production hardening and release |
+| OAD-023 | Realtime KDS (Phase 15) and frontend realtime integration (Phase 22) |
+| OAD-024 | Phase 4 authorization model |
+| OAD-025 | Phase 3 PIN credential, Phase 4 approval permission, and Phase 7 PIN re-authentication |
+| OAD-026 | Phase 5 configuration model |
+| OAD-027 | Phase 10, 13, and 18 design; no separate standing cross-phase gate |
+| OAD-028 | Phase 19 contract and client error handling |
+| OAD-029 | Phase 10 order-core/fulfillment contract decisions and Phase 15 F&B fulfillment/KDS decisions |
+| OAD-030 | Phase 15 recipe-history behavior and Phase 14 inventory audit |
+| OAD-031 | Phase 12 and any change to payment fields on `tbl_orders` |
+| OAD-032 | Production-readiness claims for schema changes and applicable Phase 21 schema-management/production-hardening work |
+| OAD-033 | Phase 1 ownership map, Phase 3 token flow, and Phase 10 order-number generation |
+| OAD-034 | Roadmap authority is resolved under ADR-0009 (ACCEPTED); other phase-specific OPEN decisions continue to block only the affected implementation choices |
+| OAD-035 | Financial finalization implementation and claims of authoritative financial close; it does not block the owner-approved operational Business Date and independent session lifecycles |
 
-## 5. Known gaps in this matrix
+## 5. Known gaps and validation limits
 
-- Several register entries (OAD-002, OAD-004) also block phases whose number the register does not state. Those are listed here with the roadmap phase only.
-- Links from constitution sections §7, §8, §9, §12, and §15 to ADR are missing because no ADR exists for those rules. This is recorded as a gap, not resolved here.
+- OAD-035 is present in the reverse-link inventory. Its precise roadmap phase mapping remains intentionally open pending reconciliation with the active roadmap and an owner decision; this matrix does not assign a phase by inference.
+- The active roadmap v1.2 contains no Section 1A and defines no `CG-*` contract gates; those definitions were present only in the superseded historical v1.2-draft. The Phase-to-OAD/CG table is therefore a historical/provisional crosswalk, not an explicit roadmap mapping or active phase dependency. The Phase Dependency Matrix is an archival analysis of the superseded draft. Its CG relationships do not require adoption or approval and do not function as current prerequisites. The Phase Acceptance Evidence Matrix is also archival only; new active acceptance criteria must originate in current authoritative documents.
+- Some register entries describe blocking work more broadly than the exact phase mapping stated in their `Blocks:` text. The phase mapping is a traceability aid and must not be mistaken for an owner-approved change to the register.
+- ADR-0011 provides only a high-level financial-finalization coordination decision. It does not close OAD-035 or supply all policy needed for implementation.
+- Constitution sections §8, §9, §12, and §15 still lack a dedicated accepted ADR for their complete rule sets. ADR-0011 has only a limited financial-finalization coordination scope under §7; it does not fill the broader gaps.
+
+## 6. Revision history
+
+| Version | Date | Description | Status |
+|---|---|---|---|
+| 1.2 | 2026-11-05 | Added ADR-0011 and OAD-035 traceability after owner approval | Prior revision |
+| 1.3 | 2026-11-06 | Corrected obsolete blanket DOC-R07 statement; clarified ADR-0011's limited financial-finalization scope and explicit ADR identifiers | Prior revision |
+| 1.4 | 2026-11-06 | Linked the roadmap governance reconciliation artifact and clarified its non-authoritative status | Prior revision |
+
+| 1.5 | 2026-11-06 | Recorded closed Owner disposition R-01 through R-05; clarified historical AC links are archival and do not require remapping | Prior revision |
+| 1.6 | 2026-11-06 | Clarified archival provenance labels and corrected mixed ADR status reporting in constitution crosswalk | Prior revision |
+| 1.7 | 2026-11-06 | Replaced inferred OAD-to-phase table with canonical blocking-scope summary; removed legacy phase inference | Prior revision |
+| 1.8 | 2026-11-06 | Synchronized closed reconciliation record version 0.5 | Active draft |
