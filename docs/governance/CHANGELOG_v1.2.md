@@ -180,3 +180,8 @@ The architecture README now states that the historical roadmap and its legacy AC
 Package A — Governance & Document Consistency — is accepted within its approved scope. All eight acceptance criteria pass: controlled-document identity/inventory, Registry metadata, Document 00/README/Registry consistency, ADR/OAD reference validation, legacy notice correctness, current validation reporting, and documentation-only scope control. The final comparison contains 15 changed documentation paths (3 added, 12 modified); `main` remains unchanged and the branch is unmerged. The Validation Report is FINAL v2.8 and the Registry is v3.0.
 
 This acceptance does not approve proposed architecture documents, close canonical OADs, validate historical source-code evidence, complete roadmap phases, or authorize implementation. Historical phase/AC/CG artifacts remain preserved but explicitly non-authoritative. Known direct ADR/OAD backlinks are not duplicated across every architecture document; this is documented as an architecture-specification maturation limitation, not a Package A failure.
+
+
+## 25. Final validation snapshot stability — 2026-11-06
+
+The final Validation Report records the stable branch comparison facts (0 commits behind; 15 changed documentation paths, 3 added and 12 modified) and omits the exact ahead-count because each subsequent documentation synchronization commit changes it. Package A remains FINAL / ACCEPTED within its governance and documentation-consistency scope. Validation Report is v2.9 and Registry is v3.1.
