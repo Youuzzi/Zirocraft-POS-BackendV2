@@ -263,9 +263,8 @@ Business audit trail, security event log, operational/diagnostic log, and financ
 Where applicable, record event ID/type, actor type and ID, effective/delegating actor, tenant/store, target resource, action, outcome, event and recorded times, source/channel/device/provider, reason/approval, before/after state or meaningful delta, and correlation/causation/idempotency references.
 
 Reliability and integrity:
-- A critical business mutation and mandatory audit fact must not be separated by an unsafe dual-write that can silently lose evidence.
-- Use same-transaction audit writes when local atomicity is required; use a durable outbox or explicitly designed consistency mechanism for asynchronous delivery.
-- Denied/failed security attempts need a reliable logging path even when no business transaction commits.
+- **PROPOSED pending OAD-027 acceptance:** a critical business mutation and its mandatory audit fact should not be separated by an unsafe dual-write that can silently lose evidence. The candidate design is a same-transaction audit write for local atomicity, or a durable outbox/explicit consistency mechanism where asynchronous delivery is required. Do not treat this as a finalized universal transaction rule until the audit contract is accepted.
+- **Baseline security requirement:** denied/failed security attempts need a reliable logging path even when no business transaction commits; exact delivery guarantees and failure policy remain part of the open audit specification.
 - Audit history is append-only by application policy, access-controlled, monitored, and corrected through linked correction records rather than silent edits/deletes.
 - Protect audit storage and exports from unauthorized access and tampering.
 - Never store passwords, PINs, tokens, webhook secrets, CVV, or unnecessary sensitive personal data in audit/log payloads.
