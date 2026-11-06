@@ -1,7 +1,7 @@
 # Documentation Consolidation Validation Report
 
 **Document ID:** ZP-GOV-VAL-001
-**Version:** 2.3
+**Version:** 2.4
 **Status:** DRAFT — reconciliation Owner decisions closed; final Package A acceptance remains pending validation
 **Validation date:** 2026-11-06
 **Branch:** `docs/package-a-governance-consolidation-2026-11-06`
@@ -20,16 +20,16 @@ It is a documentation-governance report only. It does not approve proposed archi
 
 The branch was verified as one commit ahead of `main` at the original inspection point, with no commits behind `main`. The branch initially contained one prior change to Document 00. Package A work has continued on this same branch.
 
-A recursive Git tree inspection at the branch baseline identified 33 existing repository artifacts in the Markdown/documentation inventory before Package A files were added:
+A recursive Git tree inspection at the branch baseline identified 31 existing Markdown documentation artifacts and two additional text artifacts (a large diagnostic/debug file and the application banner) before Package A files were added:
 - 11 architecture documents, IDs ZP-ARCH-000 through ZP-ARCH-010;
 - architecture README, architecture changelog, and two legacy decision-register migration notices;
 - the preserved historical roadmap;
 - four database documentation artifacts;
 - ten existing governance Markdown artifacts, including the canonical registers, matrices, changelog, historical report, and historical roadmap draft;
 - root README;
-- one large diagnostic/debug text artifact and the application banner were also present in the recursive text-file tree but are not controlled documentation.
+- one large diagnostic/debug text artifact and the application banner were present in the recursive text-file tree but are not controlled documentation.
 
-Package A adds this Document Registry and this validation report. The registry explicitly classifies controlled documents, historical documents, migration notices, navigation documents, and supporting artifacts. It does not assign formal IDs to navigation/supporting artifacts.
+Package A adds three Markdown artifacts: the Document Registry, this Validation Report, and the closed Roadmap Governance Reconciliation Record. The Registry classifies controlled documents, historical documents, migration notices, navigation documents, and supporting artifacts. It does not assign formal IDs to navigation/supporting artifacts. Its current inventory comprises 34 Markdown artifacts: 21 controlled architecture/governance documents, five historical/migration artifacts, and eight navigation/supporting artifacts.
 
 The inventory is based on a recursive repository tree at the inspected branch baseline. It does not claim that every non-Markdown source, generated asset, binary, or external document is part of the controlled documentation set.
 
@@ -160,7 +160,8 @@ Package A is **not yet declared complete**. The reconciliation decisions R-01 th
 | 2.0 | 2026-11-06 | Recorded Owner closure of R-01 through R-05; removed obsolete owner-approval blockers and synchronized Registry/reconciliation status | Superseded draft |
 | 2.1 | 2026-11-06 | Renamed the closed reconciliation artifact as a historical record and synchronized canonical references | Superseded draft |
 | 2.2 | 2026-11-06 | Clarified archival authority in Document 00 and synchronized the master-document governance index | Superseded draft |
-| 2.3 | 2026-11-06 | Reconciled active OAD blocker references and semantic traceability summaries with Owner closure of R-02/R-03/R-05 | DRAFT — Package A final validation pending |
+| 2.3 | 2026-11-06 | Reconciled active OAD blocker references and semantic traceability summaries with Owner closure of R-02/R-03/R-05 | Superseded draft |
+| 2.4 | 2026-11-06 | Reconciled inventory counts: 31 pre-existing Markdown artifacts, 3 Package A additions, and 2 additional non-documentation text artifacts | DRAFT — Package A final validation pending |
 
 
 ## 9. Roadmap governance reconciliation record
