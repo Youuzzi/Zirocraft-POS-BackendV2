@@ -1,7 +1,7 @@
 # Documentation Consolidation Validation Report
 
 **Document ID:** ZP-GOV-VAL-001
-**Version:** 1.7
+**Version:** 1.8
 **Status:** DRAFT — initial consolidation validation results recorded; final acceptance remains pending
 **Validation date:** 2026-11-06
 **Branch:** `docs/package-a-governance-consolidation-2026-11-06`
@@ -133,11 +133,11 @@ The Package A changes are documentation identity, navigation, inventory, and nar
 
 ## 8. Completion assessment
 
-**Current result:** governance identity, Registry metadata, direct-reference corrections, explicit ADR/OAD identifier existence checks, duplicate controlled-ID checks, and final branch-diff scope checks have been completed for the audited Package A branch. The contract-gate and acceptance-matrix provenance mismatches are now explicitly identified and corrected in the supporting matrices. The proposed gate catalogue and remapping of the 140 historical criteria remain unresolved and require owner decisions. Semantic correctness of every phase/criterion mapping and historical source-code evidence cell remains partial and is not represented as proven.
+**Current result:** governance identity, Registry metadata, direct-reference corrections, explicit ADR/OAD identifier existence checks, duplicate controlled-ID checks, and branch-diff scope checks have been completed for the audited Package A branch. The historical CG catalogue and 140 legacy ACs are explicitly classified as archival records, not active gate or acceptance authorities. No adoption, blanket remapping, or automatic retesting is required. Any current requirement must be established independently from current authoritative documents. The semantic validity of historical source-code evidence remains unverified and is not represented as current proof.
 
 **Final branch verification (2026-11-06, before this final report/Registry/changelog synchronization):** comparison against `main` reports 65 commits ahead and 0 behind, with 15 changed Markdown files (3 new and 12 modified). The three final report/Registry/changelog synchronization commits are documentation-only and do not change the 15-file diff. All changed paths are documentation files; no application source, test, schema, migration, configuration, or frontend files changed. The controlled-document Registry lists 21 unique IDs; no duplicate ID was found among the controlled architecture/governance documents. The reconciliation proposal contains 140 unique legacy AC IDs, exactly matching the 140 unique IDs in the historical evidence matrix; all 140 row-level mappings are marked CANDIDATE — REVIEW. The Phase Dependency Matrix contains 97 edges; 37 remain UNRESOLVED for active-roadmap authority, and the graph-only check reports no cycles. ADR/OAD identifiers in the Traceability and Preservation matrices have no dangling references to the canonical registers.
 
-Package A is **not yet declared complete** because the owner must decide whether to formalize or retire the historical CG gate catalogue and whether to remap or replace the 140 historical acceptance criteria for the active roadmap. OAD-035 phase mapping and full semantic revalidation of legacy source-code evidence also remain open. No approval, phase completion, or implementation readiness is inferred from this validation.
+Package A is **not yet declared complete** because remaining semantic governance checks and final acceptance criteria still need review. The historical CG catalogue and 140 legacy ACs do not require Owner adoption or blanket remapping; they remain archival. OAD-035 phase mapping and full semantic revalidation of legacy source-code evidence remain open where needed by current authoritative documentation. No approval, phase completion, or implementation readiness is inferred from this validation.
 
 ---
 
@@ -152,9 +152,10 @@ Package A is **not yet declared complete** because the owner must decide whether
 | 1.4 | 2026-11-06 | Added Owner decision proposal for historical CG disposition and 140-criterion candidate phase remapping | Superseded draft |
 | 1.5 | 2026-11-06 | Synchronized Registry and Traceability Matrix to the proposal; updated final controlled-document count | Superseded draft |
 | 1.6 | 2026-11-06 | Refreshed final branch comparison and verified 140-row candidate crosswalk | Superseded draft |
-| 1.7 | 2026-11-06 | Updated the comparison snapshot after proposal cross-link and final metadata synchronization | DRAFT — Owner decisions remain open |
+| 1.7 | 2026-11-06 | Updated the comparison snapshot after proposal cross-link and final metadata synchronization | Superseded draft |
+| 1.8 | 2026-11-06 | Clarified historical CG/AC material is archival only and not an active requirement baseline | DRAFT — final review pending |
 
 
 ## 9. Roadmap governance reconciliation proposal
 
-Added `ZP-GOV-MTX-005` (`docs/governance/ROADMAP_GOVERNANCE_RECONCILIATION_PROPOSAL.md`) as a PROPOSED decision-support artifact. It recommends not reinstating the historical CG namespace as a parallel gate system, provides candidate dispositions for the ten historical CG entries, and includes a row-level candidate phase correspondence for all 140 historical AC identifiers. All 140 remain explicitly CANDIDATE — REVIEW; no criterion was promoted to an active acceptance criterion and no historical evidence status was changed. The proposal requests five explicit Owner decisions. The Registry was updated to include the proposal; active roadmap, ADR/OAD decisions, and implementation files remain unchanged. The Traceability Matrix links the proposal while explicitly retaining its PROPOSED/non-authoritative status.
+Added `ZP-GOV-MTX-005` (`docs/governance/ROADMAP_GOVERNANCE_RECONCILIATION_PROPOSAL.md`) as a PROPOSED decision-support artifact. Version 0.2 clarifies that all 140 legacy ACs are archival traceability records only: they are not a current baseline, backlog, mandatory remapping exercise, or active acceptance checklist. Historical phase numbers do not map to active phase ownership. Old evidence statuses and test references are archival annotations and are not automatically re-executed; current evidence is required only for requirements independently established in current authoritative scope. The proposal also recommends that historical CG nodes remain retired as active gate authority. The active roadmap, ADR/OAD decisions, and implementation files remain unchanged.
