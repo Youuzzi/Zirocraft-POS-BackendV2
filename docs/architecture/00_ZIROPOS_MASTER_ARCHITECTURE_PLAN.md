@@ -2,7 +2,7 @@
 
 **Document ID:** ZP-ARCH-000
 **Status:** APPROVED — Product Direction and Initial Architecture
-**Version:** 1.3
+**Version:** 1.4
 **Approved by:** Project Owner
 **Approval date:** 2026-11-05
 **Last updated:** 2026-11-06
@@ -343,7 +343,7 @@ Target Architecture Design
           ↓
 Open Decision Resolution
           ↓
-Roadmap Reconciliation
+Active Roadmap & Requirement Alignment
           ↓
 Migration Design
           ↓
@@ -478,7 +478,8 @@ No source code, database schema, application configuration, or production enviro
 | 1.0-draft | Previous version | Initial master architecture and refactoring direction | Superseded |
 | 1.1 | 2026-11-05 | Clarified product vision, owner-approved Modular Monolith direction, specialized business modules, authority hierarchy, and governance | Approved |
 | 1.2 | 2026-11-06 | Added Document 10 to the architecture hierarchy and clarified the Document Registry as the source of document identity without changing this document's master-architecture purpose or approved product direction | Prior revision |
-| 1.3 | 2026-11-06 | Clarified the archival-only authority of legacy phase matrices and linked the closed reconciliation record in the governance index | Editorial governance alignment |
+| 1.3 | 2026-11-06 | Clarified the archival-only authority of legacy phase matrices and linked the closed reconciliation record in the governance index | Prior revision |
+| 1.4 | 2026-11-06 | Clarified active-roadmap alignment terminology to avoid implying renewed reconciliation of retired legacy material | Editorial governance alignment |
 
 ## Owner Approval
 
