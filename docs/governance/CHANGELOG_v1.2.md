@@ -158,3 +158,8 @@ The Traceability Matrix was revised to (a) distinguish historical phase/AC/CG cr
 ## 20. Documentation inventory count reconciliation — 2026-11-06
 
 The validation report now distinguishes 31 pre-existing Markdown documentation artifacts from two additional text artifacts (diagnostic/debug text and the application banner). Package A added three Markdown artifacts: the Document Registry, the Validation Report, and the closed Roadmap Governance Reconciliation Record. The Registry currently inventories 34 Markdown artifacts in total: 21 controlled architecture/governance documents, five historical/migration artifacts, and eight navigation/supporting artifacts. The two additional text artifacts are outside the controlled Markdown documentation inventory. Registry and Validation Report metadata are synchronized at versions 2.4 and 2.4 respectively.
+
+
+## 21. Preservation Matrix open-issue archive clarification — 2026-11-06
+
+The Legacy-to-New Roadmap Preservation Matrix now labels its former dropped/unclear-requirements table as a historical open-issue snapshot, not a current Owner decision request. It points to canonical OAD/ADR entries for current status. In particular, OAD-032 remains OPEN and ADR-0010 remains PROPOSED; those are current canonical statuses, not unresolved requests created by the archive. Preservation Matrix is version 1.6, Registry version 2.6, and Validation Report version 2.5.
