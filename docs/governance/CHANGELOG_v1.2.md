@@ -146,3 +146,10 @@ This section supersedes the earlier chronological notes in Sections 8–16 where
 ## 18. Master architecture index and archival authority clarification — 2026-11-06
 
 Document 00 was updated to label the Phase Dependency Matrix and Phase Acceptance Evidence Matrix explicitly as HISTORICAL / ARCHIVAL, and the Legacy-to-New Roadmap Preservation Matrix as historical transition traceability rather than an active gate or acceptance source. The closed reconciliation record and current Package A validation report are now identified in the governance index. Document 00 remains APPROVED within its existing product-direction and master-architecture scope; this is an editorial authority/navigation clarification, not a change to approved architecture policy. The Registry is version 2.1 and the validation report is version 2.2.
+
+
+## 19. Active OAD reference cleanup and traceability semantics — 2026-11-06
+
+Following Owner closure of R-02, R-03, and R-05, the canonical Open Architecture Decisions register was reviewed for legacy acceptance-criterion and retired gate references. Historical AC identifiers were removed from active OAD `Blocks` fields; OAD-027 no longer cites the retired roadmap G-C/CG gate. The current phase-scope references that remain are explicit content of the relevant OAD entries and correspond to phase headings in the approved roadmap; they are not derived from the old AC catalogue. No OAD status, technical question, or accepted baseline was changed.
+
+The Traceability Matrix was revised to (a) distinguish historical phase/AC/CG crosswalks from current canonical OAD blocking scope, (b) summarize all 35 OAD `Blocks` fields without inferring phase assignments where the OAD does not state one, and (c) correct mixed ADR status reporting for constitution sections. The Preservation Matrix now has explicit HISTORICAL / ARCHIVAL metadata and states that its row-level statuses do not override canonical ADR/OAD registers. Registry is version 2.3 and Validation Report is version 2.3. No application implementation, schema, migration, test, or frontend change was made.
