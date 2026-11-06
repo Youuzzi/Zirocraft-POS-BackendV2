@@ -1,7 +1,7 @@
 # ZiroPOS Document Registry
 
 **Document ID:** ZP-GOV-DOC-REG-001
-**Version:** 2.6
+**Version:** 2.7
 **Status:** ACTIVE — authoritative document identity and inventory register
 **Last updated:** 2026-11-06
 **Authority:** Repository-wide document identity, canonical path, category, version, and recorded status.
@@ -81,13 +81,13 @@ This grammar intentionally allows at most one optional subtype token. New catego
 | ZP-GOV-AI-001 | AI Implementation Authority | `docs/governance/AI_IMPLEMENTATION_AUTHORITY.md` | 1.2 | ACTIVE — owner-approved policy; governance facts synchronized 2026-11-06 |
 | ZP-GOV-ADR-REG-001 | Architecture Decision Log | `docs/governance/ARCHITECTURE_DECISION_LOG.md` | Not declared in source | ACTIVE DRAFT REGISTER — individual ADR statuses remain authoritative within the register |
 | ZP-GOV-OAD-REG-001 | Open Architecture Decisions | `docs/governance/OPEN_ARCHITECTURE_DECISIONS.md` | Not declared in source | OPEN REGISTER — individual OAD statuses remain authoritative within the register |
-| ZP-GOV-MTX-001 | Architecture Decision Traceability Matrix | `docs/governance/ARCHITECTURE_DECISION_TRACEABILITY_MATRIX.md` | 1.7 | Maintained governance matrix; semantic links and known gaps documented; no separate owner-approval status declared |
+| ZP-GOV-MTX-001 | Architecture Decision Traceability Matrix | `docs/governance/ARCHITECTURE_DECISION_TRACEABILITY_MATRIX.md` | 1.8 | Maintained governance matrix; semantic links and known gaps documented; no separate owner-approval status declared |
 | ZP-GOV-MTX-002 | Phase Dependency Matrix | `docs/governance/PHASE_DEPENDENCY_MATRIX.md` | 1.2-draft | HISTORICAL / ARCHIVAL dependency analysis of superseded draft; not an active roadmap prerequisite or gate authority |
 | ZP-GOV-MTX-003 | Phase Acceptance Evidence Matrix | `docs/governance/PHASE_ACCEPTANCE_EVIDENCE_MATRIX.md` | Historical v1.2-draft | HISTORICAL / ARCHIVAL record of 140 legacy criteria and evidence annotations; not a current baseline, backlog, or acceptance authority |
 | ZP-GOV-MTX-004 | Legacy-to-New Roadmap Preservation Matrix | `docs/governance/LEGACY_TO_NEW_ROADMAP_PRESERVATION_MATRIX.md` | 1.6 | Historical requirement-transition traceability record; phase/evidence references are archival annotations, not active gates or acceptance authority |
-| ZP-GOV-MTX-005 | Roadmap Governance Reconciliation Record | `docs/governance/ROADMAP_GOVERNANCE_RECONCILIATION_RECORD.md` | 0.4 | CLOSED / HISTORICAL — Owner disposition R-01 through R-05 recorded; legacy CG/AC records remain archival only |
-| ZP-GOV-DOC-REG-001 | Document Registry | `docs/governance/DOCUMENT_REGISTRY.md` | 2.6 | ACTIVE — authoritative document identity and inventory register |
-| ZP-GOV-VAL-001 | Documentation Consolidation Validation Report | `docs/governance/DOCUMENTATION_CONSOLIDATION_VALIDATION_REPORT.md` | 2.5 | DRAFT — final Package A acceptance validation in progress; semantic checks and branch revalidation remain |
+| ZP-GOV-MTX-005 | Roadmap Governance Reconciliation Record | `docs/governance/ROADMAP_GOVERNANCE_RECONCILIATION_RECORD.md` | 0.5 | CLOSED / HISTORICAL — Owner disposition R-01 through R-05 recorded; legacy CG/AC records remain archival only |
+| ZP-GOV-DOC-REG-001 | Document Registry | `docs/governance/DOCUMENT_REGISTRY.md` | 2.7 | ACTIVE — authoritative document identity and inventory register |
+| ZP-GOV-VAL-001 | Documentation Consolidation Validation Report | `docs/governance/DOCUMENTATION_CONSOLIDATION_VALIDATION_REPORT.md` | 2.6 | DRAFT — final Package A acceptance validation in progress; semantic checks and branch revalidation remain |
 
 ## 5. Historical and migration artifacts
 
@@ -154,4 +154,5 @@ Non-Markdown assets and application source files are outside this documentation 
 | 2.3 | 2026-11-06 | Synchronized validation report v2.3 and Registry self-version | Superseded draft |
 | 2.4 | 2026-11-06 | Synchronized validation report v2.4 and Registry self-version after inventory count reconciliation | Superseded draft |
 | 2.5 | 2026-11-06 | Synchronized Preservation Matrix v1.6 and Registry self-version | Superseded draft |
-| 2.6 | 2026-11-06 | Synchronized validation report v2.5 and Registry self-version | Active draft |
+| 2.6 | 2026-11-06 | Synchronized validation report v2.5 and Registry self-version | Superseded draft |
+| 2.7 | 2026-11-06 | Synchronized Traceability Matrix v1.8, reconciliation record v0.5, validation report v2.6, and Registry self-version | Active draft |
