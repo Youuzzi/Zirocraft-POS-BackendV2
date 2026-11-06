@@ -1,10 +1,10 @@
-# Architecture Decision Traceability Matrix (v1.3 — governance consistency review)
+# Architecture Decision Traceability Matrix (v1.4 — governance reconciliation proposal)
 
 **Document ID:** ZP-GOV-MTX-001
 
 **Scope:** links between the constitution, decision register (ADR and OAD), domain catalog, roadmap phases, acceptance criteria, and audit findings. Each link can be followed from either end.
 
-**Location:** active governance documents are maintained in `docs/governance/`. The canonical decision registers are [Architecture Decision Log](ARCHITECTURE_DECISION_LOG.md) and [Open Architecture Decisions](OPEN_ARCHITECTURE_DECISIONS.md). The owner-approved implementation sequence is in the [v1.2 primary roadmap](../architecture/07_FINAL_BACKEND_REFACTOR_ROADMAP.md); supporting [Phase Dependency Matrix](PHASE_DEPENDENCY_MATRIX.md), [Phase Acceptance Evidence Matrix](PHASE_ACCEPTANCE_EVIDENCE_MATRIX.md), and this traceability matrix are also maintained here. The [Legacy-to-New Roadmap Preservation Matrix](LEGACY_TO_NEW_ROADMAP_PRESERVATION_MATRIX.md), [Changelog](CHANGELOG_v1.2.md), and [Final Documentation Validation Report](FINAL_DOCUMENTATION_VALIDATION_REPORT.md) provide supporting governance records. Documents 00–10 remain under `docs/architecture/`.
+**Location:** active governance documents are maintained in `docs/governance/`. The canonical decision registers are [Architecture Decision Log](ARCHITECTURE_DECISION_LOG.md) and [Open Architecture Decisions](OPEN_ARCHITECTURE_DECISIONS.md). The owner-approved implementation sequence is in the [v1.2 primary roadmap](../architecture/07_FINAL_BACKEND_REFACTOR_ROADMAP.md); supporting [Phase Dependency Matrix](PHASE_DEPENDENCY_MATRIX.md), [Phase Acceptance Evidence Matrix](PHASE_ACCEPTANCE_EVIDENCE_MATRIX.md), and this traceability matrix are also maintained here. The [Legacy-to-New Roadmap Preservation Matrix](LEGACY_TO_NEW_ROADMAP_PRESERVATION_MATRIX.md), [Changelog](CHANGELOG_v1.2.md), [Documentation Consolidation Validation Report](DOCUMENTATION_CONSOLIDATION_VALIDATION_REPORT.md), and [Roadmap Governance Reconciliation Proposal](ROADMAP_GOVERNANCE_RECONCILIATION_PROPOSAL.md) provide supporting governance records. The reconciliation proposal is PROPOSED decision support only; it does not approve a gate catalogue or convert historical AC criteria into active acceptance criteria. Documents 00–10 remain under `docs/architecture/`.
 
 **Direct-reference status (rechecked 2026-11-06):** the earlier blanket statement that documents 00–09 contain no ADR/OAD identifiers is obsolete. Document 03 contains direct references to ADR-0011. Direct references are not yet demonstrated as complete or consistent across every document 00–10. This matrix provides cross-document traceability; it does not claim that every architecture document already contains all relevant backlinks. DOC-R07 is retained as a historical review finding, not as a current blanket fact.
 
@@ -164,4 +164,5 @@ Source of each row: the `Blocks:` field of the register (`OPEN_ARCHITECTURE_DECI
 | Version | Date | Description | Status |
 |---|---|---|---|
 | 1.2 | 2026-11-05 | Added ADR-0011 and OAD-035 traceability after owner approval | Prior revision |
-| 1.3 | 2026-11-06 | Corrected obsolete blanket DOC-R07 statement; clarified ADR-0011's limited financial-finalization scope and explicit ADR identifiers | Governance consistency review |
+| 1.3 | 2026-11-06 | Corrected obsolete blanket DOC-R07 statement; clarified ADR-0011's limited financial-finalization scope and explicit ADR identifiers | Prior revision |
+| 1.4 | 2026-11-06 | Linked the proposed roadmap governance reconciliation artifact and clarified its non-authoritative status | PROPOSED support artifact reference |
