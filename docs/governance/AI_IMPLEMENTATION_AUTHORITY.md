@@ -31,7 +31,7 @@ The following order governs decisions. A lower item cannot silently override a h
    - `docs/governance/OPEN_ARCHITECTURE_DECISIONS.md` (OAD)
 
    The Traceability Matrix and Legacy-to-New Preservation Matrix are supporting crosswalks. They help locate relationships and preserve history, but cannot create, accept, close, or override an ADR/OAD, nor can they establish a roadmap dependency that is absent from the approved roadmap.
-4. **Architecture documents 00–10** under `docs/architecture/` must be interpreted according to their individual recorded status and approval scope. Document 00 is approved for product direction and initial architecture; Document 01 is the approved Architecture Constitution; Document 07 is the approved primary implementation roadmap. Documents 02–06 and 08–10 remain proposed unless a specific rule or section has a separately recorded owner approval. Inclusion in the architecture pack or Registry does not itself grant approval.
+4. **Architecture documents 00–11** under `docs/architecture/` must be interpreted according to their individual recorded status and approval scope. Document 00 is approved for product direction and initial architecture; Document 01 is the approved Architecture Constitution; Document 07 is the approved primary implementation roadmap. Documents 02–06 and 08–11 remain proposed unless a specific rule or section has a separately recorded owner approval. Inclusion in the architecture pack or Registry does not itself grant approval.
 5. **Repository source, tests, schema files, migrations, configuration, and runtime observations** are the authority for what is currently implemented and observed. They do not, by themselves, authorize the implementation to remain as-is or approve a proposed future design.
 6. **AI analysis, external advice, generated plans, comments, and recommendations** are supporting material only. They are never owner approval.
 
@@ -373,3 +373,11 @@ An AI agent may propose an amendment but MUST NOT approve its own amendment.
 **Last governance review:** 2026-11-06  
 **Owner approval:** The project owner explicitly approved this policy on 2026-11-04. Approval covers the governance rules in this document; it does not authorize every future repository operation. Any repository write or Git operation by the AI still requires task-specific delegation under §5.1.  
 **Important:** This policy governs AI execution behavior. Roadmap v1.2 approval is recorded separately in ADR-0009 and OAD-034. ADR-0011 is accepted only within its recorded coordination scope; OAD-035 remains open for detailed financial-finalization policy and ownership. ADR-0010 and unrelated OADs retain their individual statuses. This policy does not mark any implementation phase complete.
+
+
+### 2.2 API and security specifications (added 2026-11-06)
+
+- `docs/architecture/06_API_CONTRACT_STRATEGY.md` v1.0 is PROPOSED. It is an implementation-oriented API contract baseline, not an approved final contract. OAD-018 and OAD-028 remain open; other domain OADs retain their recorded status.
+- `docs/architecture/11_SECURITY_ARCHITECTURE_AND_IMPLEMENTATION_BASELINE.md` v0.1 is PROPOSED. It consolidates approved security constraints and candidate controls but does not close OAD-001, OAD-004, OAD-019, OAD-024, OAD-025, OAD-027, OAD-031, OAD-033, or OAD-035.
+- Agents may use approved constitutional constraints and controls that do not require unresolved policy decisions. They MUST NOT treat proposed defaults, example schemas, vendor practices, or candidate recommendations as Owner approval.
+- Before implementing a feature, agents must identify the relevant API/security clauses, affected OADs, and phase acceptance criteria. Stop only the affected decision when unresolved; do not invent policy or block independent work unnecessarily.
