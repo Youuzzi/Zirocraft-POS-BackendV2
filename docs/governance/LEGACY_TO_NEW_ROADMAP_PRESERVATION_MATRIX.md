@@ -1,6 +1,8 @@
-# Legacy-to-New Roadmap Preservation Matrix (v1.4 — historical traceability review)
+# Legacy-to-New Roadmap Preservation Matrix
 
 **Document ID:** ZP-GOV-MTX-004
+**Version:** 1.5
+**Status:** HISTORICAL / ARCHIVAL — requirement-transition provenance only; not an active phase, acceptance, or evidence authority.
 
 **Purpose:** preserve the historical review record of how requirements from the earlier Phase 0–18 roadmap were compared with the then-approved v1.2 roadmap. The recorded phase references and evidence are historical traceability annotations; they are not independent active phase gates, current acceptance criteria, or current implementation evidence.
 
@@ -57,12 +59,12 @@
 | G1 | Which roadmap is primary? | DECIDED — v1.2 APPROVED | OAD-034 CLOSED; ADR-0009 ACCEPTED |
 | G2 | Keep `payment_method` as interim baseline or revert in favor of a payment table? | UNRESOLVED | OAD-031 |
 | G3 | Schema authority | REPLACED (owner confirmed V9 baseline) | ADR-0008 |
-| G4 | Creator sets permanent credentials? | UNRESOLVED (historical review note; confirm against current identity specification before implementation) | Historical AC3-1 reference only; not a current acceptance criterion |
+| G4 | Creator sets permanent credentials? | UNRESOLVED — historical question only; do not use this row as current implementation direction | Historical AC3-1 provenance only; consult canonical OAD-004 for current decision status and requirements |
 | G5 | PIN lockout and reset | UNRESOLVED | OAD-025 |
 | G9 | ADMIN may create ADMIN? | UNRESOLVED | OAD-024 |
 | G10 | Who may close or add expense to another employee's shift? | UNRESOLVED | OAD-008, OAD-009 |
 | G13 | Status of work committed before its phase completed | UNRESOLVED | Section C below |
-| G14 | Historical CG catalogue authority | CLOSED — RETIRED AS ACTIVE AUTHORITY (Owner disposition 2026-11-06) | Historical CG records remain archival only; see closed reconciliation record ZP-GOV-MTX-005 |
+| G14 | Historical CG catalogue authority | CLOSED — RETIRED AS ACTIVE AUTHORITY (Owner disposition 2026-11-06) | Historical CG records remain archival only; see `ROADMAP_GOVERNANCE_RECONCILIATION_RECORD.md` (ZP-GOV-MTX-005) |
 
 ## C. Work already committed before its phase exit
 
@@ -97,3 +99,13 @@ The active approved roadmap v1.2 contains no Section 1A and defines no `CG-*` co
 ## F. Owner disposition update — 2026-11-06
 
 G14 is closed as a historical governance question. R-02 through R-05 are retired as pending recommendations: the 140 ACs, same-number phase correspondence, historical evidence statuses, and proposed standing gate system have no active authority. Preserve this matrix as historical requirement-transition traceability only; current implementation decisions must use the active roadmap and current authoritative specifications.
+
+**Interpretation rule:** The status labels in Sections A–D describe the historical review at the time it was made. They do not independently determine present-day requirements or approval. Where a row cites an ADR/OAD, consult that canonical register for its current status and scope. In particular, `UNRESOLVED` in this archive is not a new Owner decision request and does not override a CLOSED/ACCEPTED/OPEN status in the canonical registers.
+
+
+## G. Revision history
+
+| Version | Date | Description | Status |
+|---|---|---|---|
+| 1.4 | 2026-11-06 | Clarified historical traceability and archival-only authority following Owner closure of R-01 through R-05 | Prior revision |
+| 1.5 | 2026-11-06 | Added explicit document-level archival status and clarified that row statuses do not override canonical ADR/OAD registers | Active draft |
