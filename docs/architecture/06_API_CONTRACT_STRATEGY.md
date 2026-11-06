@@ -1,7 +1,7 @@
 # ZiroPOS — API Contract Strategy & Implementation Specification
 
 **Document ID:** ZP-ARCH-006  
-**Version:** 1.0  
+**Version:** 1.1  
 **Status:** PROPOSED — Owner review required; validate against current backend and frontend contracts  
 **Applies to:** Public/client-facing HTTP APIs, internal module contracts where relevant, webhooks, real-time interfaces, and frontend integration  
 **Related documents:** Architecture Documents 01, 03–05, 07–09, 11; AI Implementation Authority; canonical ADR/OAD registers.
@@ -36,6 +36,8 @@ Binding constraints from approved ZiroPOS governance:
 | OAD-004 | Role assignment scope | Do not finalize assignment scopes or role semantics |
 | OAD-018 | Breaking API changes | Compatibility window and migration policy require Owner decision |
 | OAD-019 / OAD-027 | Audit/event contract | Critical audit principles apply; complete event contract remains open |
+| OAD-023 | WebSocket/STOMP security | Realtime authentication and subscription authorization require an explicit approved contract |
+| OAD-025 | Supervisor PIN lifecycle | Do not finalize PIN challenge, approval, lockout, or re-authentication API behavior |
 | OAD-024 | Authorization model | Do not invent final role/permission taxonomy |
 | OAD-028 | HTTP error mapping and stable error registry | Candidate mapping in §8 remains a proposal |
 | OAD-029 | Fulfillment/kitchen status authority | Do not choose status derivation or manual override ownership |
@@ -355,4 +357,5 @@ Clients must not control store_id, actor IDs, role, payment status, fulfillment 
 
 | Version | Date | Description | Status |
 |---|---|---|---|
-| 1.0 | 2026-11-06 | Expanded API strategy into implementation-oriented specification; documented OAD boundaries, request/response/error semantics, idempotency, compatibility, OpenAPI, webhook, frontend, evidence, and vendor references | PROPOSED |
+| 1.0 | 2026-11-06 | Expanded API strategy into implementation-oriented specification; documented OAD boundaries, request/response/error semantics, idempotency, compatibility, OpenAPI, webhook, frontend, evidence, and vendor references | Superseded |
+| 1.1 | 2026-11-06 | Added explicit OAD-023 realtime API and OAD-025 supervisor PIN lifecycle decision boundaries | PROPOSED |
