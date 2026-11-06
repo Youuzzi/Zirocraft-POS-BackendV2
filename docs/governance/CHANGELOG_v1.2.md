@@ -193,3 +193,13 @@ The final Validation Report records the stable branch comparison facts (0 commit
 - Added `docs/architecture/11_SECURITY_ARCHITECTURE_AND_IMPLEMENTATION_BASELINE.md` v0.1 covering threat modeling, identity/session controls, tenant/store isolation, authorization, high-risk actions, transport/API security, payment-data minimization, provider/webhook security, WebSocket security, audit evidence, data protection, operations, secure development, verification, and roadmap alignment. Status remains PROPOSED; related OADs remain unchanged.
 - Updated the Document Registry to v3.2, Architecture README, and AI Implementation Authority to include Document 11 and the proposed API/security baselines.
 - External references are guidance only; vendor patterns do not become ZiroPOS policy automatically. No ADR/OAD status was changed. No application source, database, migration, test, runtime configuration, or frontend code was modified.
+
+
+## 27. Final architecture-pack review — 2026-11-06
+
+- Reviewed the active architecture set Documents 00–11, the approved roadmap v1.2, canonical ADR/OAD registers, Registry, AI Implementation Authority, README, and traceability matrix for authority boundaries and cross-document consistency.
+- Added explicit OAD-023 realtime API/security and OAD-025 supervisor PIN API decision boundaries to Documents 06 and 11; added OAD-007 terminal/POS session security boundary to Document 11.
+- Corrected Document 08 duplicate section numbering.
+- Synchronized Document 06 to v1.1, Document 11 to v0.2, Registry to v3.3, and AI Implementation Authority's unresolved security OAD list.
+- Confirmed proposed documents remain PROPOSED; no ADR/OAD was accepted or closed by this review. Phase readiness remains conditional on the active roadmap's evidence and decision gates.
+- No application source, database, migration, test, runtime configuration, or frontend code was changed.
