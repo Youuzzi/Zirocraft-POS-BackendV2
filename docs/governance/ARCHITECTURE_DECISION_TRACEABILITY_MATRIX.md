@@ -1,10 +1,10 @@
-# Architecture Decision Traceability Matrix (v1.4 — governance reconciliation proposal)
+# Architecture Decision Traceability Matrix (v1.5 — governance consistency review)
 
 **Document ID:** ZP-GOV-MTX-001
 
 **Scope:** links between the constitution, decision register (ADR and OAD), domain catalog, roadmap phases, acceptance criteria, and audit findings. Each link can be followed from either end.
 
-**Location:** active governance documents are maintained in `docs/governance/`. The canonical decision registers are [Architecture Decision Log](ARCHITECTURE_DECISION_LOG.md) and [Open Architecture Decisions](OPEN_ARCHITECTURE_DECISIONS.md). The owner-approved implementation sequence is in the [v1.2 primary roadmap](../architecture/07_FINAL_BACKEND_REFACTOR_ROADMAP.md); archival [Phase Dependency Matrix](PHASE_DEPENDENCY_MATRIX.md) and [Phase Acceptance Evidence Matrix](PHASE_ACCEPTANCE_EVIDENCE_MATRIX.md), plus this traceability matrix, are also maintained here. The two phase matrices are historical supporting records only: neither is an active phase dependency or acceptance authority. The [Legacy-to-New Roadmap Preservation Matrix](LEGACY_TO_NEW_ROADMAP_PRESERVATION_MATRIX.md), [Changelog](CHANGELOG_v1.2.md), [Documentation Consolidation Validation Report](DOCUMENTATION_CONSOLIDATION_VALIDATION_REPORT.md), and [Roadmap Governance Reconciliation Proposal](ROADMAP_GOVERNANCE_RECONCILIATION_PROPOSAL.md) provide supporting governance records. The reconciliation proposal v0.3 is PROPOSED decision support only; it explicitly treats legacy ACs and historical CG edges as archival records, not current requirements, active phase mappings, or gate authority. Documents 00–10 remain under `docs/architecture/`.
+**Location:** active governance documents are maintained in `docs/governance/`. The canonical decision registers are [Architecture Decision Log](ARCHITECTURE_DECISION_LOG.md) and [Open Architecture Decisions](OPEN_ARCHITECTURE_DECISIONS.md). The owner-approved implementation sequence is in the [v1.2 primary roadmap](../architecture/07_FINAL_BACKEND_REFACTOR_ROADMAP.md); archival [Phase Dependency Matrix](PHASE_DEPENDENCY_MATRIX.md) and [Phase Acceptance Evidence Matrix](PHASE_ACCEPTANCE_EVIDENCE_MATRIX.md), plus this traceability matrix, are also maintained here. The two phase matrices are historical supporting records only: neither is an active phase dependency or acceptance authority. The [Legacy-to-New Roadmap Preservation Matrix](LEGACY_TO_NEW_ROADMAP_PRESERVATION_MATRIX.md), [Changelog](CHANGELOG_v1.2.md), [Documentation Consolidation Validation Report](DOCUMENTATION_CONSOLIDATION_VALIDATION_REPORT.md), and [Roadmap Governance Reconciliation Proposal](ROADMAP_GOVERNANCE_RECONCILIATION_PROPOSAL.md) provide supporting governance records. The reconciliation record v0.4 is CLOSED / HISTORICAL following Owner disposition of R-01 through R-05. Legacy ACs and historical CG edges remain archival records, not current requirements, active phase mappings, or gate authority. Documents 00–10 remain under `docs/architecture/`.
 
 **Direct-reference status (rechecked 2026-11-06):** the earlier blanket statement that documents 00–09 contain no ADR/OAD identifiers is obsolete. Document 03 contains direct references to ADR-0011. Direct references are not yet demonstrated as complete or consistent across every document 00–10. This matrix provides cross-document traceability; it does not claim that every architecture document already contains all relevant backlinks. DOC-R07 is retained as a historical review finding, not as a current blanket fact.
 
@@ -60,7 +60,7 @@
 
 ## 3. Audit finding to phase and criterion
 
-Each finding keeps its identifier from the audit. The `AC*` criterion IDs in this table are from the superseded historical v1.2-draft, not the active approved roadmap. A finding is linked to the historical criterion that was proposed to close it; those links must be remapped before they can serve as current phase acceptance criteria. Closure still requires current, reproducible evidence.
+Each finding keeps its identifier from the audit. The `AC*` criterion IDs in this table are from the superseded historical v1.2-draft, not the active approved roadmap. Any AC link shown is historical provenance only; it is not a current acceptance criterion and is not to be remapped as part of this governance reconciliation. Current finding closure requires current, reproducible evidence under the relevant active specification or implementation checkpoint.
 
 | Finding | Description | Phase | Acceptance criteria / deliverables | Gates |
 |---|---|---|---|---|
@@ -154,7 +154,7 @@ Source of each row: the `Blocks:` field of the register (`OPEN_ARCHITECTURE_DECI
 ## 5. Known gaps and validation limits
 
 - OAD-035 is present in the reverse-link inventory. Its precise roadmap phase mapping remains intentionally open pending reconciliation with the active roadmap and an owner decision; this matrix does not assign a phase by inference.
-- The active roadmap v1.2 contains no Section 1A and defines no `CG-*` contract gates; those definitions were present only in the superseded historical v1.2-draft. The Phase-to-OAD/CG table is therefore a provisional crosswalk, not an explicit roadmap mapping. The Phase Dependency Matrix is an archival analysis of the superseded draft. Its CG relationships do not require adoption or approval and do not function as current prerequisites. The Phase Acceptance Evidence Matrix is also archival only; new active acceptance criteria must originate in current authoritative documents.
+- The active roadmap v1.2 contains no Section 1A and defines no `CG-*` contract gates; those definitions were present only in the superseded historical v1.2-draft. The Phase-to-OAD/CG table is therefore a historical/provisional crosswalk, not an explicit roadmap mapping or active phase dependency. The Phase Dependency Matrix is an archival analysis of the superseded draft. Its CG relationships do not require adoption or approval and do not function as current prerequisites. The Phase Acceptance Evidence Matrix is also archival only; new active acceptance criteria must originate in current authoritative documents.
 - Some register entries describe blocking work more broadly than the exact phase mapping stated in their `Blocks:` text. The phase mapping is a traceability aid and must not be mistaken for an owner-approved change to the register.
 - ADR-0011 provides only a high-level financial-finalization coordination decision. It does not close OAD-035 or supply all policy needed for implementation.
 - Constitution sections §8, §9, §12, and §15 still lack a dedicated accepted ADR for their complete rule sets. ADR-0011 has only a limited financial-finalization coordination scope under §7; it does not fill the broader gaps.
@@ -164,5 +164,7 @@ Source of each row: the `Blocks:` field of the register (`OPEN_ARCHITECTURE_DECI
 | Version | Date | Description | Status |
 |---|---|---|---|
 | 1.2 | 2026-11-05 | Added ADR-0011 and OAD-035 traceability after owner approval | Prior revision |
-| 1.3 | 2026-11-06 | Corrected obsolete blanket DOC-R07 statement; clarified ADR-0011's limited financial-finalization scope and explicit ADR identifiers | Prior revision |
+| 1.4 | 2026-11-06 | Corrected obsolete blanket DOC-R07 statement; clarified ADR-0011's limited financial-finalization scope and explicit ADR identifiers | Prior revision |
 | 1.4 | 2026-11-06 | Linked the proposed roadmap governance reconciliation artifact and clarified its non-authoritative status | PROPOSED support artifact reference |
+
+| 1.5 | 2026-11-06 | Recorded closed Owner disposition R-01 through R-05; clarified historical AC links are archival and do not require remapping | Active draft |
