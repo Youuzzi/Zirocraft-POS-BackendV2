@@ -1,7 +1,7 @@
 # ZiroPOS Document Registry
 
 **Document ID:** ZP-GOV-DOC-REG-001
-**Version:** 3.2
+**Version:** 3.3
 **Status:** ACTIVE — authoritative document identity and inventory register
 **Last updated:** 2026-11-06
 **Authority:** Repository-wide document identity, canonical path, category, version, and recorded status.
@@ -68,12 +68,12 @@ This grammar intentionally allows at most one optional subtype token. New catego
 | ZP-ARCH-003 | Domain Catalog and Boundaries | `docs/architecture/03_DOMAIN_CATALOG_AND_BOUNDARIES.md` | 1.8 | PROPOSED — Partial owner decisions recorded; full domain catalog pending owner review |
 | ZP-ARCH-004 | Dependency and Integration Rules | `docs/architecture/04_DEPENDENCY_AND_INTEGRATION_RULES.md` | Not declared in source | PROPOSED — Enforce after module boundaries are approved |
 | ZP-ARCH-005 | Database and Migration Strategy | `docs/architecture/05_DATABASE_AND_MIGRATION_STRATEGY.md` | Not declared in source | PROPOSED — V9 baseline owner-confirmed; deployment parity and upgrade path remain unverified |
-| ZP-ARCH-006 | API Contract Strategy & Implementation Specification | `docs/architecture/06_API_CONTRACT_STRATEGY.md` | 1.0 | PROPOSED — Owner review required; validate against current backend and frontend contracts |
+| ZP-ARCH-006 | API Contract Strategy & Implementation Specification | `docs/architecture/06_API_CONTRACT_STRATEGY.md` | 1.1 | PROPOSED — Owner review required; validate against current backend and frontend contracts |
 | ZP-ARCH-007 | Final Backend Refactor Roadmap | `docs/architecture/07_FINAL_BACKEND_REFACTOR_ROADMAP.md` | 1.2 | APPROVED — PRIMARY IMPLEMENTATION ROADMAP |
 | ZP-ARCH-008 | Frontend Architecture and Backend Integration | `docs/architecture/08_FRONTEND_ARCHITECTURE_AND_INTEGRATION.md` | Not declared in source | PROPOSED — Current frontend implementation requires review |
 | ZP-ARCH-009 | Verification and Quality Matrix | `docs/architecture/09_VERIFICATION_AND_QUALITY_MATRIX.md` | Not declared in source | PROPOSED — Tailor test execution to repository and implementation |
 | ZP-ARCH-010 | Operational Lifecycle Specification | `docs/architecture/10_OPERATIONAL_LIFECYCLE_SPECIFICATION.md` | 0.7 | PROPOSED — Owner-approved design direction recorded; detailed lifecycle rules pending review and approval |
-| ZP-ARCH-011 | Security Architecture & Implementation Baseline | `docs/architecture/11_SECURITY_ARCHITECTURE_AND_IMPLEMENTATION_BASELINE.md` | 0.1 | PROPOSED — Owner review required; implementation baseline candidate |
+| ZP-ARCH-011 | Security Architecture & Implementation Baseline | `docs/architecture/11_SECURITY_ARCHITECTURE_AND_IMPLEMENTATION_BASELINE.md` | 0.2 | PROPOSED — Owner review required; implementation baseline candidate |
 
 ## 4. Active governance documents
 
@@ -161,4 +161,5 @@ Non-Markdown assets and application source files are outside this documentation 
 | 2.9 | 2026-11-06 | Synchronized Validation Report v2.7 and Registry self-version | Superseded draft |
 | 3.0 | 2026-11-06 | Recorded final Package A acceptance and synchronized Registry self-version | Superseded draft |
 | 3.1 | 2026-11-06 | Synchronized final Validation Report v2.9 and Registry self-version | Prior release |
-| 3.2 | 2026-11-06 | Registered proposed API Contract Specification v1.0 and Security Baseline v0.1 | Active release |
+| 3.2 | 2026-11-06 | Registered proposed API Contract Specification v1.0 and Security Baseline v0.1 | Superseded |
+| 3.3 | 2026-11-06 | Synchronized API v1.1 and Security Baseline v0.2 after OAD traceability review | Active release |
