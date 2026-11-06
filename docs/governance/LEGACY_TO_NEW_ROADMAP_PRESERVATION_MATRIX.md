@@ -1,4 +1,4 @@
-# Legacy-to-New Roadmap Preservation Matrix (v1.3 — governance consistency review)
+# Legacy-to-New Roadmap Preservation Matrix (v1.4 — historical traceability review)
 
 **Document ID:** ZP-GOV-MTX-004
 
