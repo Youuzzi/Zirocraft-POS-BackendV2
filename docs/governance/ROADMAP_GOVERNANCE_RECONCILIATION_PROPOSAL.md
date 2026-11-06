@@ -1,7 +1,7 @@
 # Roadmap Governance Reconciliation Proposal
 
 **Document ID:** ZP-GOV-MTX-005  
-**Version:** 0.2  
+**Version:** 0.3  
 **Status:** PROPOSED — analytical recommendation only; Owner decision required  
 **Date:** 2026-11-06  
 **Branch:** `docs/package-a-governance-consolidation-2026-11-06`  
