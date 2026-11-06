@@ -1,4 +1,4 @@
-# Roadmap Governance Reconciliation Record (Closed Proposal)
+# Roadmap Governance Reconciliation Record
 
 **Document ID:** ZP-GOV-MTX-005  
 **Version:** 0.4  
@@ -7,9 +7,9 @@
 **Branch:** `docs/package-a-governance-consolidation-2026-11-06`  
 **Authority:** Records the Owner's disposition of historical CG/AC governance recommendations only. It does not change the approved roadmap, ADR/OAD statuses, or implementation authorization.
 
-## 1. Executive recommendation
+## 1. Recorded governance rationale
 
-This proposal recommends **not reinstating the historical `CG-*` catalogue as a second, parallel phase-gating system**.
+This record confirms that the historical `CG-*` catalogue is **not reinstated as a second, parallel phase-gating system**.
 
 The active owner-approved roadmap already defines:
 - a sequential 23-phase execution model (Phase 0–22);
@@ -19,7 +19,7 @@ The active owner-approved roadmap already defines:
 
 A second gate taxonomy would duplicate the phase-exit mechanism unless a concrete cross-phase contract is demonstrably needed. The historical draft's distinction between implementation exit and design-contract readiness is conceptually useful, but its current `CG-*` IDs and dependency edges are not active authority. Preserve the historical source and use the active roadmap as the implementation sequence.
 
-**Recommended disposition:**
+**Recorded disposition:**
 1. Keep the old v1.2-draft and its `CG-*` identifiers as historical material only.
 2. Do not import the old gate IDs or their edge graph into the active roadmap.
 3. Express each required design contract as a prerequisite/output of the relevant active phase, linked to the canonical OAD/ADR and recorded in that phase's exit criteria.
@@ -53,7 +53,7 @@ A phase should state:
 
 The Phase Dependency Matrix should remain a supporting analysis aid, not an independent approval authority. Its historical CG edges must not be used to authorize or block implementation.
 
-## 3. Proposed disposition of historical contract gates
+## 3. Historical disposition of contract-gate records
 
 | Historical ID | Historical contract subject | Related current decision/source (not a phase assignment) | Archival recommendation |
 |---|---|---|---|
@@ -71,7 +71,7 @@ The Phase Dependency Matrix should remain a supporting analysis aid, not an inde
 
 **Important:** This table does not assign any subject to an active roadmap phase. It only points to related current decision records where identifiable. It does not transfer approval status from the historical draft; canonical OADs retain the status in their register.
 
-## 4. Recommended rule for cross-phase integration
+## 4. Governing rule for future cross-phase integration
 
 Use three separate concepts, without reviving the old CG namespace:
 
@@ -81,7 +81,7 @@ Use three separate concepts, without reviving the old CG namespace:
 
 The Owner should approve any additional formal cross-phase gate only when the phase-level mechanism demonstrably cannot express the requirement.
 
-## 5. Historical traceability of the 140 legacy acceptance criteria — not an active baseline
+## 5. Archival traceability of the 140 legacy acceptance criteria — not an active baseline
 
 ### 5.1 Provenance and preservation
 
