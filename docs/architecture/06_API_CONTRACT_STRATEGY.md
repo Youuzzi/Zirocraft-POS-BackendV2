@@ -1,158 +1,358 @@
-# ZiroPOS --- API Contract Strategy
+# ZiroPOS — API Contract Strategy & Implementation Specification
 
-**Document ID:** ZP-ARCH-006\
-**Status:** PROPOSED --- Validate against current API and frontend usage
+**Document ID:** ZP-ARCH-006  
+**Version:** 1.0  
+**Status:** PROPOSED — Owner review required; validate against current backend and frontend contracts  
+**Applies to:** Public/client-facing HTTP APIs, internal module contracts where relevant, webhooks, real-time interfaces, and frontend integration  
+**Related documents:** Architecture Documents 01, 03–05, 07–09, 11; AI Implementation Authority; canonical ADR/OAD registers.
 
-------------------------------------------------------------------------
+> **Authority notice:** This specification is a proposed cross-cutting API baseline. It does not approve every endpoint, domain lifecycle, status transition, payment policy, error mapping, or versioning choice. Existing behavior must be inventoried before migration. Open decisions remain open until accepted by the Owner through governance.
 
-## 1. Purpose
+---
 
-This document defines how backend APIs evolve while internal modules and
-domain models are refactored. It protects frontend integration and
-prevents persistence entities from becoming accidental public contracts.
+## 1. Purpose and contract philosophy
 
-## 2. API boundary
+The API is a durable boundary between ZiroPOS backend capabilities and clients such as web frontend, POS terminal, mobile applications, partner integrations, and future consumers.
 
-Target request flow:
+The API must expose business intent rather than persistence structure; preserve tenant/store isolation and backend authority; keep domain lifecycle and ownership explicit; support controlled evolution; provide testable request, response, error, and retry semantics; avoid leaking internal implementation details; and support multiple business verticals without forcing identical workflows where semantics differ.
 
-``` text
-HTTP Request
-  → Authentication / Scope Resolution
-  → API Controller
-  → Request Validation
-  → Application Use Case
-  → Domain Rules
-  → Persistence / External Adapters
-  → Response DTO
-```
+An API contract is not merely a controller method signature or generated OpenAPI file. It includes authentication, authorization, scope, validation, state transitions, side effects, consistency, errors, idempotency, pagination, compatibility, and observable behavior.
 
-Controllers should translate transport concerns and delegate use cases.
-They should not own complex business workflows.
+## 2. Authority and decision boundaries
 
-## 3. Request and response rules
+Binding constraints from approved ZiroPOS governance:
+- Backend is authoritative for identity, authorization, tenant/store scope, business rules, lifecycle transitions, pricing, financial values, payment/refund state, inventory, and audit.
+- Client-supplied actor, tenant/store ownership, role, permission, capability, total, price, stock, and protected status are untrusted.
+- API DTOs must not mirror or expose JPA entities or V9 SQL columns automatically.
+- Role ≠ Permission ≠ Capability ≠ Business Policy ≠ User Assignment.
+- API design follows the Modular Monolith; internal module contracts do not automatically require network APIs.
+- Business Date, Calendar Date, Order, Payment, Refund, Cash, Shift, Fulfillment, and other lifecycles remain distinct.
 
-1.  Use explicit request DTOs.
-2.  Do not accept unrestricted JPA entities as request bodies.
-3.  Never trust client-supplied actor identity, tenant scope, store
-    scope, permission, financial total, or authoritative status.
-4.  Validate required fields, ranges, precision, and format at the API
-    boundary.
-5.  Revalidate domain invariants in the application/domain layer.
-6.  Return explicit response DTOs; avoid serializing persistence graphs.
-7.  Avoid exposing internal entity relationships.
-8.  Define null, omitted, empty, and deletion semantics explicitly.
-9.  Use stable identifiers and predictable pagination/filter semantics.
+### 2.1 Open decisions
 
-10. Do not treat a client-supplied timestamp as authoritative business-event time by default. The server records its own accepted/receipt instant; verified provider timestamps and validated offline occurrence evidence require explicit source-specific contracts.
-11. When a command produces multiple domain events, each event must have a distinct stable identity and event-specific timestamp semantics. Do not infer Payment, Refund, Cash, Inventory, or fulfillment event time from the parent Order timestamp.
-12. Expose event timestamps and Business Date attribution as separate response concepts where relevant. Do not expose one ambiguous `date` field that clients may mistake for all lifecycle or accounting dates.
+| OAD | Topic | API consequence |
+|---|---|---|
+| OAD-001 | Tenant/store relationship | Preserve fail-closed scope; membership cardinality remains open |
+| OAD-004 | Role assignment scope | Do not finalize assignment scopes or role semantics |
+| OAD-018 | Breaking API changes | Compatibility window and migration policy require Owner decision |
+| OAD-019 / OAD-027 | Audit/event contract | Critical audit principles apply; complete event contract remains open |
+| OAD-024 | Authorization model | Do not invent final role/permission taxonomy |
+| OAD-028 | HTTP error mapping and stable error registry | Candidate mapping in §8 remains a proposal |
+| OAD-029 | Fulfillment/kitchen status authority | Do not choose status derivation or manual override ownership |
+| OAD-031 | Payment persistence baseline | V9 payment fields are not the final payment contract |
+| OAD-035 | Financial finalization | Do not infer detailed financial-close API semantics |
 
-## 4. Error contract
+If a feature requires an unresolved decision, identify the exact dependency and stop that affected decision. Do not block unrelated work that can preserve approved constraints.
 
-Define a consistent error response containing, where appropriate: -
-Stable error code. - Human-readable message safe for clients. - Field
-validation errors. - Correlation/request ID. - Timestamp. - Optional
-safe details.
+## 3. API boundary and request flow
 
-Do not expose stack traces, SQL, secrets, tokens, or internal
-infrastructure details.
+Target flow:
 
-HTTP status semantics must be consistent: - `400` for malformed or
-invalid request input. - `401` for missing/invalid authentication. -
-`403` for authenticated but unauthorized operations. - `404` when the
-resource is absent or intentionally concealed according to security
-policy. - `409` for state conflicts, duplicate/idempotency conflicts, or
-concurrency conflicts where appropriate. - `422` may be used for
-semantically invalid commands if adopted consistently. - `500` for
-unexpected server failures.
+~~~text
+HTTP / WebSocket / Integration Request
+  → Transport and request-size checks
+  → Authentication
+  → Tenant / Store / Terminal scope resolution
+  → Function, object, and property authorization
+  → Request DTO parsing and validation
+  → Application command/query
+  → Domain policy and invariants
+  → Transaction / persistence / provider adapter
+  → Response DTO or accepted-command result
+  → Correlation, audit, and operational telemetry
+~~~
 
-The exact status mapping must be standardized and tested; the list above
-is a design proposal, not a claim about current behavior.
+Controllers/adapters handle transport concerns and delegate use cases. They must not own complex business workflows. Domain/application services enforce invariants independently of whether a request originates from HTTP, a job, or an integration.
 
-## 5. API lifecycle and state transitions
+### 3.1 API surface inventory
 
-Clients should submit commands, not dictate authoritative state.
+Maintain an inventory for public unauthenticated endpoints, authenticated user/client endpoints, tenant/store-scoped endpoints, terminal/POS-session endpoints, privileged administration/support endpoints, partner/provider integrations, inbound webhooks, health/readiness/metrics/management endpoints, and WebSocket handshake/subscription/message contracts.
 
-Examples: - Create order. - Add/update/remove order line through
-explicit semantics. - Request payment. - Request refund. - Open/close a
-cash session. - Approve a discount or adjustment.
+For each route record method, path, purpose, actor type, authentication, scope, capability, permission, request/response schema, side effects, error responses, idempotency, rate-limit class, audit class, consumers, and deprecation status.
 
-The server validates whether the transition is allowed. A client must
-not be able to set `COMPLETED`, `REFUNDED`, or another protected state
-simply by sending it in JSON.
+Do not expose internal module operations as public HTTP APIs without a real consumer and contract need.
 
-## 6. Update semantics
+## 4. Resource naming and HTTP semantics
 
-For collection updates, document whether the request means: - Full
-replacement. - Partial patch. - Additive update. - Explicit line-level
-operations.
+Recommended conventions:
+- Use nouns for resource collections and stable resource identifiers.
+- Use HTTP methods consistently for resource retrieval and safe updates.
+- Represent business commands explicitly when they trigger domain transitions or side effects; do not disguise financial commands as generic field updates.
+- Use consistent pluralization and predictable nested-resource semantics.
+- Avoid exposing database table names, entity class names, or internal package names.
+- Do not encode secrets or personal data in URL paths or query strings.
+- Avoid endpoints that combine unrelated lifecycle transitions.
 
-Omitted collection items must not be silently interpreted as deleted or
-retained without a clear contract. For orders, explicit line commands
-are generally safer than ambiguous full-cart replacement once
-lifecycle/financial rules become complex.
+Reconcile route taxonomy against existing frontend consumers before migration.
 
-## 7. Idempotency and concurrency
+## 5. Request contract
 
-For commands that may be retried: - Define idempotency key scope. -
-Define uniqueness constraints. - Define same-key/same-payload
-behavior. - Define same-key/different-payload behavior. - Define
-response replay behavior. - Define key expiry/retention. - Test
-concurrent duplicate requests.
+### 5.1 DTO allow-list
 
-A database unique constraint alone does not define the complete API
-behavior.
+Use dedicated request DTOs for create/update/command operations. Do not bind client JSON directly to persistence entities.
 
-For event-producing commands, idempotency must be scoped to the domain event/command identity, not merely the parent aggregate. Retrying a payment, refund, cash movement, or inventory posting must not create a second business event or a second Business Date attribution. The same idempotent result must be returned or safely replayed according to the command contract.
+Every DTO defines required/optional properties, type/format/range/precision/maximum length, null-vs-omitted-vs-empty semantics, enum behavior, nested-object and collection semantics, validation mapping, and server-derived properties prohibited from client input.
 
-If an API accepts an external/provider event timestamp or offline device-claimed timestamp, the contract must identify its source and validation status. A caller must not be allowed to submit a timestamp and thereby self-assert that it is verified or override the Store's Business Date policy.
+Never accept client authority over actor identity, tenant/store ownership, role/permission, approval result, financial totals, stock outcome, protected state, server timestamps, or audit metadata.
 
-## 8. Versioning and compatibility
+### 5.2 Validation layers
 
-Prefer additive, backward-compatible changes where practical.
+1. Transport: content type, body size, parseability, encoding.
+2. DTO: required fields, shape, lengths, numeric bounds, precision, format, allowed values.
+3. Authorization: actor, scope, resource, property, capability, permission.
+4. Domain: lifecycle transitions, business invariants, pricing, payment, inventory, approval, concurrency.
+5. Persistence: foreign keys, unique constraints, optimistic/pessimistic concurrency, transaction boundaries.
 
-For breaking changes: 1. Identify all consumers. 2. Publish migration
-guidance. 3. Support a compatibility window if required. 4. Add contract
-tests. 5. Coordinate frontend release. 6. Remove old behavior only after
-usage and deployment evidence supports it.
+Passing DTO validation does not imply that a business operation is valid.
 
-Versioning strategy (URL, header, or another approach) remains an open
-decision until current client requirements are audited.
+### 5.3 Monetary and quantity values
 
-## 9. OpenAPI
+- Authoritative monetary calculations use decimal arithmetic, never binary floating-point.
+- Define currency, scale, rounding mode, tax basis, discount order, and line-vs-order rounding in the owning pricing/payment specification before implementation.
+- API values must not allow precision/scale that the domain contract cannot represent.
+- Quantities require domain-appropriate sign and precision rules. Negative quantities are not an implicit reversal mechanism.
+- Server calculates or validates totals from authoritative price snapshots and policy.
+- Do not accept a client total as the amount to persist or charge.
 
-OpenAPI should describe: - Authentication requirements. - Tenant/store
-scope behavior. - Request/response schemas. - Validation rules. - Error
-responses. - State transition semantics. - Idempotency behavior. -
-Pagination and filtering. - Deprecated endpoints.
+Exact tax, service charge, discount, and rounding policy remains in the owning domain decision/specification.
 
-Generated documentation must match actual runtime behavior and tests.
+### 5.4 Time and Business Date semantics
 
-## 10. Frontend contract governance
+Do not use one ambiguous date field for distinct concepts. Where relevant, distinguish server-recorded/accepted instant, source/provider event instant, client-observed/offline occurrence time, Business Date attribution, Calendar Date/timezone, and domain lifecycle timestamps.
 
-For every API change, record: - Frontend service/hook/page consumers. -
-Request and response impact. - State management impact. - Error handling
-impact. - Permission/capability display impact. - Rollout and
-compatibility requirements.
+A client cannot self-assert that its timestamp is verified or override Store Business Date policy. Server receipt time and source event time remain distinguishable. Provider timestamps require provider-specific verification and trust semantics.
 
-Do not change backend field names or enum values without checking
-frontend usage and serialization behavior.
+## 6. Response contract
 
-## 11. API release gate
+Use explicit response DTOs. Expose only fields required by the caller and authorized for that caller.
 
-An API change is ready when: - Request/response semantics are
-documented. - Validation and authorization are tested. - Error mapping
-is tested. - Tenant/store scope is tested. - Idempotency/concurrency is
-tested when relevant. - OpenAPI is updated. - Frontend consumers are
-identified. - Backward compatibility or migration plan is approved.
+Define stable resource ID/type, relevant state and lifecycle timestamps with explicit meaning, pagination metadata, authorized actions/links, version/ETag or concurrency token where optimistic concurrency is used, and correlation/request ID where appropriate.
 
+Do not serialize persistence graphs; expose internal fields without a use case; expose credentials, tokens, secret configuration, raw payment credentials, or internal exception details; return success-shaped empty results for failed operations; or imply a payment/refund/settlement completed when only a request was accepted.
 
-## 12. V9 schema is not the API contract
+For asynchronous operations distinguish accepted, processing, succeeded, failed, and outcome-unknown states where appropriate. A transport timeout does not prove the business command failed.
 
-`db/v9/ziropos_v9_schema.sql` is the owner-confirmed persistence
-baseline. API request/response DTOs must not expose database entities
-or mirror SQL columns automatically. In particular, clients must not
-control `store_id`, actor IDs, role, payment status, fulfillment status,
-price snapshots, or other server-authoritative fields merely because
-related columns exist in V9. Map commands to domain behavior and derive
-response contracts from approved API semantics.
+## 7. Command and lifecycle contracts
+
+Clients submit intent; backend validates and owns authoritative state transitions.
+
+Examples include create order, add/change/remove order line, submit payment request, request refund, request void/cancellation, open/close cash session, record cash movement, approve protected action, adjust inventory, and update fulfillment/kitchen progress.
+
+Each command specification must define:
+1. Purpose and actor.
+2. Tenant/store/terminal scope.
+3. Capability and permission.
+4. Preconditions and business invariants.
+5. Accepted input and server-derived values.
+6. Allowed source and target states.
+7. Transaction boundary and side effects.
+8. Idempotency and concurrency.
+9. Response/result semantics.
+10. Error conditions.
+11. Audit/event evidence.
+12. Retry and recovery behavior.
+
+Do not combine Order Status, Payment Status, Refund Status, Fulfillment Status, Kitchen Status, Cash Session, Employee Shift, and Business Date into one status field or implicit transition. OAD-029 remains authoritative for unresolved fulfillment/kitchen ownership.
+
+## 8. Error contract — proposed baseline
+
+A stable error envelope should contain, where appropriate:
+
+~~~json
+{
+  "type": "about:blank",
+  "title": "Conflict",
+  "status": 409,
+  "detail": "The requested operation conflicts with the current resource state.",
+  "instance": "/api/...",
+  "code": "ORDER_STATE_CONFLICT",
+  "correlationId": "opaque-request-id",
+  "timestamp": "2026-11-06T09:30:00Z",
+  "fieldErrors": [
+    { "field": "quantity", "code": "OUT_OF_RANGE", "message": "Quantity is invalid." }
+  ]
+}
+~~~
+
+This is illustrative, not a frozen wire contract. Adopt RFC 9457 Problem Details as the preferred conceptual foundation, with stable ZiroPOS extension fields, subject to compatibility review.
+
+Candidate status mapping (OAD-028 remains OPEN):
+
+| HTTP | Candidate use |
+|---|---|
+| 400 | Malformed syntax or structurally invalid input |
+| 401 | Missing, invalid, expired, or revoked authentication |
+| 403 | Authenticated actor lacks permission/scope/capability, unless concealment policy uses 404 |
+| 404 | Resource absent or intentionally concealed |
+| 409 | State, duplicate-command, idempotency-key reuse, or concurrency conflict |
+| 422 | Syntactically valid request rejected by domain validation, if adopted consistently |
+| 429 | Rate/abuse limit exceeded; include retry guidance when safe |
+| 500 | Unexpected internal failure |
+| 502/503/504 | Upstream/dependency or temporary availability failure where applicable |
+
+Rules:
+- Never return 200 for failed operations.
+- Never expose stack traces, SQL, secrets, internal paths, or raw exception messages.
+- Use stable machine-readable error codes; clients must not parse human-readable text.
+- Field errors use safe field paths and stable codes.
+- Correlation IDs are generated/validated by trusted middleware; do not blindly trust client values.
+- Concealment behavior for forbidden resources must be consistent.
+- Log unexpected errors with correlation context and redacted sensitive payloads.
+
+OAD-028 must be accepted before this mapping and registry are treated as final product-wide.
+
+## 9. Idempotency, retries, and concurrency
+
+### 9.1 Where required
+
+Idempotency is required where retries could repeat side effects, especially order creation/submission, payment initiation/capture/refund/void, cash movements/handovers, inventory posting/adjustments, inbound webhooks, and other money/stock-impacting commands.
+
+### 9.2 Contract requirements
+
+For each command define key format/length, scope (tenant, actor/client, operation, resource as appropriate), uniqueness, retention, request fingerprint/canonicalization, same-key/same-payload behavior, same-key/different-payload behavior, concurrent request behavior, replay response, timeout/unknown-outcome recovery, expiry, and cleanup.
+
+Candidate baseline:
+- Same key + same normalized request: return original result or stable in-progress outcome without repeating side effects.
+- Same key + different fingerprint: reject with stable conflict/validation error.
+- Concurrent same-key requests: only one execution owns the command; others observe the same durable result or in-progress state.
+- A unique database constraint is often necessary but is not the complete idempotency protocol.
+- Do not expire keys while retries could still duplicate financial/inventory effects; retention follows domain and provider retry windows.
+
+Every mutable aggregate declares its concurrency strategy: optimistic version, row lock, atomic conditional update, unique constraint, serialized command, or justified alternative. Stale updates must not silently overwrite newer state.
+
+Idempotency does not replace concurrency control, and concurrency control does not replace idempotency.
+
+## 10. Pagination, filtering, sorting, and search
+
+Collection endpoints are bounded and predictable. Define default/max page size, stable sort/tie-breaker, allowed filter/sort fields, cursor vs offset pagination, tenant/store scope before pagination, invalid-filter behavior, maximum date range, and query complexity controls.
+
+Do not accept arbitrary property names, SQL fragments, unbounded result sizes, or unbounded date ranges. Do not leak existence/count information across scopes. Choose exact limits from workload and UX requirements, not arbitrary assumptions.
+
+## 11. API versioning and compatibility — proposed approach
+
+The mechanism remains subject to OAD-018 and frontend/deployment audit.
+
+Candidate recommendation:
+- Use an explicit major version in the URL path (for example /api/v1) for externally consumed HTTP APIs if multiple deployed clients or independent integrations require parallel contract lifetimes.
+- Within a major version, prefer additive backward-compatible changes.
+- Treat removal/rename, type or semantic change, enum narrowing, authorization tightening that breaks valid clients, and changed lifecycle behavior as potentially breaking.
+- Do not version internal Java module interfaces as HTTP APIs; govern them through module contracts and tests.
+
+Before a breaking change: inventory consumers; identify behavioral/data migration impact; publish deprecation guidance; define compatibility period where needed; add contract/regression tests; coordinate releases; measure old-version use; and record Owner approval where OAD-018 requires it.
+
+Do not add a version prefix or migrate all endpoints until the Owner accepts the strategy and current consumers are mapped.
+
+## 12. OpenAPI and contract documentation
+
+OpenAPI documents server/base paths and version, authentication/security requirements, scopes and tenant/store/terminal context, request/response schemas, validation constraints/examples, error responses/codes, lifecycle commands, idempotency/replay, pagination/filter/sort, deprecation, and webhook expectations.
+
+Keep OpenAPI synchronized with runtime behavior. Prefer explicit schemas over entity introspection. Do not expose internal entity schemas. Validate generated OpenAPI in CI where practical. Add contract tests for critical endpoints and compatibility-sensitive behavior.
+
+Generated OpenAPI is not proof that authorization, tenant isolation, or side effects work correctly.
+
+## 13. Webhooks and external integrations
+
+Inbound webhooks:
+- verify provider signature using provider-prescribed raw-body and canonical URL rules;
+- reject invalid signatures and unsupported events safely;
+- deduplicate provider event IDs;
+- tolerate retries and out-of-order delivery;
+- persist durable receipt/processing state before acknowledging when required;
+- map provider account/location to configured ZiroPOS tenant/store mapping;
+- never trust webhook tenant/store fields without validating provider mapping;
+- record provider event ID, receipt time, verified source, outcome, and correlation.
+
+Outbound calls use explicit provider adapters and scoped credentials, bounded timeouts/retries, idempotency, safe error mapping, SSRF controls, and reconciliation for uncertain payment outcomes.
+
+Provider-specific signatures, event ordering, retry windows, and API versioning come from official documentation for the exact provider/version.
+
+## 14. Frontend and client governance
+
+For every API change record frontend service/hook/page and terminal/mobile consumers, request/response changes, enum/state transition impact, authorization/capability visibility, error/retry behavior, loading/in-progress/unknown outcome behavior, rollout, compatibility, and rollback.
+
+Frontend may provide provisional display calculations and UX. It is not authority for permission, tenant/store scope, prices, totals, status, or payment success.
+
+Do not rename fields, change enum values, alter error semantics, or tighten scope without consumer review and compatibility analysis.
+
+## 15. Observability and privacy
+
+Requests should have traceable correlation context. Logs record route/template, method, status, duration, actor class, safe tenant/store context, and outcome without secrets or full sensitive payloads.
+
+Do not log credentials, tokens, payment-card data, passwords, PINs, or unnecessary personal data. Audit events are not generic logs; follow the security/audit baseline and owning domain specification. Protect diagnostics.
+
+## 16. Implementation and release gates
+
+Before implementation identify current behavior and consumers; owner-approved requirement; actor/scope/capability/permission/business policy; request/response/error schemas; side effects/transaction/idempotency/concurrency/audit; unresolved OADs; and positive, negative, boundary, replay, concurrency, and cross-scope tests.
+
+Before release:
+- [ ] Route/method and purpose are inventoried.
+- [ ] Request/response DTOs and null/omitted/collection semantics are explicit.
+- [ ] Authentication and function/object/property authorization are enforced.
+- [ ] Tenant/store scope is enforced for reads and writes.
+- [ ] Input validation and domain invariants are tested.
+- [ ] Error mapping is documented and tested.
+- [ ] Idempotency/concurrency are tested for side-effecting commands.
+- [ ] Audit evidence and actor attribution are correct where required.
+- [ ] OpenAPI matches runtime behavior.
+- [ ] Frontend/integration consumers are identified.
+- [ ] Compatibility/deprecation is addressed.
+- [ ] No secrets/sensitive data leak through responses or logs.
+- [ ] Relevant build, integration, security, and contract tests pass.
+- [ ] Residual risks and unverified claims are reported.
+
+Use evidence labels precisely: VERIFIED, PARTIALLY VERIFIED, UNVERIFIED, INFERRED, and PROPOSED. A written contract or mocked test does not prove implementation behavior.
+
+## 17. Roadmap alignment
+
+| Phase | API contract focus |
+|---|---|
+| 2 Tenant / Store Foundation | Trusted scope context and scoped resource access |
+| 3 Identity & Account Lifecycle | Login, activation, recovery, access/refresh lifecycle |
+| 4 Authorization & Capability | Permission/capability-aware operations |
+| 5 Business Profile & Configuration | Scoped configuration and entitlement |
+| 6–8 Operational lifecycles | Explicit commands, actor/scope, time and lifecycle semantics |
+| 9 Catalog | Stable catalog read/write contracts |
+| 10 Order Core | Order commands, line operations, lifecycle, idempotency, concurrency |
+| 11 Pricing | Authoritative price/discount/tax/rounding snapshots |
+| 12 Payment | Multi-payment foundation, attempts, provider references and retries |
+| 13 Refund/Void | Separate linked refund/reversal commands and lifecycle |
+| 14–17 Domain verticals | Domain-specific contracts without forcing identical workflows |
+| 18 Audit/Events | Audit/event contracts and reliable delivery |
+| 19 API Contract Stabilization | Consolidated external contract, error registry, compatibility, OpenAPI |
+| 22 Frontend Integration | Consumer migration and end-to-end workflows |
+
+This mapping supports roadmap v1.2; it does not create new phase gates or reorder work.
+
+## 18. External references and industry patterns
+
+External references inform design but do not become ZiroPOS policy automatically.
+
+1. Square API Reference: https://developer.squareup.com/reference/square
+2. Square idempotency: https://developer.squareup.com/docs/build-basics/common-api-patterns/idempotency
+3. Square webhook overview and retry/deduplication: https://developer.squareup.com/docs/webhooks/overview
+4. Square webhook signature validation: https://developer.squareup.com/docs/webhooks/step3validate
+5. Toast Developer Guide: https://doc.toasttab.com/doc/devguide/index.html
+6. Toast authentication and restaurant access: https://doc.toasttab.com/doc/devguide/authentication.html
+7. Toast API reference: https://doc.toasttab.com/openapi/
+8. Stripe idempotent requests: https://docs.stripe.com/api/idempotent_requests
+9. OWASP API Security Top 10 (2023): https://owasp.org/API-Security/editions/2023/en/0x11-t10/
+10. RFC 9457 — Problem Details for HTTP APIs: https://www.rfc-editor.org/rfc/rfc9457
+
+Adaptation:
+- Square idempotency demonstrates safe retries for payment/order-like mutations; ZiroPOS defines its own scope, persistence, replay, and concurrency semantics.
+- Square webhook documentation accounts for duplicate delivery, retries, and signature verification. ZiroPOS must implement provider-specific verification and durable deduplication.
+- Toast API scopes and explicit restaurant context are useful integration-scope examples, not a mandate for ZiroPOS internal user authentication.
+- Stripe idempotency is a payment API pattern, not a substitute for ZiroPOS transaction/domain invariants.
+- OWASP informs threat review; RFC 9457 informs error representation. Neither closes OAD-028 or OAD-018.
+
+## 19. V9 schema is not the API contract
+
+db/v9/ziropos_v9_schema.sql is the Owner-confirmed V9 fresh-install schema artifact, not an API specification. DTOs must not expose database entities or mirror SQL columns automatically.
+
+Clients must not control store_id, actor IDs, role, payment status, fulfillment status, price snapshots, or other server-authoritative fields merely because related columns exist in V9. Map commands to approved domain behavior and derive response contracts from accepted API semantics.
+
+## 20. Revision history
+
+| Version | Date | Description | Status |
+|---|---|---|---|
+| 1.0 | 2026-11-06 | Expanded API strategy into implementation-oriented specification; documented OAD boundaries, request/response/error semantics, idempotency, compatibility, OpenAPI, webhook, frontend, evidence, and vendor references | PROPOSED |
