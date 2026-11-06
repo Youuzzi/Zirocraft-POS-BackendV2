@@ -1,7 +1,7 @@
 # Documentation Consolidation Validation Report
 
 **Document ID:** ZP-GOV-VAL-001
-**Version:** 2.1
+**Version:** 2.2
 **Status:** DRAFT — reconciliation Owner decisions closed; final Package A acceptance remains pending validation
 **Validation date:** 2026-11-06
 **Branch:** `docs/package-a-governance-consolidation-2026-11-06`
@@ -87,6 +87,7 @@ The following corrections were made on this branch:
 15. Document Registry metadata was synchronized to the updated versions of AI Authority, Traceability Matrix, Preservation Matrix, and this report.
 16. Phase Dependency Matrix is classified HISTORICAL / ARCHIVAL. Its 97 edges and graph-only acyclic result are retained solely as historical analysis; 37 source/authority classifications remain unresolved within that historical record and do not represent active roadmap dependencies or pending Owner decisions.
 17. Phase Acceptance Evidence Matrix is classified HISTORICAL / ARCHIVAL. Its 140 unique AC identifiers and existing status annotations are preserved solely for historical traceability; none is an active acceptance criterion, baseline, backlog, or mandatory retest.
+18. The Master Architecture Plan's governance index now labels the historical phase matrices and preservation crosswalk as archival/supporting records, identifies the closed reconciliation record, and points to the current Package A validation report.
 
 The historical validation report `FINAL_DOCUMENTATION_VALIDATION_REPORT.md` remains unchanged. It is retained as a historical snapshot, not overwritten by this current report.
 
@@ -154,7 +155,8 @@ Package A is **not yet declared complete**. The reconciliation decisions R-01 th
 | 1.8 | 2026-11-06 | Clarified historical CG/AC material is archival only and not an active requirement baseline | Superseded draft |
 | 1.9 | 2026-11-06 | Removed residual remapping/phase-placement language; confirmed legacy CG/AC records are archival only | Superseded draft |
 | 2.0 | 2026-11-06 | Recorded Owner closure of R-01 through R-05; removed obsolete owner-approval blockers and synchronized Registry/reconciliation status | Superseded draft |
-| 2.1 | 2026-11-06 | Renamed the closed reconciliation artifact as a historical record and synchronized canonical references | DRAFT — Package A final validation pending |
+| 2.1 | 2026-11-06 | Renamed the closed reconciliation artifact as a historical record and synchronized canonical references | Superseded draft |
+| 2.2 | 2026-11-06 | Clarified archival authority in Document 00 and synchronized the master-document governance index | DRAFT — Package A final validation pending |
 
 
 ## 9. Roadmap governance reconciliation record
