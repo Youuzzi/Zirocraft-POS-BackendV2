@@ -1,7 +1,7 @@
 # Documentation Consolidation Validation Report
 
 **Document ID:** ZP-GOV-VAL-001
-**Version:** 2.8
+**Version:** 2.9
 **Status:** FINAL — PACKAGE A ACCEPTED (Governance & Document Consistency scope)
 **Validation date:** 2026-11-06
 **Branch:** `docs/package-a-governance-consolidation-2026-11-06`
@@ -141,7 +141,7 @@ The Package A changes are documentation identity, navigation, inventory, and nar
 
 **Historical-record verification (2026-11-06):** the reconciliation record v0.5 contains 140 unique legacy AC IDs, exactly matching the 140 unique IDs in the historical evidence matrix. All 140 are marked ARCHIVED — NOT ACTIVE REQUIREMENT; no active phase mapping is asserted. The Phase Dependency Matrix contains 97 historical edges, 37 of which remain UNRESOLVED as historical provenance/authority classifications; its graph-only cycle check does not establish current dependencies. ADR/OAD identifiers in the Traceability and Preservation matrices have no dangling references to the canonical registers.
 
-**Final branch comparison (2026-11-06):** `main...docs/package-a-governance-consolidation-2026-11-06` reports 135 commits ahead and 0 behind. The file diff contains 15 paths: 3 added and 12 modified. Every changed path is under `docs/`; no application, database, test, configuration, or frontend path is changed. The branch remains unmerged and `main` is unchanged.
+**Final branch comparison (2026-11-06):** `main...docs/package-a-governance-consolidation-2026-11-06` reports 0 commits behind. The file diff contains 15 paths: 3 added and 12 modified. Every changed path is under `docs/`; no application, database, test, configuration, or frontend path is changed. The branch remains unmerged and `main` is unchanged. The exact ahead-count is intentionally omitted because it changes with each documentation synchronization commit and is not an acceptance criterion.
 
 Package A is **COMPLETE for its approved Governance & Document Consistency scope**. The reconciliation decisions R-01 through R-05 are CLOSED. The recursive inventory, Registry path checks, controlled-ID/status/version checks, stale-authority scan, OAD blocker cross-check, and final branch-diff/scope validation are complete. The remaining limitations below are explicit, non-blocking boundaries—not unfinished Package A acceptance items. The Preservation Matrix's source-code evidence statements remain historical and have not been revalidated against current code; they are not current implementation proof. Direct ADR/OAD backlinks are not repeated in every architecture document; known direct references and this limitation are documented in the Traceability Matrix. OAD-035's exact phase mapping remains open in its canonical register and must not be inferred from historical material. Package A completion does not approve proposed architecture documents, close canonical OADs, complete roadmap phases, or establish implementation readiness.
 
@@ -169,7 +169,8 @@ Package A is **COMPLETE for its approved Governance & Document Consistency scope
 | 2.5 | 2026-11-06 | Clarified the Preservation Matrix historical open-issue snapshot and synchronized its archival status | Superseded draft |
 | 2.6 | 2026-11-06 | Rechecked all 34 Registry paths and synchronized final Traceability, reconciliation-record, and Registry versions | Superseded draft |
 | 2.7 | 2026-11-06 | Clarified historical roadmap use in README and active-roadmap terminology in Document 00 | Superseded draft |
-| 2.8 | 2026-11-06 | Completed final inventory, stale-authority, OAD blocker, and branch-diff validation; accepted Package A within scope | FINAL — PACKAGE A ACCEPTED |
+| 2.8 | 2026-11-06 | Completed final inventory, stale-authority, OAD blocker, and branch-diff validation; accepted Package A within scope | Prior revision |
+| 2.9 | 2026-11-06 | Removed volatile branch ahead-count from final validation snapshot; retained stable file-diff and scope evidence | FINAL — PACKAGE A ACCEPTED |
 
 
 ## 9. Roadmap governance reconciliation record
