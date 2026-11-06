@@ -378,6 +378,6 @@ An AI agent may propose an amendment but MUST NOT approve its own amendment.
 ### 2.2 API and security specifications (added 2026-11-06)
 
 - `docs/architecture/06_API_CONTRACT_STRATEGY.md` v1.0 is PROPOSED. It is an implementation-oriented API contract baseline, not an approved final contract. OAD-018 and OAD-028 remain open; other domain OADs retain their recorded status.
-- `docs/architecture/11_SECURITY_ARCHITECTURE_AND_IMPLEMENTATION_BASELINE.md` v0.1 is PROPOSED. It consolidates approved security constraints and candidate controls but does not close OAD-001, OAD-004, OAD-019, OAD-024, OAD-025, OAD-027, OAD-031, OAD-033, or OAD-035.
+- `docs/architecture/11_SECURITY_ARCHITECTURE_AND_IMPLEMENTATION_BASELINE.md` v0.1 is PROPOSED. It consolidates approved security constraints and candidate controls but does not close OAD-001, OAD-002, OAD-003, OAD-004, OAD-007, OAD-011, OAD-018, OAD-019, OAD-023, OAD-024, OAD-025, OAD-027, OAD-028, OAD-031, OAD-033, or OAD-035.
 - Agents may use approved constitutional constraints and controls that do not require unresolved policy decisions. They MUST NOT treat proposed defaults, example schemas, vendor practices, or candidate recommendations as Owner approval.
 - Before implementing a feature, agents must identify the relevant API/security clauses, affected OADs, and phase acceptance criteria. Stop only the affected decision when unresolved; do not invent policy or block independent work unnecessarily.
