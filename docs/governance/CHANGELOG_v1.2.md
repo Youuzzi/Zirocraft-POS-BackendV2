@@ -185,3 +185,11 @@ This acceptance does not approve proposed architecture documents, close canonica
 ## 25. Final validation snapshot stability — 2026-11-06
 
 The final Validation Report records the stable branch comparison facts (0 commits behind; 15 changed documentation paths, 3 added and 12 modified) and omits the exact ahead-count because each subsequent documentation synchronization commit changes it. Package A remains FINAL / ACCEPTED within its governance and documentation-consistency scope. Validation Report is v2.9 and Registry is v3.1.
+
+
+## 26. API and Security specification maturation — 2026-11-06
+
+- Expanded `docs/architecture/06_API_CONTRACT_STRATEGY.md` to v1.0, an implementation-oriented API contract specification covering authority boundaries, OAD dependencies, request/response DTOs, validation, time semantics, command lifecycle contracts, candidate error envelope/status mapping, idempotency/concurrency, pagination, versioning/compatibility, OpenAPI, webhooks, frontend integration, evidence, and official vendor/standards references. Status remains PROPOSED; OAD-018 and OAD-028 remain OPEN.
+- Added `docs/architecture/11_SECURITY_ARCHITECTURE_AND_IMPLEMENTATION_BASELINE.md` v0.1 covering threat modeling, identity/session controls, tenant/store isolation, authorization, high-risk actions, transport/API security, payment-data minimization, provider/webhook security, WebSocket security, audit evidence, data protection, operations, secure development, verification, and roadmap alignment. Status remains PROPOSED; related OADs remain unchanged.
+- Updated the Document Registry to v3.2, Architecture README, and AI Implementation Authority to include Document 11 and the proposed API/security baselines.
+- External references are guidance only; vendor patterns do not become ZiroPOS policy automatically. No ADR/OAD status was changed. No application source, database, migration, test, runtime configuration, or frontend code was modified.
