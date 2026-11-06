@@ -1,11 +1,11 @@
-# Roadmap Governance Reconciliation Proposal
+# Roadmap Governance Reconciliation Record (Closed Proposal)
 
 **Document ID:** ZP-GOV-MTX-005  
-**Version:** 0.3  
-**Status:** PROPOSED — analytical recommendation only; Owner decision required  
+**Version:** 0.4  
+**Status:** CLOSED / HISTORICAL — Owner disposition recorded 2026-11-06; not an active proposal or implementation authority  
 **Date:** 2026-11-06  
 **Branch:** `docs/package-a-governance-consolidation-2026-11-06`  
-**Authority:** No change to the approved roadmap, ADR/OAD statuses, or implementation authorization is made by this proposal.
+**Authority:** Records the Owner's disposition of historical CG/AC governance recommendations only. It does not change the approved roadmap, ADR/OAD statuses, or implementation authorization.
 
 ## 1. Executive recommendation
 
@@ -26,7 +26,7 @@ A second gate taxonomy would duplicate the phase-exit mechanism unless a concret
 4. Use joint integration tests after the participating phase implementations are ready; do not create circular dependencies between phase exits and design contracts.
 5. If a genuinely reusable cross-phase contract is later required, define it in the owning specification and obtain explicit Owner approval before introducing a new gate ID.
 
-This is a recommendation, not an Owner decision. No existing OAD is closed and no proposed gate is accepted by this document.
+The Owner accepted the archival-only disposition recorded in this document on 2026-11-06. This closes the reconciliation recommendations; it does not close any canonical OAD or create/accept a new gate.
 
 ## 2. Why this is the recommended approach
 
@@ -294,31 +294,31 @@ The following are topic-level review prompts only. They do not establish phase o
 
 Any future phase ownership must be derived directly from current authoritative documents when those specifications are ready. The references above do not modify any OAD `Blocks:` fields.
 
-## 7. Owner decisions requested
+## 7. Owner disposition — CLOSED (2026-11-06)
 
-Please decide explicitly on these items before the proposal is treated as current governance:
+The Owner accepted the recommendations and closed all five reconciliation items. These are dispositions of historical governance artifacts only; they do not approve new architecture policies, close canonical OADs, or modify the active roadmap.
 
-| Decision | Recommendation | Owner response required |
+| Decision | Owner disposition | Resulting document treatment |
 |---|---|---|
-| R-01: Historical CG catalogue | Retire as active gate namespace; preserve draft as historical. Express required contracts in phase specifications/exit criteria. | ACCEPT / MODIFY / REJECT |
-| R-02: 140 historical ACs | Archive as historical traceability only. Do not treat them as a current baseline, backlog, or mandatory remapping exercise. Create new criteria only from current authoritative documents when needed. | ACCEPT / MODIFY / REJECT |
-| R-03: Phase correspondence | Retain old phase numbers only as historical source metadata. Do not infer active phase ownership from matching numbers; derive ownership from current documents. | ACCEPT / MODIFY / REJECT |
-| R-04: Evidence statuses | Keep old statuses and test references as archival annotations only. Reverify only when a requirement is independently present in current authoritative scope and reaches an implementation/acceptance checkpoint. | ACCEPT / MODIFY / REJECT |
-| R-05: Future cross-phase gates | Do not create a standing gate system now. If a concrete cross-phase contract gap later appears, first express it in the owning active specifications; create a separate formal gate only if necessary and explicitly approved by the Owner. | ACCEPT / MODIFY / REJECT |
+| R-01: Historical CG catalogue | ACCEPT — retire as active gate namespace | Preserve the historical catalogue and graph as archival material; no active CG gate is created. |
+| R-02: 140 historical ACs | ACCEPT — retire as a current baseline or backlog | Preserve all 140 rows solely as historical traceability; none is an active requirement or acceptance criterion. |
+| R-03: Phase correspondence | ACCEPT — retire same-number phase mapping | Historical phase numbers remain source metadata only; no active phase ownership is inferred. |
+| R-04: Evidence statuses | ACCEPT — retire automatic retest/remapping expectations | Historical statuses and test references remain annotations only; they are not current implementation evidence and are not automatically retested. |
+| R-05: Future cross-phase gates | ACCEPT — retire the proposed standing gate system | Use current specifications and the approved roadmap's phase prerequisites/exit criteria; a future formal mechanism requires a concrete need and a separate explicit Owner decision. |
 
-Until these decisions are made, the historical matrices remain archival supporting records only. They do not supplement, override, or create requirements alongside current documentation. The active roadmap remains unchanged.
+**Closure effect:** R-01 through R-05 are CLOSED. No further Owner response is requested for this historical reconciliation. The archival matrices remain preserved and clearly non-authoritative. Any current requirement, acceptance criterion, phase dependency, or evidence obligation must be established independently in current authoritative documentation.
 
 ## 8. Scope and non-effects
 
-This proposal:
+This closed historical record:
 - does not edit the approved roadmap;
-- does not accept, reject, or close any ADR/OAD;
+- does not accept, reject, or close any canonical ADR/OAD;
 - does not promote any historical evidence status;
 - does not declare any phase complete;
 - does not authorize implementation, schema, API, or frontend changes;
 - does not rename or delete historical files.
 
-It is a decision-support artifact only.
+Its only active effect is to record the Owner's disposition that legacy CG/AC material remains archival and non-authoritative.
 
 ## 9. Source references
 
@@ -335,4 +335,5 @@ It is a decision-support artifact only.
 |---|---|---|---|
 | 0.1 | 2026-11-06 | Initial recommendation and candidate 140-criterion phase correspondence; no Owner decision recorded | Superseded draft |
 | 0.2 | 2026-11-06 | Clarified legacy AC archival status and current-source authority for R-02 through R-05 | Superseded draft |
-| 0.3 | 2026-11-06 | Removed implied active phase placement from historical CG rows and cross-cutting topic references; proposal now makes no phase mapping claims | PROPOSED — Owner decision required |
+| 0.3 | 2026-11-06 | Removed implied active phase placement from historical CG rows and cross-cutting topic references; proposal now makes no phase mapping claims | Superseded draft |
+| 0.4 | 2026-11-06 | Recorded Owner acceptance and closure of R-01 through R-05; converted the proposal into a closed historical reconciliation record | CLOSED / HISTORICAL |
