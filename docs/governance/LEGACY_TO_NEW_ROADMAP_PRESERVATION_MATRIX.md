@@ -1,7 +1,7 @@
 # Legacy-to-New Roadmap Preservation Matrix
 
 **Document ID:** ZP-GOV-MTX-004
-**Version:** 1.5
+**Version:** 1.6
 **Status:** HISTORICAL / ARCHIVAL — requirement-transition provenance only; not an active phase, acceptance, or evidence authority.
 
 **Purpose:** preserve the historical review record of how requirements from the earlier Phase 0–18 roadmap were compared with the then-approved v1.2 roadmap. The recorded phase references and evidence are historical traceability annotations; they are not independent active phase gates, current acceptance criteria, or current implementation evidence.
@@ -80,15 +80,15 @@ These commits changed behavior or schema in areas owned by phases not yet comple
 
 Historical audit-environment note: the sandbox clone used during the original source audit had a different local HEAD (`775209f`) and staged changes. This is not a statement about the current GitHub branch or the owner's current local working tree; those states must be inspected independently.
 
-## D. Dropped or unclear requirements requiring owner decision
+## D. Historical open-issue snapshot (archive only; consult canonical registers)
 
-| Item | Decision needed | Owner reference |
+| Topic | Historical question at the time of review (not a new decision request) | Current authoritative reference |
 |---|---|---|
-| Production Hibernate schema mode | Owner decision required; compare `validate` with any explicitly accepted exception and migration controls | OAD-032; ADR-0010 (PROPOSED) |
-| Item removal semantics | Confirm explicit line operations | OAD-010; OAD-029 |
-| Audit ordering | Confirm contract timing | OAD-027 |
-| BOM ownership 14 vs 15 | Assign owner | Phase 14 and 15 |
-| Financial finalization period, snapshot/run/adjustment ownership and readiness consistency | Complete the detailed policy and ownership design; ADR-0011 supplies coordination direction only | OAD-035 (OPEN); ADR-0011 (ACCEPTED limited scope) |
+| Production Hibernate schema mode | Schema mode was unresolved in the historical review; compare deployed-profile validation with explicit exceptions and migration controls only through the current decision process | OAD-032 (OPEN); ADR-0010 (PROPOSED) |
+| Item removal semantics | Explicit line-operation semantics were not settled in the historical review | OAD-010; OAD-029 |
+| Audit ordering | Audit contract timing and implementation sequencing remained open in the historical review; the former G-C gate is retired | OAD-027 |
+| BOM ownership 14 vs 15 | Domain ownership needed confirmation in the historical review | Current domain specifications and the active roadmap; do not infer from this archive |
+| Financial finalization period, snapshot/run/adjustment ownership and readiness consistency | Detailed policy and ownership remained open; ADR-0011 supplied coordination direction only | OAD-035 (OPEN); ADR-0011 (ACCEPTED limited scope) |
 
 
 ## E. Governance audit note — 2026-11-06
