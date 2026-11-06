@@ -2,7 +2,9 @@
 
 **Document ID:** ZP-GOV-MTX-004
 
-**Purpose:** show that no requirement of the historical Phase 0–18 roadmap is dropped silently. Every legacy requirement has a status, a v1.2 phase mapping, evidence, and the consequence if it is not preserved.
+**Purpose:** preserve the historical review record of how requirements from the earlier Phase 0–18 roadmap were compared with the then-approved v1.2 roadmap. The recorded phase references and evidence are historical traceability annotations; they are not independent active phase gates, current acceptance criteria, or current implementation evidence.
+
+**Historical-use limitation:** Do not use this matrix to create active phase dependencies, acceptance criteria, implementation tasks, or retest obligations. Current scope and acceptance must come from current authoritative documents and the active roadmap.
 
 **Status values:** PRESERVED (carried into v1.2 unchanged in substance), REPLACED (moved to a different phase or split; scope is covered), REPLACED WITH OWNER APPROVAL (historical ordering/authority intentionally superseded by the owner-approved v1.2 sequence), DEFERRED (carried but scheduled later, with a stated risk), REMOVED WITH APPROVAL (not carried and requires explicit owner approval), UNRESOLVED (cannot be decided from evidence).
 
@@ -55,13 +57,12 @@
 | G1 | Which roadmap is primary? | DECIDED — v1.2 APPROVED | OAD-034 CLOSED; ADR-0009 ACCEPTED |
 | G2 | Keep `payment_method` as interim baseline or revert in favor of a payment table? | UNRESOLVED | OAD-031 |
 | G3 | Schema authority | REPLACED (owner confirmed V9 baseline) | ADR-0008 |
-| G4 | Creator sets permanent credentials? | UNRESOLVED (current behavior contradicts Phase 3 requirement) | Phase 3 AC3-1 |
+| G4 | Creator sets permanent credentials? | UNRESOLVED (historical review note; confirm against current identity specification before implementation) | Historical AC3-1 reference only; not a current acceptance criterion |
 | G5 | PIN lockout and reset | UNRESOLVED | OAD-025 |
 | G9 | ADMIN may create ADMIN? | UNRESOLVED | OAD-024 |
 | G10 | Who may close or add expense to another employee's shift? | UNRESOLVED | OAD-008, OAD-009 |
 | G13 | Status of work committed before its phase completed | UNRESOLVED | Section C below |
-| G14 | Whether to formalize the proposed contract-gate catalogue (`CG-*`) in the active roadmap or remove/rework it | UNRESOLVED | Active roadmap v1.2 contains no Section 1A; Phase Dependency Matrix and Traceability Matrix contain provisional CG references |
-| G14 | Whether to formalize the proposed contract-gate catalogue (`CG-*`) in the active roadmap or remove/rework it | UNRESOLVED | Active roadmap v1.2 contains no Section 1A; Phase Dependency Matrix and Traceability Matrix contain provisional CG references |
+| G14 | Historical CG catalogue authority | CLOSED — RETIRED AS ACTIVE AUTHORITY (Owner disposition 2026-11-06) | Historical CG records remain archival only; see closed reconciliation record ZP-GOV-MTX-005 |
 
 ## C. Work already committed before its phase exit
 
@@ -90,4 +91,9 @@ Historical audit-environment note: the sandbox clone used during the original so
 
 ## E. Governance audit note — 2026-11-06
 
-The active approved roadmap v1.2 contains no Section 1A and defines no `CG-*` contract gates. The earlier attribution of CG-18 to roadmap Section 1A in L-25 was incorrect and has been removed. Candidate contract-gate mapping remains an owner decision (G14); no existing legacy requirement disposition or ADR/OAD status is changed by this note.
+The active approved roadmap v1.2 contains no Section 1A and defines no `CG-*` contract gates. The earlier attribution of CG-18 to roadmap Section 1A in L-25 was incorrect and has been removed. The Owner closed the historical CG/AC reconciliation items R-01 through R-05 on 2026-11-06. The CG catalogue, dependency graph, and 140 AC matrix remain archival only; no active gate, acceptance baseline, phase mapping, or automatic retest obligation is created. This note does not change any canonical ADR/OAD status.
+
+
+## F. Owner disposition update — 2026-11-06
+
+G14 is closed as a historical governance question. R-02 through R-05 are retired as pending recommendations: the 140 ACs, same-number phase correspondence, historical evidence statuses, and proposed standing gate system have no active authority. Preserve this matrix as historical requirement-transition traceability only; current implementation decisions must use the active roadmap and current authoritative specifications.
