@@ -166,7 +166,7 @@ Critical actions are protected against accidental duplicate
 submission. - End-to-end tests cover the real backend workflow.
 
 
-## 10. Persistence baseline does not leak into frontend authority
+## 11. Persistence baseline does not leak into frontend authority
 
 The backend V9 schema is an internal persistence contract. Frontend
 types and forms must follow approved API DTOs, not SQL table definitions.
