@@ -173,3 +173,10 @@ The recursive Registry path check fetched all 34 registered Markdown artifacts s
 ## 23. Active roadmap navigation language — 2026-11-06
 
 The architecture README now states that the historical roadmap and its legacy AC/phase/gate material are provenance only; it no longer presents a blanket reconciliation of that historical roadmap against current code as a pre-implementation requirement. Document 00's development-strategy diagram now uses "Active Roadmap & Requirement Alignment" to distinguish current roadmap/specification alignment from historical artifact reconciliation. Document 00 is version 1.4, Registry is version 2.9, and Validation Report is version 2.7.
+
+
+## 24. Package A acceptance — 2026-11-06
+
+Package A — Governance & Document Consistency — is accepted within its approved scope. All eight acceptance criteria pass: controlled-document identity/inventory, Registry metadata, Document 00/README/Registry consistency, ADR/OAD reference validation, legacy notice correctness, current validation reporting, and documentation-only scope control. The final comparison contains 15 changed documentation paths (3 added, 12 modified); `main` remains unchanged and the branch is unmerged. The Validation Report is FINAL v2.8 and the Registry is v3.0.
+
+This acceptance does not approve proposed architecture documents, close canonical OADs, validate historical source-code evidence, complete roadmap phases, or authorize implementation. Historical phase/AC/CG artifacts remain preserved but explicitly non-authoritative. Known direct ADR/OAD backlinks are not duplicated across every architecture document; this is documented as an architecture-specification maturation limitation, not a Package A failure.
