@@ -2,7 +2,7 @@
 
 **Document ID:** ZP-ARCH-000
 **Status:** APPROVED — Product Direction and Initial Architecture
-**Version:** 1.2
+**Version:** 1.3
 **Approved by:** Project Owner
 **Approval date:** 2026-11-05
 **Last updated:** 2026-11-06
@@ -264,11 +264,12 @@ Official decision and governance records are maintained separately under `docs/g
 - `docs/governance/ARCHITECTURE_DECISION_LOG.md`
 - `docs/governance/OPEN_ARCHITECTURE_DECISIONS.md`
 - `docs/governance/ARCHITECTURE_DECISION_TRACEABILITY_MATRIX.md`
-- `docs/governance/PHASE_DEPENDENCY_MATRIX.md`
-- `docs/governance/PHASE_ACCEPTANCE_EVIDENCE_MATRIX.md`
-- `docs/governance/LEGACY_TO_NEW_ROADMAP_PRESERVATION_MATRIX.md`
+- `docs/governance/PHASE_DEPENDENCY_MATRIX.md` (HISTORICAL / ARCHIVAL analysis only; not an active roadmap dependency, prerequisite, or gate authority)
+- `docs/governance/PHASE_ACCEPTANCE_EVIDENCE_MATRIX.md` (HISTORICAL / ARCHIVAL record of 140 legacy ACs and evidence annotations; not a current baseline, backlog, or acceptance authority)
+- `docs/governance/LEGACY_TO_NEW_ROADMAP_PRESERVATION_MATRIX.md` (historical requirement-transition traceability; its phase/evidence references do not create active gates or acceptance criteria)
+- `docs/governance/ROADMAP_GOVERNANCE_RECONCILIATION_RECORD.md` (CLOSED / HISTORICAL record of Owner disposition R-01 through R-05; not an active proposal)
 - `docs/governance/FINAL_DOCUMENTATION_VALIDATION_REPORT.md` (historical snapshot; retained for traceability)
-- `docs/governance/DOCUMENTATION_CONSOLIDATION_VALIDATION_REPORT.md` (current consolidation validation report)
+- `docs/governance/DOCUMENTATION_CONSOLIDATION_VALIDATION_REPORT.md` (current Package A consolidation validation report)
 
 The governance directory is the canonical location for decision registers. The legacy decision-register location under `docs/architecture/decisions/` contains migration notices only and must not be treated as a parallel source of authority. Document IDs are assigned and tracked in the Document Registry; filenames remain human-readable paths and are not themselves document IDs.
 
@@ -476,7 +477,8 @@ No source code, database schema, application configuration, or production enviro
 |---|---|---|---|
 | 1.0-draft | Previous version | Initial master architecture and refactoring direction | Superseded |
 | 1.1 | 2026-11-05 | Clarified product vision, owner-approved Modular Monolith direction, specialized business modules, authority hierarchy, and governance | Approved |
-| 1.2 | 2026-11-06 | Added Document 10 to the architecture hierarchy and clarified the Document Registry as the source of document identity without changing this document's master-architecture purpose or approved product direction | Editorial governance alignment |
+| 1.2 | 2026-11-06 | Added Document 10 to the architecture hierarchy and clarified the Document Registry as the source of document identity without changing this document's master-architecture purpose or approved product direction | Prior revision |
+| 1.3 | 2026-11-06 | Clarified the archival-only authority of legacy phase matrices and linked the closed reconciliation record in the governance index | Editorial governance alignment |
 
 ## Owner Approval
 
