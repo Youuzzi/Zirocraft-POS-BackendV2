@@ -1,7 +1,7 @@
 # ZiroPOS Document Registry
 
 **Document ID:** ZP-GOV-DOC-REG-001
-**Version:** 1.0
+**Version:** 1.1
 **Status:** ACTIVE — authoritative document identity and inventory register
 **Last updated:** 2026-11-06
 **Authority:** Repository-wide document identity, canonical path, category, version, and recorded status.
@@ -85,6 +85,7 @@ This grammar intentionally allows at most one optional subtype token. New catego
 | ZP-GOV-MTX-002 | Phase Dependency Matrix | `docs/governance/PHASE_DEPENDENCY_MATRIX.md` | 1.2-draft | HISTORICAL / PROVISIONAL dependency crosswalk sourced from superseded roadmap draft; active-roadmap authority unresolved; owner approval required |
 | ZP-GOV-MTX-003 | Phase Acceptance Evidence Matrix | `docs/governance/PHASE_ACCEPTANCE_EVIDENCE_MATRIX.md` | Historical v1.2-draft baseline | HISTORICAL / PROVISIONAL evidence crosswalk sourced from superseded roadmap draft; not an active roadmap acceptance authority |
 | ZP-GOV-MTX-004 | Legacy-to-New Roadmap Preservation Matrix | `docs/governance/LEGACY_TO_NEW_ROADMAP_PRESERVATION_MATRIX.md` | 1.3 | Maintained preservation matrix; owner-decision references and unresolved gates clarified; no separate owner-approval status declared |
+| ZP-GOV-MTX-005 | Roadmap Governance Reconciliation Proposal | `docs/governance/ROADMAP_GOVERNANCE_RECONCILIATION_PROPOSAL.md` | 0.1 | PROPOSED — analytical recommendation and candidate criterion mapping; Owner decision required; no active roadmap or ADR/OAD status changed | 
 | ZP-GOV-DOC-REG-001 | Document Registry | `docs/governance/DOCUMENT_REGISTRY.md` | 1.0 | ACTIVE — authoritative document identity and inventory register |
 | ZP-GOV-VAL-001 | Documentation Consolidation Validation Report | `docs/governance/DOCUMENTATION_CONSOLIDATION_VALIDATION_REPORT.md` | 1.3 | DRAFT — final branch and identity checks recorded; owner decisions and semantic reconciliation remain open |
 
@@ -138,3 +139,4 @@ Non-Markdown assets and application source files are outside this documentation 
 | Version | Date | Description | Status |
 |---|---|---|---|
 | 1.0 | 2026-11-06 | Initial repository-wide document identity and inventory register; establishes consistent ID grammar and preserves historical exceptions | Initial release |
+| 1.1 | 2026-11-06 | Added ZP-GOV-MTX-005 proposal to the controlled-document inventory | Active draft |
