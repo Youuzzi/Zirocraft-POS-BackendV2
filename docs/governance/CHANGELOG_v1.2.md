@@ -122,3 +122,8 @@ The final comparison against `main` now reports 62 commits ahead and 0 behind, w
 ## 14. Final validation snapshot and metadata synchronization — 2026-11-06
 
 Before the final report/Registry/changelog synchronization, branch comparison reported 65 commits ahead and 0 behind, with 15 changed Markdown files (3 new and 12 modified). The three synchronization commits are documentation-only and do not change the 15-file diff. Validation report is v1.7; Registry is v1.4 with 21 unique controlled IDs. All 140 legacy AC identifiers have one candidate row in the proposal and every row remains CANDIDATE — REVIEW. No Owner decision is inferred.
+
+
+## 15. Owner clarification: historical records are archival only — 2026-11-06
+
+Following the Owner's clarification, the reconciliation proposal was revised to v0.2. The 140 legacy AC records are archival traceability only, not a current baseline, backlog, mandatory remapping exercise, or active acceptance checklist. Their old phase numbers are source metadata only; no same-numbered active phase correspondence is inferred. Historical evidence statuses/test references remain annotations and are not automatically retested. Current criteria and evidence must be sourced from current authoritative documents and current implementation checkpoints. The historical CG catalogue and dependency edges are not active gate/prerequisite authority and do not need adoption approval. Registry statuses for the Phase Dependency and Phase Acceptance Evidence matrices were updated to HISTORICAL / ARCHIVAL. Validation report updated to v1.8. Active roadmap and ADR/OAD statuses remain unchanged.
