@@ -1,7 +1,7 @@
 # ZiroPOS Document Registry
 
 **Document ID:** ZP-GOV-DOC-REG-001
-**Version:** 1.8
+**Version:** 1.9
 **Status:** ACTIVE — authoritative document identity and inventory register
 **Last updated:** 2026-11-06
 **Authority:** Repository-wide document identity, canonical path, category, version, and recorded status.
@@ -86,7 +86,7 @@ This grammar intentionally allows at most one optional subtype token. New catego
 | ZP-GOV-MTX-003 | Phase Acceptance Evidence Matrix | `docs/governance/PHASE_ACCEPTANCE_EVIDENCE_MATRIX.md` | Historical v1.2-draft | HISTORICAL / ARCHIVAL record of 140 legacy criteria and evidence annotations; not a current baseline, backlog, or acceptance authority |
 | ZP-GOV-MTX-004 | Legacy-to-New Roadmap Preservation Matrix | `docs/governance/LEGACY_TO_NEW_ROADMAP_PRESERVATION_MATRIX.md` | 1.4 | Historical requirement-transition traceability record; phase/evidence references are archival annotations, not active gates or acceptance authority |
 | ZP-GOV-MTX-005 | Roadmap Governance Reconciliation Record | `docs/governance/ROADMAP_GOVERNANCE_RECONCILIATION_RECORD.md` | 0.4 | CLOSED / HISTORICAL — Owner disposition R-01 through R-05 recorded; legacy CG/AC records remain archival only |
-| ZP-GOV-DOC-REG-001 | Document Registry | `docs/governance/DOCUMENT_REGISTRY.md` | 1.0 | ACTIVE — authoritative document identity and inventory register |
+| ZP-GOV-DOC-REG-001 | Document Registry | `docs/governance/DOCUMENT_REGISTRY.md` | 1.9 | ACTIVE — authoritative document identity and inventory register |
 | ZP-GOV-VAL-001 | Documentation Consolidation Validation Report | `docs/governance/DOCUMENTATION_CONSOLIDATION_VALIDATION_REPORT.md` | 2.1 | DRAFT — final Package A acceptance validation in progress; semantic checks and branch revalidation remain |
 
 ## 5. Historical and migration artifacts
@@ -147,3 +147,4 @@ Non-Markdown assets and application source files are outside this documentation 
 | 1.6 | 2026-11-06 | Synchronized proposal v0.3 and validation report v1.9; clarified archival-only phase matrix authority | Superseded draft |
 | 1.7 | 2026-11-06 | Recorded closed Owner disposition R-01 through R-05; synchronized reconciliation record v0.4 and validation report v2.0 metadata | Superseded draft |
 | 1.8 | 2026-11-06 | Renamed the closed reconciliation artifact and synchronized its canonical path and validation report v2.1 metadata | Active draft |
+| 1.9 | 2026-11-06 | Synchronized Registry self-version and finalized archival authority descriptions for the preservation record | Active draft |
