@@ -1,7 +1,7 @@
 # ZiroPOS Document Registry
 
 **Document ID:** ZP-GOV-DOC-REG-001
-**Version:** 1.1
+**Version:** 1.2
 **Status:** ACTIVE — authoritative document identity and inventory register
 **Last updated:** 2026-11-06
 **Authority:** Repository-wide document identity, canonical path, category, version, and recorded status.
@@ -139,4 +139,5 @@ Non-Markdown assets and application source files are outside this documentation 
 | Version | Date | Description | Status |
 |---|---|---|---|
 | 1.0 | 2026-11-06 | Initial repository-wide document identity and inventory register; establishes consistent ID grammar and preserves historical exceptions | Initial release |
-| 1.1 | 2026-11-06 | Added ZP-GOV-MTX-005 proposal to the controlled-document inventory | Active draft |
+| 1.1 | 2026-11-06 | Added ZP-GOV-MTX-005 proposal to the controlled-document inventory | Prior revision |
+| 1.2 | 2026-11-06 | Synchronized the final Package A controlled-document inventory and proposal metadata | Active draft |
