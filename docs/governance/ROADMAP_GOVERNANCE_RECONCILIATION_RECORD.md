@@ -1,7 +1,7 @@
 # Roadmap Governance Reconciliation Record
 
 **Document ID:** ZP-GOV-MTX-005  
-**Version:** 0.4  
+**Version:** 0.5  
 **Status:** CLOSED / HISTORICAL — Owner disposition recorded 2026-11-06; not an active proposal or implementation authority  
 **Date:** 2026-11-06  
 **Branch:** `docs/package-a-governance-consolidation-2026-11-06`  
@@ -28,7 +28,7 @@ A second gate taxonomy would duplicate the phase-exit mechanism unless a concret
 
 The Owner accepted the archival-only disposition recorded in this document on 2026-11-06. This closes the reconciliation recommendations; it does not close any canonical OAD or create/accept a new gate.
 
-## 2. Why this is the recommended approach
+## 2. Rationale for the recorded disposition
 
 ### 2.1 Active roadmap already has a phase gate mechanism
 
@@ -134,7 +134,7 @@ Historical phase numbers identify only where a record originated in the supersed
 
 ### 5.4 Archival index (140 historical criteria)
 
-The following rows are retained for historical lookup only. `NOT ESTABLISHED` means this proposal has not identified an authoritative current-document requirement for that legacy row. `ARCHIVED — NOT ACTIVE REQUIREMENT` is the default disposition unless a current authoritative source independently establishes the requirement.
+The following rows are retained for historical lookup only. `NOT ESTABLISHED` means this record does not identify an authoritative current-document requirement for that legacy row. `ARCHIVED — NOT ACTIVE REQUIREMENT` is the default disposition unless a current authoritative source independently establishes the requirement.
 
 | Legacy AC ID | Historical source phase | Historical criterion wording | Historical evidence status (archival) | Historical evidence reference (archival) | Current authoritative document reference | Current disposition |
 |---|---:|---|---|---|---|---|
@@ -336,4 +336,5 @@ Its only active effect is to record the Owner's disposition that legacy CG/AC ma
 | 0.1 | 2026-11-06 | Initial recommendation and candidate 140-criterion phase correspondence; no Owner decision recorded | Superseded draft |
 | 0.2 | 2026-11-06 | Clarified legacy AC archival status and current-source authority for R-02 through R-05 | Superseded draft |
 | 0.3 | 2026-11-06 | Removed implied active phase placement from historical CG rows and cross-cutting topic references; proposal now makes no phase mapping claims | Superseded draft |
-| 0.4 | 2026-11-06 | Recorded Owner acceptance and closure of R-01 through R-05; converted the proposal into a closed historical reconciliation record | CLOSED / HISTORICAL |
+| 0.4 | 2026-11-06 | Recorded Owner acceptance and closure of R-01 through R-05; converted the proposal into a closed historical reconciliation record | Prior revision |
+| 0.5 | 2026-11-06 | Editorially clarified the closed record's rationale and removed residual proposal wording | CLOSED / HISTORICAL |
