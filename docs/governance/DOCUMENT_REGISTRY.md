@@ -1,7 +1,7 @@
 # ZiroPOS Document Registry
 
 **Document ID:** ZP-GOV-DOC-REG-001
-**Version:** 1.7
+**Version:** 1.8
 **Status:** ACTIVE — authoritative document identity and inventory register
 **Last updated:** 2026-11-06
 **Authority:** Repository-wide document identity, canonical path, category, version, and recorded status.
@@ -85,7 +85,7 @@ This grammar intentionally allows at most one optional subtype token. New catego
 | ZP-GOV-MTX-002 | Phase Dependency Matrix | `docs/governance/PHASE_DEPENDENCY_MATRIX.md` | 1.2-draft | HISTORICAL / ARCHIVAL dependency analysis of superseded draft; not an active roadmap prerequisite or gate authority |
 | ZP-GOV-MTX-003 | Phase Acceptance Evidence Matrix | `docs/governance/PHASE_ACCEPTANCE_EVIDENCE_MATRIX.md` | Historical v1.2-draft | HISTORICAL / ARCHIVAL record of 140 legacy criteria and evidence annotations; not a current baseline, backlog, or acceptance authority |
 | ZP-GOV-MTX-004 | Legacy-to-New Roadmap Preservation Matrix | `docs/governance/LEGACY_TO_NEW_ROADMAP_PRESERVATION_MATRIX.md` | 1.4 | Maintained preservation matrix; owner-decision references and unresolved gates clarified; no separate owner-approval status declared |
-| ZP-GOV-MTX-005 | Roadmap Governance Reconciliation Record | `docs/governance/ROADMAP_GOVERNANCE_RECONCILIATION_PROPOSAL.md` | 0.4 | CLOSED / HISTORICAL — Owner disposition R-01 through R-05 recorded; legacy CG/AC records remain archival only |
+| ZP-GOV-MTX-005 | Roadmap Governance Reconciliation Record | `docs/governance/ROADMAP_GOVERNANCE_RECONCILIATION_RECORD.md` | 0.4 | CLOSED / HISTORICAL — Owner disposition R-01 through R-05 recorded; legacy CG/AC records remain archival only |
 | ZP-GOV-DOC-REG-001 | Document Registry | `docs/governance/DOCUMENT_REGISTRY.md` | 1.0 | ACTIVE — authoritative document identity and inventory register |
 | ZP-GOV-VAL-001 | Documentation Consolidation Validation Report | `docs/governance/DOCUMENTATION_CONSOLIDATION_VALIDATION_REPORT.md` | 2.0 | DRAFT — final Package A acceptance validation in progress; semantic checks and branch revalidation remain |
 
@@ -139,10 +139,11 @@ Non-Markdown assets and application source files are outside this documentation 
 | Version | Date | Description | Status |
 |---|---|---|---|
 | 1.0 | 2026-11-06 | Initial repository-wide document identity and inventory register; establishes consistent ID grammar and preserves historical exceptions | Initial release |
-| 1.1 | 2026-11-06 | Added ZP-GOV-MTX-005 proposal to the controlled-document inventory | Prior revision |
+| 1.1 | 2026-11-06 | Added ZP-GOV-MTX-005 reconciliation record to the controlled-document inventory | Prior revision |
 | 1.2 | 2026-11-06 | Synchronized the final Package A controlled-document inventory and proposal metadata | Prior revision |
 | 1.3 | 2026-11-06 | Synchronized validation report v1.6 and the final 21-ID inventory | Prior revision |
 | 1.4 | 2026-11-06 | Synchronized validation report v1.7 and final validation snapshot | Superseded draft |
 | 1.5 | 2026-11-06 | Clarified archival status of phase matrices and proposal version 0.2; synchronized validation report v1.8 | Superseded draft |
 | 1.6 | 2026-11-06 | Synchronized proposal v0.3 and validation report v1.9; clarified archival-only phase matrix authority | Superseded draft |
-| 1.7 | 2026-11-06 | Recorded closed Owner disposition R-01 through R-05; synchronized reconciliation record v0.4 and validation report v2.0 metadata | Active draft |
+| 1.7 | 2026-11-06 | Recorded closed Owner disposition R-01 through R-05; synchronized reconciliation record v0.4 and validation report v2.0 metadata | Superseded draft |
+| 1.8 | 2026-11-06 | Renamed the closed reconciliation artifact and synchronized its canonical path and validation report v2.1 metadata | Active draft |
