@@ -1,9 +1,9 @@
 # ZiroPOS Document Registry
 
 **Document ID:** ZP-GOV-DOC-REG-001
-**Version:** 3.3
+**Version:** 3.4
 **Status:** ACTIVE — authoritative document identity and inventory register
-**Last updated:** 2026-11-06
+**Last updated:** 2026-11-30
 **Authority:** Repository-wide document identity, canonical path, category, version, and recorded status.
 
 ---
@@ -74,6 +74,8 @@ This grammar intentionally allows at most one optional subtype token. New catego
 | ZP-ARCH-009 | Verification and Quality Matrix | `docs/architecture/09_VERIFICATION_AND_QUALITY_MATRIX.md` | Not declared in source | PROPOSED — Tailor test execution to repository and implementation |
 | ZP-ARCH-010 | Operational Lifecycle Specification | `docs/architecture/10_OPERATIONAL_LIFECYCLE_SPECIFICATION.md` | 0.7 | PROPOSED — Owner-approved design direction recorded; detailed lifecycle rules pending review and approval |
 | ZP-ARCH-011 | Security Architecture & Implementation Baseline | `docs/architecture/11_SECURITY_ARCHITECTURE_AND_IMPLEMENTATION_BASELINE.md` | 0.2 | PROPOSED — Owner review required; implementation baseline candidate |
+| ZP-ARCH-012 | ZiroCraft Product Ecosystem & ZiroPOS Independence | `docs/architecture/12_ZIROCRAFT_PRODUCT_ECOSYSTEM_AND_POS_INDEPENDENCE.md` | 1.0 | APPROVED — Product Ecosystem Principles and POS Independence |
+| ZP-ARCH-013 | POS–WMS Integration Readiness & Architecture Plan | `docs/architecture/13_POS_WMS_INTEGRATION_READINESS_AND_ARCHITECTURE_PLAN.md` | 0.1 | PROPOSED — Future architecture plan; implementation not authorized |
 
 ## 4. Active governance documents
 
@@ -162,4 +164,5 @@ Non-Markdown assets and application source files are outside this documentation 
 | 3.0 | 2026-11-06 | Recorded final Package A acceptance and synchronized Registry self-version | Superseded draft |
 | 3.1 | 2026-11-06 | Synchronized final Validation Report v2.9 and Registry self-version | Prior release |
 | 3.2 | 2026-11-06 | Registered proposed API Contract Specification v1.0 and Security Baseline v0.1 | Superseded |
-| 3.3 | 2026-11-06 | Synchronized API v1.1 and Security Baseline v0.2 after OAD traceability review | Active release |
+| 3.3 | 2026-11-06 | Synchronized API v1.1 and Security Baseline v0.2 after OAD traceability review | Prior release |
+| 3.4 | 2026-11-30 | Registered owner-approved ecosystem principles and proposed future POS–WMS integration plan | Active release |
