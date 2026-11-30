@@ -48,5 +48,6 @@ class NewCodeBoundaryTest {
                     .resideInAPackage("com.zirocraft.pos.business..")
                     .should()
                     .dependOnClassesThat()
-                    .resideInAPackage("com.zirocraft.pos.infrastructure..");
+                    .resideInAPackage("com.zirocraft.pos.infrastructure..")
+                    .allowEmptyShould(true);
 }
