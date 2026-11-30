@@ -6,6 +6,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.ApplicationContext;
 import org.springframework.test.context.ActiveProfiles;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 /**
@@ -34,5 +35,7 @@ class PosApplicationContextTest {
     @Test
     void startsTheNewPosApplicationContext() {
         assertNotNull(applicationContext);
+        assertFalse(applicationContext.containsBean("billingsoftwareApplication"),
+                "The new POS runtime must not component-scan the legacy application");
     }
 }
