@@ -1,6 +1,6 @@
 # POS CI, Quality, and Security Strategy
 
-**Version:** 1.2  
+**Version:** 1.3  
 **Status:** APPROVED TOOLING DIRECTION — staged implementation; individual enforcement thresholds remain subject to baseline evidence.
 **Scope:** ZiroPOS BackendV2 rebuild branch and its eventual production pipeline.
 **Boundary:** This strategy does not approve OADs, alter business scope, authorize runtime cutover, or remove legacy code.
@@ -73,7 +73,7 @@ At the time this strategy was added:
 - The source tree still contains a substantial legacy application and its tests. The new namespace currently contains only foundational value objects and architecture tests.
 - The root Maven build is shared with legacy source. Quality tooling is isolated in the optional `quality` Maven profile; SpotBugs, PMD, and Checkstyle findings are report-only during baseline collection.
 - JaCoCo, SpotBugs, PMD, and Checkstyle are configured in `pom.xml` and executed by `.github/workflows/maven-quality.yml`.
-- OWASP Dependency-Check runs as a separate workflow to avoid coupling vulnerability database updates to the regular Maven test lifecycle. An NVD API key may be supplied through the repository secret `NVD_API_KEY`; without it, update throughput may be constrained. The initial workflow uses report-only CVSS handling while the legacy baseline is triaged.
+- OWASP Dependency-Check runs as a separate workflow to avoid coupling vulnerability database updates to the regular Maven test lifecycle. The workflow reads an optional NVD API key through the `NVD_API_KEY` environment variable, uses bounded retry attempts, and caches the local vulnerability database only after a successful scan. Failed/partial NVD updates are not cached as a trusted baseline. Without an API key, initial database population may be slow and remains subject to upstream NVD availability. The workflow uses report-only CVSS handling while the legacy baseline is triaged.
 - No application container build/deployment target is yet established for a safe ZAP or image-scan stage.
 
 ## 6. Rollout sequence
