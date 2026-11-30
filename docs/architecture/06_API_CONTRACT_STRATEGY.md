@@ -413,4 +413,5 @@ A new endpoint is not ready for implementation review until its specification id
 | Version | Date | Description | Status |
 |---|---|---|---|
 | 1.0 | 2026-11-06 | Expanded API strategy into implementation-oriented specification; documented OAD boundaries, request/response/error semantics, idempotency, compatibility, OpenAPI, webhook, frontend, evidence, and vendor references | Superseded |
-| 1.1 | 2026-11-06 | Added explicit OAD-023 realtime API and OAD-025 supervisor PIN lifecycle decision boundaries | Superseded |\n| 1.2 | 2026-11-30 | Added implementation-facing controller, DTO, validation, serialization, pagination, authorization, and endpoint review standards without closing OADs | PROPOSED |
+| 1.1 | 2026-11-06 | Added explicit OAD-023 realtime API and OAD-025 supervisor PIN lifecycle decision boundaries | Superseded |
+| 1.2 | 2026-11-30 | Added implementation-facing controller, DTO, validation, serialization, pagination, authorization, and endpoint review standards without closing OADs | PROPOSED |
