@@ -1,5 +1,6 @@
 # POS CI, Quality, and Security Strategy
 
+**Version:** 1.1  
 **Status:** APPROVED TOOLING DIRECTION — staged implementation; individual enforcement thresholds remain subject to baseline evidence.
 **Scope:** ZiroPOS BackendV2 rebuild branch and its eventual production pipeline.
 **Boundary:** This strategy does not approve OADs, alter business scope, authorize runtime cutover, or remove legacy code.
@@ -70,18 +71,20 @@ At the time this strategy was added:
 - The repository has one workflow, `.github/workflows/backend-ci.yml`, running Maven tests on Java 21.
 - ArchUnit 1.4.1 and Testcontainers 2.0.5 are already declared in `pom.xml`.
 - The source tree still contains a substantial legacy application and its tests. The new namespace currently contains only foundational value objects and architecture tests.
-- The root Maven build is shared with legacy source. Do not make broad dependency, compiler, or plugin changes without understanding their effect on the legacy runtime.
+- The root Maven build is shared with legacy source. Quality tooling is isolated in the optional `quality` Maven profile; SpotBugs, PMD, and Checkstyle findings are report-only during baseline collection.
+- JaCoCo, SpotBugs, PMD, and Checkstyle are configured in `pom.xml` and executed by `.github/workflows/maven-quality.yml`.
 - No application container build/deployment target is yet established for a safe ZAP or image-scan stage.
 
 ## 6. Rollout sequence
 
 1. Establish this documented baseline and add independent source/secret/filesystem scanning workflows.
 2. Review first scan results; classify legacy versus rebuild findings and fix actionable issues without broad suppressions.
-3. Integrate SpotBugs, PMD, Checkstyle, JaCoCo, and OWASP Dependency-Check into Maven with compatible versions and explicit scope; validate impact on the existing legacy build.
-4. Expand Testcontainers coverage for new modules and database migrations.
-5. Add disposable test deployment, API contract inventory, and OWASP ZAP.
-6. Add reproducible container build, Trivy image scan, and SBOM generation.
-7. Introduce required status checks and merge protection only after the checks are stable and the owner approves repository governance changes.
+3. Run the optional Maven quality profile and inspect JaCoCo, SpotBugs, PMD, and Checkstyle artifacts; keep baseline findings report-only while they are triaged.
+4. Integrate OWASP Dependency-Check with an NVD update strategy and documented severity handling.
+5. Expand Testcontainers coverage for new modules and database migrations.
+6. Add disposable test deployment, API contract inventory, and OWASP ZAP.
+7. Add reproducible container build, Trivy image scan, and SBOM generation.
+8. Introduce required status checks and merge protection only after the checks are stable and the owner approves repository governance changes.
 
 ## 7. Verification and maintenance
 
