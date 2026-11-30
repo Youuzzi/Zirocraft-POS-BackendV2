@@ -45,7 +45,9 @@ public class OrderServiceImpl {
     // Create Order V9.0 (Immutable Snapshot - Tenant Isolated)
     @Transactional(isolation = Isolation.READ_COMMITTED, rollbackFor = Exception.class)
     public OrderEntity createOrder(OrderRequest request, String email, Long shiftId) {
+        validateOrderRequest(request);
         Long storeId = StoreContext.getStoreId(); // [PHASE-1] Fail-closed store context
+        String normalizedPaymentType = normalizePaymentType(request.getPaymentType());
 
         if (request.getIdempotencyKey() != null && orderRepository.existsByIdempotencyKeyAndStoreIdAndDeletedAt(request.getIdempotencyKey(), storeId, 0L)) {
             throw new BusinessException("Transaksi ini sedang diproses atau sudah selesai.");
@@ -90,7 +92,7 @@ public class OrderServiceImpl {
 
         Map<String, BigDecimal> pricing = pricingEngine.calculate(subTotalServer);
 
-        boolean isUnpaid = "PENDING".equalsIgnoreCase(request.getPaymentType());
+        boolean isUnpaid = "PENDING".equals(normalizedPaymentType);
         OrderStatus orderStatus = isUnpaid ? OrderStatus.ACTIVE : OrderStatus.COMPLETED;
         PaymentStatus paymentStatus = isUnpaid ? PaymentStatus.UNPAID : PaymentStatus.PAID;
 
@@ -110,7 +112,7 @@ public class OrderServiceImpl {
                 .totalAmount(pricing.get("gt"))
                 .orderStatus(orderStatus)
                 .paymentStatus(paymentStatus)
-                .paymentMethod(isUnpaid ? null : request.getPaymentType().toUpperCase())
+                .paymentMethod(isUnpaid ? null : normalizedPaymentType)
                 .fulfillmentStatus(FulfillmentStatus.OPEN)
                 .idempotencyKey(request.getIdempotencyKey())
                 .build();
@@ -119,7 +121,7 @@ public class OrderServiceImpl {
         order.setItems(orderItems);
 
         if (order.getPaymentStatus() == PaymentStatus.PAID) {
-            updateShiftRevenue(shift, order, "ADD", request.getPaymentType());
+            updateShiftRevenue(shift, order, "ADD", normalizedPaymentType);
             generateReceiptSnapshot(order);
         }
 
@@ -132,6 +134,7 @@ public class OrderServiceImpl {
     // Update Order (Delta Inventory & Pessimistic Locking - Tenant Isolated)
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public OrderEntity updateOrder(Long orderId, OrderRequest request) {
+        validateOrderRequest(request);
         Long storeId = StoreContext.getStoreId();
         OrderEntity order = orderRepository.findByIdAndStoreIdAndDeletedAt(orderId, storeId, 0L)
                 .orElseThrow(() -> new BusinessException("Nota tidak ditemukan!"));
@@ -196,6 +199,14 @@ public class OrderServiceImpl {
         OrderEntity order = orderRepository.findByIdAndStoreIdAndDeletedAt(orderId, storeId, 0L)
                 .orElseThrow(() -> new BusinessException("Nota tidak ditemukan!"));
 
+        String normalizedPaymentType = normalizePaymentType(paymentType);
+        if ("PENDING".equals(normalizedPaymentType)) {
+            throw new BusinessException("Metode pembayaran harus berupa metode pembayaran yang valid.");
+        }
+        if (order.getOrderStatus() != OrderStatus.ACTIVE) {
+            throw new BusinessException("Hanya order ACTIVE yang dapat dilunasi.");
+        }
+
         if (order.getPaymentStatus() == PaymentStatus.PAID) {
             throw new BusinessException("Nota sudah lunas. Double payment tidak diizinkan.");
         }
@@ -214,9 +225,9 @@ public class OrderServiceImpl {
 
         order.setOrderStatus(OrderStatus.COMPLETED);
         order.setPaymentStatus(PaymentStatus.PAID);
-        order.setPaymentMethod(paymentType.toUpperCase());
+        order.setPaymentMethod(normalizedPaymentType);
 
-        updateShiftRevenue(lockedShift, order, "ADD", paymentType);
+        updateShiftRevenue(lockedShift, order, "ADD", normalizedPaymentType);
         generateReceiptSnapshot(order);
 
         OrderEntity savedOrder = orderRepository.save(order);
@@ -363,6 +374,42 @@ public class OrderServiceImpl {
             order.setReceiptSnapshotJson(receiptJson);
         } catch (Exception e) {
             log.warn("Gagal membuat receipt snapshot untuk order {}: {}", order.getOrderNumber(), e.getMessage());
+        }
+    }
+
+    private void validateOrderRequest(OrderRequest request) {
+        if (request == null || request.getItems() == null || request.getItems().isEmpty()) {
+            throw new BusinessException("Keranjang belanja tidak boleh kosong.");
+        }
+
+        Set<String> itemIds = new HashSet<>();
+        for (OrderRequest.CartItem item : request.getItems()) {
+            if (item == null || item.getItemId() == null || item.getItemId().isBlank()) {
+                throw new BusinessException("Setiap item harus memiliki ID produk yang valid.");
+            }
+            if (item.getQty() == null || item.getQty() <= 0) {
+                throw new BusinessException("Kuantitas setiap item harus lebih besar dari nol.");
+            }
+            if (!itemIds.add(item.getItemId())) {
+                throw new BusinessException("Produk yang sama tidak boleh dikirim lebih dari sekali dalam satu keranjang.");
+            }
+        }
+    }
+
+    private String normalizePaymentType(String paymentType) {
+        if (paymentType == null || paymentType.isBlank()) {
+            throw new BusinessException("Tipe pembayaran wajib diisi.");
+        }
+
+        String normalized = paymentType.trim().toUpperCase(Locale.ROOT);
+        if ("PENDING".equals(normalized)) {
+            return normalized;
+        }
+
+        try {
+            return PaymentMethod.valueOf(normalized).name();
+        } catch (IllegalArgumentException exception) {
+            throw new BusinessException("Metode pembayaran tidak valid.");
         }
     }
 

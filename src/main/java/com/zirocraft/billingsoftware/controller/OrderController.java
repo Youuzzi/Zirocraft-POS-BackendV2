@@ -4,6 +4,7 @@ import com.zirocraft.billingsoftware.entity.OrderEntity;
 import com.zirocraft.billingsoftware.entity.OrderItemEntity;
 import com.zirocraft.billingsoftware.io.*;
 import com.zirocraft.billingsoftware.service.impl.OrderServiceImpl;
+import jakarta.validation.Valid;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
@@ -28,7 +29,7 @@ public class OrderController {
      */
     @Operation(summary = "Create new order", description = "Checkout transaksi baru dengan idempotency & lock stok")
     @PostMapping("/create")
-    public ResponseEntity<OrderEntity> checkout(@RequestBody OrderRequest request,
+    public ResponseEntity<OrderEntity> checkout(@Valid @RequestBody OrderRequest request,
                                                 @RequestParam Long shiftId,
                                                 Authentication auth) {
         return ResponseEntity.ok(orderService.createOrder(request, auth.getName(), shiftId));
@@ -41,7 +42,7 @@ public class OrderController {
     @PutMapping("/update/{orderId}")
     @PreAuthorize("hasAnyAuthority('ROLE_OWNER', 'ROLE_ADMIN', 'ROLE_SUPERVISOR', 'ROLE_KASIR')")
     public ResponseEntity<OrderEntity> updateOrder(@PathVariable Long orderId,
-                                                   @RequestBody OrderRequest request) {
+                                                   @Valid @RequestBody OrderRequest request) {
         return ResponseEntity.ok(orderService.updateOrder(orderId, request));
     }
 
