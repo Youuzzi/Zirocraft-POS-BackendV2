@@ -96,6 +96,13 @@
 			<scope>test</scope>
 		</dependency>
 
+		<!-- In-memory database for isolated new-runtime context tests only -->
+		<dependency>
+			<groupId>com.h2database</groupId>
+			<artifactId>h2</artifactId>
+			<scope>test</scope>
+		</dependency>
+
 		<!-- Architecture boundary verification for the new Modular Monolith -->
 		<dependency>
 			<groupId>com.tngtech.archunit</groupId>
@@ -259,6 +266,8 @@
 				<artifactId>spring-boot-maven-plugin</artifactId>
 
 				<configuration>
+					<!-- Keep the packaged default runtime on legacy until the new POS cutover gate. -->
+					<mainClass>com.zirocraft.billingsoftware.BillingsoftwareApplication</mainClass>
 					<excludes>
 						<exclude>
 							<groupId>org.projectlombok</groupId>
