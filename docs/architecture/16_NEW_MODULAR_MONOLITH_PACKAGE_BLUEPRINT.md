@@ -1,7 +1,7 @@
 # ZiroPOS New Modular Monolith Package Blueprint
 
 **Document ID:** ZP-ARCH-016  
-**Version:** 0.1  
+**Version:** 0.2  
 **Status:** PROPOSED — Initial implementation blueprint derived from owner-approved direction  
 **Applies to:** New source namespace `com.zirocraft.ziropos`  
 **Related:** ZP-ARCH-000, ZP-ARCH-001, ZP-ARCH-002, ZP-ARCH-007, ZP-ARCH-012, ZP-ARCH-013, ZP-ARCH-014, ZP-ARCH-015
@@ -110,7 +110,22 @@ The exact dependency matrix and enforcement mechanism will be specified before t
 - The legacy Spring Boot entry point and runtime configuration remain authoritative until the new application passes the cutover gate.
 - A new application entry point must not be introduced into the build until the build artifact's main-class selection and runtime isolation are explicitly configured and tested.
 
-## 9. Introduction rule
+## 9. First implementation increment
+
+The first production classes introduced under the new namespace are opaque `TenantId` and `StoreId` value objects. They validate only that an identifier is present and non-blank.
+
+These types deliberately do not decide:
+- Whether the database uses numeric, UUID, or another identifier representation.
+- Whether one tenant may own multiple stores.
+- Whether users may be members of multiple tenants or stores.
+- How the active store is selected.
+- How tenant/store scope is propagated or enforced.
+
+Those questions remain subject to OAD-001 and the approved tenant/store design. No persistence mapping or schema migration is included in this increment.
+
+An ArchUnit test dependency and initial architecture rules protect the new namespace from depending on the legacy package and protect Core from depending on Business. These rules are guardrails, not proof that every future module boundary has been specified.
+
+## 10. Introduction rule
 
 A package or module may be created when its first real implementation is ready to land with:
 
