@@ -1,7 +1,7 @@
 # ZiroPOS Document Registry
 
 **Document ID:** ZP-GOV-DOC-REG-001
-**Version:** 5.0
+**Version:** 5.1
 **Status:** ACTIVE — authoritative document identity and inventory register
 **Last updated:** 2026-11-30
 **Authority:** Repository-wide document identity, canonical path, category, version, and recorded status.
@@ -123,7 +123,7 @@ Used for controlled discovery, audit, and design artifacts that support the isol
 | ZP-REBUILD-006 | CI, Quality, and Security Strategy | `docs/rebuild/06_CI_QUALITY_AND_SECURITY_STRATEGY.md` | 1.3 | APPROVED TOOLING DIRECTION — scanner workflows, optional Maven quality profile, and successful-scan-only Dependency-Check cache established; enforcement thresholds require evidence |
 | ZP-REBUILD-007 | V9 Source-to-Domain Traceability | `docs/rebuild/07_V9_SOURCE_TO_DOMAIN_TRACEABILITY.md` | 1.0 | READ-ONLY SOURCE TRACE — not implementation or ownership approval |
 | ZP-REBUILD-008 | POS Workflow State and Failure Specification | `docs/rebuild/08_POS_WORKFLOW_STATE_AND_FAILURE_SPECIFICATION.md` | 1.0 | PROPOSED DISCOVERY / TEST INPUT — OADs remain open |
-| ZP-REBUILD-009 | Verification Architecture and Test Matrix | `docs/rebuild/09_VERIFICATION_ARCHITECTURE_AND_TEST_MATRIX.md` | 1.0 | PROPOSED VERIFICATION DESIGN — refine alongside approved modules |
+| ZP-REBUILD-009 | Verification Architecture and Test Matrix | `docs/rebuild/09_VERIFICATION_ARCHITECTURE_AND_TEST_MATRIX.md` | 1.1 | PROPOSED VERIFICATION DESIGN — executable ArchUnit guardrails expanded; module-specific evidence still pending |
 | ZP-REBUILD-010 | Modular Monolith Module Structure and Package Boundaries | `docs/modular-monolith/01_MODULE_STRUCTURE_AND_BOUNDARIES.md` | 1.0 | PROPOSED ENGINEERING BLUEPRINT — implementation-facing package boundaries; OADs remain authoritative |
 | ZP-REBUILD-011 | Modular Monolith Internal Module Contract Foundation | `docs/modular-monolith/02_INTERNAL_MODULE_CONTRACT_FOUNDATION.md` | 1.0 | PROPOSED INTERNAL CONTRACT STANDARD — implementation and architecture tests pending |
 
@@ -209,4 +209,5 @@ Non-Markdown assets and application source files are outside this documentation 
 | 4.7 | 2026-11-30 | Registered ZP-REBUILD-010, reconciled the target Java namespace to `com.zirocraft.pos`, and synchronized the implementation-facing package blueprint | Prior release |
 | 4.8 | 2026-11-30 | Updated ZP-ARCH-016 and ZP-REBUILD-010 with the isolated POS bootstrap, POS-specific database profile, and H2 context smoke-test baseline | Prior release |
 | 4.9 | 2026-11-30 | Registered ZP-REBUILD-011, the proposed internal module contract foundation | Prior release |
-| 5.0 | 2026-11-30 | Added implementation-facing API engineering standards and synchronized ZP-ARCH-006 revision metadata | Active release |
+| 5.0 | 2026-11-30 | Added implementation-facing API engineering standards and synchronized ZP-ARCH-006 revision metadata | Prior release |
+| 5.1 | 2026-11-30 | Expanded executable ArchUnit boundaries for domain, application, API adapters, and vertical isolation; synchronized verification matrix | Active release |
