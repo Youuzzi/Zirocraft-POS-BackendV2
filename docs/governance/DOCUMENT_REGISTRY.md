@@ -77,7 +77,7 @@ This grammar intentionally allows at most one optional subtype token. New catego
 | ZP-ARCH-012 | ZiroCraft Product Ecosystem & ZiroPOS Independence | `docs/architecture/12_ZIROCRAFT_PRODUCT_ECOSYSTEM_AND_POS_INDEPENDENCE.md` | 1.0 | APPROVED — Product Ecosystem Principles and POS Independence |
 | ZP-ARCH-013 | POS–WMS Integration Readiness & Architecture Plan | `docs/architecture/13_POS_WMS_INTEGRATION_READINESS_AND_ARCHITECTURE_PLAN.md` | 0.1 | PROPOSED — Future architecture plan; implementation not authorized |
 | ZP-ARCH-014 | Central Platform Internal Operator Roles and Authority Boundaries | `docs/architecture/14_CENTRAL_PLATFORM_INTERNAL_ROLES.md` | 1.0 | DOCUMENTED — TARGET ARCHITECTURE; implementation not authorized |
-| ZP-ARCH-015 | ZiroPOS Strategic Rebuild Charter | `docs/architecture/15_STRATEGIC_REBUILD_AND_NEW_CODEBASE.md` | 1.0 | APPROVED — Owner-approved rebuild execution direction |
+| ZP-ARCH-015 | ZiroPOS Strategic Rebuild Charter | `docs/architecture/15_STRATEGIC_REBUILD_AND_NEW_CODEBASE.md` | 1.1 | APPROVED — Owner-approved rebuild execution direction |
 | ZP-ARCH-016 | ZiroPOS New Modular Monolith Package Blueprint | `docs/architecture/16_NEW_MODULAR_MONOLITH_PACKAGE_BLUEPRINT.md` | 0.3 | PROPOSED — Initial implementation blueprint |
 
 ## 4. Active governance documents
