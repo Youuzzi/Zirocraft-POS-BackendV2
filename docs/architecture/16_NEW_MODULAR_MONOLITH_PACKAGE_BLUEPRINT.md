@@ -123,7 +123,7 @@ These types deliberately do not decide:
 
 Those questions remain subject to OAD-001 and the approved tenant/store design. No persistence mapping or schema migration is included in this increment.
 
-ArchUnit tests enforce initial dependency guardrails: the new namespace must not depend on legacy, Core must not depend on Business or Infrastructure, and Business must not depend on Infrastructure. These rules are guardrails, not proof that every future module boundary has been specified.
+ArchUnit tests enforce initial dependency guardrails: the new namespace must not depend on legacy, Core must not depend on Business or Infrastructure, and Business must not depend on Infrastructure. The Business-to-Infrastructure rule permits an empty Business package during this foundation stage; once Business production classes exist, ArchUnit evaluates the rule against them and still fails on violations. These rules are guardrails, not proof that every future module boundary has been specified.
 
 ## 10. Introduction rule
 
