@@ -66,4 +66,14 @@ class TenantIsolationIntegrationTest extends AbstractDatabaseIntegrationTest {
 
         assertThat(status(getWithBearer("/items", session.access()))).isEqualTo(403);
     }
+
+    @Test
+    void websocketHandshakeRequiresStoreScopedAuthentication() throws Exception {
+        String path = "/ws-ziro/info";
+        int status = mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get(path)
+                        .servletPath(path))
+                .andReturn().getResponse().getStatus();
+
+        assertThat(status).isEqualTo(401);
+    }
 }

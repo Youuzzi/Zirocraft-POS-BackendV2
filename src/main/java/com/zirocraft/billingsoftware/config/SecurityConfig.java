@@ -64,8 +64,7 @@ public class SecurityConfig {
                                 "/login/select-store",
                                 "/refresh",
                                 "/logout",
-                                "/uploads/**",
-                                "/ws-ziro/**"
+                                "/uploads/**"
                         ).permitAll()
                         .requestMatchers(
                                 "/admin/audit-logs/**"

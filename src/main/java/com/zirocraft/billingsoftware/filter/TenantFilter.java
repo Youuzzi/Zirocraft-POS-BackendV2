@@ -52,7 +52,6 @@ public class TenantFilter extends OncePerRequestFilter {
         String path = request.getServletPath();
 
         return isPathOrChild(path, "/uploads")
-                || isPathOrChild(path, "/ws-ziro")
                 || "/login".equals(path)
                 || "/login/select-store".equals(path)
                 || "/refresh".equals(path)
