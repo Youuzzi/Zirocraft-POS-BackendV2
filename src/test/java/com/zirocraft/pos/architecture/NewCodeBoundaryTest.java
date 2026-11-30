@@ -7,7 +7,6 @@ import com.tngtech.archunit.lang.ArchRule;
 
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 
-
 /**
  * Executable guardrails for the isolated replacement namespace.
  */
@@ -32,4 +31,22 @@ class NewCodeBoundaryTest {
                     .should()
                     .dependOnClassesThat()
                     .resideInAPackage("com.zirocraft.pos.business..");
+
+    @ArchTest
+    static final ArchRule coreMustNotDependOnInfrastructure =
+            noClasses()
+                    .that()
+                    .resideInAPackage("com.zirocraft.pos.core..")
+                    .should()
+                    .dependOnClassesThat()
+                    .resideInAPackage("com.zirocraft.pos.infrastructure..");
+
+    @ArchTest
+    static final ArchRule businessMustNotDependOnInfrastructure =
+            noClasses()
+                    .that()
+                    .resideInAPackage("com.zirocraft.pos.business..")
+                    .should()
+                    .dependOnClassesThat()
+                    .resideInAPackage("com.zirocraft.pos.infrastructure..");
 }
