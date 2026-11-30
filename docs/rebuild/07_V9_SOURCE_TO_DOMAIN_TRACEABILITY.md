@@ -1,0 +1,62 @@
+# V9 Source-to-Domain Traceability
+
+**Status:** READ-ONLY SOURCE TRACE — not an implementation or ownership approval.
+**Baseline:** `db/v9/ziropos_v9_schema.sql` on the rebuild branch.
+**Purpose:** Connect each V9 table to observable legacy source artifacts and a candidate new-module owner without treating an entity annotation as proof of complete runtime use.
+
+## 1. Evidence rules
+
+- The SQL schema establishes that a table exists in the V9 baseline; it does not establish that the running application uses it.
+- A JPA entity establishes an ORM mapping, not complete repository/service coverage or safe tenant scoping.
+- Repository and service names below are source-tree evidence. Query semantics and every call site still require detailed review.
+- “No direct entity found” means no matching entity was present in the inspected source-tree inventory; it does not prove no JDBC, native SQL, migration, or external consumer exists.
+- Candidate owners are proposals only. OADs remain authoritative and open.
+
+## 2. Table traceability matrix
+
+| V9 table | Legacy entity / source mapping | Repository / service evidence | Candidate new owner | Trace status / caveat |
+|---|---|---|---|---|
+| `tbl_tenants` | `TenantEntity` | `TenantRepository` not present in inspected repository inventory; tenant config/filter and user/store services need call-site tracing | `core.tenant` | Entity mapping observed; repository/service path incomplete |
+| `tbl_stores` | `StoreEntity` | `StoreRepository`; `StoreContext`, tenant configuration and authentication services | `core.store` | Entity mapping observed; membership and scope semantics remain OAD-001 |
+| `tbl_users` | `UserEntity` | `UserRepository`; `AuthServiceImpl`, `UserServiceImpl`, `AppUserDetailService` | `core.identity` | Entity mapping observed; identity/membership separation requires redesign |
+| `tbl_store_memberships` | `MembershipEntity` | `MembershipRepository`; auth/user services and role/access integration tests | `core.identity` + `core.authorization` | Mixed identity/access responsibility; OAD-001 and OAD-004 open |
+| `tbl_account_tokens` | No matching entity in inspected source inventory | No matching repository/service identified | `core.identity` candidate | Unmapped V9 table; token purpose, hash, expiry, single-use and revocation must be specified |
+| `tbl_store_policies` | No matching entity in inspected source inventory | No matching repository/service identified | Unresolved; possibly store policy/configuration | Unmapped V9 table; inspect every column and intended consumer; OAD-026 |
+| `tbl_settings` | `SettingEntity` | `SettingRepository`; `SettingServiceImpl` | `core.store` settings or POS `platform` configuration | Mapping observed; ownership boundary needs explicit decision |
+| `tbl_category` | `CategoryEntity` | `CategoryRepository`; `CategoryServiceImpl` | `core.catalog` | Mapping observed; verify global/store-level scope and category lifecycle |
+| `tbl_items` | `ItemEntity` | `ItemRepository`; `ItemServiceImpl`, `OrderServiceImpl`, `InventoryEngine` | `core.catalog` plus inventory contracts | Mapping observed; item stock field overlaps ledger responsibility and needs redesign |
+| `tbl_shifts` | `ShiftEntity` | `ShiftRepository`; `ShiftServiceImpl`, `OrderServiceImpl`, cleanup task | `core.shift` / operations | Mapping observed; OAD-008 and OAD-009 unresolved |
+| `tbl_order_counters` | No matching entity in inspected source inventory | No matching repository/service identified | `core.order` candidate | Unmapped V9 table; inspect schema consumers and concurrency-safe numbering before reuse |
+| `tbl_orders` | `OrderEntity` | `OrderRepository`; `OrderServiceImpl`, controllers, event listener | `core.order` plus vertical workflow contracts | Mapping observed; entity currently combines order, payment, fulfillment and void concerns |
+| `tbl_order_items` | `OrderItemEntity` | `OrderRepository` and `OrderServiceImpl`; kitchen status flow | `core.order` + vertical fulfillment | Mapping observed; snapshot and kitchen lifecycle need separate invariants |
+| `tbl_expenses` | `ExpenseEntity` | `ExpenseRepository`; cash/shift consumer paths require detailed call-site trace | `core.cash` / operations candidate | Mapping observed; OAD-009 and financial ownership unresolved |
+| `tbl_stock_ledger` | `StockLedgerEntity` | `StockLedgerRepository`; `InventoryEngine`, order/recipe flows | `core.inventory` | Mapping observed; POS outlet stock only, not WMS warehouse stock |
+| `tbl_recipes` | `RecipeEntity` | `RecipeRepository`; `RecipeServiceImpl`, inventory consumption | `business.fnb` | Mapping observed; immutable recipe version/effective-date policy required |
+| `tbl_approvals` | No matching entity in inspected source inventory | No matching repository/service identified | `core.authorization` candidate | Unmapped V9 table; approval must bind actor, action, resource, scope, reason, expiry and one-time use |
+| `tbl_audit_logs` | `AuditLogEntity` | `AuditLogRepository`; `AuditServiceImpl` and audit controller | `core.audit` | Mapping observed; define append-only guarantees and sensitive-field policy |
+| `tbl_platform_memberships` | `PlatformMembershipEntity` | `PlatformMembershipRepository`; platform authorization/service paths need full trace | Unresolved POS SaaS control plane vs Central Platform | Mapping observed; do not infer operator semantics from table name |
+| `tbl_platform_permissions` | `PlatformPermissionEntity` | `PlatformPermissionRepository` | Unresolved POS tenant-facing entitlement vs Central Platform | Mapping observed; owner and authority model unresolved |
+| `tbl_platform_membership_permissions` | `PlatformMembershipPermissionEntity` and composite ID | `PlatformMembershipPermissionRepository` | Same unresolved platform boundary | Mapping observed; verify grants, revocation and scope |
+| `tbl_platform_audit_logs` | `PlatformAuditLogEntity` | `PlatformAuditLogRepository` | Same unresolved platform boundary | Mapping observed; separate operator audit from tenant SaaS audit if required |
+| `tbl_auth_sessions` | `AuthSessionEntity` | `AuthSessionRepository`; `AuthSessionService`, auth services | `core.identity` | Mapping observed; session scope and lifecycle are security-critical |
+| `tbl_auth_refresh_tokens` | `RefreshTokenEntity` | `RefreshTokenRepository`; authentication/session services | `core.identity` | Mapping observed; rotation, reuse detection and revocation need adversarial tests |
+
+## 3. Highest-priority trace gaps
+
+1. Four V9 tables have no direct matching entity in the inspected source tree: `tbl_account_tokens`, `tbl_store_policies`, `tbl_order_counters`, and `tbl_approvals`. Their absence from the inspected tree is not proof of non-use.
+2. Platform tables have entities and repositories, but the product/control-plane boundary is unresolved. Do not move them into a new module until their actual actor and authority model is traced.
+3. Tenant/store scoping must be checked at every repository query and service entry point; entity-level `store_id` fields and Hibernate filters do not prove isolation.
+4. The order entity currently carries payment, fulfillment, receipt, and void state. A new design should separate aggregate responsibilities while preserving a coherent transaction contract.
+5. Item stock and stock ledger may represent overlapping inventory state. Establish a single source of truth before designing persistence.
+6. Expense and shift/cash consumers need an end-to-end trace, not just entity/repository existence.
+
+## 4. Required next evidence
+
+- Search all source, SQL, migration, report, and configuration files for each table name.
+- Record every repository method, native query, service caller, controller, scheduled job, and event listener.
+- Trace query predicates for tenant/store scope and soft-delete behavior.
+- Compare entity columns, nullability, precision, indexes, FKs and enum values against the V9 SQL.
+- Classify each mapping as complete, partial, stale, orphaned, or unknown only after consumer tracing.
+- Attach adversarial tests to each security-sensitive query and transaction boundary.
+
+No OAD is closed or implicitly approved by this mapping.
