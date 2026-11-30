@@ -1,9 +1,9 @@
 # ZiroPOS New Modular Monolith Package Blueprint
 
 **Document ID:** ZP-ARCH-016  
-**Version:** 0.2  
+**Version:** 0.3  
 **Status:** PROPOSED — Initial implementation blueprint derived from owner-approved direction  
-**Applies to:** New source namespace `com.zirocraft.ziropos`  
+**Applies to:** New source namespace `com.zirocraft.pos`  
 **Related:** ZP-ARCH-000, ZP-ARCH-001, ZP-ARCH-002, ZP-ARCH-007, ZP-ARCH-012, ZP-ARCH-013, ZP-ARCH-014, ZP-ARCH-015
 
 ---
@@ -12,12 +12,12 @@
 
 This document defines the initial physical organization for the new implementation. It is intentionally a blueprint: packages are introduced only when a real responsibility, owner, and implementation need are defined.
 
-The approved root package is `com.zirocraft.ziropos`. The new namespace is isolated from `com.zirocraft.billingsoftware`.
+The approved root package is `com.zirocraft.pos`. The new namespace is isolated from `com.zirocraft.billingsoftware`.
 
 ## 2. Top-level package groups
 
 ```text
-com.zirocraft.ziropos
+com.zirocraft.pos
 ├── bootstrap/
 ├── core/
 ├── business/
