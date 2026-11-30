@@ -1,7 +1,7 @@
 # ZiroPOS Document Registry
 
 **Document ID:** ZP-GOV-DOC-REG-001
-**Version:** 5.2
+**Version:** 5.3
 **Status:** ACTIVE — authoritative document identity and inventory register
 **Last updated:** 2026-11-30
 **Authority:** Repository-wide document identity, canonical path, category, version, and recorded status.
@@ -126,6 +126,7 @@ Used for controlled discovery, audit, and design artifacts that support the isol
 | ZP-REBUILD-009 | Verification Architecture and Test Matrix | `docs/rebuild/09_VERIFICATION_ARCHITECTURE_AND_TEST_MATRIX.md` | 1.1 | PROPOSED VERIFICATION DESIGN — executable ArchUnit guardrails expanded; module-specific evidence still pending |
 | ZP-REBUILD-010 | Modular Monolith Module Structure and Package Boundaries | `docs/modular-monolith/01_MODULE_STRUCTURE_AND_BOUNDARIES.md` | 1.0 | PROPOSED ENGINEERING BLUEPRINT — implementation-facing package boundaries; OADs remain authoritative |
 | ZP-REBUILD-011 | Modular Monolith Internal Module Contract Foundation | `docs/modular-monolith/02_INTERNAL_MODULE_CONTRACT_FOUNDATION.md` | 1.0 | PROPOSED INTERNAL CONTRACT STANDARD — implementation and architecture tests pending |
+| ZP-REBUILD-012 | OAD-001 Tenant/Store Decision Brief | `docs/rebuild/10_OAD_001_TENANT_STORE_DECISION_BRIEF.md` | 1.0 | PROPOSED DECISION BRIEF — Option B recommended for owner review; OAD-001 remains OPEN |
 
 ## 7. Navigation and supporting documentation artifacts
 
@@ -211,4 +212,5 @@ Non-Markdown assets and application source files are outside this documentation 
 | 4.9 | 2026-11-30 | Registered ZP-REBUILD-011, the proposed internal module contract foundation | Prior release |
 | 5.0 | 2026-11-30 | Added implementation-facing API engineering standards and synchronized ZP-ARCH-006 revision metadata | Prior release |
 | 5.1 | 2026-11-30 | Expanded executable ArchUnit boundaries for domain, application, API adapters, and vertical isolation; synchronized verification matrix | Prior release |
-| 5.2 | 2026-11-30 | Linked the domain ownership map to the internal module contract foundation and synchronized document metadata | Active release |
+| 5.2 | 2026-11-30 | Linked the domain ownership map to the internal module contract foundation and synchronized document metadata | Prior release |
+| 5.3 | 2026-11-30 | Added a decision-ready OAD-001 tenant/store alternatives brief; no OAD closure or implementation approval | Active release |
