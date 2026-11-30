@@ -125,6 +125,7 @@ Used for controlled discovery, audit, and design artifacts that support the isol
 | ZP-REBUILD-008 | POS Workflow State and Failure Specification | `docs/rebuild/08_POS_WORKFLOW_STATE_AND_FAILURE_SPECIFICATION.md` | 1.0 | PROPOSED DISCOVERY / TEST INPUT — OADs remain open |
 | ZP-REBUILD-009 | Verification Architecture and Test Matrix | `docs/rebuild/09_VERIFICATION_ARCHITECTURE_AND_TEST_MATRIX.md` | 1.0 | PROPOSED VERIFICATION DESIGN — refine alongside approved modules |
 | ZP-REBUILD-010 | Modular Monolith Module Structure and Package Boundaries | `docs/modular-monolith/01_MODULE_STRUCTURE_AND_BOUNDARIES.md` | 1.0 | PROPOSED ENGINEERING BLUEPRINT — implementation-facing package boundaries; OADs remain authoritative |
+| ZP-REBUILD-011 | Modular Monolith Internal Module Contract Foundation | `docs/modular-monolith/02_INTERNAL_MODULE_CONTRACT_FOUNDATION.md` | 1.0 | PROPOSED INTERNAL CONTRACT STANDARD — implementation and architecture tests pending |
 
 ## 7. Navigation and supporting documentation artifacts
 
