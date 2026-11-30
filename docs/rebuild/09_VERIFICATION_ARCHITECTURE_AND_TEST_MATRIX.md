@@ -1,5 +1,8 @@
 # POS Verification Architecture and Test Matrix
 
+**Document ID:** ZP-REBUILD-009  
+**Version:** 1.2
+
 **Status:** PROPOSED VERIFICATION DESIGN — test scope and gates are refined as modules are implemented.
 **Related artifacts:** ZP-REBUILD-003, ZP-REBUILD-006, ZP-REBUILD-007, ZP-REBUILD-008.
 
@@ -99,3 +102,49 @@ A module is not considered verified merely because unit tests pass. Its evidence
 ## 8. Rollout
 
 Start with the foundation tests and scanner workflows in ZP-REBUILD-006. Add the deeper suites alongside each domain implementation so tests describe approved behavior rather than prematurely locking unresolved OAD proposals.
+
+
+## 9. Official standards traceability and evidence gates
+
+The verification strategy uses [OWASP ASVS 5.0.0](https://asvs.owasp.org/) for testable application-security requirements; [OWASP API Security Top 10 (2023)](https://owasp.org/API-Security/editions/2023/en/0x11-t10/) for API abuse cases; [Spring Modulith verification](https://docs.spring.io/spring-modulith/reference/verification.html) as an optional reference for module-boundary checks; [MySQL 8.4 InnoDB transaction model](https://dev.mysql.com/doc/refman/8.4/en/innodb-locking-transaction-model.html) for concurrency evidence; and [OpenAPI 3.2.1](https://spec.openapis.org/oas/v3.2.1.html) plus [RFC 9457](https://datatracker.ietf.org/doc/html/rfc9457) for API contract/error validation.
+
+### 9.1 Requirement-to-evidence rule
+
+For each applicable requirement, maintain a trace with reference identifier/version; risk and affected module/endpoint/aggregate; implementation control and enforcement boundary; positive/negative test identifiers; test environment and database/runtime version; CI run or reproducible evidence location; result; exception rationale; owner; and review/expiry date. A requirement without implementation and test evidence is not verified. A non-applicable requirement needs a rationale and reviewer.
+
+### 9.2 Mandatory critical-flow test families
+
+| Critical flow | Minimum scenario set |
+|---|---|
+| Authentication/session | Valid, expired, revoked, rotated, replayed, wrong-tenant, and malformed credentials |
+| Tenant/store isolation | Cross-scope reads/mutations; forged IDs; revoked membership; cache/file/export/job leakage |
+| Authorization | Allowed/denied function, property, and object access; direct service invocation; failed policy data |
+| Orders and checkout | Duplicate submit, concurrent line updates, price snapshot integrity, timeout/unknown outcome, rollback |
+| Payments/refunds/voids | Duplicate provider events, replay, partial failure, reversal, concurrent transition, audit evidence |
+| Cash/shift | Double open/close, duplicate movement, concurrent close, variance calculation, unauthorized adjustment |
+| Inventory | Concurrent decrement/adjustment, insufficient stock, duplicate posting, reversal, ledger conservation |
+| Realtime/events | Unauthorized handshake/subscription/message, revoked session, duplicate/out-of-order event, broker unavailable, after-commit semantics |
+| Files/exports | Traversal, encoded path, MIME spoofing, oversize, cross-tenant retrieval, unauthorized export |
+| Migrations/recovery | Clean install, supported upgrade, checksum drift, constraint parity, backup/restore, forward recovery |
+
+### 9.3 CI and release evidence policy
+
+1. Every PR runs fast unit and architecture tests; changed modules run relevant module integration and contract tests.
+2. Persistence changes run migrations and MySQL integration tests. Changes to shared mutable aggregates run deterministic MySQL concurrency tests.
+3. Security changes run applicable positive/negative authorization tests, including cross-tenant/store cases and direct service invocation.
+4. OpenAPI changes run specification validation and relevant contract tests. Error-envelope changes run client compatibility tests.
+5. Critical money/inventory changes run invariant tests for commit, rollback, retry, duplicate command, concurrency, and reversal.
+6. Scanner findings are triaged with severity, reachability/context, remediation or documented exception. Green scanner status does not prove absence of vulnerabilities.
+7. Coverage is supplementary. Critical risk scenarios remain required regardless of aggregate coverage.
+8. Production acceptance requires a reproducible evidence bundle and explicit review; CI green is necessary where configured but not sufficient for product/owner acceptance.
+
+### 9.4 Scope and compliance disclaimer
+
+This is a verification plan, not a certification. ASVS version, target verification level, applicable requirement set, exceptions, and evidence completeness must be reviewed against the actual implementation. No ASVS compliance claim is authorized by this document alone.
+
+## 10. Revision history
+
+| Version | Date | Description | Status |
+|---|---|---|---|
+| 1.1 | 2026-11-30 | Initial verification architecture and matrix; ArchUnit boundaries expanded | Prior revision |
+| 1.2 | 2026-12-01 | Added standards traceability, critical-flow scenarios, and evidence-based CI/release gates | PROPOSED |
