@@ -1,9 +1,10 @@
 # ZiroPOS Domain Ownership, Contract, and Dependency Map
 
 **Document ID:** ZP-REBUILD-002  
+**Version:** 1.1  
 **Status:** PROPOSED DESIGN MAP — NOT AN IMPLEMENTATION APPROVAL  
 **Applies to:** com.zirocraft.pos Modular Monolith  
-**Related:** ZP-ARCH-007, ZP-ARCH-016, ZP-REBUILD-001, OPEN_ARCHITECTURE_DECISIONS.md
+**Related:** ZP-ARCH-007, ZP-ARCH-016, ZP-REBUILD-001, ZP-REBUILD-011, OPEN_ARCHITECTURE_DECISIONS.md
 
 ## 1. Purpose
 
@@ -80,6 +81,8 @@ Rules:
 - Cross-module calls use published application APIs or contracts, not internal implementation classes.
 - Avoid synchronous module cycles; if two modules need each other's concepts, extract a stable contract to the correct owner or redesign the workflow.
 - Infrastructure dependencies are injected at composition boundaries; infrastructure must not become a shared business utility layer.
+
+The detailed Java-level collaboration rules for published contracts, commands, queries, events, failure semantics, and contract tests are defined in [Internal Module Contract Foundation](../modular-monolith/02_INTERNAL_MODULE_CONTRACT_FOUNDATION.md). This map remains the authority for candidate domain ownership and OAD gates; the module contract document does not decide domain ownership.
 
 ## 5. Contract inventory (to be designed before implementation)
 
