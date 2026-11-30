@@ -11,3 +11,7 @@ This folder contains the current design and execution records for the isolated Z
 Start with:
 1. `../architecture/15_STRATEGIC_REBUILD_AND_NEW_CODEBASE.md`
 2. `../architecture/16_NEW_MODULAR_MONOLITH_PACKAGE_BLUEPRINT.md`
+3. `01_LEGACY_DOMAIN_REUSE_AND_REDESIGN_AUDIT.md` — read-only legacy behavior and risk inventory.
+4. `02_DOMAIN_OWNERSHIP_CONTRACT_AND_DEPENDENCY_MAP.md` — proposed module ownership, contracts, dependency direction, and OAD impact map.
+
+Both rebuild audit documents are design/discovery artifacts only. They do not approve unresolved OADs, persistence design, implementation, merge, cutover, or legacy removal.
