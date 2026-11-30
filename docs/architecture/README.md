@@ -9,14 +9,14 @@ This package contains the ZiroPOS architecture and refactoring documentation.
 - [Document Registry](../governance/DOCUMENT_REGISTRY.md) is the authoritative source for controlled-document IDs, canonical paths, versions, and inventory membership. This README is navigation only.
 
 - `07_FINAL_BACKEND_REFACTOR_ROADMAP.md` v1.2 is the **APPROVED PRIMARY IMPLEMENTATION ROADMAP**. Its phase sequence is the owner-approved baseline, subject to phase-specific evidence, open-decision gates, and owner checkpoints.
-- Documents `00` and `01` are APPROVED within their stated scopes. Documents `02`–`06`, `08`–`11` remain PROPOSED unless a specific decision records a narrower approval. Document `14` records the target Central Platform operator-role vocabulary and authority boundaries; it does not authorize implementation. Roadmap approval does not approve the entire architecture document set.
+- Documents `00` and `01` are APPROVED within their stated scopes. Documents `02`–`06`, `08`–`11` remain PROPOSED unless a specific decision records a narrower approval. Document `12` records approved POS/WMS product independence; document `13` is a proposed future integration plan and does not authorize integration implementation. Document `14` records Central Platform operator-role vocabulary and authority boundaries; it does not authorize implementation. Document `15` records the approved strategic rebuild execution direction; document `16` is the proposed package blueprint. Roadmap approval does not approve the entire architecture document set.
 - Canonical ADR and OAD registers are maintained under `docs/governance/`; files under `decisions/` are migration notices only.
 - Approval of the roadmap does not mean any implementation phase is complete or authorize bypassing its exit criteria.
 - These documents describe target direction and requirements; they are not proof that the architecture is implemented.
 
 ## Files
 
-See `docs/architecture/` for the master plan, constitution, target package structure, domain catalog, dependency rules, database strategy, API strategy, revised roadmap, frontend strategy, verification matrix, operational lifecycle specification, Security Architecture & Implementation Baseline, the Central Platform Internal Operator Roles and Authority Boundaries, the Central Platform Internal Operator Roles, Product Ecosystem & POS Independence, proposed POS–WMS Integration Readiness Plan, Strategic Rebuild Charter, New Modular Monolith Package Blueprint, and decision registers.
+See `docs/architecture/` for the master plan, constitution, target package structure, domain catalog, dependency rules, database strategy, API strategy, revised roadmap, frontend strategy, verification matrix, operational lifecycle specification, Security Architecture & Implementation Baseline, the Central Platform Internal Operator Roles and Authority Boundaries, ZiroCraft Product Ecosystem & POS Independence, proposed POS–WMS Integration Readiness Plan, Strategic Rebuild Charter, New Modular Monolith Package Blueprint, and decision registers.
 
 ## Recommended review order
 
@@ -32,13 +32,13 @@ See `docs/architecture/` for the master plan, constitution, target package struc
 10. `09_VERIFICATION_AND_QUALITY_MATRIX.md`
 11. `10_OPERATIONAL_LIFECYCLE_SPECIFICATION.md`
 12. `11_SECURITY_ARCHITECTURE_AND_IMPLEMENTATION_BASELINE.md`
-12. `12_ZIROCRAFT_PRODUCT_ECOSYSTEM_AND_POS_INDEPENDENCE.md`
-13. `13_POS_WMS_INTEGRATION_READINESS_AND_ARCHITECTURE_PLAN.md`
-14. `14_CENTRAL_PLATFORM_INTERNAL_ROLES.md`
-15. `15_STRATEGIC_REBUILD_AND_NEW_CODEBASE.md`
-16. `16_NEW_MODULAR_MONOLITH_PACKAGE_BLUEPRINT.md`
-17. `../governance/ARCHITECTURE_DECISION_LOG.md`
-18. `../governance/OPEN_ARCHITECTURE_DECISIONS.md`
+13. `12_ZIROCRAFT_PRODUCT_ECOSYSTEM_AND_POS_INDEPENDENCE.md`
+14. `13_POS_WMS_INTEGRATION_READINESS_AND_ARCHITECTURE_PLAN.md`
+15. `14_CENTRAL_PLATFORM_INTERNAL_ROLES.md`
+16. `15_STRATEGIC_REBUILD_AND_NEW_CODEBASE.md`
+17. `16_NEW_MODULAR_MONOLITH_PACKAGE_BLUEPRINT.md`
+18. `../governance/ARCHITECTURE_DECISION_LOG.md`
+19. `../governance/OPEN_ARCHITECTURE_DECISIONS.md`
 
 ## Database baseline update (v1.1)
 
