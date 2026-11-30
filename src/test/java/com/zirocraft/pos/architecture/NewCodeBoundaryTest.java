@@ -8,7 +8,7 @@ import com.tngtech.archunit.lang.ArchRule;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 
 /**
- * Executable guardrails for the isolated replacement namespace.
+ * Executable guardrails for the isolated POS Modular Monolith namespace.
  */
 @AnalyzeClasses(
         packages = "com.zirocraft.pos",
@@ -42,6 +42,15 @@ class NewCodeBoundaryTest {
                     .resideInAPackage("com.zirocraft.pos.infrastructure..");
 
     @ArchTest
+    static final ArchRule coreMustNotDependOnPlatform =
+            noClasses()
+                    .that()
+                    .resideInAPackage("com.zirocraft.pos.core..")
+                    .should()
+                    .dependOnClassesThat()
+                    .resideInAPackage("com.zirocraft.pos.platform..");
+
+    @ArchTest
     static final ArchRule businessMustNotDependOnInfrastructure =
             noClasses()
                     .that()
@@ -50,4 +59,42 @@ class NewCodeBoundaryTest {
                     .dependOnClassesThat()
                     .resideInAPackage("com.zirocraft.pos.infrastructure..")
                     .allowEmptyShould(true);
+
+    @ArchTest
+    static final ArchRule infrastructureMustNotDependOnBootstrap =
+            noClasses()
+                    .that()
+                    .resideInAPackage("com.zirocraft.pos.infrastructure..")
+                    .should()
+                    .dependOnClassesThat()
+                    .resideInAPackage("com.zirocraft.pos.bootstrap..")
+                    .allowEmptyShould(true);
+
+    @ArchTest
+    static final ArchRule businessModulesMustNotDependOnBootstrap =
+            noClasses()
+                    .that()
+                    .resideInAnyPackage(
+                            "com.zirocraft.pos.core..",
+                            "com.zirocraft.pos.business..",
+                            "com.zirocraft.pos.platform..",
+                            "com.zirocraft.pos.infrastructure.."
+                    )
+                    .should()
+                    .dependOnClassesThat()
+                    .resideInAPackage("com.zirocraft.pos.bootstrap..");
+
+    @ArchTest
+    static final ArchRule domainMustNotDependOnFrameworkOrInfrastructure =
+            noClasses()
+                    .that()
+                    .resideInAPackage("com.zirocraft.pos..domain..")
+                    .should()
+                    .dependOnClassesThat()
+                    .resideInAnyPackage(
+                            "org.springframework..",
+                            "jakarta.persistence..",
+                            "javax.persistence..",
+                            "com.zirocraft.pos.infrastructure.."
+                    );
 }
