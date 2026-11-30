@@ -9,6 +9,7 @@ This directory is the canonical home for documentation that directly governs the
 
 - [Module Structure and Package Boundaries](01_MODULE_STRUCTURE_AND_BOUNDARIES.md) — current implementation-facing blueprint for the new `com.zirocraft.pos` Modular Monolith.
 - [Internal Module Contract Foundation](02_INTERNAL_MODULE_CONTRACT_FOUNDATION.md) — proposed rules for module APIs, commands, queries, events, dependency direction, and contract tests.
+- [Official Engineering Standards Alignment](../rebuild/14_OFFICIAL_ENGINEERING_STANDARDS_ALIGNMENT.md) — official standards catalogue and POS-specific engineering tailoring; reference baseline, not blanket adoption or compliance certification.
 - [Target Backend Package Structure](../architecture/02_TARGET_PACKAGE_STRUCTURE.md) — reconciled architecture proposal and historical package-name decision record.
 - [New Modular Monolith Package Blueprint](../architecture/16_NEW_MODULAR_MONOLITH_PACKAGE_BLUEPRINT.md) — initial new-namespace blueprint.
 
@@ -60,6 +61,7 @@ The following existing documents remain authoritative for their stated scope unt
 - [V9 Source-to-Domain Traceability](../rebuild/07_V9_SOURCE_TO_DOMAIN_TRACEABILITY.md)
 - [Workflow State and Failure Specification](../rebuild/08_POS_WORKFLOW_STATE_AND_FAILURE_SPECIFICATION.md)
 - [Verification Architecture and Test Matrix](../rebuild/09_VERIFICATION_ARCHITECTURE_AND_TEST_MATRIX.md)
+- [Official Engineering Standards Alignment](../rebuild/14_OFFICIAL_ENGINEERING_STANDARDS_ALIGNMENT.md)
 
 ## Required engineering specifications to complete
 
