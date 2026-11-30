@@ -49,7 +49,13 @@ Examples:
 
 This grammar intentionally allows at most one optional subtype token. New categories or subtypes must be recorded here before use.
 
-### 2.3 ID lifecycle
+### 2.3 Rebuild discovery documents
+
+`ZP-REBUILD-NNN`
+
+Used for controlled discovery, audit, and design artifacts that support the isolated rebuild but are not architecture or governance policy documents. These artifacts must state their proposal/discovery status and must not imply implementation approval.
+
+### 2.4 ID lifecycle
 
 - IDs are unique across all active controlled documents.
 - An assigned ID is never reassigned, including after retirement or deletion.
