@@ -26,5 +26,6 @@ Discovery records:
 13. `11_OAD_004_ROLE_ASSIGNMENT_SCOPE_DECISION_BRIEF.md` — decision-ready tenant/store role assignment alternatives, scope semantics, and security verification requirements; recommendation only, OAD-004 remains OPEN.
 14. `12_OAD_024_ADMIN_ROLE_GOVERNANCE_DECISION_BRIEF.md` — decision-ready administrative role delegation, least-privilege guardrails, ownership protection, and adversarial tests; recommendation only, OAD-024 remains OPEN.
 15. `13_POS_ROLE_CATALOGUE_AND_PERMISSION_VOCABULARY.md` — proposed POS role responsibilities and action/resource permission vocabulary; no role-to-permission grants or runtime authorization approved.
+16. `14_OFFICIAL_ENGINEERING_STANDARDS_ALIGNMENT.md` — official reference catalogue and POS-specific tailoring for architecture, ADRs, Modular Monolith, SaaS tenancy, security, APIs, data, verification, and CI/CD; no blanket compliance claim or OAD closure.
 
 Both rebuild audit documents are design/discovery artifacts only. They do not approve unresolved OADs, persistence design, implementation, merge, cutover, or legacy removal.
