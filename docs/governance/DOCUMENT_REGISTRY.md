@@ -1,7 +1,7 @@
 # ZiroPOS Document Registry
 
 **Document ID:** ZP-GOV-DOC-REG-001
-**Version:** 5.7
+**Version:** 5.8
 **Status:** ACTIVE — authoritative document identity and inventory register
 **Last updated:** 2026-12-01
 **Authority:** Repository-wide document identity, canonical path, category, version, and recorded status.
@@ -74,7 +74,7 @@ Used for controlled discovery, audit, and design artifacts that support the isol
 | ZP-ARCH-003 | Domain Catalog and Boundaries | `docs/architecture/03_DOMAIN_CATALOG_AND_BOUNDARIES.md` | 1.8 | PROPOSED — Partial owner decisions recorded; full domain catalog pending owner review |
 | ZP-ARCH-004 | Dependency and Integration Rules | `docs/architecture/04_DEPENDENCY_AND_INTEGRATION_RULES.md` | Not declared in source | PROPOSED — Enforce after module boundaries are approved |
 | ZP-ARCH-005 | Database and Migration Strategy | `docs/architecture/05_DATABASE_AND_MIGRATION_STRATEGY.md` | Not declared in source | PROPOSED — V9 baseline owner-confirmed; deployment parity and upgrade path remain unverified |
-| ZP-ARCH-006 | API Contract Strategy & Implementation Specification | `docs/architecture/06_API_CONTRACT_STRATEGY.md` | 1.2 | PROPOSED — Owner review required; implementation-facing standards added, validate against current backend and frontend contracts |
+| ZP-ARCH-006 | API Contract Strategy & Implementation Specification | `docs/architecture/06_API_CONTRACT_STRATEGY.md` | 1.3 | PROPOSED — Owner review required; implementation-facing standards added, validate against current backend and frontend contracts |
 | ZP-ARCH-007 | Final Backend Refactor Roadmap | `docs/architecture/07_FINAL_BACKEND_REFACTOR_ROADMAP.md` | 1.2 | APPROVED — PRIMARY IMPLEMENTATION ROADMAP |
 | ZP-ARCH-008 | Frontend Architecture and Backend Integration | `docs/architecture/08_FRONTEND_ARCHITECTURE_AND_INTEGRATION.md` | Not declared in source | PROPOSED — Current frontend implementation requires review |
 | ZP-ARCH-009 | Verification and Quality Matrix | `docs/architecture/09_VERIFICATION_AND_QUALITY_MATRIX.md` | Not declared in source | PROPOSED — Tailor test execution to repository and implementation |
@@ -117,13 +117,13 @@ Used for controlled discovery, audit, and design artifacts that support the isol
 |---|---|---|---|---|
 | ZP-REBUILD-001 | Legacy POS Domain Reuse and Redesign Audit | `docs/rebuild/01_LEGACY_DOMAIN_REUSE_AND_REDESIGN_AUDIT.md` | 1.0 | READ-ONLY DISCOVERY — not implementation approval |
 | ZP-REBUILD-002 | Domain Ownership, Contract, and Dependency Map | `docs/rebuild/02_DOMAIN_OWNERSHIP_CONTRACT_AND_DEPENDENCY_MAP.md` | 1.1 | PROPOSED DESIGN MAP — cross-linked to internal module contract standard; not implementation approval |
-| ZP-REBUILD-003 | Security and Financial Integrity Threat Matrix | `docs/rebuild/03_SECURITY_AND_FINANCIAL_INTEGRITY_THREAT_MATRIX.md` | 1.0 | PROPOSED DESIGN / TEST INPUT — not implementation approval |
+| ZP-REBUILD-003 | Security and Financial Integrity Threat Matrix | `docs/rebuild/03_SECURITY_AND_FINANCIAL_INTEGRITY_THREAT_MATRIX.md` | 1.1 | PROPOSED DESIGN / TEST INPUT — not implementation approval |
 | ZP-REBUILD-004 | POS Vertical Workflow and Domain Boundary Map | `docs/rebuild/04_POS_VERTICAL_WORKFLOW_AND_DOMAIN_BOUNDARY_MAP.md` | 1.0 | PROPOSED DISCOVERY MAP — not product scope or implementation approval |
-| ZP-REBUILD-005 | V9 Database Table Ownership and Mapping Audit | `docs/rebuild/05_V9_DATABASE_TABLE_OWNERSHIP_AUDIT.md` | 1.0 | READ-ONLY BASELINE MAPPING — ownership proposals not accepted |
+| ZP-REBUILD-005 | V9 Database Table Ownership and Mapping Audit | `docs/rebuild/05_V9_DATABASE_TABLE_OWNERSHIP_AUDIT.md` | 1.1 | READ-ONLY BASELINE MAPPING — ownership proposals not accepted |
 | ZP-REBUILD-006 | CI, Quality, and Security Strategy | `docs/rebuild/06_CI_QUALITY_AND_SECURITY_STRATEGY.md` | 1.3 | APPROVED TOOLING DIRECTION — scanner workflows, optional Maven quality profile, and successful-scan-only Dependency-Check cache established; enforcement thresholds require evidence |
 | ZP-REBUILD-007 | V9 Source-to-Domain Traceability | `docs/rebuild/07_V9_SOURCE_TO_DOMAIN_TRACEABILITY.md` | 1.0 | READ-ONLY SOURCE TRACE — not implementation or ownership approval |
 | ZP-REBUILD-008 | POS Workflow State and Failure Specification | `docs/rebuild/08_POS_WORKFLOW_STATE_AND_FAILURE_SPECIFICATION.md` | 1.0 | PROPOSED DISCOVERY / TEST INPUT — OADs remain open |
-| ZP-REBUILD-009 | Verification Architecture and Test Matrix | `docs/rebuild/09_VERIFICATION_ARCHITECTURE_AND_TEST_MATRIX.md` | 1.1 | PROPOSED VERIFICATION DESIGN — executable ArchUnit guardrails expanded; module-specific evidence still pending |
+| ZP-REBUILD-009 | Verification Architecture and Test Matrix | `docs/rebuild/09_VERIFICATION_ARCHITECTURE_AND_TEST_MATRIX.md` | 1.2 | PROPOSED VERIFICATION DESIGN — executable ArchUnit guardrails expanded; module-specific evidence still pending |
 | ZP-REBUILD-010 | Modular Monolith Module Structure and Package Boundaries | `docs/modular-monolith/01_MODULE_STRUCTURE_AND_BOUNDARIES.md` | 1.0 | PROPOSED ENGINEERING BLUEPRINT — implementation-facing package boundaries; OADs remain authoritative |
 | ZP-REBUILD-011 | Modular Monolith Internal Module Contract Foundation | `docs/modular-monolith/02_INTERNAL_MODULE_CONTRACT_FOUNDATION.md` | 1.0 | PROPOSED INTERNAL CONTRACT STANDARD — implementation and architecture tests pending |
 | ZP-REBUILD-012 | OAD-001 Tenant/Store Decision Brief | `docs/rebuild/10_OAD_001_TENANT_STORE_DECISION_BRIEF.md` | 1.0 | PROPOSED DECISION BRIEF — Option B recommended for owner review; OAD-001 remains OPEN |
@@ -221,4 +221,5 @@ Non-Markdown assets and application source files are outside this documentation 
 | 5.4 | 2026-11-30 | Registered OAD-004 role assignment scope alternatives and recommended explicit tenant/store grants; OAD remains OPEN | Prior release |
 | 5.5 | 2026-11-30 | Registered OAD-024 administrative role delegation and least-privilege decision brief; OAD remains OPEN | Prior release |
 | 5.6 | 2026-11-30 | Registered POS role catalogue and permission vocabulary proposal; no grants or authorization implementation approved | Prior release |
-| 5.7 | 2026-12-01 | Registered official engineering standards alignment and synchronized canonical navigation; no blanket compliance claim or OAD closure | Active release |
+| 5.7 | 2026-12-01 | Registered official engineering standards alignment and synchronized canonical navigation; no blanket compliance claim or OAD closure | Prior release |
+| 5.8 | 2026-12-01 | Mapped official API, OWASP security, MySQL/Flyway, and verification references into versioned acceptance criteria; no compliance claim or OAD closure | Active release |
