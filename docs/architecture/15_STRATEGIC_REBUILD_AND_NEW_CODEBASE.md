@@ -1,7 +1,7 @@
 # ZiroPOS Strategic Rebuild Charter
 
 **Document ID:** ZP-ARCH-015  
-**Version:** 1.0  
+**Version:** 1.1  
 **Status:** APPROVED — Owner-approved rebuild execution direction  
 **Approved:** 2026-11-30  
 **Scope:** New ZiroPOS backend implementation and documentation within the existing repository
@@ -18,7 +18,7 @@ The rebuild is evolutionary at repository and delivery level, but clean-slate at
 
 The target is one independently deployable **Modular Monolith** rooted at:
 
-`com.zirocraft.ziropos`
+`com.zirocraft.pos`
 
 The new implementation must have explicit module ownership, stable contracts, controlled dependency direction, domain-owned transactions, tenant isolation, and testable security boundaries.
 
@@ -55,7 +55,7 @@ No stage implies that the next stage is complete.
 The owner-approved roadmap remains the primary governance and acceptance framework. This charter clarifies the execution mode for the rebuild:
 
 - The existing legacy implementation remains read-only except for separately approved urgent fixes.
-- Work may begin in the isolated `com.zirocraft.ziropos` namespace and its new documentation while legacy inventory and contract discovery continue.
+- Work may begin in the isolated `com.zirocraft.pos` namespace and its new documentation while legacy inventory and contract discovery continue.
 - This scoped new implementation work does not authorize legacy package moves, legacy deletions, schema changes, endpoint changes to the legacy runtime, or runtime cutover.
 - Existing roadmap gates, evidence requirements, open-decision controls, and owner checkpoints remain applicable.
 - Any conflict between an old implementation assumption and the owner-approved product direction must be recorded and resolved before the affected capability is implemented.
