@@ -49,19 +49,24 @@ public class UserEntity {
     @Builder.Default
     private UserStatus status = UserStatus.ACTIVE;
 
+    @JsonIgnore
     @Column(name = "email_verified_at")
     private Long emailVerifiedAt;
 
+    @JsonIgnore
     @Column(name = "password_changed_at")
     private Long passwordChangedAt;
 
+    @JsonIgnore
     @Column(name = "last_login_at")
     private Long lastLogin;
 
+    @JsonIgnore
     @Column(name = "failed_login_count", nullable = false)
     @Builder.Default
     private Integer failedLoginCount = 0;
 
+    @JsonIgnore
     @Column(name = "locked_until")
     private Long lockedUntil;
 
@@ -71,6 +76,7 @@ public class UserEntity {
     @Column(name = "updated_at")
     private Long updatedAt;
 
+    @JsonIgnore
     @Builder.Default
     @Column(name = "deleted_at", nullable = false)
     private Long deletedAt = 0L;
