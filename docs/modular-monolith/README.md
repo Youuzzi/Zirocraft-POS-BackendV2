@@ -7,7 +7,7 @@ This directory is the canonical home for documentation that directly governs the
 
 ## Start here
 
-- [Module Structure and Package Boundaries](01_MODULE_STRUCTURE_AND_BOUNDARIES.md) — current implementation-facing blueprint for the new `com.zirocraft.pos` Modular Monolith.
+- [Module Structure and Package Boundaries](01_MODULE_STRUCTURE_AND_BOUNDARIES.md) — current implementation-facing blueprint for the new `com.zirocraft.pos` Modular Monolith.\n- [Internal Module Contract Foundation](02_INTERNAL_MODULE_CONTRACT_FOUNDATION.md) — proposed rules for module APIs, commands, queries, events, dependency direction, and contract tests.
 - [Target Backend Package Structure](../architecture/02_TARGET_PACKAGE_STRUCTURE.md) — reconciled architecture proposal and historical package-name decision record.
 - [New Modular Monolith Package Blueprint](../architecture/16_NEW_MODULAR_MONOLITH_PACKAGE_BLUEPRINT.md) — initial new-namespace blueprint.
 
