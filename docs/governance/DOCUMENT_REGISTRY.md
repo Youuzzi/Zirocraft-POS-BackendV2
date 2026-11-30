@@ -129,7 +129,8 @@ Used for controlled discovery, audit, and design artifacts that support the isol
 | ZP-REBUILD-012 | OAD-001 Tenant/Store Decision Brief | `docs/rebuild/10_OAD_001_TENANT_STORE_DECISION_BRIEF.md` | 1.0 | PROPOSED DECISION BRIEF — Option B recommended for owner review; OAD-001 remains OPEN |
 | ZP-REBUILD-013 | OAD-004 Role Assignment Scope Decision Brief | `docs/rebuild/11_OAD_004_ROLE_ASSIGNMENT_SCOPE_DECISION_BRIEF.md` | 1.0 | PROPOSED DECISION BRIEF — Option C recommended for owner review; OAD-004 remains OPEN |
 | ZP-REBUILD-014 | OAD-024 Administrative Role Assignment and Least Privilege Decision Brief | `docs/rebuild/12_OAD_024_ADMIN_ROLE_GOVERNANCE_DECISION_BRIEF.md` | 1.0 | PROPOSED DECISION BRIEF — Option A with lifecycle and scope guardrails recommended; OAD-024 remains OPEN |
-| ZP-REBUILD-015 | POS Role Catalogue and Permission Vocabulary Proposal | `docs/rebuild/13_POS_ROLE_CATALOGUE_AND_PERMISSION_VOCABULARY.md` | 1.0 | PROPOSED DESIGN — candidate role responsibilities and permission vocabulary; no role grants or implementation approval |
+| ZP-REBUILD-015 | POS Role Catalogue and Permission Vocabulary Proposal | `docs/rebuild/13_POS_ROLE_CATALOGUE_AND_PERMISSION_VOCABULARY.md` | 1.1 | PROPOSED DESIGN — candidate role responsibilities and permission vocabulary; no role grants or implementation approval |
+| ZP-REBUILD-016 | Official Documentation Alignment and Engineering Documentation Standard | `docs/rebuild/14_OFFICIAL_DOCUMENTATION_ALIGNMENT_AND_ENGINEERING_STANDARD.md` | 1.0 | PROPOSED ENGINEERING GOVERNANCE STANDARD — maps official references to POS-specific documentation and verification practices |
 
 ## 7. Navigation and supporting documentation artifacts
 
@@ -221,5 +222,3 @@ Non-Markdown assets and application source files are outside this documentation 
 | 5.5 | 2026-11-30 | Registered OAD-024 administrative role delegation and least-privilege decision brief; OAD remains OPEN | Prior release |
 | 5.6 | 2026-11-30 | Registered POS role catalogue and permission vocabulary proposal; no grants or authorization implementation approved | Active release |
 | 5.7 | 2026-11-30 | Added official documentation alignment standard and aligned module, API, security, OAD, role, and verification documents with official references | Active release |
-
-| ZP-REBUILD-016 | Official Documentation Alignment and Engineering Documentation Standard | `docs/rebuild/14_OFFICIAL_DOCUMENTATION_ALIGNMENT_AND_ENGINEERING_STANDARD.md` | 1.0 | PROPOSED ENGINEERING GOVERNANCE STANDARD — maps official references to POS-specific documentation and verification practices |
