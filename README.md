@@ -1,117 +1,38 @@
-# ZiroShop POS – Backend API ☕🛡️
+# ZiroCraft POS Backend
 
-> REST API untuk sistem kasir ZiroShop. Mengelola logika bisnis, manajemen database, shift kasir, dan keamanan transaksi. Dibangun menggunakan Spring Boot dengan standar industri.
+ZiroCraft POS is being rebuilt as an independent, multi-tenant POS SaaS product using a **Java 21 / Spring Boot Modular Monolith** architecture.
 
----
+The new implementation namespace is:
 
-## 🔗 Related Repository
-- **Frontend:** [Zirocraft-POS-Frontend](https://github.com/Youuzzi/Zirocraft-POS-Frontend)
+`com.zirocraft.pos`
 
----
+## Current rebuild status
 
-## 🛠️ Tech Stack
+- The isolated Modular Monolith foundation is under active development on `rebuild/modular-monolith-foundation`.
+- The rebuild is not yet a production-ready replacement for the legacy runtime.
+- New code must not depend on the legacy `com.zirocraft.billingsoftware` namespace.
+- Legacy cleanup is owner-authorized and will be performed in staged, verified changes after replacement capabilities and runtime wiring are ready.
+- Do not interpret a documented proposal as an implemented or verified feature.
 
-| Layer | Technology |
-|---|---|
-| Language | Java 21 (LTS) |
-| Framework | Spring Boot 3.x |
-| Security | Spring Security + JWT |
-| ORM | Spring Data JPA (Hibernate) |
-| Database | MySQL |
-| Build Tool | Maven |
-| API | RESTful API |
+## Product boundaries
 
----
+- ZiroCraft POS is a standalone product with its own backend, database, tenant identity, authorization, outlet inventory, and workflows.
+- ZiroCraft WMS is a separate standalone product. Neither product depends on the other.
+- POS sales must never directly mutate WMS warehouse inventory.
+- Any future POS/WMS integration is optional, contract-driven, and requires separate approval.
+- The POS tenant-facing platform is distinct from the Central Platform operator control plane.
 
-## ✨ Fitur Utama
+## Engineering documentation
 
-### 🔐 Authentication & Authorization
-- **JWT Authentication** — Stateless token-based authentication
-- **Role-Based Access Control** — Role `ADMIN` dan `USER` dengan akses endpoint berbeda
-- **User Management** — CRUD user dikelola oleh Admin
+Start here:
 
-### 🧾 Shift Management
-- **Open Shift** — Buka shift dengan input modal awal (uang di laci)
-- **Expense Tracking** — Catat pengeluaran operasional selama shift (beli es batu, bahan, dll.)
-- **Close Shift** — Tutup shift dengan rekonsiliasi uang aktual vs expected
-- **Shift History** — Riwayat seluruh shift tersedia untuk Admin
-- **Auto Cleanup** — Scheduled task untuk membersihkan shift yang tidak terselesaikan
+- [Modular Monolith Engineering Documentation](docs/modular-monolith/README.md) — canonical navigation for product, architecture, API, security, data, workflows, quality, operations, and delivery planning.
+- [Architecture decisions](docs/governance/OPEN_ARCHITECTURE_DECISIONS.md) — unresolved decisions that must not be silently assumed.
+- [Document Registry](docs/governance/DOCUMENT_REGISTRY.md) — controlled document inventory and canonical paths.
+- [Rebuild discovery workspace](docs/rebuild/README.md) — legacy audit, V9 traceability, threat matrix, workflow analysis, and verification design.
 
-### 🛒 Transaksi & Order
-- **Checkout** — Proses transaksi terintegrasi dengan shift aktif
-- **Idempotency Key** — Mencegah duplikasi order akibat gangguan jaringan atau double submit
-- **Nomor Antrian Otomatis** — Setiap order mendapat nomor antrian harian yang di-generate otomatis
-- **Validasi Stok Real-time** — Stok dicek dan dikurangi otomatis saat checkout
-- **Void Order** — Admin dapat membatalkan order dengan alasan void, tercatat siapa yang melakukan void
-- **Search Order** — Pencarian order berdasarkan query
-- **Recent Orders** — Endpoint untuk mengambil order terbaru per shift
+## Development
 
-### 📦 Manajemen Produk & Kategori
-- CRUD Item — Tambah, edit, hapus produk dengan upload foto
-- CRUD Kategori — Kelola kategori produk
-- **Smart Stock Alert** — Stok < 5 unit ditandai sebagai "running low"
-- **Restock via Edit** — Update stok produk melalui fitur edit item
+The repository now contains a separately selectable `com.zirocraft.pos.bootstrap.PosApplication` with namespace-restricted scanning, a dedicated `pos` profile (`POS_DB_URL`, `POS_DB_USERNAME`, `POS_DB_PASSWORD`), and an H2 context smoke test. The packaged default entry point and Maven artifact remain legacy during the transition. Follow the canonical Modular Monolith documentation and current CI checks; the new runtime is a foundation, not yet a feature-complete or production-ready POS backend.
 
-### ⚙️ Store Settings
-- **Nama Toko** — Konfigurasi nama toko yang tampil di struk
-- **Modal Laci** — Atur jumlah uang awal di laci kasir
-
-### 🛡️ Security & Reliability
-- **Pessimistic Write Locking** — Mencegah race condition stok saat transaksi bersamaan
-- **Global Exception Handler** — Standarisasi format error response dalam JSON
-- **XSS-safe Input** — Validasi input di level request
-
----
-
-## 📁 Struktur Project
-
-```
-src/main/java/
-├── config/          # Security, Web config
-├── controller/      # Auth, Category, Item, Order, Setting, Shift, User
-├── entity/          # JPA Entities
-├── filter/          # JWT Request Filter
-├── repository/      # Spring Data JPA Repositories
-├── request/         # Request DTOs
-├── response/        # Response DTOs
-├── service/         # Business Logic (Interface + Impl)
-├── task/            # Scheduled Tasks (ShiftCleanup)
-└── util/            # JWT Utility
-```
-
----
-
-## 🚀 Cara Menjalankan
-
-### Prerequisites
-- Java 21
-- MySQL 8.x
-- Maven
-
-### Setup
-
-```bash
-# Clone repository
-git clone https://github.com/Youuzzi/Zirocraft-POS-Backend.git
-cd Zirocraft-POS-Backend
-
-# Buat database MySQL
-CREATE DATABASE zirocraft_pos;
-
-# Konfigurasi application.properties
-spring.datasource.url=jdbc:mysql://localhost:3306/zirocraft_pos
-spring.datasource.username=your_username
-spring.datasource.password=your_password
-spring.jpa.hibernate.ddl-auto=update
-
-# Jalankan
-mvn spring-boot:run
-```
-
----
-
-## 👨‍💻 Developer
-
-**Yozi Heru Maulana** — [github.com/Youuzzi](https://github.com/Youuzzi)
-
-*Zirocraft Studio*
+Do not deploy this rebuild branch as a production replacement until the new runtime, persistence, security, API contracts, migration strategy, operational controls, and rollback/cutover gates have been implemented and verified.

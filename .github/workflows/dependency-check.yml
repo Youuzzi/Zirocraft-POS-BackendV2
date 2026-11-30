@@ -1,0 +1,75 @@
+name: OWASP Dependency Check
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  schedule:
+    - cron: "37 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dependency-check-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  dependency-audit:
+    name: Audit Maven dependencies
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      # Cache only a database produced by a successful scan. A partial NVD
+      # download must never become the baseline for later security reports.
+      - name: Restore Dependency-Check database
+        id: dependency-check-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: .dependency-check-data
+          key: dependency-check-data-${{ runner.os }}-odc-12.1.0-${{ github.run_id }}
+          restore-keys: |
+            dependency-check-data-${{ runner.os }}-odc-12.1.0-
+
+      - name: Run OWASP Dependency-Check
+        env:
+          NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
+        run: |
+          bash ./mvnw --batch-mode --no-transfer-progress \
+            org.owasp:dependency-check-maven:12.1.0:check \
+            -DdataDirectory="${GITHUB_WORKSPACE}/.dependency-check-data" \
+            -DnvdApiKeyEnvironmentVariable=NVD_API_KEY \
+            -DnvdMaxRetryCount=20 \
+            -DossindexAnalyzerEnabled=false \
+            -DfailBuildOnCVSS=11
+
+      - name: Save Dependency-Check database
+        if: success() && steps.dependency-check-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .dependency-check-data
+          key: dependency-check-data-${{ runner.os }}-odc-12.1.0-${{ github.run_id }}
+
+      - name: Upload dependency audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: owasp-dependency-check-report
+          if-no-files-found: warn
+          retention-days: 14
+          path: |
+            target/dependency-check-report.html
+            target/dependency-check-report.json
+            target/dependency-check-report.sarif

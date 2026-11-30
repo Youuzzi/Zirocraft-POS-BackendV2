@@ -1,9 +1,9 @@
 # ZiroPOS — Target Backend Package Structure
 
 **Document ID:** ZP-ARCH-002  
-**Version:** 1.3 (domain ownership alignment; document review draft)  
+**Version:** 1.4 (namespace alignment with 2026-11-30 owner direction)  
 **Status:** PROPOSED — Package blueprint pending full owner approval  
-**Target root package:** `com.zirocraft.ziropos` (owner-approved target)  
+**Target root package:** `com.zirocraft.pos` (current owner-directed namespace)  
 **Architecture style:** Modular Monolith  
 **Applies to:** Backend source organization and module placement
 
@@ -43,7 +43,7 @@ The hierarchy is a target blueprint, not a command to create every directory or 
 The owner-approved target root package is:
 
 ```text
-com.zirocraft.ziropos
+com.zirocraft.pos
 │
 ├── bootstrap/
 │   ├── application/
@@ -316,7 +316,7 @@ A concept may ultimately belong to Core, a vertical, Platform, or Infrastructure
 
 ## 7. Current repository versus target structure
 
-The owner-approved target root package in this document is `com.zirocraft.ziropos`. The current repository package remains `com.zirocraft.billingsoftware` until a separately planned and authorized migration. The repository tree inspected on 2026-11-05 still uses `com.zirocraft.billingsoftware` under `src/main/java`, with broad technical packages such as `controller`, `entity`, `repository`, `service`, `config`, and `filter`.
+The owner-approved target root package in this document is `com.zirocraft.pos`. The current repository package remains `com.zirocraft.billingsoftware` until a separately planned and authorized migration. The repository tree inspected on 2026-11-05 still uses `com.zirocraft.billingsoftware` under `src/main/java`, with broad technical packages such as `controller`, `entity`, `repository`, `service`, `config`, and `filter`.
 
 Therefore:
 - The hierarchy in Section 2 is a **proposed target**, not a description of current code.
@@ -365,17 +365,16 @@ This package blueprint is ready to be used as an implementation reference when:
 |---|---|---|---|
 | 1.0 | Previous version | Initial target package hierarchy and package responsibility draft | Superseded by review draft |
 | 1.1 | 2026-11-05 | Aligned the five-group hierarchy with the approved Modular Monolith direction; clarified module layering, ownership, current-versus-target state, infrastructure adapters, and migration constraints | Review draft |
-| 1.2 | 2026-11-05 | Recorded owner approval of `com.zirocraft.ziropos` as the target Java root package; clarified that approval applies to this naming decision only, not the complete package blueprint or migration | Package-name decision approved; document remains proposed |
-| 1.3 | 2026-11-05 | Clarified that high-level ownership for Business Calendar, Pricing, and Procurement is recorded in Document 03 while their physical package placement and detailed contracts remain subject to review; complete package blueprint remains PROPOSED | Package-name decision approved; document remains proposed |
+| 1.2 | 2026-11-05 | Recorded owner approval of `com.zirocraft.pos` as the target Java root package; clarified that approval applies to this naming decision only, not the complete package blueprint or migration | Package-name decision approved; document remains proposed |
+| 1.3 | 2026-11-05 | Clarified that high-level ownership for Business Calendar, Pricing, and Procurement is recorded in Document 03 while their physical package placement and detailed contracts remain subject to review; complete package blueprint remains PROPOSED | Historical draft |
+| 1.4 | 2026-11-30 | Reconciled the Java root package to `com.zirocraft.pos` and delegated current implementation-facing package guidance to ZP-REBUILD-010 | Active proposal; current namespace direction recorded |
 
-## Owner decision and document approval
+## Owner direction and document approval
 
-**Approved decision:** The project owner approved `com.zirocraft.ziropos` as the target Java root package on 2026-11-05.
+**Current namespace direction (2026-11-30):** The project owner explicitly directed that all new POS implementation be built under `com.zirocraft.pos`. The earlier 2026-11-05 package-name decision for `com.zirocraft.ziropos` is superseded and must not be used for new code.
 
-**Scope of this approval:** The approval confirms the target package name only. It does not constitute approval of the complete five-group package blueprint, every proposed module/domain placement, or the detailed internal module structure.
+**Blueprint status:** PROPOSED. The five-group Modular Monolith blueprint remains an engineering proposal and must be reconciled with the current domain catalog and OAD register. The current implementation-facing package guidance is maintained in `docs/modular-monolith/01_MODULE_STRUCTURE_AND_BOUNDARIES.md` (ZP-REBUILD-010).
 
-**Document status:** PROPOSED — The complete package blueprint remains pending explicit owner review and approval.
+**Migration boundary:** New code is developed beside the legacy package. This document does not authorize deleting legacy runtime wiring before the new bootstrap, build, tests, configuration, and replacement capabilities are independently verified.
 
-**Migration authorization:** Not granted. The current repository remains on `com.zirocraft.billingsoftware`. Any root-package rename or package relocation must be planned and authorized separately under the approved roadmap, with no source-code changes implied by this decision.
-
-**Database/schema authorization:** Not granted; governed separately by the database and migration strategy.
+**Database/schema authorization:** Not granted by package structure documentation; governed separately by the database and migration strategy.

@@ -96,6 +96,21 @@
 			<scope>test</scope>
 		</dependency>
 
+		<!-- In-memory database for isolated new-runtime context tests only -->
+		<dependency>
+			<groupId>com.h2database</groupId>
+			<artifactId>h2</artifactId>
+			<scope>test</scope>
+		</dependency>
+
+		<!-- Architecture boundary verification for the new Modular Monolith -->
+		<dependency>
+			<groupId>com.tngtech.archunit</groupId>
+			<artifactId>archunit-junit5</artifactId>
+			<version>1.4.1</version>
+			<scope>test</scope>
+		</dependency>
+
 		<!-- Spring Data JPA -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
@@ -251,11 +266,12 @@
 				<artifactId>spring-boot-maven-plugin</artifactId>
 
 				<configuration>
+					<!-- Keep the packaged default runtime on legacy until the new POS cutover gate. -->
+					<mainClass>com.zirocraft.billingsoftware.BillingsoftwareApplication</mainClass>
 					<excludes>
 						<exclude>
 							<groupId>org.projectlombok</groupId>
 							<artifactId>lombok</artifactId>
-							<version>1.18.36</version>
 						</exclude>
 					</excludes>
 				</configuration>
@@ -264,5 +280,82 @@
 
 		</plugins>
 	</build>
+
+
+	<!-- Optional quality profile: reports are baseline-only until legacy findings are triaged. -->
+	<profiles>
+		<profile>
+			<id>quality</id>
+			<build>
+				<plugins>
+					<plugin>
+						<groupId>org.jacoco</groupId>
+						<artifactId>jacoco-maven-plugin</artifactId>
+						<version>0.8.14</version>
+						<executions>
+							<execution>
+								<goals><goal>prepare-agent</goal></goals>
+							</execution>
+							<execution>
+								<id>report</id>
+								<phase>verify</phase>
+								<goals><goal>report</goal></goals>
+							</execution>
+						</executions>
+					</plugin>
+					<plugin>
+						<groupId>com.github.spotbugs</groupId>
+						<artifactId>spotbugs-maven-plugin</artifactId>
+						<version>4.9.8.0</version>
+						<configuration>
+							<effort>Max</effort>
+							<threshold>High</threshold>
+							<failOnError>false</failOnError>
+							<xmlOutput>true</xmlOutput>
+						</configuration>
+						<executions>
+							<execution>
+								<phase>verify</phase>
+								<goals><goal>spotbugs</goal></goals>
+							</execution>
+						</executions>
+					</plugin>
+					<plugin>
+						<groupId>org.apache.maven.plugins</groupId>
+						<artifactId>maven-pmd-plugin</artifactId>
+						<version>3.28.0</version>
+						<configuration>
+							<targetJdk>21</targetJdk>
+							<failOnViolation>false</failOnViolation>
+							<printFailingErrors>true</printFailingErrors>
+						</configuration>
+						<executions>
+							<execution>
+								<phase>verify</phase>
+								<goals><goal>pmd</goal></goals>
+							</execution>
+						</executions>
+					</plugin>
+					<plugin>
+						<groupId>org.apache.maven.plugins</groupId>
+						<artifactId>maven-checkstyle-plugin</artifactId>
+						<version>3.6.0</version>
+						<configuration>
+							<configLocation>google_checks.xml</configLocation>
+							<consoleOutput>false</consoleOutput>
+							<failOnViolation>false</failOnViolation>
+							<failsOnError>false</failsOnError>
+						</configuration>
+						<executions>
+							<execution>
+								<phase>verify</phase>
+								<goals><goal>checkstyle</goal></goals>
+							</execution>
+						</executions>
+					</plugin>
+				</plugins>
+			</build>
+		</profile>
+	</profiles>
 
 </project>

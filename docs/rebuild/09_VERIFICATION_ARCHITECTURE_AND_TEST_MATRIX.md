@@ -1,0 +1,95 @@
+# POS Verification Architecture and Test Matrix
+
+**Status:** PROPOSED VERIFICATION DESIGN — test scope and gates are refined as modules are implemented.
+**Related artifacts:** ZP-REBUILD-003, ZP-REBUILD-006, ZP-REBUILD-007, ZP-REBUILD-008.
+
+## 1. Verification pyramid
+
+| Layer | Test/tool | Purpose | Execution |
+|---|---|---|---|
+| Unit | JUnit 5, Mockito | Domain rules, value objects, calculations, transition guards | Every PR |
+| Architecture | ArchUnit | Package/module dependency rules, legacy boundary | Every PR |
+| Persistence integration | Spring Boot Test + Testcontainers MySQL | Real SQL, constraints, locking, transaction behavior | Every PR for changed modules |
+| Contract/API | MockMvc and contract tests | Validation, response/error contract, authentication/authorization | Every PR |
+| Security negative tests | Spring Security test support + integration tests | Deny-by-default, scope escalation, token/session misuse | Every PR for security changes |
+| Concurrency | Multi-threaded integration tests against MySQL | Idempotency, uniqueness, lock contention, race safety | Every PR for affected aggregates; full scheduled suite |
+| Migration | Flyway + Testcontainers | Empty install, migration sequence, schema parity | Every PR changing migrations; full release gate |
+| Dynamic API security | OWASP ZAP | Runtime endpoint exposure and common web vulnerabilities | Scheduled/release against disposable test deployment |
+| Supply chain | CodeQL, Gitleaks, Dependency-Check, Trivy, SBOM | Source, secret, dependency and artifact risk | PR + scheduled/release as defined in ZP-REBUILD-006 |
+
+## 2. Architecture tests
+
+The existing ArchUnit guardrails are an initial baseline:
+- New `com.zirocraft.pos` source must not depend on legacy `com.zirocraft.billingsoftware`.
+- Core must not depend on Business or Infrastructure.
+- Business must not depend on Infrastructure.
+- Empty package allowances are temporary and must be removed or narrowed when production modules exist.
+
+Next rules to introduce with actual modules:
+- Domain model must not depend on Spring, JPA, web, or vendor SDKs.
+- Module internals are not imported directly by other modules; use published contracts.
+- Business verticals cannot access another vertical's persistence internals.
+- POS modules cannot import WMS packages, schema, entities, or runtime dependencies.
+- Platform-facing POS tenant features remain distinct from Central Platform operator authority.
+- Architecture tests must prove both allowed and forbidden dependency examples.
+
+## 3. Security test matrix
+
+| Area | Positive tests | Negative/adversarial tests |
+|---|---|---|
+| Authentication | Valid credentials, valid session, refresh rotation | Invalid credentials, expired/revoked token, refresh replay, disabled identity |
+| Tenant/store scope | Explicit active membership and store assignment grants intended access | Cross-tenant IDOR, cross-store query, missing scope, forged store header/claim |
+| Authorization | Explicit permission permits the intended action | Owner/admin privilege assumption, role escalation, direct service invocation bypass |
+| Approval | Valid approval for exact action/resource/scope succeeds | Reuse, expiry, actor mismatch, resource mismatch, cross-store replay |
+| WebSocket (if retained) | Authenticated connection and authorized subscription | Anonymous connect, forged principal, unauthorized destination, cross-store subscription |
+| Input/file | Validated DTO and generated storage key | Invalid enum/size/MIME, path traversal, malformed JSON, oversized payload |
+| Rate limiting | Limits enforced per intended identity/scope | Header spoofing, distributed bypass, lockout abuse |
+| Audit | Security/financial event recorded | Sensitive secrets in logs, missing actor/scope, mutation/deletion of audit record |
+
+## 4. Financial and concurrency test matrix
+
+- Decimal precision, currency rounding, tax/discount/service calculations.
+- Immutable order and payment snapshots.
+- Idempotency key uniqueness and replay behavior under simultaneous requests.
+- Concurrent order numbering with unique constraint and retry behavior.
+- Inventory locking, reservation/release, no oversell, compensating movement.
+- Payment settlement, partial/split payment, callback replay and refund boundaries once policy is approved.
+- Shift/cash close racing with payment or cash movement.
+- Transaction rollback when any downstream persistence operation fails.
+- Outbox atomicity and retry after commit.
+- Migration constraints, foreign-key scope integrity, indexes and precision.
+
+Every concurrency test must use a real database engine matching the supported production major version; an in-memory substitute alone is insufficient for lock and isolation claims.
+
+## 5. Coverage policy
+
+- Generate JaCoCo line and branch reports.
+- Track coverage trends by module and changed code.
+- Do not use high global coverage as a proxy for security or financial correctness.
+- Do not impose numeric gates on empty packages or inherited legacy code before a reviewed baseline exists.
+- After each module has meaningful tests, establish changed-code and module-specific minimums; critical authorization, money and state-transition paths require explicit scenario coverage regardless of aggregate percentage.
+
+## 6. Test data and environment safety
+
+- Use synthetic tenant/store/users and deterministic fixtures.
+- Each test owns and cleans its database/container.
+- Never use production credentials, customer records, payment credentials, or personal data.
+- ZAP uses a disposable deployment with known test accounts and no production network routes.
+- Concurrency tests use bounded timeouts and deterministic synchronization; avoid flaky sleeps.
+- Preserve failure reports and test artifacts without leaking secrets.
+
+## 7. Test evidence required for a module
+
+A module is not considered verified merely because unit tests pass. Its evidence package should include:
+1. Unit tests for domain rules and boundary conditions.
+2. Architecture tests for dependency direction.
+3. MySQL integration tests for persistence and transaction behavior.
+4. Positive and negative authorization tests.
+5. Failure/rollback and idempotency tests.
+6. Concurrency tests for shared mutable resources.
+7. Migration and schema-parity evidence where persistence changes.
+8. CI run links and triaged scanner findings.
+
+## 8. Rollout
+
+Start with the foundation tests and scanner workflows in ZP-REBUILD-006. Add the deeper suites alongside each domain implementation so tests describe approved behavior rather than prematurely locking unresolved OAD proposals.

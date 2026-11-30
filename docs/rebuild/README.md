@@ -1,0 +1,26 @@
+# Rebuild Discovery Workspace
+
+This folder contains the transitional audit, discovery, and verification-design records for the isolated ZiroPOS Modular Monolith rebuild. The canonical navigation home for the engineering foundation is [docs/modular-monolith/README.md](../modular-monolith/README.md).
+
+- The new source namespace is `com.zirocraft.pos`.
+- The legacy `com.zirocraft.billingsoftware` namespace remains available as reference and as the current runtime until the cutover gate is met.
+- New implementation must not take a permanent dependency on legacy classes or persistence models.
+- Product boundaries, approved decisions, and the Document Registry remain authoritative.
+- Legacy deletion is authorized but gated on replacement readiness, dependency removal, and verification. Database migration, endpoint cutover, and runtime switching remain separately gated.
+
+For the complete engineering foundation and authoritative document navigation, start with `../modular-monolith/README.md`.
+
+Discovery records:
+1. `../architecture/15_STRATEGIC_REBUILD_AND_NEW_CODEBASE.md`
+2. `../architecture/16_NEW_MODULAR_MONOLITH_PACKAGE_BLUEPRINT.md`
+3. `01_LEGACY_DOMAIN_REUSE_AND_REDESIGN_AUDIT.md` — read-only legacy behavior and risk inventory.
+4. `02_DOMAIN_OWNERSHIP_CONTRACT_AND_DEPENDENCY_MAP.md` — proposed module ownership, contracts, dependency direction, and OAD impact map.
+5. `03_SECURITY_AND_FINANCIAL_INTEGRITY_THREAT_MATRIX.md` — security threats, financial invariants, and adversarial verification scenarios.
+6. `04_POS_VERTICAL_WORKFLOW_AND_DOMAIN_BOUNDARY_MAP.md` — proposed shared versus Retail/F&B/Service workflow boundaries.
+7. `05_V9_DATABASE_TABLE_OWNERSHIP_AUDIT.md` — read-only classification of all 24 V9 tables and unresolved ownership gates.
+8. `06_CI_QUALITY_AND_SECURITY_STRATEGY.md` — approved tooling direction, CI layers, enforcement policy, staged rollout, and resilient Dependency-Check database caching.
+9. `07_V9_SOURCE_TO_DOMAIN_TRACEABILITY.md` — read-only mapping from V9 tables to observed legacy entities/repositories and candidate owners.
+10. `08_POS_WORKFLOW_STATE_AND_FAILURE_SPECIFICATION.md` — proposed order, payment, inventory, shift, cash, and fulfillment state/failure models.
+11. `09_VERIFICATION_ARCHITECTURE_AND_TEST_MATRIX.md` — unit, architecture, security, database, migration, concurrency, and financial test evidence.
+
+Both rebuild audit documents are design/discovery artifacts only. They do not approve unresolved OADs, persistence design, implementation, merge, cutover, or legacy removal.

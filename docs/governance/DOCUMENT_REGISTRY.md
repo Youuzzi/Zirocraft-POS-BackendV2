@@ -1,7 +1,7 @@
 # ZiroPOS Document Registry
 
 **Document ID:** ZP-GOV-DOC-REG-001
-**Version:** 3.4
+**Version:** 4.8
 **Status:** ACTIVE — authoritative document identity and inventory register
 **Last updated:** 2026-11-30
 **Authority:** Repository-wide document identity, canonical path, category, version, and recorded status.
@@ -49,7 +49,13 @@ Examples:
 
 This grammar intentionally allows at most one optional subtype token. New categories or subtypes must be recorded here before use.
 
-### 2.3 ID lifecycle
+### 2.3 Rebuild discovery documents
+
+`ZP-REBUILD-NNN`
+
+Used for controlled discovery, audit, and design artifacts that support the isolated rebuild but are not architecture or governance policy documents. These artifacts must state their proposal/discovery status and must not imply implementation approval.
+
+### 2.4 ID lifecycle
 
 - IDs are unique across all active controlled documents.
 - An assigned ID is never reassigned, including after retirement or deletion.
@@ -74,7 +80,11 @@ This grammar intentionally allows at most one optional subtype token. New catego
 | ZP-ARCH-009 | Verification and Quality Matrix | `docs/architecture/09_VERIFICATION_AND_QUALITY_MATRIX.md` | Not declared in source | PROPOSED — Tailor test execution to repository and implementation |
 | ZP-ARCH-010 | Operational Lifecycle Specification | `docs/architecture/10_OPERATIONAL_LIFECYCLE_SPECIFICATION.md` | 0.7 | PROPOSED — Owner-approved design direction recorded; detailed lifecycle rules pending review and approval |
 | ZP-ARCH-011 | Security Architecture & Implementation Baseline | `docs/architecture/11_SECURITY_ARCHITECTURE_AND_IMPLEMENTATION_BASELINE.md` | 0.2 | PROPOSED — Owner review required; implementation baseline candidate |
+| ZP-ARCH-012 | ZiroCraft Product Ecosystem & ZiroPOS Independence | `docs/architecture/12_ZIROCRAFT_PRODUCT_ECOSYSTEM_AND_POS_INDEPENDENCE.md` | 1.0 | APPROVED — Product Ecosystem Principles and POS Independence |
+| ZP-ARCH-013 | POS–WMS Integration Readiness & Architecture Plan | `docs/architecture/13_POS_WMS_INTEGRATION_READINESS_AND_ARCHITECTURE_PLAN.md` | 0.1 | PROPOSED — Future architecture plan; implementation not authorized |
 | ZP-ARCH-014 | Central Platform Internal Operator Roles and Authority Boundaries | `docs/architecture/14_CENTRAL_PLATFORM_INTERNAL_ROLES.md` | 1.0 | DOCUMENTED — TARGET ARCHITECTURE; implementation not authorized |
+| ZP-ARCH-015 | ZiroPOS Strategic Rebuild Charter | `docs/architecture/15_STRATEGIC_REBUILD_AND_NEW_CODEBASE.md` | 1.1 | APPROVED — Owner-approved rebuild execution direction |
+| ZP-ARCH-016 | ZiroPOS New Modular Monolith Package Blueprint | `docs/architecture/16_NEW_MODULAR_MONOLITH_PACKAGE_BLUEPRINT.md` | 0.4 | PROPOSED — Initial implementation blueprint, updated with isolated POS runtime entry point |
 
 ## 4. Active governance documents
 
@@ -101,7 +111,18 @@ This grammar intentionally allows at most one optional subtype token. New catego
 | ADR migration notice | `docs/architecture/decisions/ARCHITECTURE_DECISION_LOG.md` | No formal document ID; migration notice only | Legacy path; not an active decision register |
 | OAD migration notice | `docs/architecture/decisions/OPEN_ARCHITECTURE_DECISIONS.md` | No formal document ID; migration notice only | Legacy path; not an active decision register |
 
-## 6. Navigation and supporting documentation artifacts
+## 6. Rebuild discovery and design artifacts
+
+| Document ID | Title | Canonical path | Version | Recorded status |
+|---|---|---|---|---|
+| ZP-REBUILD-001 | Legacy POS Domain Reuse and Redesign Audit | `docs/rebuild/01_LEGACY_DOMAIN_REUSE_AND_REDESIGN_AUDIT.md` | 1.0 | READ-ONLY DISCOVERY — not implementation approval |
+| ZP-REBUILD-002 | Domain Ownership, Contract, and Dependency Map | `docs/rebuild/02_DOMAIN_OWNERSHIP_CONTRACT_AND_DEPENDENCY_MAP.md` | 1.0 | PROPOSED DESIGN MAP — not implementation approval |
+| ZP-REBUILD-003 | Security and Financial Integrity Threat Matrix | `docs/rebuild/03_SECURITY_AND_FINANCIAL_INTEGRITY_THREAT_MATRIX.md` | 1.0 | PROPOSED DESIGN / TEST INPUT — not implementation approval |
+| ZP-REBUILD-004 | POS Vertical Workflow and Domain Boundary Map | `docs/rebuild/04_POS_VERTICAL_WORKFLOW_AND_DOMAIN_BOUNDARY_MAP.md` | 1.0 | PROPOSED DISCOVERY MAP — not product scope or implementation approval |
+| ZP-REBUILD-005 | V9 Database Table Ownership and Mapping Audit | `docs/rebuild/05_V9_DATABASE_TABLE_OWNERSHIP_AUDIT.md` | 1.0 | READ-ONLY BASELINE MAPPING — ownership proposals not accepted |\n| ZP-REBUILD-006 | CI, Quality, and Security Strategy | `docs/rebuild/06_CI_QUALITY_AND_SECURITY_STRATEGY.md` | 1.3 | APPROVED TOOLING DIRECTION — scanner workflows, optional Maven quality profile, and successful-scan-only Dependency-Check cache established; enforcement thresholds require evidence |\n| ZP-REBUILD-007 | V9 Source-to-Domain Traceability | `docs/rebuild/07_V9_SOURCE_TO_DOMAIN_TRACEABILITY.md` | 1.0 | READ-ONLY SOURCE TRACE — not implementation or ownership approval |\n| ZP-REBUILD-008 | POS Workflow State and Failure Specification | `docs/rebuild/08_POS_WORKFLOW_STATE_AND_FAILURE_SPECIFICATION.md` | 1.0 | PROPOSED DISCOVERY / TEST INPUT — OADs remain open |\n| ZP-REBUILD-009 | Verification Architecture and Test Matrix | `docs/rebuild/09_VERIFICATION_ARCHITECTURE_AND_TEST_MATRIX.md` | 1.0 | PROPOSED VERIFICATION DESIGN — refine alongside approved modules |
+| ZP-REBUILD-010 | Modular Monolith Module Structure and Package Boundaries | `docs/modular-monolith/01_MODULE_STRUCTURE_AND_BOUNDARIES.md` | 1.0 | PROPOSED ENGINEERING BLUEPRINT — implementation-facing package boundaries; OADs remain authoritative |
+
+## 7. Navigation and supporting documentation artifacts
 
 The following repository artifacts are inventoried for completeness but are not assigned controlled-document IDs.
 
@@ -110,6 +131,9 @@ The following repository artifacts are inventoried for completeness but are not 
 | Repository README | `README.md` | Project navigation and overview; no controlled-document ID |
 | Architecture README | `docs/architecture/README.md` | Architecture-pack navigation; no controlled-document ID |
 | Architecture changelog | `docs/architecture/CHANGELOG_v1.1.md` | Historical change record; no controlled-document ID |
+| Modular Monolith documentation index | `docs/modular-monolith/README.md` | Canonical navigation home for the new Modular Monolith engineering foundation; supporting artifact, no controlled-document ID |
+| Modular Monolith module structure and package boundaries | `docs/modular-monolith/01_MODULE_STRUCTURE_AND_BOUNDARIES.md` | ZP-REBUILD-010; proposed implementation-facing package blueprint for `com.zirocraft.pos` |
+| GitHub Actions workflows | `.github/workflows/` | Executable CI configuration; workflow policy is documented in ZP-REBUILD-006 |
 | Governance changelog | `docs/governance/CHANGELOG_v1.2.md` | Governance change record; no controlled-document ID |
 | Database preflight note | `docs/database/01_DATABASE_PREFLIGHT.md` | Supporting database artifact; no controlled-document ID |
 | Database freeze record | `docs/database/02_DATABASE_FREEZE.md` | Supporting database artifact; no controlled-document ID |
@@ -118,7 +142,7 @@ The following repository artifacts are inventoried for completeness but are not 
 
 The root-level `auditdebug.md` is a large diagnostic/debug artifact, not a controlled architecture or governance document; it is excluded from the controlled-document inventory. This exclusion is a classification decision only and does not delete or alter the file.
 
-## 7. Authority and maintenance rules
+## 8. Authority and maintenance rules
 
 1. Use this registry to resolve document identity, canonical path, category, and inventory membership.
 2. Use each source document and the canonical governance registers to determine substantive authority and approval.
@@ -128,7 +152,7 @@ The root-level `auditdebug.md` is a large diagnostic/debug artifact, not a contr
 6. When adding, retiring, renaming, or reclassifying a controlled document, update this registry in the same documentation change set.
 7. Keep navigation documents synchronized with this registry, but do not treat navigation documents as identity authorities.
 
-## 8. Inventory boundary
+## 9. Inventory boundary
 
 This registry is based on a recursive repository-tree inventory of Markdown artifacts at the recorded consolidation baseline. The inventory included root documentation, architecture documents 00–10, architecture navigation/changelog files, legacy migration notices, historical roadmaps, database notes, governance registers/matrices/reports/changelog, and the repository README.
 
@@ -164,4 +188,14 @@ Non-Markdown assets and application source files are outside this documentation 
 | 3.1 | 2026-11-06 | Synchronized final Validation Report v2.9 and Registry self-version | Prior release |
 | 3.2 | 2026-11-06 | Registered proposed API Contract Specification v1.0 and Security Baseline v0.1 | Superseded |
 | 3.3 | 2026-11-06 | Synchronized API v1.1 and Security Baseline v0.2 after OAD traceability review | Prior release |
-| 3.4 | 2026-11-30 | Registered Central Platform internal operator role architecture as ZP-ARCH-014 | Active release |
+| 3.4 | 2026-11-30 | Registered Central Platform internal operator role architecture as ZP-ARCH-014 | Prior release |
+| 3.5 | 2026-11-30 | Registered POS ecosystem and integration architecture, rebuild charter, and initial Modular Monolith blueprint | Prior release |
+| 3.6 | 2026-11-30 | Renamed the new implementation namespace to `com.zirocraft.pos` and synchronized package references | Prior release |
+| 3.7 | 2026-11-30 | Registered the read-only legacy domain audit and proposed domain ownership/contract map | Prior release |
+| 3.8 | 2026-11-30 | Registered the security and financial integrity threat/test matrix | Prior release |
+| 3.9 | 2026-11-30 | Defined the ZP-REBUILD document ID namespace for controlled rebuild discovery artifacts | Prior release |
+| 4.0 | 2026-11-30 | Registered vertical workflow/domain boundary and V9 table ownership audit artifacts | Prior release |\n| 4.1 | 2026-11-30 | Registered CI quality and security strategy and synchronized rebuild navigation with initial CodeQL, Gitleaks, and Trivy workflows | Prior release |\n| 4.2 | 2026-11-30 | Registered source-to-domain traceability, POS workflow state/failure specification, and verification architecture; synchronized rebuild index | Prior release |\n| 4.3 | 2026-11-30 | Updated CI strategy with Maven quality profile and registered the report-only quality workflow baseline | Prior release |\n| 4.4 | 2026-11-30 | Registered OWASP Dependency-Check workflow and recorded corrected Maven packaging and explicit CodeQL build configuration | Prior release |
+| 4.5 | 2026-11-30 | Recorded successful-scan-only Dependency-Check database caching, retry configuration, and updated rebuild navigation | Prior release |
+| 4.6 | 2026-11-30 | Added the Modular Monolith engineering documentation home and recorded the staged legacy cleanup policy | Prior release |
+| 4.7 | 2026-11-30 | Registered ZP-REBUILD-010, reconciled the target Java namespace to `com.zirocraft.pos`, and synchronized the implementation-facing package blueprint | Prior release |
+| 4.8 | 2026-11-30 | Updated ZP-ARCH-016 and ZP-REBUILD-010 with the isolated POS bootstrap, POS-specific database profile, and H2 context smoke-test baseline | Active release |
