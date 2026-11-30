@@ -125,9 +125,10 @@ Architecture tests must enforce these rules as package groups become populated. 
 
 At the time of this blueprint:
 
-- `com.zirocraft.pos` contains the root package marker and the initial `core.tenant.domain.TenantId` and `core.store.domain.StoreId` value objects with unit tests.
-- No complete Tenant or Store application, persistence, API, lifecycle, or authorization module is claimed to exist.
-- The existing Spring Boot entry point, Maven coordinates and runtime scanning still include legacy configuration. The new bootstrap/runtime replacement is not yet complete.
+- `com.zirocraft.pos` contains documented top-level package boundaries, an isolated `bootstrap.PosApplication`, opaque `TenantId` and `StoreId` value objects, unit tests, a POS-specific runtime profile, and ArchUnit dependency rules.
+- A Spring context smoke test starts the new application using an isolated in-memory H2 database; this is not production database or migration verification.
+- No complete Tenant or Store lifecycle, persistence, API, or authorization module is claimed to exist.
+- The packaged default application entry point and Maven artifact remain legacy for compatibility. The new POS entry point is separately selectable and scans only `com.zirocraft.pos`; its dedicated `pos` profile uses `POS_DB_URL`, `POS_DB_USERNAME`, and `POS_DB_PASSWORD` and Hibernate `validate` mode.
 - Legacy source remains temporarily present for the old runtime and read-only behavior discovery; it is not an implementation dependency for the new namespace.
 
 ## 8. OAD and implementation gates
