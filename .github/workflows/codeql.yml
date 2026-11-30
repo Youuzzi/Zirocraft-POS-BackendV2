@@ -40,7 +40,10 @@ jobs:
         uses: github/codeql-action/init@v4
         with:
           languages: java-kotlin
-          build-mode: autobuild
+          build-mode: manual
+
+      - name: Build Java project
+        run: bash ./mvnw --batch-mode --no-transfer-progress -DskipTests package
 
       - name: Analyze
         uses: github/codeql-action/analyze@v4
