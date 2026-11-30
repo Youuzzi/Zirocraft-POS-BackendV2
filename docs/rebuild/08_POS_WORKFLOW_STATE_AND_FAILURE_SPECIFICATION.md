@@ -144,3 +144,8 @@ These are defensive legacy runtime constraints, not approval of the future POS p
 
 
 The legacy checkout/update request path also validates the cart in the service layer before any inventory mutation: the cart must be non-empty, each line must have a non-blank item ID and positive quantity, and duplicate item IDs are rejected. HTTP checkout/update endpoints additionally activate Jakarta Bean Validation. These controls do not replace domain-level pricing, stock, or authorization invariants.
+
+
+## 10. Legacy pending-order replacement reconciliation
+
+The legacy pending-order update endpoint treats the submitted cart as the complete replacement cart. Retained lines adjust reserved stock by quantity delta; new lines reserve stock; omitted lines release their previously reserved quantity and are removed from the order-item collection. The service validates the full cart before inventory changes and locks store-scoped item rows for stock mutations. Integration coverage verifies stock restoration, new reservation, and deletion of the omitted order-item row. This containment fix does not decide the future POS inventory lifecycle; related OADs remain open.

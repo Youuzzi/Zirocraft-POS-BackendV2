@@ -29,6 +29,7 @@ class OrderWriteIntegrationTest extends AbstractDatabaseIntegrationTest {
     private Long storeB;
     private Long itemA;
     private Long itemB;
+    private Long itemC;
 
     @BeforeEach
     void seedTwoStores() {
@@ -41,6 +42,7 @@ class OrderWriteIntegrationTest extends AbstractDatabaseIntegrationTest {
 
         itemA = insertItem(storeA, insertCategory(storeA, "Minuman Order A"), "Teh A");
         itemB = insertItem(storeB, insertCategory(storeB, "Minuman Order B"), "Teh B");
+        itemC = insertItem(storeA, insertCategory(storeA, "Minuman Order C"), "Teh C");
     }
 
     @Test
@@ -118,6 +120,33 @@ class OrderWriteIntegrationTest extends AbstractDatabaseIntegrationTest {
         assertThat(status(upd)).isEqualTo(200);
         assertThat(stockOf(itemA)).isEqualByComparingTo("5");
         assertThat(subTotal(orderId)).isEqualByComparingTo("75000");
+    }
+
+    @Test
+    void updatePendingOrderReleasesStockAndRemovesOmittedItems() throws Exception {
+        Session kasir = loginToStore(EMAIL_KASIR_A, storeA);
+        Long shiftId = openShift(kasir.access());
+        assertThat(status(checkoutAs(kasir.access(), shiftId, "PENDING", itemA, 2))).isEqualTo(200);
+        Long orderId = lastOrderId();
+
+        assertThat(stockOf(itemA)).isEqualByComparingTo("8");
+        assertThat(stockOf(itemC)).isEqualByComparingTo("10");
+        assertThat(jdbc.queryForObject(
+                "SELECT COUNT(*) FROM tbl_order_items WHERE order_id = ? AND item_id = ?",
+                Integer.class, orderId, itemA)).isEqualTo(1);
+
+        MvcResult update = updateReplacingItemAs(kasir.access(), orderId, "PENDING", itemC, 3);
+
+        assertThat(status(update)).isEqualTo(200);
+        assertThat(stockOf(itemA)).isEqualByComparingTo("10");
+        assertThat(stockOf(itemC)).isEqualByComparingTo("7");
+        assertThat(jdbc.queryForObject(
+                "SELECT COUNT(*) FROM tbl_order_items WHERE order_id = ? AND item_id = ?",
+                Integer.class, orderId, itemA)).isZero();
+        assertThat(jdbc.queryForObject(
+                "SELECT COUNT(*) FROM tbl_order_items WHERE order_id = ? AND item_id = ?",
+                Integer.class, orderId, itemC)).isEqualTo(1);
+        assertThat(subTotal(orderId)).isEqualByComparingTo("45000");
     }
 
     @Test
@@ -278,6 +307,24 @@ class OrderWriteIntegrationTest extends AbstractDatabaseIntegrationTest {
                 .header("Authorization", "Bearer " + token)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(orderBody(paymentType, itemId, qty))).andReturn();
+    }
+
+    private MvcResult updateReplacingItemAs(String token, Long orderId, String paymentType,
+                                            Long itemId, int qty) throws Exception {
+        String path = "/orders/update/" + orderId;
+        Map<String, Object> body = Map.of(
+                "totalAmount", "0",
+                "paymentType", paymentType,
+                "items", List.of(Map.of(
+                        "itemId", externalIdOf("tbl_items", itemId),
+                        "name", "Teh C",
+                        "price", "15000",
+                        "qty", qty)));
+        return mvc.perform(put(path)
+                .servletPath(path)
+                .header("Authorization", "Bearer " + token)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(JSON.writeValueAsString(body))).andReturn();
     }
 
     private MvcResult payAs(String token, Long orderId, String paymentType) throws Exception {

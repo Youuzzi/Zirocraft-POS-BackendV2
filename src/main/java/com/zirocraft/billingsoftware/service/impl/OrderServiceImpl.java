@@ -151,7 +151,7 @@ public class OrderServiceImpl {
             ItemEntity dbItem = itemRepository.findByStoreIdAndExternalIdForUpdate(storeId, reqItem.getItemId())
                     .orElseThrow(() -> new BusinessException("Produk '" + reqItem.getName() + "' tidak ditemukan!"));
 
-            OrderItemEntity existingOi = currentItemsMap.get(reqItem.getItemId());
+            OrderItemEntity existingOi = currentItemsMap.remove(reqItem.getItemId());
 
             int oldQty = (existingOi != null) ? existingOi.getQuantity().intValue() : 0;
             int deltaQty = reqItem.getQty() - oldQty;
@@ -179,6 +179,21 @@ public class OrderServiceImpl {
                 order.getItems().add(newOi);
             }
             newSubTotal = newSubTotal.add(dbItem.getPrice().multiply(new BigDecimal(reqItem.getQty())));
+        }
+
+        // The request is the complete replacement cart: release every omitted line.
+        for (OrderItemEntity removedOi : currentItemsMap.values()) {
+            String externalId = removedOi.getItem().getExternalId();
+            ItemEntity dbItem = itemRepository.findByStoreIdAndExternalIdForUpdate(storeId, externalId)
+                    .orElseThrow(() -> new BusinessException("Produk order tidak ditemukan saat pengembalian stok."));
+            inventoryEngine.processStockMutation(
+                    dbItem,
+                    -removedOi.getQuantity().intValue(),
+                    order.getOrderNumber(),
+                    order.getCreatedBy().getEmail(),
+                    "SALE_UPDATE_REMOVE"
+            );
+            order.getItems().remove(removedOi);
         }
 
         Map<String, BigDecimal> p = pricingEngine.calculate(newSubTotal);
