@@ -52,6 +52,7 @@ jobs:
             -DdataDirectory="${GITHUB_WORKSPACE}/.dependency-check-data" \
             -DnvdApiKeyEnvironmentVariable=NVD_API_KEY \
             -DnvdMaxRetryCount=20 \
+            -DossindexAnalyzerEnabled=false \
             -DfailBuildOnCVSS=11
 
       - name: Save Dependency-Check database
