@@ -33,6 +33,6 @@ Start here:
 
 ## Development
 
-The current Maven build still contains legacy runtime wiring while the new application foundation is being established. Follow the canonical Modular Monolith documentation and current CI checks before treating this repository as a runnable new POS backend.
+The repository now contains a separately selectable `com.zirocraft.pos.bootstrap.PosApplication` with namespace-restricted scanning, a dedicated `pos` profile (`POS_DB_URL`, `POS_DB_USERNAME`, `POS_DB_PASSWORD`), and an H2 context smoke test. The packaged default entry point and Maven artifact remain legacy during the transition. Follow the canonical Modular Monolith documentation and current CI checks; the new runtime is a foundation, not yet a feature-complete or production-ready POS backend.
 
 Do not deploy this rebuild branch as a production replacement until the new runtime, persistence, security, API contracts, migration strategy, operational controls, and rollback/cutover gates have been implemented and verified.
