@@ -1,7 +1,7 @@
 # V9 Database Table Ownership and Mapping Audit
 
 **Document ID:** ZP-REBUILD-005  
-**Version:** 1.0  
+**Version:** 1.1  
 **Status:** READ-ONLY BASELINE MAPPING — OWNERSHIP PROPOSALS NOT ACCEPTED  
 **Baseline:** `db/v9/ziropos_v9_schema.sql`, main, blob `c287d420c59414412bd8a8283fdf290d6121c4e1`  
 **Related:** ZP-ARCH-005, ZP-REBUILD-001, ZP-REBUILD-002, OAD-001, OAD-026, OAD-032, OAD-033
@@ -81,3 +81,44 @@ Do not silently drop, repurpose or map these tables just because no current JPA 
 - No OAD is closed.
 - No tenant/store, role, platform-operator or payment model is silently selected.
 - No database cutover or legacy runtime switch is authorized.
+
+
+## 7. Official database and migration engineering baseline
+
+The references below govern how database behavior is verified; they do not select the future POS schema or close OAD-032/OAD-033.
+- [MySQL 8.4 InnoDB Locking and Transaction Model](https://dev.mysql.com/doc/refman/8.4/en/innodb-locking-transaction-model.html)
+- [MySQL 8.4 Transaction Isolation Levels](https://dev.mysql.com/doc/refman/8.4/en/innodb-transaction-isolation-levels.html)
+- [Flyway Versioned Migrations](https://documentation.red-gate.com/flyway/flyway-concepts/migrations/versioned-migrations)
+- [Flyway Validate](https://documentation.red-gate.com/flyway/reference/commands/validate)
+
+### 7.1 Database acceptance criteria
+
+1. Record supported MySQL version, SQL modes, collation, timezone/session settings, isolation level, and storage engine for each environment.
+2. Database integration and concurrency tests run against the supported MySQL version (preferably disposable Testcontainers). H2 tests cannot establish MySQL locking, isolation, constraint, or dialect correctness.
+3. Protect concurrent invariants with suitable database mechanisms where possible: unique/check/foreign-key constraints, atomic conditional updates, or transactional locking. Application pre-checks alone are not race-safe.
+4. For each multi-row command, document transaction ownership, isolation assumptions, lock order, retryable failures, deadlock handling, and rollback behavior.
+5. Test simultaneous duplicate submissions, conflicting updates, stock/cash contention, lock timeout, deadlock retry, and rollback after partial work. Use deterministic barriers/latches and bounded timeouts rather than sleeps.
+6. Test money and inventory invariants before/after commit, rollback, retry, and reversal. A successful SQL commit does not prove domain correctness.
+7. Tenant/store ownership constraints and query scoping are both required. Foreign keys and composite keys provide integrity, not authorization.
+8. Validate actual lock behavior for critical SQL statements; an isolation level is not a substitute for explicit domain concurrency design.
+
+### 7.2 Migration acceptance criteria
+
+1. Applied versioned migrations are immutable. Correct deployed history through a new forward migration; do not edit an already-applied migration.
+2. CI validates migration naming/order/checksums and runs the full migration sequence against an empty supported MySQL database.
+3. Where upgrades are supported, CI also starts from a representative prior schema/data fixture and applies forward migrations; fresh-install success alone is insufficient.
+4. Migration tests verify constraints, indexes, defaults, nullability, foreign keys, and application compatibility—not merely Flyway success.
+5. Hibernate schema validation agrees with the migration-managed schema. Runtime schema auto-update is not a substitute for reviewed migrations.
+6. Backup/restore and rollback/forward-recovery procedures are exercised before data cutover. Destructive migrations require a separately reviewed recovery plan.
+7. Retain Flyway validation/checksum evidence with release artifacts. Successful validation proves migration-history consistency, not data correctness or application behavior.
+
+### 7.3 V9 evidence boundary
+
+The V9 SQL remains a historical fresh-install baseline. It is not the new POS migration starting point, production parity evidence, or authorization policy. Each table/column disposition requires source traceability, ownership approval, and a migration/recovery plan. All four OAD-033 unmapped tables remain unresolved.
+
+## 8. Revision history
+
+| Version | Date | Description | Status |
+|---|---|---|---|
+| 1.0 | 2026-11-30 | Initial read-only mapping of V9 tables and candidate domain ownership | Prior revision |
+| 1.1 | 2026-12-01 | Added MySQL 8.4 transaction/concurrency and Flyway migration acceptance criteria; retained V9 and OAD evidence boundaries | READ-ONLY BASELINE + PROPOSED ENGINEERING CRITERIA |
