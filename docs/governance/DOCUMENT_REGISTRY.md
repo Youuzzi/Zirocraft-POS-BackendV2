@@ -1,7 +1,7 @@
 # ZiroPOS Document Registry
 
 **Document ID:** ZP-GOV-DOC-REG-001
-**Version:** 4.7
+**Version:** 4.8
 **Status:** ACTIVE — authoritative document identity and inventory register
 **Last updated:** 2026-11-30
 **Authority:** Repository-wide document identity, canonical path, category, version, and recorded status.
@@ -84,7 +84,7 @@ Used for controlled discovery, audit, and design artifacts that support the isol
 | ZP-ARCH-013 | POS–WMS Integration Readiness & Architecture Plan | `docs/architecture/13_POS_WMS_INTEGRATION_READINESS_AND_ARCHITECTURE_PLAN.md` | 0.1 | PROPOSED — Future architecture plan; implementation not authorized |
 | ZP-ARCH-014 | Central Platform Internal Operator Roles and Authority Boundaries | `docs/architecture/14_CENTRAL_PLATFORM_INTERNAL_ROLES.md` | 1.0 | DOCUMENTED — TARGET ARCHITECTURE; implementation not authorized |
 | ZP-ARCH-015 | ZiroPOS Strategic Rebuild Charter | `docs/architecture/15_STRATEGIC_REBUILD_AND_NEW_CODEBASE.md` | 1.1 | APPROVED — Owner-approved rebuild execution direction |
-| ZP-ARCH-016 | ZiroPOS New Modular Monolith Package Blueprint | `docs/architecture/16_NEW_MODULAR_MONOLITH_PACKAGE_BLUEPRINT.md` | 0.3 | PROPOSED — Initial implementation blueprint |
+| ZP-ARCH-016 | ZiroPOS New Modular Monolith Package Blueprint | `docs/architecture/16_NEW_MODULAR_MONOLITH_PACKAGE_BLUEPRINT.md` | 0.4 | PROPOSED — Initial implementation blueprint, updated with isolated POS runtime entry point |
 
 ## 4. Active governance documents
 
@@ -197,4 +197,5 @@ Non-Markdown assets and application source files are outside this documentation 
 | 4.0 | 2026-11-30 | Registered vertical workflow/domain boundary and V9 table ownership audit artifacts | Prior release |\n| 4.1 | 2026-11-30 | Registered CI quality and security strategy and synchronized rebuild navigation with initial CodeQL, Gitleaks, and Trivy workflows | Prior release |\n| 4.2 | 2026-11-30 | Registered source-to-domain traceability, POS workflow state/failure specification, and verification architecture; synchronized rebuild index | Prior release |\n| 4.3 | 2026-11-30 | Updated CI strategy with Maven quality profile and registered the report-only quality workflow baseline | Prior release |\n| 4.4 | 2026-11-30 | Registered OWASP Dependency-Check workflow and recorded corrected Maven packaging and explicit CodeQL build configuration | Prior release |
 | 4.5 | 2026-11-30 | Recorded successful-scan-only Dependency-Check database caching, retry configuration, and updated rebuild navigation | Prior release |
 | 4.6 | 2026-11-30 | Added the Modular Monolith engineering documentation home and recorded the staged legacy cleanup policy | Prior release |
-| 4.7 | 2026-11-30 | Registered ZP-REBUILD-010, reconciled the target Java namespace to `com.zirocraft.pos`, and synchronized the implementation-facing package blueprint | Active release |
+| 4.7 | 2026-11-30 | Registered ZP-REBUILD-010, reconciled the target Java namespace to `com.zirocraft.pos`, and synchronized the implementation-facing package blueprint | Prior release |
+| 4.8 | 2026-11-30 | Updated ZP-ARCH-016 and ZP-REBUILD-010 with the isolated POS bootstrap, POS-specific database profile, and H2 context smoke-test baseline | Active release |
