@@ -99,3 +99,24 @@ A module is not considered verified merely because unit tests pass. Its evidence
 ## 8. Rollout
 
 Start with the foundation tests and scanner workflows in ZP-REBUILD-006. Add the deeper suites alongside each domain implementation so tests describe approved behavior rather than prematurely locking unresolved OAD proposals.
+
+
+## 9. Official verification references and adoption
+
+Use these sources as test-design inputs:
+- ArchUnit User Guide: https://www.archunit.org/userguide/html/000_Index.html
+- Spring Modulith verification: https://docs.spring.io/spring-modulith/reference/verification.html
+- Spring Modulith module testing: https://docs.spring.io/spring-modulith/reference/testing.html
+- Spring Boot testing: https://docs.spring.io/spring-boot/reference/testing/spring-boot-applications.html
+- OWASP ASVS 5.0.0: https://owasp.org/www-project-application-security-verification-standard/
+- OWASP API Security Top 10: https://owasp.org/www-project-api-security/
+- OWASP Multi-Tenant Security: https://cheatsheetseries.owasp.org/cheatsheets/Multi_Tenant_Security_Cheat_Sheet.html
+
+Adoption rules:
+1. Continue enforcing current package boundaries with ArchUnit. Evaluate Spring Modulith module verification/testing only after compatibility review and once real application modules exist.
+2. Select `@SpringBootTest` for actual application bootstrap tests; use focused slices or module tests for narrower behavior. Context startup alone does not prove API security, tenant isolation, migration correctness, or business workflow correctness.
+3. Map applicable ASVS requirements to concrete controls and evidence before using them as release gates. Do not claim ASVS compliance or certification merely because a checklist is present.
+4. Translate OWASP API risks into positive and negative tests for object-, property-, and function-level authorization.
+5. Add tenant-isolation tests beyond controllers: database queries, caches, storage, asynchronous workers/events, WebSocket subscriptions, exports, and support workflows.
+6. CI status must be reported against an exact commit and workflow run. A green configured pipeline is evidence for those checks only, not a blanket security or product certification.
+
