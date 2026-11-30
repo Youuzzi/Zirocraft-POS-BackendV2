@@ -1,7 +1,7 @@
 # ZiroPOS Document Registry
 
 **Document ID:** ZP-GOV-DOC-REG-001
-**Version:** 3.8
+**Version:** 3.9
 **Status:** ACTIVE — authoritative document identity and inventory register
 **Last updated:** 2026-11-30
 **Authority:** Repository-wide document identity, canonical path, category, version, and recorded status.
@@ -186,4 +186,5 @@ Non-Markdown assets and application source files are outside this documentation 
 | 3.5 | 2026-11-30 | Registered POS ecosystem and integration architecture, rebuild charter, and initial Modular Monolith blueprint | Prior release |
 | 3.6 | 2026-11-30 | Renamed the new implementation namespace to `com.zirocraft.pos` and synchronized package references | Prior release |
 | 3.7 | 2026-11-30 | Registered the read-only legacy domain audit and proposed domain ownership/contract map | Prior release |
-| 3.8 | 2026-11-30 | Registered the security and financial integrity threat/test matrix | Active release |
+| 3.8 | 2026-11-30 | Registered the security and financial integrity threat/test matrix | Prior release |
+| 3.9 | 2026-11-30 | Defined the ZP-REBUILD document ID namespace for controlled rebuild discovery artifacts | Active release |
