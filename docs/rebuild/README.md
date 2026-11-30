@@ -17,5 +17,8 @@ Start with:
 6. `04_POS_VERTICAL_WORKFLOW_AND_DOMAIN_BOUNDARY_MAP.md` — proposed shared versus Retail/F&B/Service workflow boundaries.
 7. `05_V9_DATABASE_TABLE_OWNERSHIP_AUDIT.md` — read-only classification of all 24 V9 tables and unresolved ownership gates.
 8. `06_CI_QUALITY_AND_SECURITY_STRATEGY.md` — approved tooling direction, CI layers, enforcement policy, and staged rollout.
+9. `07_V9_SOURCE_TO_DOMAIN_TRACEABILITY.md` — read-only mapping from V9 tables to observed legacy entities/repositories and candidate owners.
+10. `08_POS_WORKFLOW_STATE_AND_FAILURE_SPECIFICATION.md` — proposed order, payment, inventory, shift, cash, and fulfillment state/failure models.
+11. `09_VERIFICATION_ARCHITECTURE_AND_TEST_MATRIX.md` — unit, architecture, security, database, migration, concurrency, and financial test evidence.
 
 Both rebuild audit documents are design/discovery artifacts only. They do not approve unresolved OADs, persistence design, implementation, merge, cutover, or legacy removal.
