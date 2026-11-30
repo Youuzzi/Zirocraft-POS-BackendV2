@@ -1,9 +1,9 @@
 # ZiroPOS Document Registry
 
 **Document ID:** ZP-GOV-DOC-REG-001
-**Version:** 5.6
+**Version:** 5.7
 **Status:** ACTIVE — authoritative document identity and inventory register
-**Last updated:** 2026-11-30
+**Last updated:** 2026-12-01
 **Authority:** Repository-wide document identity, canonical path, category, version, and recorded status.
 
 ---
@@ -130,6 +130,7 @@ Used for controlled discovery, audit, and design artifacts that support the isol
 | ZP-REBUILD-013 | OAD-004 Role Assignment Scope Decision Brief | `docs/rebuild/11_OAD_004_ROLE_ASSIGNMENT_SCOPE_DECISION_BRIEF.md` | 1.0 | PROPOSED DECISION BRIEF — Option C recommended for owner review; OAD-004 remains OPEN |
 | ZP-REBUILD-014 | OAD-024 Administrative Role Assignment and Least Privilege Decision Brief | `docs/rebuild/12_OAD_024_ADMIN_ROLE_GOVERNANCE_DECISION_BRIEF.md` | 1.0 | PROPOSED DECISION BRIEF — Option A with lifecycle and scope guardrails recommended; OAD-024 remains OPEN |
 | ZP-REBUILD-015 | POS Role Catalogue and Permission Vocabulary Proposal | `docs/rebuild/13_POS_ROLE_CATALOGUE_AND_PERMISSION_VOCABULARY.md` | 1.0 | PROPOSED DESIGN — candidate role responsibilities and permission vocabulary; no role grants or implementation approval |
+| ZP-REBUILD-016 | Official Engineering Standards Alignment | `docs/rebuild/14_OFFICIAL_ENGINEERING_STANDARDS_ALIGNMENT.md` | 1.0 | PROPOSED REFERENCE BASELINE — official external references tailored to POS; no blanket compliance or OAD closure |
 
 ## 7. Navigation and supporting documentation artifacts
 
@@ -219,4 +220,5 @@ Non-Markdown assets and application source files are outside this documentation 
 | 5.3 | 2026-11-30 | Added a decision-ready OAD-001 tenant/store alternatives brief; no OAD closure or implementation approval | Prior release |
 | 5.4 | 2026-11-30 | Registered OAD-004 role assignment scope alternatives and recommended explicit tenant/store grants; OAD remains OPEN | Prior release |
 | 5.5 | 2026-11-30 | Registered OAD-024 administrative role delegation and least-privilege decision brief; OAD remains OPEN | Prior release |
-| 5.6 | 2026-11-30 | Registered POS role catalogue and permission vocabulary proposal; no grants or authorization implementation approved | Active release |
+| 5.6 | 2026-11-30 | Registered POS role catalogue and permission vocabulary proposal; no grants or authorization implementation approved | Prior release |
+| 5.7 | 2026-12-01 | Registered official engineering standards alignment and synchronized canonical navigation; no blanket compliance claim or OAD closure | Active release |
