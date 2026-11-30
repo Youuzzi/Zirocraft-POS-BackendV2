@@ -415,6 +415,7 @@ A new endpoint is not ready for implementation review until its specification id
 | 1.0 | 2026-11-06 | Expanded API strategy into implementation-oriented specification; documented OAD boundaries, request/response/error semantics, idempotency, compatibility, OpenAPI, webhook, frontend, evidence, and vendor references | Superseded |
 | 1.1 | 2026-11-06 | Added explicit OAD-023 realtime API and OAD-025 supervisor PIN lifecycle decision boundaries | Superseded |
 | 1.2 | 2026-11-30 | Added implementation-facing controller, DTO, validation, serialization, pagination, authorization, and endpoint review standards without closing OADs | PROPOSED |
+| 1.3 | 2026-11-30 | Added official OpenAPI, RFC 9457, and OWASP API security alignment and verification requirements | PROPOSED |
 
 
 ## 21. Official standards and security alignment
@@ -434,7 +435,4 @@ Implementation requirements:
 
 The OpenAPI document version used by generated artifacts must be pinned and reviewed; the latest online specification must not silently change a released API contract.
 
-### Revision history addition
-
-| 1.3 | 2026-11-30 | Added official OpenAPI, RFC 9457, and OWASP API security alignment and verification requirements | PROPOSED |
 
