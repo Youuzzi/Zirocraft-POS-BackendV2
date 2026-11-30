@@ -126,7 +126,7 @@ class NewCodeBoundaryTest {
                     .should()
                     .dependOnClassesThat()
                     .resideInAnyPackage(
-                            "org.springframework.data.repository..",
+                            "org.springframework.data..",
                             "jakarta.persistence..",
                             "javax.persistence..",
                             "org.hibernate..",
