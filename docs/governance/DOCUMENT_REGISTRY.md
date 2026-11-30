@@ -1,7 +1,7 @@
 # ZiroPOS Document Registry
 
 **Document ID:** ZP-GOV-DOC-REG-001
-**Version:** 3.6
+**Version:** 3.7
 **Status:** ACTIVE — authoritative document identity and inventory register
 **Last updated:** 2026-11-30
 **Authority:** Repository-wide document identity, canonical path, category, version, and recorded status.
@@ -105,7 +105,14 @@ This grammar intentionally allows at most one optional subtype token. New catego
 | ADR migration notice | `docs/architecture/decisions/ARCHITECTURE_DECISION_LOG.md` | No formal document ID; migration notice only | Legacy path; not an active decision register |
 | OAD migration notice | `docs/architecture/decisions/OPEN_ARCHITECTURE_DECISIONS.md` | No formal document ID; migration notice only | Legacy path; not an active decision register |
 
-## 6. Navigation and supporting documentation artifacts
+## 6. Rebuild discovery and design artifacts
+
+| Document ID | Title | Canonical path | Version | Recorded status |
+|---|---|---|---|---|
+| ZP-REBUILD-001 | Legacy POS Domain Reuse and Redesign Audit | `docs/rebuild/01_LEGACY_DOMAIN_REUSE_AND_REDESIGN_AUDIT.md` | 1.0 | READ-ONLY DISCOVERY — not implementation approval |
+| ZP-REBUILD-002 | Domain Ownership, Contract, and Dependency Map | `docs/rebuild/02_DOMAIN_OWNERSHIP_CONTRACT_AND_DEPENDENCY_MAP.md` | 1.0 | PROPOSED DESIGN MAP — not implementation approval |
+
+## 7. Navigation and supporting documentation artifacts
 
 The following repository artifacts are inventoried for completeness but are not assigned controlled-document IDs.
 
@@ -122,7 +129,7 @@ The following repository artifacts are inventoried for completeness but are not 
 
 The root-level `auditdebug.md` is a large diagnostic/debug artifact, not a controlled architecture or governance document; it is excluded from the controlled-document inventory. This exclusion is a classification decision only and does not delete or alter the file.
 
-## 7. Authority and maintenance rules
+## 8. Authority and maintenance rules
 
 1. Use this registry to resolve document identity, canonical path, category, and inventory membership.
 2. Use each source document and the canonical governance registers to determine substantive authority and approval.
@@ -132,7 +139,7 @@ The root-level `auditdebug.md` is a large diagnostic/debug artifact, not a contr
 6. When adding, retiring, renaming, or reclassifying a controlled document, update this registry in the same documentation change set.
 7. Keep navigation documents synchronized with this registry, but do not treat navigation documents as identity authorities.
 
-## 8. Inventory boundary
+## 9. Inventory boundary
 
 This registry is based on a recursive repository-tree inventory of Markdown artifacts at the recorded consolidation baseline. The inventory included root documentation, architecture documents 00–10, architecture navigation/changelog files, legacy migration notices, historical roadmaps, database notes, governance registers/matrices/reports/changelog, and the repository README.
 
@@ -170,4 +177,5 @@ Non-Markdown assets and application source files are outside this documentation 
 | 3.3 | 2026-11-06 | Synchronized API v1.1 and Security Baseline v0.2 after OAD traceability review | Prior release |
 | 3.4 | 2026-11-30 | Registered Central Platform internal operator role architecture as ZP-ARCH-014 | Prior release |
 | 3.5 | 2026-11-30 | Registered POS ecosystem and integration architecture, rebuild charter, and initial Modular Monolith blueprint | Prior release |
-| 3.6 | 2026-11-30 | Renamed the new implementation namespace to `com.zirocraft.pos` and synchronized package references | Active release |
+| 3.6 | 2026-11-30 | Renamed the new implementation namespace to `com.zirocraft.pos` and synchronized package references | Prior release |
+| 3.7 | 2026-11-30 | Registered the read-only legacy domain audit and proposed domain ownership/contract map | Active release |
