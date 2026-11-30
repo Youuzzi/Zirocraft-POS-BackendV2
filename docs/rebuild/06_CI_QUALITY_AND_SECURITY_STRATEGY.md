@@ -1,6 +1,6 @@
 # POS CI, Quality, and Security Strategy
 
-**Version:** 1.1  
+**Version:** 1.2  
 **Status:** APPROVED TOOLING DIRECTION — staged implementation; individual enforcement thresholds remain subject to baseline evidence.
 **Scope:** ZiroPOS BackendV2 rebuild branch and its eventual production pipeline.
 **Boundary:** This strategy does not approve OADs, alter business scope, authorize runtime cutover, or remove legacy code.
@@ -68,11 +68,12 @@ Tool versions and action references must be pinned to reviewed releases; product
 ## 5. Current baseline and constraints
 
 At the time this strategy was added:
-- The repository has one workflow, `.github/workflows/backend-ci.yml`, running Maven tests on Java 21.
+- Workflows now include Backend CI, CodeQL, Gitleaks, Trivy filesystem, Maven Quality Reports, and OWASP Dependency-Check; scan outcomes must be checked per commit.
 - ArchUnit 1.4.1 and Testcontainers 2.0.5 are already declared in `pom.xml`.
 - The source tree still contains a substantial legacy application and its tests. The new namespace currently contains only foundational value objects and architecture tests.
 - The root Maven build is shared with legacy source. Quality tooling is isolated in the optional `quality` Maven profile; SpotBugs, PMD, and Checkstyle findings are report-only during baseline collection.
 - JaCoCo, SpotBugs, PMD, and Checkstyle are configured in `pom.xml` and executed by `.github/workflows/maven-quality.yml`.
+- OWASP Dependency-Check runs as a separate workflow to avoid coupling vulnerability database updates to the regular Maven test lifecycle. An NVD API key may be supplied through the repository secret `NVD_API_KEY`; without it, update throughput may be constrained. The initial workflow uses report-only CVSS handling while the legacy baseline is triaged.
 - No application container build/deployment target is yet established for a safe ZAP or image-scan stage.
 
 ## 6. Rollout sequence
@@ -80,7 +81,7 @@ At the time this strategy was added:
 1. Establish this documented baseline and add independent source/secret/filesystem scanning workflows.
 2. Review first scan results; classify legacy versus rebuild findings and fix actionable issues without broad suppressions.
 3. Run the optional Maven quality profile and inspect JaCoCo, SpotBugs, PMD, and Checkstyle artifacts; keep baseline findings report-only while they are triaged.
-4. Integrate OWASP Dependency-Check with an NVD update strategy and documented severity handling.
+4. Review OWASP Dependency-Check findings and configure an NVD API key where available; move from report-only to explicit severity gates after baseline triage.
 5. Expand Testcontainers coverage for new modules and database migrations.
 6. Add disposable test deployment, API contract inventory, and OWASP ZAP.
 7. Add reproducible container build, Trivy image scan, and SBOM generation.
