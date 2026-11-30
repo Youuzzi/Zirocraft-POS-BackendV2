@@ -1,0 +1,101 @@
+# POS Modular Monolith — Engineering Documentation
+
+**Status:** ACTIVE WORKSPACE — documentation consolidation in progress  
+**Purpose:** Single navigation point for the engineering foundation used to build the new ZiroCraft POS backend under `com.zirocraft.pos`.
+
+This directory is the canonical home for documentation that directly governs the new Modular Monolith. It is being populated by reviewing and consolidating the existing architecture, governance, and rebuild documents. The existence of a document here does not promote a proposal to an approved decision or claim that a feature is implemented.
+
+## Product and architecture invariants
+
+1. ZiroCraft POS is an independent product with its own backend, database, tenant identity, authorization, inventory ownership, and business workflows.
+2. ZiroCraft WMS is a separate, independent product. Neither product depends on the other. Any future integration must be optional, contract-driven, and separately approved.
+3. POS owns outlet/store inventory. POS sales must never directly mutate WMS warehouse inventory.
+4. The initial backend architecture is a Modular Monolith, not microservices.
+5. New production code belongs under `com.zirocraft.pos`. It must not depend on `com.zirocraft.billingsoftware`.
+6. The Central Platform operator control plane is separate from POS tenant-facing platform capabilities.
+7. Open Architecture Decisions remain open until explicitly resolved by the product owner.
+8. Documentation status and implementation status must be explicit: PROPOSED, APPROVED, IMPLEMENTED, and VERIFIED are not interchangeable.
+
+## Authoritative document sources during consolidation
+
+The following existing documents remain authoritative for their stated scope until their content is consolidated here and the Document Registry is updated:
+
+### Product and architecture
+- [Master Architecture & Product Direction](../architecture/00_ZIROPOS_MASTER_ARCHITECTURE_PLAN.md)
+- [Architecture Constitution](../architecture/01_ARCHITECTURE_CONSTITUTION.md)
+- [Target Package Structure](../architecture/02_TARGET_PACKAGE_STRUCTURE.md)
+- [Domain Catalog and Boundaries](../architecture/03_DOMAIN_CATALOG_AND_BOUNDARIES.md)
+- [Dependency and Integration Rules](../architecture/04_DEPENDENCY_AND_INTEGRATION_RULES.md)
+- [Database and Migration Strategy](../architecture/05_DATABASE_AND_MIGRATION_STRATEGY.md)
+- [API Contract Strategy](../architecture/06_API_CONTRACT_STRATEGY.md)
+- [Frontend Architecture and Integration](../architecture/08_FRONTEND_ARCHITECTURE_AND_INTEGRATION.md)
+- [Operational Lifecycle](../architecture/10_OPERATIONAL_LIFECYCLE_SPECIFICATION.md)
+- [Security Architecture](../architecture/11_SECURITY_ARCHITECTURE_AND_IMPLEMENTATION_BASELINE.md)
+- [POS/WMS Product Independence](../architecture/12_ZIROCRAFT_PRODUCT_ECOSYSTEM_AND_POS_INDEPENDENCE.md)
+- [POS/WMS Integration Readiness](../architecture/13_POS_WMS_INTEGRATION_READINESS_AND_ARCHITECTURE_PLAN.md)
+- [Strategic Rebuild Charter](../architecture/15_STRATEGIC_REBUILD_AND_NEW_CODEBASE.md)
+- [Modular Monolith Package Blueprint](../architecture/16_NEW_MODULAR_MONOLITH_PACKAGE_BLUEPRINT.md)
+
+### Governance
+- [Document Registry](../governance/DOCUMENT_REGISTRY.md)
+- [Architecture Decision Log](../governance/ARCHITECTURE_DECISION_LOG.md)
+- [Open Architecture Decisions](../governance/OPEN_ARCHITECTURE_DECISIONS.md)
+- [AI Implementation Authority](../governance/AI_IMPLEMENTATION_AUTHORITY.md)
+
+### Rebuild discovery and verification
+- [Rebuild audit index](../rebuild/README.md)
+- [Legacy Domain Reuse and Redesign Audit](../rebuild/01_LEGACY_DOMAIN_REUSE_AND_REDESIGN_AUDIT.md)
+- [Domain Ownership and Dependency Map](../rebuild/02_DOMAIN_OWNERSHIP_CONTRACT_AND_DEPENDENCY_MAP.md)
+- [Security and Financial Integrity Threat Matrix](../rebuild/03_SECURITY_AND_FINANCIAL_INTEGRITY_THREAT_MATRIX.md)
+- [Vertical Workflow and Domain Boundary Map](../rebuild/04_POS_VERTICAL_WORKFLOW_AND_DOMAIN_BOUNDARY_MAP.md)
+- [V9 Database Ownership Audit](../rebuild/05_V9_DATABASE_TABLE_OWNERSHIP_AUDIT.md)
+- [CI Quality and Security Strategy](../rebuild/06_CI_QUALITY_AND_SECURITY_STRATEGY.md)
+- [V9 Source-to-Domain Traceability](../rebuild/07_V9_SOURCE_TO_DOMAIN_TRACEABILITY.md)
+- [Workflow State and Failure Specification](../rebuild/08_POS_WORKFLOW_STATE_AND_FAILURE_SPECIFICATION.md)
+- [Verification Architecture and Test Matrix](../rebuild/09_VERIFICATION_ARCHITECTURE_AND_TEST_MATRIX.md)
+
+## Required engineering specifications to complete
+
+The foundation is not considered complete until the following are documented, reviewed, and linked to implementation evidence:
+
+| Area | Required specification | Current state |
+|---|---|---|
+| Product | Vision, release scope, personas, feature catalogue, non-functional requirements | Partially covered; needs consolidation |
+| Architecture | System context, module ownership, dependency rules, ADRs, runtime composition | Blueprint exists; detailed contracts remain |
+| API | REST conventions, resource model, OpenAPI, error contract, pagination, idempotency, versioning | Strategy exists; endpoint contracts incomplete |
+| Identity | Account lifecycle, authentication, sessions, credentials, recovery, MFA/risk policy | Audit/design inputs only |
+| Authorization | Role/permission model, policy evaluation, tenant/store scope, support access boundaries | OAD-gated; not final |
+| Data | ERD, data dictionary, ownership, constraints, indexes, migration and rollback policy | V9 audit exists; new schema not finalized |
+| Business workflows | Order, payment, pricing, inventory, cash, shift, fulfillment, kitchen | Proposed state/failure models; OAD-gated |
+| Security | Threat model, control catalogue, secure defaults, abuse cases, audit events | Threat matrix exists; implementation controls incomplete |
+| Integration | WebSocket/STOMP, events, outbox, external providers, POS/WMS boundary | Design inputs only |
+| Quality | Unit, integration, contract, E2E, security, performance and resilience tests | Strategy and matrix exist; execution evidence incomplete |
+| CI/CD | Build, static analysis, dependency, secret, code, container and API scanning; release gates | Workflows configured; runtime-dependent scans remain staged |
+| Operations | Configuration, deployment, secrets, observability, backup/restore, DR, incident response | Incomplete |
+| Delivery plan | Module sequencing, dependencies, parallel workstreams, milestones and exit criteria | High-level roadmap exists; detailed plan required |
+
+## Legacy cleanup policy — owner authorized, execution staged
+
+The product owner has authorized removal of irrelevant legacy source and documentation, and consolidation of still-relevant material into this Modular Monolith documentation home.
+
+This authorization is executed safely in stages:
+
+1. Inventory legacy source, tests, configuration, database assets, docs, and runtime references.
+2. Classify each item as **replace**, **retain as verified business reference**, **migrate/adapt**, or **delete as obsolete**.
+3. Move useful business knowledge and verified requirements into new-domain specifications. Do not copy unsafe legacy implementation merely to preserve behavior.
+4. Replace the legacy runtime entry point, component scanning, configuration, build metadata, and required capabilities with the new application.
+5. Verify new-module behavior, migration strategy, security boundaries, and rollback/cutover readiness.
+6. Delete obsolete legacy source, tests, resources, and documentation in bounded commits, with CI evidence.
+7. Remove temporary compatibility or archive material only after confirming no remaining references.
+
+**Important current constraint:** the current Maven artifact, Spring Boot application entry point, and runtime component scanning still point to the legacy package. The new namespace currently contains only foundational identifiers and architecture tests. Deleting the legacy package before replacing those runtime dependencies would leave the branch without a working application. Therefore, source deletion is authorized but gated on replacement readiness; this is sequencing, not a reversal of the owner's cleanup decision.
+
+No change to `main`, PR merge, production cutover, or irreversible external data operation is implied by this branch-level work.
+
+## Documentation governance
+
+- Update this index whenever canonical documents are added, moved, superseded, or retired.
+- Update `docs/governance/DOCUMENT_REGISTRY.md` in the same documentation change set.
+- Keep old paths as explicit migration notices only when needed to prevent broken references; remove duplicate content after canonical content is verified.
+- Every module specification must define ownership, dependencies, API, authorization, tenant/store scope, data, transaction boundaries, failure handling, audit, tests, and acceptance criteria.
+- Never mark a design VERIFIED without source and test evidence.
