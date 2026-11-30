@@ -16,7 +16,7 @@ This package contains the ZiroPOS architecture and refactoring documentation.
 
 ## Files
 
-See `docs/architecture/` for the master plan, constitution, target package structure, domain catalog, dependency rules, database strategy, API strategy, revised roadmap, frontend strategy, verification matrix, operational lifecycle specification, Security Architecture & Implementation Baseline, the Central Platform Internal Operator Roles and Authority Boundaries, and decision registers.
+See `docs/architecture/` for the master plan, constitution, target package structure, domain catalog, dependency rules, database strategy, API strategy, revised roadmap, frontend strategy, verification matrix, operational lifecycle specification, Security Architecture & Implementation Baseline, the Central Platform Internal Operator Roles and Authority Boundaries, the Central Platform Internal Operator Roles, Product Ecosystem & POS Independence, proposed POS–WMS Integration Readiness Plan, Strategic Rebuild Charter, New Modular Monolith Package Blueprint, and decision registers.
 
 ## Recommended review order
 
@@ -32,9 +32,13 @@ See `docs/architecture/` for the master plan, constitution, target package struc
 10. `09_VERIFICATION_AND_QUALITY_MATRIX.md`
 11. `10_OPERATIONAL_LIFECYCLE_SPECIFICATION.md`
 12. `11_SECURITY_ARCHITECTURE_AND_IMPLEMENTATION_BASELINE.md`
-13. `14_CENTRAL_PLATFORM_INTERNAL_ROLES.md`
-14. `../governance/ARCHITECTURE_DECISION_LOG.md`
-14. `../governance/OPEN_ARCHITECTURE_DECISIONS.md`
+12. `12_ZIROCRAFT_PRODUCT_ECOSYSTEM_AND_POS_INDEPENDENCE.md`
+13. `13_POS_WMS_INTEGRATION_READINESS_AND_ARCHITECTURE_PLAN.md`
+14. `14_CENTRAL_PLATFORM_INTERNAL_ROLES.md`
+15. `15_STRATEGIC_REBUILD_AND_NEW_CODEBASE.md`
+16. `16_NEW_MODULAR_MONOLITH_PACKAGE_BLUEPRINT.md`
+17. `../governance/ARCHITECTURE_DECISION_LOG.md`
+18. `../governance/OPEN_ARCHITECTURE_DECISIONS.md`
 
 ## Database baseline update (v1.1)
 
