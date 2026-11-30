@@ -14,5 +14,7 @@ Start with:
 3. `01_LEGACY_DOMAIN_REUSE_AND_REDESIGN_AUDIT.md` — read-only legacy behavior and risk inventory.
 4. `02_DOMAIN_OWNERSHIP_CONTRACT_AND_DEPENDENCY_MAP.md` — proposed module ownership, contracts, dependency direction, and OAD impact map.
 5. `03_SECURITY_AND_FINANCIAL_INTEGRITY_THREAT_MATRIX.md` — security threats, financial invariants, and adversarial verification scenarios.
+6. `04_POS_VERTICAL_WORKFLOW_AND_DOMAIN_BOUNDARY_MAP.md` — proposed shared versus Retail/F&B/Service workflow boundaries.
+7. `05_V9_DATABASE_TABLE_OWNERSHIP_AUDIT.md` — read-only classification of all 24 V9 tables and unresolved ownership gates.
 
 Both rebuild audit documents are design/discovery artifacts only. They do not approve unresolved OADs, persistence design, implementation, merge, cutover, or legacy removal.
