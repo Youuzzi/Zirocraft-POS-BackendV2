@@ -5,6 +5,12 @@
 
 This directory is the canonical home for documentation that directly governs the new Modular Monolith. It is being populated by reviewing and consolidating the existing architecture, governance, and rebuild documents. The existence of a document here does not promote a proposal to an approved decision or claim that a feature is implemented.
 
+## Start here
+
+- [Module Structure and Package Boundaries](01_MODULE_STRUCTURE_AND_BOUNDARIES.md) — current implementation-facing blueprint for the new `com.zirocraft.pos` Modular Monolith.
+- [Target Backend Package Structure](../architecture/02_TARGET_PACKAGE_STRUCTURE.md) — reconciled architecture proposal and historical package-name decision record.
+- [New Modular Monolith Package Blueprint](../architecture/16_NEW_MODULAR_MONOLITH_PACKAGE_BLUEPRINT.md) — initial new-namespace blueprint.
+
 ## Product and architecture invariants
 
 1. ZiroCraft POS is an independent product with its own backend, database, tenant identity, authorization, inventory ownership, and business workflows.
