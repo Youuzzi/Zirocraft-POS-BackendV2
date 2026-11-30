@@ -378,6 +378,7 @@ Adaptation:
 |---|---|---|---|
 | 0.1 | 2026-11-06 | Initial security architecture and implementation baseline for Owner review | Superseded |
 | 0.2 | 2026-11-06 | Added explicit OAD-007 terminal-session and OAD-023 realtime security decision boundaries | PROPOSED |
+| 0.3 | 2026-11-30 | Added OWASP ASVS, authorization, multi-tenant, and API security alignment; no compliance claim | PROPOSED |
 
 
 ## 21. Official security standard alignment
@@ -396,7 +397,4 @@ These sources are used for threat coverage and test design, not as a blanket com
 5. Apply tenant scope to queries, caches, object storage, background work, WebSocket/STOMP, exports, and audit evidence.
 6. Map applicable ASVS requirements to testable controls and retain evidence before release; do not claim compliance or certification without a defined assessment scope and formal assessment.
 
-### Revision history addition
-
-| 0.3 | 2026-11-30 | Added OWASP ASVS, authorization, multi-tenant, and API security alignment; no compliance claim | PROPOSED |
 
