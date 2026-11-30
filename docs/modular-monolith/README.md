@@ -94,7 +94,7 @@ This authorization is executed safely in stages:
 6. Delete obsolete legacy source, tests, resources, and documentation in bounded commits, with CI evidence.
 7. Remove temporary compatibility or archive material only after confirming no remaining references.
 
-**Important current constraint:** the current Maven artifact, Spring Boot application entry point, and runtime component scanning still point to the legacy package. The new namespace currently contains only foundational identifiers and architecture tests. Deleting the legacy package before replacing those runtime dependencies would leave the branch without a working application. Therefore, source deletion is authorized but gated on replacement readiness; this is sequencing, not a reversal of the owner's cleanup decision.
+**Important current constraint:** the current Maven artifact, Spring Boot application entry point, and runtime component scanning still point to the legacy package. The new namespace currently contains foundational package boundary markers, opaque Tenant/Store identifiers, unit tests, and executable ArchUnit dependency rules; complete application, persistence, API, and business modules are still to be built. Deleting the legacy package before replacing those runtime dependencies would leave the branch without a working application. Therefore, source deletion is authorized but gated on replacement readiness; this is sequencing, not a reversal of the owner's cleanup decision.
 
 No change to `main`, PR merge, production cutover, or irreversible external data operation is implied by this branch-level work.
 
