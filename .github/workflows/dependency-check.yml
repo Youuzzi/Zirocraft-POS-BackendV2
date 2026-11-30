@@ -32,15 +32,34 @@ jobs:
           java-version: "21"
           cache: maven
 
+      # Cache only a database produced by a successful scan. A partial NVD
+      # download must never become the baseline for later security reports.
+      - name: Restore Dependency-Check database
+        id: dependency-check-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: .dependency-check-data
+          key: dependency-check-data-${{ runner.os }}-odc-12.1.0-${{ github.run_id }}
+          restore-keys: |
+            dependency-check-data-${{ runner.os }}-odc-12.1.0-
+
       - name: Run OWASP Dependency-Check
         env:
           NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
         run: |
-          if [ -n "$NVD_API_KEY" ]; then
-            bash ./mvnw --batch-mode --no-transfer-progress org.owasp:dependency-check-maven:12.1.0:check -DnvdApiKey="$NVD_API_KEY" -DfailBuildOnCVSS=11
-          else
-            bash ./mvnw --batch-mode --no-transfer-progress org.owasp:dependency-check-maven:12.1.0:check -DfailBuildOnCVSS=11
-          fi
+          bash ./mvnw --batch-mode --no-transfer-progress \
+            org.owasp:dependency-check-maven:12.1.0:check \
+            -DdataDirectory="${GITHUB_WORKSPACE}/.dependency-check-data" \
+            -DnvdApiKeyEnvironmentVariable=NVD_API_KEY \
+            -DnvdMaxRetryCount=20 \
+            -DfailBuildOnCVSS=11
+
+      - name: Save Dependency-Check database
+        if: success() && steps.dependency-check-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .dependency-check-data
+          key: dependency-check-data-${{ runner.os }}-odc-12.1.0-${{ github.run_id }}
 
       - name: Upload dependency audit report
         if: always()
