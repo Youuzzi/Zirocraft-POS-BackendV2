@@ -1,7 +1,7 @@
 # ZiroPOS Document Registry
 
 **Document ID:** ZP-GOV-DOC-REG-001
-**Version:** 4.5
+**Version:** 4.6
 **Status:** ACTIVE — authoritative document identity and inventory register
 **Last updated:** 2026-11-30
 **Authority:** Repository-wide document identity, canonical path, category, version, and recorded status.
@@ -129,7 +129,9 @@ The following repository artifacts are inventoried for completeness but are not 
 |---|---|---|
 | Repository README | `README.md` | Project navigation and overview; no controlled-document ID |
 | Architecture README | `docs/architecture/README.md` | Architecture-pack navigation; no controlled-document ID |
-| Architecture changelog | `docs/architecture/CHANGELOG_v1.1.md` | Historical change record; no controlled-document ID |\n| GitHub Actions workflows | `.github/workflows/` | Executable CI configuration; workflow policy is documented in ZP-REBUILD-006 |
+| Architecture changelog | `docs/architecture/CHANGELOG_v1.1.md` | Historical change record; no controlled-document ID |
+| Modular Monolith documentation index | `docs/modular-monolith/README.md` | Canonical navigation home for the new Modular Monolith engineering foundation; supporting artifact, no controlled-document ID |
+| GitHub Actions workflows | `.github/workflows/` | Executable CI configuration; workflow policy is documented in ZP-REBUILD-006 |
 | Governance changelog | `docs/governance/CHANGELOG_v1.2.md` | Governance change record; no controlled-document ID |
 | Database preflight note | `docs/database/01_DATABASE_PREFLIGHT.md` | Supporting database artifact; no controlled-document ID |
 | Database freeze record | `docs/database/02_DATABASE_FREEZE.md` | Supporting database artifact; no controlled-document ID |
@@ -191,4 +193,5 @@ Non-Markdown assets and application source files are outside this documentation 
 | 3.8 | 2026-11-30 | Registered the security and financial integrity threat/test matrix | Prior release |
 | 3.9 | 2026-11-30 | Defined the ZP-REBUILD document ID namespace for controlled rebuild discovery artifacts | Prior release |
 | 4.0 | 2026-11-30 | Registered vertical workflow/domain boundary and V9 table ownership audit artifacts | Prior release |\n| 4.1 | 2026-11-30 | Registered CI quality and security strategy and synchronized rebuild navigation with initial CodeQL, Gitleaks, and Trivy workflows | Prior release |\n| 4.2 | 2026-11-30 | Registered source-to-domain traceability, POS workflow state/failure specification, and verification architecture; synchronized rebuild index | Prior release |\n| 4.3 | 2026-11-30 | Updated CI strategy with Maven quality profile and registered the report-only quality workflow baseline | Prior release |\n| 4.4 | 2026-11-30 | Registered OWASP Dependency-Check workflow and recorded corrected Maven packaging and explicit CodeQL build configuration | Prior release |
-| 4.5 | 2026-11-30 | Recorded successful-scan-only Dependency-Check database caching, retry configuration, and updated rebuild navigation | Active release |
+| 4.5 | 2026-11-30 | Recorded successful-scan-only Dependency-Check database caching, retry configuration, and updated rebuild navigation | Prior release |
+| 4.6 | 2026-11-30 | Added the Modular Monolith engineering documentation home and recorded the staged legacy cleanup policy | Active release |
