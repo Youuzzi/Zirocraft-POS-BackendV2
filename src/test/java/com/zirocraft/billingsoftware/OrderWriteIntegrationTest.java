@@ -121,6 +121,82 @@ class OrderWriteIntegrationTest extends AbstractDatabaseIntegrationTest {
     }
 
     @Test
+    void voidedPendingOrderCannotBePaid() throws Exception {
+        Session kasir = loginToStore(EMAIL_KASIR_A, storeA);
+        Long shiftId = openShift(kasir.access());
+        assertThat(status(checkoutAs(kasir.access(), shiftId, "PENDING", itemA, 2))).isEqualTo(200);
+        Long orderId = lastOrderId();
+
+        Session owner = loginToStore(EMAIL_OWNER_A, storeA);
+        assertThat(status(voidAs(owner.access(), orderId, "Dibatalkan"))).isEqualTo(200);
+
+        MvcResult payment = payAs(kasir.access(), orderId, "CASH");
+
+        assertThat(status(payment)).isEqualTo(400);
+        assertThat(orderStatus(orderId)).isEqualTo("VOID");
+        assertThat(jdbc.queryForObject("SELECT payment_status FROM tbl_orders WHERE id = ?", String.class, orderId))
+                .isEqualTo("UNPAID");
+        assertThat(stockOf(itemA)).isEqualByComparingTo("10");
+        assertThat(shiftCash(shiftId)).isEqualByComparingTo("0");
+        assertThat(shiftNonCash(shiftId)).isEqualByComparingTo("0");
+    }
+
+    @Test
+    void checkoutRejectsDuplicateCartItemsBeforeStockMutation() throws Exception {
+        Session kasir = loginToStore(EMAIL_KASIR_A, storeA);
+        Long shiftId = openShift(kasir.access());
+        String itemExternalId = externalIdOf("tbl_items", itemA);
+        Map<String, Object> duplicateLine = Map.of(
+                "itemId", itemExternalId, "name", "Teh A", "price", "15000", "qty", 1);
+        Map<String, Object> body = Map.of(
+                "totalAmount", "0",
+                "paymentType", "CASH",
+                "items", List.of(duplicateLine, duplicateLine));
+        String path = "/orders/create";
+
+        MvcResult checkout = mvc.perform(post(path)
+                .servletPath(path)
+                .param("shiftId", String.valueOf(shiftId))
+                .header("Authorization", "Bearer " + kasir.access())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(JSON.writeValueAsString(body))).andReturn();
+
+        assertThat(status(checkout)).isEqualTo(400);
+        assertThat(stockOf(itemA)).isEqualByComparingTo("10");
+        Integer orders = jdbc.queryForObject(
+                "SELECT COUNT(*) FROM tbl_orders WHERE store_id = ?", Integer.class, storeA);
+        assertThat(orders).isZero();
+    }
+
+    @Test
+    void checkoutRejectsNonPositiveQuantityBeforeStockMutation() throws Exception {
+        Session kasir = loginToStore(EMAIL_KASIR_A, storeA);
+        Long shiftId = openShift(kasir.access());
+
+        MvcResult checkout = checkoutAs(kasir.access(), shiftId, "CASH", itemA, 0);
+
+        assertThat(status(checkout)).isEqualTo(400);
+        assertThat(stockOf(itemA)).isEqualByComparingTo("10");
+        Integer orders = jdbc.queryForObject(
+                "SELECT COUNT(*) FROM tbl_orders WHERE store_id = ?", Integer.class, storeA);
+        assertThat(orders).isZero();
+    }
+
+    @Test
+    void checkoutRejectsUnknownPaymentMethodBeforeStockMutation() throws Exception {
+        Session kasir = loginToStore(EMAIL_KASIR_A, storeA);
+        Long shiftId = openShift(kasir.access());
+
+        MvcResult checkout = checkoutAs(kasir.access(), shiftId, "NOT_A_PAYMENT_METHOD", itemA, 1);
+
+        assertThat(status(checkout)).isEqualTo(400);
+        assertThat(stockOf(itemA)).isEqualByComparingTo("10");
+        Integer orders = jdbc.queryForObject(
+                "SELECT COUNT(*) FROM tbl_orders WHERE store_id = ?", Integer.class, storeA);
+        assertThat(orders).isZero();
+    }
+
+    @Test
     void checkoutRejectsItemFromAnotherStore() throws Exception {
         Session kasir = loginToStore(EMAIL_KASIR_A, storeA);
         Long shiftId = openShift(kasir.access());
@@ -202,6 +278,14 @@ class OrderWriteIntegrationTest extends AbstractDatabaseIntegrationTest {
                 .header("Authorization", "Bearer " + token)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(orderBody(paymentType, itemId, qty))).andReturn();
+    }
+
+    private MvcResult payAs(String token, Long orderId, String paymentType) throws Exception {
+        String path = "/orders/pay/" + orderId;
+        return mvc.perform(post(path)
+                .servletPath(path)
+                .param("paymentType", paymentType)
+                .header("Authorization", "Bearer " + token)).andReturn();
     }
 
     private MvcResult voidAs(String token, Long orderId, String reason) throws Exception {

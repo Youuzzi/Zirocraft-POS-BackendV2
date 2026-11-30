@@ -130,3 +130,17 @@ For each adopted workflow, produce:
 7. OAD disposition for any decision currently marked open.
 
 No state name or candidate transition in this document closes an OAD.
+
+
+## 9. Legacy payment guardrail remediation trace
+
+The legacy runtime currently uses a smaller state model than the candidate model above. The following containment guardrails are being added without claiming that the broader order/payment lifecycle has been approved:
+
+- Checkout accepts only the existing `PaymentMethod` values (`CASH`, `QRIS`, `CARD`, `TRANSFER`, `EWALLET`) or the explicit `PENDING` unpaid sentinel. Unknown values are rejected before stock mutation.
+- Pending payment finalization requires the legacy order to remain `ACTIVE`; a `VOID`, `CANCELLED`, or otherwise non-active order cannot be paid.
+- Regression tests verify that invalid methods do not mutate stock and a voided pending order cannot change payment or shift totals.
+
+These are defensive legacy runtime constraints, not approval of the future POS payment model. OAD-010 and OAD-031 remain open; partial settlement, refunds, split tender, external payment evidence, and the final lifecycle remain undecided.
+
+
+The legacy checkout/update request path also validates the cart in the service layer before any inventory mutation: the cart must be non-empty, each line must have a non-blank item ID and positive quantity, and duplicate item IDs are rejected. HTTP checkout/update endpoints additionally activate Jakarta Bean Validation. These controls do not replace domain-level pricing, stock, or authorization invariants.
