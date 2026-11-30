@@ -1,7 +1,7 @@
 # ZiroPOS Document Registry
 
 **Document ID:** ZP-GOV-DOC-REG-001
-**Version:** 3.7
+**Version:** 3.8
 **Status:** ACTIVE — authoritative document identity and inventory register
 **Last updated:** 2026-11-30
 **Authority:** Repository-wide document identity, canonical path, category, version, and recorded status.
@@ -111,6 +111,7 @@ This grammar intentionally allows at most one optional subtype token. New catego
 |---|---|---|---|---|
 | ZP-REBUILD-001 | Legacy POS Domain Reuse and Redesign Audit | `docs/rebuild/01_LEGACY_DOMAIN_REUSE_AND_REDESIGN_AUDIT.md` | 1.0 | READ-ONLY DISCOVERY — not implementation approval |
 | ZP-REBUILD-002 | Domain Ownership, Contract, and Dependency Map | `docs/rebuild/02_DOMAIN_OWNERSHIP_CONTRACT_AND_DEPENDENCY_MAP.md` | 1.0 | PROPOSED DESIGN MAP — not implementation approval |
+| ZP-REBUILD-003 | Security and Financial Integrity Threat Matrix | `docs/rebuild/03_SECURITY_AND_FINANCIAL_INTEGRITY_THREAT_MATRIX.md` | 1.0 | PROPOSED DESIGN / TEST INPUT — not implementation approval |
 
 ## 7. Navigation and supporting documentation artifacts
 
@@ -178,4 +179,5 @@ Non-Markdown assets and application source files are outside this documentation 
 | 3.4 | 2026-11-30 | Registered Central Platform internal operator role architecture as ZP-ARCH-014 | Prior release |
 | 3.5 | 2026-11-30 | Registered POS ecosystem and integration architecture, rebuild charter, and initial Modular Monolith blueprint | Prior release |
 | 3.6 | 2026-11-30 | Renamed the new implementation namespace to `com.zirocraft.pos` and synchronized package references | Prior release |
-| 3.7 | 2026-11-30 | Registered the read-only legacy domain audit and proposed domain ownership/contract map | Active release |
+| 3.7 | 2026-11-30 | Registered the read-only legacy domain audit and proposed domain ownership/contract map | Prior release |
+| 3.8 | 2026-11-30 | Registered the security and financial integrity threat/test matrix | Active release |
