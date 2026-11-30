@@ -1,14 +1,16 @@
-# New Backend Rebuild Workspace
+# Rebuild Discovery Workspace
 
-This folder contains the current design and execution records for the isolated ZiroPOS rebuild.
+This folder contains the transitional audit, discovery, and verification-design records for the isolated ZiroPOS Modular Monolith rebuild. The canonical navigation home for the engineering foundation is [docs/modular-monolith/README.md](../modular-monolith/README.md).
 
 - The new source namespace is `com.zirocraft.pos`.
 - The legacy `com.zirocraft.billingsoftware` namespace remains available as reference and as the current runtime until the cutover gate is met.
 - New implementation must not take a permanent dependency on legacy classes or persistence models.
 - Product boundaries, approved decisions, and the Document Registry remain authoritative.
-- No legacy deletion, database migration, endpoint cutover, or runtime switch is implied by creating this workspace.
+- Legacy deletion is authorized but gated on replacement readiness, dependency removal, and verification. Database migration, endpoint cutover, and runtime switching remain separately gated.
 
-Start with:
+For the complete engineering foundation and authoritative document navigation, start with `../modular-monolith/README.md`.
+
+Discovery records:
 1. `../architecture/15_STRATEGIC_REBUILD_AND_NEW_CODEBASE.md`
 2. `../architecture/16_NEW_MODULAR_MONOLITH_PACKAGE_BLUEPRINT.md`
 3. `01_LEGACY_DOMAIN_REUSE_AND_REDESIGN_AUDIT.md` — read-only legacy behavior and risk inventory.
