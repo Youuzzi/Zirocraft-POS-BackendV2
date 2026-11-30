@@ -1,7 +1,7 @@
 # ZiroPOS Security and Financial Integrity Threat / Failure Matrix
 
 **Document ID:** ZP-REBUILD-003  
-**Version:** 1.0  
+**Version:** 1.1  
 **Status:** PROPOSED DESIGN / TEST INPUT — NOT IMPLEMENTATION APPROVAL  
 **Applies to:** New ZiroPOS Modular Monolith  
 **Related:** ZP-REBUILD-001, ZP-REBUILD-002, ZP-ARCH-011, OPEN_ARCHITECTURE_DECISIONS.md
@@ -106,3 +106,17 @@ Before a capability is considered production-ready, its design must identify:
 7. Its operational monitoring and recovery path.
 
 No capability should be accepted solely because the happy-path integration test passes.
+
+
+## 7. Legacy runtime containment status
+
+The legacy SockJS/STOMP KDS endpoint at `/ws-ziro` is disabled while it lacks authenticated STOMP connection handling and store-scoped destination authorization. The HTTP handshake path is no longer public and is subject to the normal JWT/store-scope filter. The legacy order event listener no longer broadcasts to a global kitchen topic.
+
+This is a temporary fail-closed containment measure, not a completed realtime implementation. Re-enabling KDS requires, at minimum:
+- authenticated STOMP CONNECT using an access token and active server-side session;
+- validation of the actor's active store membership and role;
+- authorization of every SUBSCRIBE destination against the validated store scope;
+- rejection of client SEND operations to broker destinations;
+- store-scoped server publication and tests for anonymous, cross-store, revoked-session, and spoofed-destination attempts.
+
+OAD-023 remains OPEN. No realtime authorization model or product decision is closed by this containment change.
