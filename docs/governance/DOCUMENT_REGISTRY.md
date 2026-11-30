@@ -1,7 +1,7 @@
 # ZiroPOS Document Registry
 
 **Document ID:** ZP-GOV-DOC-REG-001
-**Version:** 5.6
+**Version:** 5.7
 **Status:** ACTIVE — authoritative document identity and inventory register
 **Last updated:** 2026-11-30
 **Authority:** Repository-wide document identity, canonical path, category, version, and recorded status.
@@ -220,3 +220,6 @@ Non-Markdown assets and application source files are outside this documentation 
 | 5.4 | 2026-11-30 | Registered OAD-004 role assignment scope alternatives and recommended explicit tenant/store grants; OAD remains OPEN | Prior release |
 | 5.5 | 2026-11-30 | Registered OAD-024 administrative role delegation and least-privilege decision brief; OAD remains OPEN | Prior release |
 | 5.6 | 2026-11-30 | Registered POS role catalogue and permission vocabulary proposal; no grants or authorization implementation approved | Active release |
+| 5.7 | 2026-11-30 | Added official documentation alignment standard and aligned module, API, security, OAD, role, and verification documents with official references | Active release |
+
+| ZP-REBUILD-016 | Official Documentation Alignment and Engineering Documentation Standard | `docs/rebuild/14_OFFICIAL_DOCUMENTATION_ALIGNMENT_AND_ENGINEERING_STANDARD.md` | 1.0 | PROPOSED ENGINEERING GOVERNANCE STANDARD — maps official references to POS-specific documentation and verification practices |
