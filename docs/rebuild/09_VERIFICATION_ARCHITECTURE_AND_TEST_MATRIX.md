@@ -19,11 +19,17 @@
 
 ## 2. Architecture tests
 
-The existing ArchUnit guardrails are an initial baseline:
+The executable ArchUnit baseline in `src/test/java/com/zirocraft/pos/architecture/NewCodeBoundaryTest.java` currently enforces:
 - New `com.zirocraft.pos` source must not depend on legacy `com.zirocraft.billingsoftware`.
-- Core must not depend on Business or Infrastructure.
+- Core must not depend on Business, Platform, or Infrastructure.
 - Business must not depend on Infrastructure.
-- Empty package allowances are temporary and must be removed or narrowed when production modules exist.
+- Infrastructure and feature modules must not depend on Bootstrap.
+- Domain packages must not depend on Spring, JPA, Hibernate, Infrastructure, or Bootstrap.
+- Application packages must not depend on web, Spring Data, persistence APIs, Hibernate, or persistence adapters.
+- API adapter packages must not access repositories, JPA, Hibernate, or persistence adapters.
+- Retail, F&B, and Service verticals must not depend directly on one another.
+
+Rules for not-yet-created application/API/vertical packages temporarily allow empty matches. These allowances must be removed or narrowed as real modules are introduced. The domain rule is active for the current value-object packages.
 
 Next rules to introduce with actual modules:
 - Domain model must not depend on Spring, JPA, web, or vendor SDKs.
