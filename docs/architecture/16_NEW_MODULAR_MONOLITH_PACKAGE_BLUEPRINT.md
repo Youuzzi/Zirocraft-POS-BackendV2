@@ -1,7 +1,7 @@
 # ZiroPOS New Modular Monolith Package Blueprint
 
 **Document ID:** ZP-ARCH-016  
-**Version:** 0.3  
+**Version:** 0.4  
 **Status:** PROPOSED — Initial implementation blueprint derived from owner-approved direction  
 **Applies to:** New source namespace `com.zirocraft.pos`  
 **Related:** ZP-ARCH-000, ZP-ARCH-001, ZP-ARCH-002, ZP-ARCH-007, ZP-ARCH-012, ZP-ARCH-013, ZP-ARCH-014, ZP-ARCH-015
@@ -108,7 +108,7 @@ The exact dependency matrix and enforcement mechanism will be specified before t
 - No schema migration or live database change is authorized by this package blueprint.
 - Database technology, schema baseline, migration tooling, identifier strategy, and legacy data transition require separate evidence and decisions.
 - The legacy Spring Boot entry point and runtime configuration remain authoritative until the new application passes the cutover gate.
-- A new application entry point must not be introduced into the build until the build artifact's main-class selection and runtime isolation are explicitly configured and tested.
+- The new `com.zirocraft.pos.bootstrap.PosApplication` is now introduced as a separately selectable entry point. Maven explicitly retains the legacy class as the packaged default until a separately approved cutover. The POS runtime uses a dedicated `pos` profile and namespace-restricted scanning; its context smoke test uses H2.
 
 ## 9. First implementation increment
 
@@ -137,3 +137,7 @@ A package or module may be created when its first real implementation is ready t
 6. Documentation updated in the same change.
 
 This blueprint is versioned and will be refined as domain discovery and owner checkpoints produce evidence.
+
+| Version | Date | Description | Status |
+|---|---|---|---|
+| 0.4 | 2026-11-30 | Recorded isolated POS Spring Boot entry point, POS-specific runtime profile, explicit legacy packaged main class, and H2 context smoke test | Active proposal |
