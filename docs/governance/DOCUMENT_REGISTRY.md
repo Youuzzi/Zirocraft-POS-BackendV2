@@ -1,7 +1,7 @@
 # ZiroPOS Document Registry
 
 **Document ID:** ZP-GOV-DOC-REG-001
-**Version:** 3.5
+**Version:** 3.6
 **Status:** ACTIVE — authoritative document identity and inventory register
 **Last updated:** 2026-11-30
 **Authority:** Repository-wide document identity, canonical path, category, version, and recorded status.
@@ -78,7 +78,7 @@ This grammar intentionally allows at most one optional subtype token. New catego
 | ZP-ARCH-013 | POS–WMS Integration Readiness & Architecture Plan | `docs/architecture/13_POS_WMS_INTEGRATION_READINESS_AND_ARCHITECTURE_PLAN.md` | 0.1 | PROPOSED — Future architecture plan; implementation not authorized |
 | ZP-ARCH-014 | Central Platform Internal Operator Roles and Authority Boundaries | `docs/architecture/14_CENTRAL_PLATFORM_INTERNAL_ROLES.md` | 1.0 | DOCUMENTED — TARGET ARCHITECTURE; implementation not authorized |
 | ZP-ARCH-015 | ZiroPOS Strategic Rebuild Charter | `docs/architecture/15_STRATEGIC_REBUILD_AND_NEW_CODEBASE.md` | 1.0 | APPROVED — Owner-approved rebuild execution direction |
-| ZP-ARCH-016 | ZiroPOS New Modular Monolith Package Blueprint | `docs/architecture/16_NEW_MODULAR_MONOLITH_PACKAGE_BLUEPRINT.md` | 0.2 | PROPOSED — Initial implementation blueprint |
+| ZP-ARCH-016 | ZiroPOS New Modular Monolith Package Blueprint | `docs/architecture/16_NEW_MODULAR_MONOLITH_PACKAGE_BLUEPRINT.md` | 0.3 | PROPOSED — Initial implementation blueprint |
 
 ## 4. Active governance documents
 
@@ -168,4 +168,6 @@ Non-Markdown assets and application source files are outside this documentation 
 | 3.1 | 2026-11-06 | Synchronized final Validation Report v2.9 and Registry self-version | Prior release |
 | 3.2 | 2026-11-06 | Registered proposed API Contract Specification v1.0 and Security Baseline v0.1 | Superseded |
 | 3.3 | 2026-11-06 | Synchronized API v1.1 and Security Baseline v0.2 after OAD traceability review | Prior release |
-| 3.4 | 2026-11-30 | Registered Central Platform internal operator role architecture as ZP-ARCH-014 | Active release |
+| 3.4 | 2026-11-30 | Registered Central Platform internal operator role architecture as ZP-ARCH-014 | Prior release |
+| 3.5 | 2026-11-30 | Registered POS ecosystem and integration architecture, rebuild charter, and initial Modular Monolith blueprint | Prior release |
+| 3.6 | 2026-11-30 | Renamed the new implementation namespace to `com.zirocraft.pos` and synchronized package references | Active release |
