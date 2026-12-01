@@ -33,13 +33,28 @@ requirements, cross-store operations.
 
 ### OAD-002 --- Business Type Scope
 
-**Question:** Is business type selected once per tenant, configurable
-per store, or can one tenant operate multiple business types?
+**Status:** OPEN — decision brief prepared; owner decision required.
 
-**Why it matters:** Affects capability evaluation, catalog, reporting,
-workflow selection, and plan rules.
+**Question:** Is business vertical selected once per Tenant, configured
+per Store, or may a Tenant operate multiple verticals across its Stores?
+May one Store operate multiple verticals concurrently?
 
-**Blocks:** Business profile and capability design.
+**Current recommendation (ZP-REBUILD-018, 2026-12-02; not owner-approved):**
+Allow a Tenant to operate multiple business verticals across its Stores,
+with one primary vertical per Store for the initial product model.
+Keep the Tenant-scoped Business Profile (organization identity) separate
+from Store vertical selection and Store operating configuration. Defer
+multiple concurrent verticals within one Store until a concrete use case
+and explicit cross-workflow invariants are approved.
+
+**Why it matters:** Affects Business Profile ownership, Store context,
+vertical workflow routing, catalog semantics, reporting attribution,
+capability evaluation, and later plan rules.
+
+**Blocks:** Business Profile and vertical-scope finalization, Store
+vertical assignment design, and capability-aware vertical activation.
+It does not approve schema, API, entitlement, catalog, or runtime changes.
+OAD-001 and OAD-003 remain separate dependencies.
 
 ### OAD-003 --- Plan and Capability Scope
 
