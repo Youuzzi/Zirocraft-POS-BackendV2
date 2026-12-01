@@ -25,5 +25,6 @@ Discovery records:
 12. `10_OAD_001_TENANT_STORE_DECISION_BRIEF.md` — decision-ready alternatives and security/persistence implications for OAD-001; recommendation only, not an owner decision.
 13. `11_OAD_004_ROLE_ASSIGNMENT_SCOPE_DECISION_BRIEF.md` — decision-ready tenant/store role assignment alternatives, scope semantics, and security verification requirements; recommendation only, OAD-004 remains OPEN.
 14. `12_OAD_024_ADMIN_ROLE_GOVERNANCE_DECISION_BRIEF.md` — decision-ready administrative role delegation, least-privilege guardrails, ownership protection, and adversarial tests; recommendation only, OAD-024 remains OPEN.
+15. `13_POS_ROLE_CATALOGUE_AND_PERMISSION_VOCABULARY.md` — proposed POS role responsibilities and action/resource permission vocabulary; no role-to-permission grants or runtime authorization approved.
 
 Both rebuild audit documents are design/discovery artifacts only. They do not approve unresolved OADs, persistence design, implementation, merge, cutover, or legacy removal.
