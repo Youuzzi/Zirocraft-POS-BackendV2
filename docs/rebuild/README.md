@@ -30,3 +30,4 @@ Discovery records:
 Both rebuild audit documents are design/discovery artifacts only. They do not approve unresolved OADs, persistence design, implementation, merge, cutover, or legacy removal.
 
 16. `14_OFFICIAL_DOCUMENTATION_ALIGNMENT_AND_ENGINEERING_STANDARD.md` — official framework, API, ADR, SaaS isolation, authorization, and security references mapped to POS product invariants, document taxonomy, quality gates, and adoption actions.
+17. `15_OFFICIAL_ENGINEERING_STANDARDS_ALIGNMENT.md` — official engineering references for architecture, tenancy, security, API, database, verification, and CI/CD; tailored to POS without blanket compliance claims.

@@ -1,7 +1,7 @@
 # ZiroPOS Document Registry
 
 **Document ID:** ZP-GOV-DOC-REG-001
-**Version:** 5.7
+**Version:** 5.8
 **Status:** ACTIVE — authoritative document identity and inventory register
 **Last updated:** 2026-12-01
 **Authority:** Repository-wide document identity, canonical path, category, version, and recorded status.
