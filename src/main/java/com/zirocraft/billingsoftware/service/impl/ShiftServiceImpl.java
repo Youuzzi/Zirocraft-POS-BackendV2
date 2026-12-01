@@ -41,13 +41,11 @@ public class ShiftServiceImpl {
         UserEntity user = userRepository.findByStoreIdAndEmailAndDeletedAt(storeId, email, 0L)
                 .orElseThrow(() -> new BusinessException("User tidak valid untuk toko ini"));
 
-        // Hanya menutup shift OPEN milik user ini di toko aktif.
-        shiftRepository.findByUser_EmailAndStoreIdAndStatusAndDeletedAt(email, storeId, ShiftStatus.OPEN, 0L)
-                .ifPresent(previous -> {
-                    previous.setStatus(ShiftStatus.CLOSED);
-                    previous.setEndTime(System.currentTimeMillis());
-                    shiftRepository.save(previous);
-                });
+        // Never close an existing shift implicitly: closing requires cash reconciliation.
+        if (shiftRepository.findByUser_EmailAndStoreIdAndStatusAndDeletedAt(
+                email, storeId, ShiftStatus.OPEN, 0L).isPresent()) {
+            throw new BusinessException("Masih ada shift aktif. Tutup dan rekonsiliasi shift sebelumnya terlebih dahulu.");
+        }
 
         BigDecimal opening = openingBalance != null ? openingBalance : BigDecimal.ZERO;
 

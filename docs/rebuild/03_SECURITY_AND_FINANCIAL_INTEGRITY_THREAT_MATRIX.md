@@ -125,3 +125,8 @@ OAD-023 remains OPEN. No realtime authorization model or product decision is clo
 ### Legacy user entity serialization containment
 
 `UserEntity` is reachable through nested JPA relationships returned by legacy order and shift endpoints. Password hashes were already ignored, but account-security metadata (email verification time, password-change time, last login, failed-login count, lock expiry, and soft-delete timestamp) was also serializable. These fields are now excluded from JSON serialization globally, with a regression test. This is a containment measure only: direct entity responses and role-sensitive business data (for example item cost and stock) still require a separately designed DTO/authorization contract.
+
+
+### Shift opening reconciliation guard
+
+Opening a new shift must not implicitly close an existing OPEN shift. The legacy service now rejects a second opening for the same user and store until the prior shift is explicitly closed through the existing cash reconciliation endpoint. This containment guard does not define stale-shift handling, business-date policy, or cash-session ownership; OAD-008/OAD-009 remain open.
