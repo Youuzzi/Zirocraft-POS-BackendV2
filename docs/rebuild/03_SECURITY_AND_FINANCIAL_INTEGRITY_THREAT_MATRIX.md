@@ -120,3 +120,8 @@ This is a temporary fail-closed containment measure, not a completed realtime im
 - store-scoped server publication and tests for anonymous, cross-store, revoked-session, and spoofed-destination attempts.
 
 OAD-023 remains OPEN. No realtime authorization model or product decision is closed by this containment change.
+
+
+### Legacy user entity serialization containment
+
+`UserEntity` is reachable through nested JPA relationships returned by legacy order and shift endpoints. Password hashes were already ignored, but account-security metadata (email verification time, password-change time, last login, failed-login count, lock expiry, and soft-delete timestamp) was also serializable. These fields are now excluded from JSON serialization globally, with a regression test. This is a containment measure only: direct entity responses and role-sensitive business data (for example item cost and stock) still require a separately designed DTO/authorization contract.
