@@ -1,7 +1,7 @@
 # ZiroPOS — Security Architecture & Implementation Baseline
 
 **Document ID:** ZP-ARCH-011  
-**Version:** 0.2  
+**Version:** 0.3  
 **Status:** PROPOSED — Owner review required; implementation baseline candidate  
 **Applies to:** Backend, frontend integration, database, POS terminals, background workers, integrations, and operational tooling  
 **Related documents:** Architecture Documents 00–10, AI Implementation Authority, canonical ADR/OAD registers.
@@ -378,3 +378,23 @@ Adaptation:
 |---|---|---|---|
 | 0.1 | 2026-11-06 | Initial security architecture and implementation baseline for Owner review | Superseded |
 | 0.2 | 2026-11-06 | Added explicit OAD-007 terminal-session and OAD-023 realtime security decision boundaries | PROPOSED |
+| 0.3 | 2026-11-30 | Added OWASP ASVS, authorization, multi-tenant, and API security alignment; no compliance claim | PROPOSED |
+
+
+## 21. Official security standard alignment
+
+This security baseline uses the following official OWASP references:
+- OWASP ASVS 5.0.0: https://owasp.org/www-project-application-security-verification-standard/
+- OWASP Authorization Cheat Sheet: https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html
+- OWASP Multi-Tenant Security Cheat Sheet: https://cheatsheetseries.owasp.org/cheatsheets/Multi_Tenant_Security_Cheat_Sheet.html
+- OWASP API Security Top 10: https://owasp.org/www-project-api-security/
+
+These sources are used for threat coverage and test design, not as a blanket compliance claim. The POS-specific requirements are:
+1. Verify tenant isolation independently from authentication and role authorization.
+2. Bind tenant context to a server-verified identity and active membership; client-supplied tenant/store IDs are selectors only.
+3. Enforce object-level, property-level, and function-level authorization at protected application-service boundaries.
+4. Deny by default when permission, scope, membership, policy, or resource ownership cannot be established.
+5. Apply tenant scope to queries, caches, object storage, background work, WebSocket/STOMP, exports, and audit evidence.
+6. Map applicable ASVS requirements to testable controls and retain evidence before release; do not claim compliance or certification without a defined assessment scope and formal assessment.
+
+
