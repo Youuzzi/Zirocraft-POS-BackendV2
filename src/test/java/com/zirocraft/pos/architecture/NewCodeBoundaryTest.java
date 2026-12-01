@@ -95,6 +95,81 @@ class NewCodeBoundaryTest {
                             "org.springframework..",
                             "jakarta.persistence..",
                             "javax.persistence..",
-                            "com.zirocraft.pos.infrastructure.."
+                            "org.hibernate..",
+                            "com.zirocraft.pos.infrastructure..",
+                            "com.zirocraft.pos.bootstrap.."
                     );
+
+    @ArchTest
+    static final ArchRule applicationMustNotDependOnTransportOrPersistenceInternals =
+            noClasses()
+                    .that()
+                    .resideInAPackage("com.zirocraft.pos..application..")
+                    .should()
+                    .dependOnClassesThat()
+                    .resideInAnyPackage(
+                            "org.springframework.web..",
+                            "org.springframework.data..",
+                            "org.springframework.security.web..",
+                            "jakarta.persistence..",
+                            "javax.persistence..",
+                            "org.hibernate..",
+                            "com.zirocraft.pos.infrastructure.persistence.."
+                    )
+                    .allowEmptyShould(true);
+
+    @ArchTest
+    static final ArchRule apiAdaptersMustNotAccessPersistenceInternals =
+            noClasses()
+                    .that()
+                    .resideInAPackage("com.zirocraft.pos..api..")
+                    .should()
+                    .dependOnClassesThat()
+                    .resideInAnyPackage(
+                            "org.springframework.data..",
+                            "jakarta.persistence..",
+                            "javax.persistence..",
+                            "org.hibernate..",
+                            "com.zirocraft.pos.infrastructure.persistence.."
+                    )
+                    .allowEmptyShould(true);
+
+    @ArchTest
+    static final ArchRule retailMustNotDependOnOtherVerticals =
+            noClasses()
+                    .that()
+                    .resideInAPackage("com.zirocraft.pos.business.retail..")
+                    .should()
+                    .dependOnClassesThat()
+                    .resideInAnyPackage(
+                            "com.zirocraft.pos.business.fnb..",
+                            "com.zirocraft.pos.business.service.."
+                    )
+                    .allowEmptyShould(true);
+
+    @ArchTest
+    static final ArchRule fnbMustNotDependOnOtherVerticals =
+            noClasses()
+                    .that()
+                    .resideInAPackage("com.zirocraft.pos.business.fnb..")
+                    .should()
+                    .dependOnClassesThat()
+                    .resideInAnyPackage(
+                            "com.zirocraft.pos.business.retail..",
+                            "com.zirocraft.pos.business.service.."
+                    )
+                    .allowEmptyShould(true);
+
+    @ArchTest
+    static final ArchRule serviceMustNotDependOnOtherVerticals =
+            noClasses()
+                    .that()
+                    .resideInAPackage("com.zirocraft.pos.business.service..")
+                    .should()
+                    .dependOnClassesThat()
+                    .resideInAnyPackage(
+                            "com.zirocraft.pos.business.retail..",
+                            "com.zirocraft.pos.business.fnb.."
+                    )
+                    .allowEmptyShould(true);
 }
