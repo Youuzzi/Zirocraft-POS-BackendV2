@@ -166,3 +166,21 @@ OAD-001 should not be closed until the owner records:
 - Decision date, owner, and linked ADR.
 
 **Current state:** OAD-001 remains OPEN. Option B is recommended for review only. No persistence or runtime behavior has been implemented from this brief.
+
+
+## 10. Official SaaS security alignment
+
+This decision must be evaluated against the distinction between authentication/role authorization and tenant isolation. OWASP and AWS guidance both describe tenant isolation as an independent control: an authenticated, role-authorized user can still be exposed to another tenant's resources if resource access is not tenant-scoped.
+
+Implications for OAD-001:
+- A tenant or store identifier supplied by a client is a selector, not proof of access.
+- The server must bind the selected tenant to authenticated identity and active membership, then enforce tenant/store scope on the actual resource operation.
+- Isolation must extend beyond relational queries to caches, object storage, async work, WebSocket subscriptions, exports, and audit evidence.
+- Option B's explicit membership and Store assignment model is a candidate for review, not a security guarantee by itself.
+- The final decision must state how membership, store assignment, active context, and resource ownership are verified independently.
+
+Official references:
+- https://cheatsheetseries.owasp.org/cheatsheets/Multi_Tenant_Security_Cheat_Sheet.html
+- https://docs.aws.amazon.com/whitepapers/latest/saas-architecture-fundamentals/tenant-isolation.html
+- https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html
+

@@ -189,3 +189,21 @@ Before implementation is considered ready, verify:
 - **Schema, endpoint, role catalogue, and runtime changes:** Not authorized by this brief.
 
 OAD-024 may be closed only after the owner accepts a precise delegation policy covering grant, change, suspension, revocation, deletion, ownership transfer, scope, and recovery. Until then, implementation remains gated.
+
+
+## 12. Official least-privilege and verification alignment
+
+OWASP Authorization guidance recommends least privilege and deny-by-default decisions. OWASP ASVS provides a structured catalogue of security requirements, while OWASP API Security Top 10 highlights function-level authorization, object-level authorization, and sensitive business-flow risks.
+
+For the final OAD-024 policy:
+- Define the maximum authority ceiling of each actor; never infer authority from a UI role label.
+- Enforce grant/change/suspend/revoke rules in application services and validate the target role, target scope, and target identity.
+- Deny self-escalation, equal/higher-authority grants, cross-scope administration, and indirect privilege escalation.
+- Preserve audit evidence and test concurrent changes, last-owner protection, stale authorization context, and revoked assignments.
+- Map applicable ASVS requirements to evidence; do not claim certification or compliance from this brief.
+
+Official references:
+- https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html
+- https://owasp.org/www-project-application-security-verification-standard/
+- https://owasp.org/www-project-api-security/
+

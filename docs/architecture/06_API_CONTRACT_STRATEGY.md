@@ -1,7 +1,7 @@
 # ZiroPOS — API Contract Strategy & Implementation Specification
 
 **Document ID:** ZP-ARCH-006  
-**Version:** 1.2  
+**Version:** 1.3  
 **Status:** PROPOSED — Owner review required; validate against current backend and frontend contracts  
 **Applies to:** Public/client-facing HTTP APIs, internal module contracts where relevant, webhooks, real-time interfaces, and frontend integration  
 **Related documents:** Architecture Documents 01, 03–05, 07–09, 11; AI Implementation Authority; canonical ADR/OAD registers.
@@ -408,10 +408,31 @@ A new endpoint is not ready for implementation review until its specification id
 
 **Verification status:** standards/checklist only. Existing endpoints have not been audited or certified against this section.
 
-## 21. Revision history
+## 20. Revision history
 
 | Version | Date | Description | Status |
 |---|---|---|---|
 | 1.0 | 2026-11-06 | Expanded API strategy into implementation-oriented specification; documented OAD boundaries, request/response/error semantics, idempotency, compatibility, OpenAPI, webhook, frontend, evidence, and vendor references | Superseded |
 | 1.1 | 2026-11-06 | Added explicit OAD-023 realtime API and OAD-025 supervisor PIN lifecycle decision boundaries | Superseded |
 | 1.2 | 2026-11-30 | Added implementation-facing controller, DTO, validation, serialization, pagination, authorization, and endpoint review standards without closing OADs | PROPOSED |
+| 1.3 | 2026-11-30 | Added official OpenAPI, RFC 9457, and OWASP API security alignment and verification requirements | PROPOSED |
+
+
+## 21. Official standards and security alignment
+
+The canonical HTTP API contract is aligned with:
+- OpenAPI Specification: https://spec.openapis.org/oas/latest.html
+- RFC 9457 Problem Details: https://www.rfc-editor.org/rfc/rfc9457.html
+- OWASP API Security Top 10: https://owasp.org/www-project-api-security/
+
+Implementation requirements:
+1. Publish a machine-readable OpenAPI description for implemented client-facing HTTP APIs and verify that examples and schemas match runtime behavior.
+2. Use RFC 9457 as the proposed standard error representation where appropriate. Preserve actual HTTP status semantics; do not put stack traces, SQL, secrets, internal class names, or cross-tenant details in problem responses.
+3. Test object-level authorization for every endpoint that operates on client-supplied resource identifiers.
+4. Test property-level authorization for sensitive request and response fields, and function-level authorization for privileged operations.
+5. Keep HTTP APIs distinct from in-process module APIs, WebSocket/STOMP, and third-party webhook contracts; each surface requires its own security and compatibility review.
+6. OpenAPI completeness is not evidence that authorization, business invariants, or tenant isolation are correct.
+
+The OpenAPI document version used by generated artifacts must be pinned and reviewed; the latest online specification must not silently change a released API contract.
+
+

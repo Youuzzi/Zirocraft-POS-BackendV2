@@ -205,3 +205,20 @@ Authorization must be enforced at the application/service boundary, not only in 
 - **Schema/JWT/runtime changes:** Not authorized by this brief.
 
 OAD-004 may be closed only after the product owner accepts a scope model and the related OAD dependencies are reconciled. Until then, identity, membership, assignment, role, and permission persistence and enforcement remain gated.
+
+
+## 12. Official authorization guidance
+
+OWASP recommends least privilege and deny-by-default authorization. Its API Security Top 10 also highlights broken object-level, property-level, and function-level authorization. These risks are directly relevant to POS role assignment because a valid role or permission must never bypass the scope and ownership checks on a target resource.
+
+The final OAD-004 decision must therefore define:
+- How an assignment's tenant/store scope is bound to the authenticated actor and active context.
+- Whether and how a resource's actual tenant/store ownership is checked at the application-service boundary.
+- How direct service invocation, stale or revoked assignments, and unavailable authorization data fail.
+- How object-level, property-level, and function-level negative tests prove the boundary.
+
+Official references:
+- https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html
+- https://owasp.org/www-project-api-security/
+- https://owasp.org/www-project-application-security-verification-standard/
+

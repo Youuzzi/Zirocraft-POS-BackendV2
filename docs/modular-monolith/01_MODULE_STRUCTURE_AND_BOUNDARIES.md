@@ -1,7 +1,7 @@
 # Modular Monolith — Module Structure and Package Boundaries
 
 **Document ID:** ZP-REBUILD-010  
-**Version:** 1.0  
+**Version:** 1.1  
 **Status:** PROPOSED — engineering blueprint; module-level product decisions remain governed by the OAD register  
 **Java root:** `com.zirocraft.pos`  
 **Architecture:** one deployable Modular Monolith
@@ -159,3 +159,21 @@ Every module addition or boundary change must include:
 - Explicit status separating PROPOSED, APPROVED, IMPLEMENTED and VERIFIED.
 
 Legacy cleanup is performed in bounded changes after replacement capability, runtime wiring, tests and reference migration are verified. Do not delete the legacy runtime entry point or its required configuration before the new bootstrap can build and run independently.
+
+
+## 10. Official framework alignment
+
+Spring Modulith describes application modules as a published API plus internal implementation and required interfaces. Its verification can detect module cycles and disallowed access to internals; its module testing support can bootstrap a module and selected dependencies independently. ArchUnit provides bytecode-based architecture tests for package, layer, slice, and cycle rules.
+
+POS adopts these as engineering concepts, not as an automatic dependency mandate:
+- ArchUnit remains the current enforceable baseline in CI.
+- Spring Modulith may be evaluated as a complementary verifier, module documentation generator, and module integration-test facility after checking compatibility with the repository's exact Spring Boot and Java versions.
+- Do not create module APIs or package layers without a real owner, responsibility, consumer, and verification purpose.
+- Package documentation, including meaningful `package-info.java`, explains intent; architecture tests enforce dependency boundaries.
+
+Official references:
+- https://docs.spring.io/spring-modulith/reference/fundamentals.html
+- https://docs.spring.io/spring-modulith/reference/verification.html
+- https://docs.spring.io/spring-modulith/reference/testing.html
+- https://www.archunit.org/userguide/html/000_Index.html
+
