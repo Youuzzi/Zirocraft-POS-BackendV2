@@ -1,7 +1,7 @@
 # Modular Monolith — Internal Module Contract Foundation
 
 **Document ID:** ZP-REBUILD-011  
-**Version:** 1.0  
+**Version:** 1.1  
 **Status:** PROPOSED — engineering contract; module ownership and OADs remain authoritative  
 **Java root:** `com.zirocraft.pos`
 
@@ -122,3 +122,21 @@ Before implementing a contract that depends on one of these topics, consult the 
 6. Update this document when an approved ADR/OAD changes a rule.
 
 **Verification status:** specification only. No complete module API, event bus, outbox, or cross-module workflow is claimed as implemented.
+
+
+## 11. Official framework alignment
+
+Spring Modulith's module model distinguishes a module's exposed API from its internal implementation and models collaboration through Spring bean dependencies and application events. Its module testing support can verify module behavior in isolation or with selected dependencies.
+
+POS-specific contract rules:
+- A consumer may use only a provider's deliberately published API; repositories, entities, and internal services remain private.
+- An event describes a fact that occurred; it is not a hidden command and does not by itself guarantee durable delivery.
+- Transaction ownership, after-commit timing, retry, idempotency, and failure handling must be specified for each event-driven workflow.
+- Use module-level integration tests when module collaboration exists. Avoid adding abstractions or event infrastructure before a real workflow requires them.
+- Evaluate Spring Modulith's test and verification facilities only after confirming dependency compatibility; this document does not mandate its adoption.
+
+Official references:
+- https://docs.spring.io/spring-modulith/reference/fundamentals.html
+- https://docs.spring.io/spring-modulith/reference/events.html
+- https://docs.spring.io/spring-modulith/reference/testing.html
+

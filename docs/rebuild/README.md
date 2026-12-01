@@ -28,3 +28,5 @@ Discovery records:
 15. `13_POS_ROLE_CATALOGUE_AND_PERMISSION_VOCABULARY.md` — proposed POS role responsibilities and action/resource permission vocabulary; no role-to-permission grants or runtime authorization approved.
 
 Both rebuild audit documents are design/discovery artifacts only. They do not approve unresolved OADs, persistence design, implementation, merge, cutover, or legacy removal.
+
+16. `14_OFFICIAL_DOCUMENTATION_ALIGNMENT_AND_ENGINEERING_STANDARD.md` — official framework, API, ADR, SaaS isolation, authorization, and security references mapped to POS product invariants, document taxonomy, quality gates, and adoption actions.

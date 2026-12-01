@@ -1,7 +1,7 @@
 # POS Role Catalogue and Permission Vocabulary — Proposal
 
 **Document ID:** ZP-REBUILD-015  
-**Version:** 1.0  
+**Version:** 1.1  
 **Status:** PROPOSED DESIGN — OWNER REVIEW REQUIRED; NO AUTHORIZATION IMPLEMENTATION  
 **Applies to:** New ZiroPOS Modular Monolith  
 **Related:** OAD-001, OAD-002, OAD-003, OAD-004, OAD-024, OAD-025, OAD-027, ZP-ARCH-011, ZP-REBUILD-003, ZP-REBUILD-004, ZP-REBUILD-013, ZP-REBUILD-014
@@ -181,3 +181,22 @@ Before approving the catalogue or permission matrix:
 **Persistence, API, JWT, role grants, and runtime authorization changes:** Not authorized.
 
 This proposal is a discovery/design artifact. It may be revised after owner review and must not be treated as an executable security policy.
+
+
+## 11. Official authorization guidance and project fit
+
+The proposed vocabulary is informed by OWASP's least-privilege and deny-by-default guidance, ASVS security verification requirements, and API risks involving object-, property-, and function-level authorization.
+
+The project-specific interpretation is:
+- A role is a responsibility grouping; it is not proof of permission, tenant membership, store assignment, capability, or resource ownership.
+- Every permission must name the action and resource clearly, then be evaluated against the actor, tenant/store scope, target resource, capability, business state, and any required approval.
+- Broad permissions such as `admin.all` or `order.write` obscure risk and make least-privilege review difficult.
+- High-impact actions require explicit separation-of-duties decisions and adversarial tests.
+- Permission checks must be enforced at application-service boundaries, not only in controllers or UI.
+- OWASP material is security guidance and a verification input; it does not decide POS role names, job responsibilities, or business policy.
+
+Official references:
+- https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html
+- https://owasp.org/www-project-application-security-verification-standard/
+- https://owasp.org/www-project-api-security/
+
