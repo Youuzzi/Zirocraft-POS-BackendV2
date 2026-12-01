@@ -55,6 +55,12 @@ class OrderResponseIntegrationTest extends AbstractDatabaseIntegrationTest {
         assertThat(response).doesNotContain("\"costSnapshot\"");
         assertThat(response).doesNotContain("\"stock\"");
         assertThat(response).doesNotContain("\"item\":");
+        assertThat(response).doesNotContain("\"openingBalance\"");
+        assertThat(response).doesNotContain("\"totalSales\"");
+        assertThat(response).doesNotContain("\"actualBalance\"");
+        assertThat(response).doesNotContain("\"expectedBalance\"");
+        assertThat(response).doesNotContain("\"email\"");
+        assertThat(response).doesNotContain("\"phone\"");
     }
 
     private MvcResult postAs(String token, String path, Object body) throws Exception {
