@@ -1,7 +1,7 @@
 # ZiroPOS — API Contract Strategy & Implementation Specification
 
 **Document ID:** ZP-ARCH-006  
-**Version:** 1.3  
+**Version:** 1.4  
 **Status:** PROPOSED — Owner review required; validate against current backend and frontend contracts  
 **Applies to:** Public/client-facing HTTP APIs, internal module contracts where relevant, webhooks, real-time interfaces, and frontend integration  
 **Related documents:** Architecture Documents 01, 03–05, 07–09, 11; AI Implementation Authority; canonical ADR/OAD registers.
@@ -408,16 +408,6 @@ A new endpoint is not ready for implementation review until its specification id
 
 **Verification status:** standards/checklist only. Existing endpoints have not been audited or certified against this section.
 
-## 20. Revision history
-
-| Version | Date | Description | Status |
-|---|---|---|---|
-| 1.0 | 2026-11-06 | Expanded API strategy into implementation-oriented specification; documented OAD boundaries, request/response/error semantics, idempotency, compatibility, OpenAPI, webhook, frontend, evidence, and vendor references | Superseded |
-| 1.1 | 2026-11-06 | Added explicit OAD-023 realtime API and OAD-025 supervisor PIN lifecycle decision boundaries | Superseded |
-| 1.2 | 2026-11-30 | Added implementation-facing controller, DTO, validation, serialization, pagination, authorization, and endpoint review standards without closing OADs | PROPOSED |
-| 1.3 | 2026-11-30 | Added official OpenAPI, RFC 9457, and OWASP API security alignment and verification requirements | PROPOSED |
-
-
 ## 21. Official standards and security alignment
 
 The canonical HTTP API contract is aligned with:
@@ -435,4 +425,36 @@ Implementation requirements:
 
 The OpenAPI document version used by generated artifacts must be pinned and reviewed; the latest online specification must not silently change a released API contract.
 
+## 22. Standards-based API acceptance criteria
 
+This section pins external contract references and turns them into reviewable API acceptance criteria. It does not close OAD-018 or OAD-028, nor claim current endpoints comply.
+
+**Reference baseline**
+- [OpenAPI Specification 3.2.1](https://spec.openapis.org/oas/v3.2.1.html): canonical description format for externally observable HTTP interfaces.
+- [RFC 9457 — Problem Details for HTTP APIs](https://datatracker.ietf.org/doc/html/rfc9457): baseline model for machine-readable HTTP error details.
+- [OWASP API Security Top 10 (2023)](https://owasp.org/API-Security/editions/2023/en/0x11-t10/): API abuse threat taxonomy.
+- [OWASP ASVS 5.0.0](https://asvs.owasp.org/): testable application-security requirements; select and record a risk-appropriate verification scope before claiming conformance.
+
+**API acceptance criteria**
+1. Every externally consumed operation is represented in OpenAPI with method, path, purpose, request/response schema, success/error responses, and security requirements. CI validates it with the selected OpenAPI 3.2.1-compatible toolchain.
+2. Every operation using a caller-supplied object identifier performs object-level authorization against the authenticated actor and resolved tenant/store scope (OWASP API1). Tests cover cross-tenant/store reads and mutations.
+3. Function-level and property-level authorization are explicit. Tests attempt privileged operations through lower-privilege actors and writes to server-owned properties (OWASP API3/API5).
+4. Authentication/session failures, authorization denials, throttling, and sensitive business-flow abuse are tested; API resource limits are bounded (OWASP API2/API4/API6).
+5. Errors follow the accepted RFC 9457-compatible envelope, carry stable application error codes where appropriate, and exclude stack traces, SQL, secrets, and sensitive tenant data. Field extensions and status mapping remain subject to OAD-028.
+6. Idempotency, duplicate handling, and retry semantics are documented and tested for money- or inventory-impacting commands, including timeout/unknown-outcome behavior.
+7. OpenAPI security declarations describe transport authentication only; they do not replace tenant isolation, resource authorization, or service-layer enforcement.
+8. API descriptions and examples use synthetic data and do not expose credentials, production identifiers, or internal persistence models.
+9. Breaking changes are assessed against actual consumers and remain governed by OAD-018; schema compatibility does not guarantee behavioral compatibility.
+10. API review evidence links OpenAPI validation, contract tests, authorization-negative tests, and affected OADs. A valid OpenAPI file alone is not evidence of secure runtime behavior.
+
+**Compatibility note:** OpenAPI 3.2.1 is the current published specification identified by the official catalogue at this revision. Confirm generator, validator, Spring integration, and SDK compatibility before pinning a toolchain; do not claim 3.2.1 validation if the selected tooling supports only an earlier version.
+
+## 23. Revision history
+
+| Version | Date | Description | Status |
+|---|---|---|---|
+| 1.0 | 2026-11-06 | Expanded API strategy into implementation-oriented specification; documented OAD boundaries, request/response/error semantics, idempotency, compatibility, OpenAPI, webhook, frontend, evidence, and vendor references | Superseded |
+| 1.1 | 2026-11-06 | Added explicit OAD-023 realtime API and OAD-025 supervisor PIN lifecycle decision boundaries | Superseded |
+| 1.2 | 2026-11-30 | Added implementation-facing controller, DTO, validation, serialization, pagination, authorization, and endpoint review standards without closing OADs | PROPOSED |
+| 1.3 | 2026-11-30 | Added official OpenAPI, RFC 9457, and OWASP API security alignment and verification requirements | Superseded |
+| 1.4 | 2026-12-01 | Added version-pinned API acceptance criteria for OpenAPI, RFC 9457, OWASP API risks, authorization, idempotency, and evidence; OADs remain open | PROPOSED |
