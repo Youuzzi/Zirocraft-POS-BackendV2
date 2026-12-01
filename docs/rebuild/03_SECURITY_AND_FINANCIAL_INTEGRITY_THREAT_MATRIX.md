@@ -138,3 +138,10 @@ Opening a new shift must not implicitly close an existing OPEN shift. The legacy
 Checkout now obtains the same pessimistic write lock on the store-scoped shift row that shift close and cash reconciliation use, before acquiring item/inventory locks. This serializes the OPEN-state check and checkout's stock/order/revenue writes against shift closure: if checkout wins, close waits for its commit and then evaluates the resulting ACTIVE order; if close wins, checkout waits and then rejects the now-CLOSED shift before mutating inventory. The lock order is shift first, then item rows, to avoid introducing an inverse shift/item lock sequence in this path.
 
 This is runtime containment for the legacy checkout flow, not a complete cash movement model. Payment/void/update lifecycle concurrency and all cash movement categories remain subject to separate verification; OAD-008/OAD-009 remain OPEN.
+
+
+### Order lifecycle / shift lock ordering containment
+
+Order update, pending-payment finalization, void, kitchen-status updates, and fulfillment-status updates now resolve the order's store-scoped shift, acquire the same pessimistic shift-row lock used by checkout/expense/close, and then acquire a pessimistic lock on the order row before validating or mutating it. The consistent lock order is shift first, order second, and inventory-item rows afterward where applicable. This prevents these order commands from racing through stale order state while checkout, cash movements, or shift closure serialize on the shift aggregate.
+
+This is concurrency containment only. It does not define whether voids or other adjustments are permitted after a shift is closed, nor does it settle cash ownership/movement policy. OAD-008/OAD-009 and the relevant order-lifecycle decisions remain OPEN.
