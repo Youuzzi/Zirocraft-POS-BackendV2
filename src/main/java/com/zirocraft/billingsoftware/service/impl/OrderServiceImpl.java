@@ -138,7 +138,11 @@ public class OrderServiceImpl {
     public OrderEntity updateOrder(Long orderId, OrderRequest request) {
         validateOrderRequest(request);
         Long storeId = StoreContext.getStoreId();
-        OrderEntity order = orderRepository.findByIdAndStoreIdAndDeletedAt(orderId, storeId, 0L)
+        Long shiftId = orderRepository.findShiftIdByIdAndStoreIdAndDeletedAt(orderId, storeId, 0L)
+                .orElseThrow(() -> new BusinessException("Nota tidak ditemukan!"));
+        ShiftEntity lockedShift = shiftRepository.findByIdAndStoreIdForUpdate(shiftId, storeId)
+                .orElseThrow(() -> new BusinessException("Shift tidak ditemukan untuk lock!"));
+        OrderEntity order = orderRepository.findByIdAndStoreIdAndDeletedAtForUpdate(orderId, storeId, 0L)
                 .orElseThrow(() -> new BusinessException("Nota tidak ditemukan!"));
 
         if (order.getOrderStatus() != OrderStatus.ACTIVE) throw new BusinessException("Gagal: Nota sudah final/lunas. Tidak bisa diupdate.");
@@ -213,7 +217,11 @@ public class OrderServiceImpl {
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public OrderEntity payPendingOrder(Long orderId, String paymentType, String finalizedByEmail) {
         Long storeId = StoreContext.getStoreId();
-        OrderEntity order = orderRepository.findByIdAndStoreIdAndDeletedAt(orderId, storeId, 0L)
+        Long shiftId = orderRepository.findShiftIdByIdAndStoreIdAndDeletedAt(orderId, storeId, 0L)
+                .orElseThrow(() -> new BusinessException("Nota tidak ditemukan!"));
+        ShiftEntity lockedShift = shiftRepository.findByIdAndStoreIdForUpdate(shiftId, storeId)
+                .orElseThrow(() -> new BusinessException("Shift tidak ditemukan untuk lock!"));
+        OrderEntity order = orderRepository.findByIdAndStoreIdAndDeletedAtForUpdate(orderId, storeId, 0L)
                 .orElseThrow(() -> new BusinessException("Nota tidak ditemukan!"));
 
         String normalizedPaymentType = normalizePaymentType(paymentType);
@@ -232,13 +240,9 @@ public class OrderServiceImpl {
             throw new BusinessException("Nota dalam status PARTIAL. Harap selesaikan sesuai aturan bisnis.");
         }
 
-        ShiftEntity shift = order.getShift();
-        if (shift.getStatus() != ShiftStatus.OPEN) {
+        if (lockedShift.getStatus() != ShiftStatus.OPEN) {
             throw new BusinessException("Shift sudah ditutup. Tidak bisa finalisasi pembayaran.");
         }
-
-        ShiftEntity lockedShift = shiftRepository.findByIdAndStoreIdForUpdate(shift.getId(), storeId)
-                .orElseThrow(() -> new BusinessException("Shift tidak ditemukan untuk lock!"));
 
         order.setOrderStatus(OrderStatus.COMPLETED);
         order.setPaymentStatus(PaymentStatus.PAID);
@@ -258,7 +262,11 @@ public class OrderServiceImpl {
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public void voidOrder(Long orderId, String reason, String voidByEmail) {
         Long storeId = StoreContext.getStoreId();
-        OrderEntity order = orderRepository.findByIdAndStoreIdAndDeletedAt(orderId, storeId, 0L)
+        Long shiftId = orderRepository.findShiftIdByIdAndStoreIdAndDeletedAt(orderId, storeId, 0L)
+                .orElseThrow(() -> new BusinessException("Nota tidak ditemukan!"));
+        ShiftEntity lockedShift = shiftRepository.findByIdAndStoreIdForUpdate(shiftId, storeId)
+                .orElseThrow(() -> new BusinessException("Shift tidak ditemukan untuk lock!"));
+        OrderEntity order = orderRepository.findByIdAndStoreIdAndDeletedAtForUpdate(orderId, storeId, 0L)
                 .orElseThrow(() -> new BusinessException("Nota tidak ditemukan!"));
 
         if (order.getOrderStatus() == OrderStatus.VOID) {
@@ -278,7 +286,7 @@ public class OrderServiceImpl {
                         "Metode pembayaran nota " + order.getOrderNumber() + " tidak tercatat."
                 );
             }
-            updateShiftRevenue(order.getShift(), order, "SUBTRACT", order.getPaymentMethod());
+            updateShiftRevenue(lockedShift, order, "SUBTRACT", order.getPaymentMethod());
         }
 
         order.setOrderStatus(OrderStatus.VOID);
@@ -294,7 +302,11 @@ public class OrderServiceImpl {
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public OrderItemEntity updateOrderItemKitchenStatus(Long orderId, Long itemId, String newStatusStr) {
         Long storeId = StoreContext.getStoreId();
-        OrderEntity order = orderRepository.findByIdAndStoreIdAndDeletedAt(orderId, storeId, 0L)
+        Long shiftId = orderRepository.findShiftIdByIdAndStoreIdAndDeletedAt(orderId, storeId, 0L)
+                .orElseThrow(() -> new BusinessException("Nota tidak ditemukan!"));
+        ShiftEntity lockedShift = shiftRepository.findByIdAndStoreIdForUpdate(shiftId, storeId)
+                .orElseThrow(() -> new BusinessException("Shift tidak ditemukan untuk lock!"));
+        OrderEntity order = orderRepository.findByIdAndStoreIdAndDeletedAtForUpdate(orderId, storeId, 0L)
                 .orElseThrow(() -> new BusinessException("Nota tidak ditemukan!"));
 
         if (order.getOrderStatus() != OrderStatus.ACTIVE) {
@@ -326,7 +338,11 @@ public class OrderServiceImpl {
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public OrderEntity updateOrderFulfillmentStatus(Long orderId, String newStatusStr) {
         Long storeId = StoreContext.getStoreId();
-        OrderEntity order = orderRepository.findByIdAndStoreIdAndDeletedAt(orderId, storeId, 0L)
+        Long shiftId = orderRepository.findShiftIdByIdAndStoreIdAndDeletedAt(orderId, storeId, 0L)
+                .orElseThrow(() -> new BusinessException("Nota tidak ditemukan!"));
+        ShiftEntity lockedShift = shiftRepository.findByIdAndStoreIdForUpdate(shiftId, storeId)
+                .orElseThrow(() -> new BusinessException("Shift tidak ditemukan untuk lock!"));
+        OrderEntity order = orderRepository.findByIdAndStoreIdAndDeletedAtForUpdate(orderId, storeId, 0L)
                 .orElseThrow(() -> new BusinessException("Nota tidak ditemukan!"));
 
         if (order.getOrderStatus() != OrderStatus.ACTIVE) {

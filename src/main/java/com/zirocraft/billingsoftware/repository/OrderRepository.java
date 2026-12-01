@@ -7,6 +7,8 @@ import com.zirocraft.billingsoftware.entity.enums.PaymentStatus;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -58,6 +60,21 @@ public interface OrderRepository extends JpaRepository<OrderEntity, Long> {
     List<OrderEntity> findSuccessfulOrdersFrom(
             @Param("start") Long start,
             @Param("storeId") Long storeId
+    );
+
+    @Query("SELECT o.shift.id FROM OrderEntity o WHERE o.id = :id AND o.storeId = :storeId AND o.deletedAt = :deletedAt")
+    Optional<Long> findShiftIdByIdAndStoreIdAndDeletedAt(
+            @Param("id") Long id,
+            @Param("storeId") Long storeId,
+            @Param("deletedAt") Long deletedAt
+    );
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT o FROM OrderEntity o WHERE o.id = :id AND o.storeId = :storeId AND o.deletedAt = :deletedAt")
+    Optional<OrderEntity> findByIdAndStoreIdAndDeletedAtForUpdate(
+            @Param("id") Long id,
+            @Param("storeId") Long storeId,
+            @Param("deletedAt") Long deletedAt
     );
 
     Optional<OrderEntity> findByIdAndStoreIdAndDeletedAt(
