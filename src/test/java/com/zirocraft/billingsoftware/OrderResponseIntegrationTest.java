@@ -49,6 +49,12 @@ class OrderResponseIntegrationTest extends AbstractDatabaseIntegrationTest {
 
         assertThat(status(checkout)).isEqualTo(200);
         assertThat(countOrders(storeId)).isEqualTo(1);
+        String response = checkout.getResponse().getContentAsString();
+        assertThat(response).contains("itemNameSnapshot");
+        assertThat(response).doesNotContain("\"cost\"");
+        assertThat(response).doesNotContain("\"costSnapshot\"");
+        assertThat(response).doesNotContain("\"stock\"");
+        assertThat(response).doesNotContain("\"item\":");
     }
 
     private MvcResult postAs(String token, String path, Object body) throws Exception {

@@ -22,8 +22,7 @@ public class OrderItemEntity {
     private Long id;
 
     /**
-     * Diturunkan dari order induk saat persist. Selalu sama dengan store order.
-     * Diisi di DB juga oleh FK komposit (store_id, order_id).
+     * Derived from the parent order on persist. Always matches the order store.
      */
     @Column(name = "store_id", nullable = false, updatable = false)
     private Long storeId;
@@ -33,8 +32,14 @@ public class OrderItemEntity {
     @JsonIgnore
     private OrderEntity order;
 
+    /**
+     * Do not serialize the live catalog entity through historical order responses.
+     * The order-line snapshots below are the stable, customer-facing record; the
+     * catalog entity contains operational fields such as cost and stock.
+     */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "item_id", nullable = false)
+    @JsonIgnore
     private ItemEntity item;
 
     @Column(name = "item_name_snapshot", nullable = false)
@@ -46,6 +51,8 @@ public class OrderItemEntity {
     @Column(name = "final_price", precision = 19, scale = 4, nullable = false)
     private BigDecimal finalPrice;
 
+    /** Internal margin/cost data; never part of the order-line API representation. */
+    @JsonIgnore
     @Column(name = "cost_snapshot", precision = 19, scale = 4, nullable = false)
     private BigDecimal costSnapshot;
 
