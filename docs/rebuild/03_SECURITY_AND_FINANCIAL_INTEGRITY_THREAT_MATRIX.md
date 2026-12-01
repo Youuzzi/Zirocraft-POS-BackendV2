@@ -152,3 +152,10 @@ This is concurrency containment only. It does not define whether voids or other 
 Order-line API serialization no longer traverses the live catalog `ItemEntity` relationship. Historical order responses retain the order-line snapshots (item name, accepted prices, quantity, tax/discount/service snapshots, and fulfillment metadata) without exposing current catalog operational data such as cost and stock. The internal `costSnapshot` is excluded from JSON serialization. This containment applies to order-line responses and does not globally suppress catalog fields for other authorized use cases. A checkout integration regression test asserts that the response retains the order-line snapshot while omitting cost, stock, and the nested live item entity.
 
 This is a targeted containment step, not completion of the API response DTO migration. Other nested relations (including shift and user summaries) and role-specific response contracts still require separate audit. SEC-11 remains an ongoing implementation requirement.
+
+
+### Order response nested shift and user containment
+
+Order responses retain only non-financial shift metadata (identifier, business date, start/end times, and status) from the nested shift relation. Shift cash balances, sales totals, expenses, variance, store identifiers, and nested shift-user relations are excluded from the order response. Nested order actor summaries exclude email, phone, account status, and account-security metadata. Shift endpoints remain independently governed by their route authorization and continue to expose their intended shift-level contract; this change is scoped to nested serialization. The checkout integration regression test asserts that shift financial values and user contact fields do not appear in the order response.
+
+This remains a serialization containment measure pending explicit response DTOs and role-aware field authorization across all order endpoints. SEC-11 remains OPEN as an implementation requirement.

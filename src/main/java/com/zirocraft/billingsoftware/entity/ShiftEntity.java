@@ -30,6 +30,8 @@ public class ShiftEntity extends BaseTenantEntity {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
+    @JsonIgnoreProperties(value = {"email", "phone", "status", "emailVerifiedAt", "passwordChangedAt",
+            "lastLogin", "failedLoginCount", "lockedUntil", "deletedAt", "createdAt", "updatedAt"})
     private UserEntity user;
 
     @Column(name = "business_date", nullable = false)
@@ -71,9 +73,13 @@ public class ShiftEntity extends BaseTenantEntity {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "opened_by", nullable = false)
+    @JsonIgnoreProperties(value = {"email", "phone", "status", "emailVerifiedAt", "passwordChangedAt",
+            "lastLogin", "failedLoginCount", "lockedUntil", "deletedAt", "createdAt", "updatedAt"})
     private UserEntity openedBy;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "closed_by")
+    @JsonIgnoreProperties(value = {"email", "phone", "status", "emailVerifiedAt", "passwordChangedAt",
+            "lastLogin", "failedLoginCount", "lockedUntil", "deletedAt", "createdAt", "updatedAt"})
     private UserEntity closedBy;
 }

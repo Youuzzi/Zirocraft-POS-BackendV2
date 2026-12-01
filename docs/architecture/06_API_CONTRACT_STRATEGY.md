@@ -359,3 +359,10 @@ Clients must not control store_id, actor IDs, role, payment status, fulfillment 
 |---|---|---|---|
 | 1.0 | 2026-11-06 | Expanded API strategy into implementation-oriented specification; documented OAD boundaries, request/response/error semantics, idempotency, compatibility, OpenAPI, webhook, frontend, evidence, and vendor references | Superseded |
 | 1.1 | 2026-11-06 | Added explicit OAD-023 realtime API and OAD-025 supervisor PIN lifecycle decision boundaries | PROPOSED |
+
+
+## 21. Legacy order entity serialization containment status
+
+The legacy order controller still returns JPA entities directly; this is not the target API architecture. As an interim fail-closed containment, order-line serialization excludes the live catalog item relation and internal cost snapshot. Nested order shift serialization excludes cash balances, sales/expense totals, variance, store metadata, and nested shift-user relations. Nested order actor summaries exclude email, phone, account status, and account-security metadata. These annotations reduce known exposure but do not replace explicit response DTOs or role-aware property authorization.
+
+The remaining migration must inventory all order endpoints and their consumers, define stable response DTOs, and verify each role/scope contract without silently removing required business fields. This containment does not approve a new public API contract or close OAD-018/OAD-024/OAD-028.
