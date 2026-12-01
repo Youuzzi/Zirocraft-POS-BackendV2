@@ -23,5 +23,6 @@ Discovery records:
 10. `08_POS_WORKFLOW_STATE_AND_FAILURE_SPECIFICATION.md` — proposed order, payment, inventory, shift, cash, and fulfillment state/failure models.
 11. `09_VERIFICATION_ARCHITECTURE_AND_TEST_MATRIX.md` — unit, architecture, security, database, migration, concurrency, and financial test evidence.
 12. `10_OAD_001_TENANT_STORE_DECISION_BRIEF.md` — decision-ready alternatives and security/persistence implications for OAD-001; recommendation only, not an owner decision.
+13. `11_OAD_004_ROLE_ASSIGNMENT_SCOPE_DECISION_BRIEF.md` — decision-ready tenant/store role assignment alternatives, scope semantics, and security verification requirements; recommendation only, OAD-004 remains OPEN.
 
 Both rebuild audit documents are design/discovery artifacts only. They do not approve unresolved OADs, persistence design, implementation, merge, cutover, or legacy removal.
