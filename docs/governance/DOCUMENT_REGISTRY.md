@@ -1,7 +1,7 @@
 # ZiroPOS Document Registry
 
 **Document ID:** ZP-GOV-DOC-REG-001
-**Version:** 4.9
+**Version:** 5.0
 **Status:** ACTIVE — authoritative document identity and inventory register
 **Last updated:** 2026-11-30
 **Authority:** Repository-wide document identity, canonical path, category, version, and recorded status.
@@ -74,7 +74,7 @@ Used for controlled discovery, audit, and design artifacts that support the isol
 | ZP-ARCH-003 | Domain Catalog and Boundaries | `docs/architecture/03_DOMAIN_CATALOG_AND_BOUNDARIES.md` | 1.8 | PROPOSED — Partial owner decisions recorded; full domain catalog pending owner review |
 | ZP-ARCH-004 | Dependency and Integration Rules | `docs/architecture/04_DEPENDENCY_AND_INTEGRATION_RULES.md` | Not declared in source | PROPOSED — Enforce after module boundaries are approved |
 | ZP-ARCH-005 | Database and Migration Strategy | `docs/architecture/05_DATABASE_AND_MIGRATION_STRATEGY.md` | Not declared in source | PROPOSED — V9 baseline owner-confirmed; deployment parity and upgrade path remain unverified |
-| ZP-ARCH-006 | API Contract Strategy & Implementation Specification | `docs/architecture/06_API_CONTRACT_STRATEGY.md` | 1.1 | PROPOSED — Owner review required; validate against current backend and frontend contracts |
+| ZP-ARCH-006 | API Contract Strategy & Implementation Specification | `docs/architecture/06_API_CONTRACT_STRATEGY.md` | 1.2 | PROPOSED — Owner review required; implementation-facing standards added, validate against current backend and frontend contracts |
 | ZP-ARCH-007 | Final Backend Refactor Roadmap | `docs/architecture/07_FINAL_BACKEND_REFACTOR_ROADMAP.md` | 1.2 | APPROVED — PRIMARY IMPLEMENTATION ROADMAP |
 | ZP-ARCH-008 | Frontend Architecture and Backend Integration | `docs/architecture/08_FRONTEND_ARCHITECTURE_AND_INTEGRATION.md` | Not declared in source | PROPOSED — Current frontend implementation requires review |
 | ZP-ARCH-009 | Verification and Quality Matrix | `docs/architecture/09_VERIFICATION_AND_QUALITY_MATRIX.md` | Not declared in source | PROPOSED — Tailor test execution to repository and implementation |
@@ -127,6 +127,8 @@ Used for controlled discovery, audit, and design artifacts that support the isol
 | ZP-REBUILD-010 | Modular Monolith Module Structure and Package Boundaries | `docs/modular-monolith/01_MODULE_STRUCTURE_AND_BOUNDARIES.md` | 1.0 | PROPOSED ENGINEERING BLUEPRINT — implementation-facing package boundaries; OADs remain authoritative |
 | ZP-REBUILD-011 | Modular Monolith Internal Module Contract Foundation | `docs/modular-monolith/02_INTERNAL_MODULE_CONTRACT_FOUNDATION.md` | 1.0 | PROPOSED INTERNAL CONTRACT STANDARD — implementation and architecture tests pending |
 
+| ZP-REBUILD-011 | Modular Monolith Internal Module Contract Foundation | `docs/modular-monolith/02_INTERNAL_MODULE_CONTRACT_FOUNDATION.md` | 1.0 | PROPOSED INTERNAL CONTRACT STANDARD — implementation and architecture tests pending |
+
 ## 7. Navigation and supporting documentation artifacts
 
 The following repository artifacts are inventoried for completeness but are not assigned controlled-document IDs.
@@ -138,6 +140,7 @@ The following repository artifacts are inventoried for completeness but are not 
 | Architecture changelog | `docs/architecture/CHANGELOG_v1.1.md` | Historical change record; no controlled-document ID |
 | Modular Monolith documentation index | `docs/modular-monolith/README.md` | Canonical navigation home for the new Modular Monolith engineering foundation; supporting artifact, no controlled-document ID |
 | Modular Monolith module structure and package boundaries | `docs/modular-monolith/01_MODULE_STRUCTURE_AND_BOUNDARIES.md` | ZP-REBUILD-010; proposed implementation-facing package blueprint for `com.zirocraft.pos` |
+| Modular Monolith internal module contract foundation | `docs/modular-monolith/02_INTERNAL_MODULE_CONTRACT_FOUNDATION.md` | ZP-REBUILD-011; proposed module API, command/query, event, failure, and contract-testing rules |
 | GitHub Actions workflows | `.github/workflows/` | Executable CI configuration; workflow policy is documented in ZP-REBUILD-006 |
 | Governance changelog | `docs/governance/CHANGELOG_v1.2.md` | Governance change record; no controlled-document ID |
 | Database preflight note | `docs/database/01_DATABASE_PREFLIGHT.md` | Supporting database artifact; no controlled-document ID |
@@ -207,4 +210,6 @@ Non-Markdown assets and application source files are outside this documentation 
 | 4.5 | 2026-11-30 | Recorded successful-scan-only Dependency-Check database caching, retry configuration, and updated rebuild navigation | Prior release |
 | 4.6 | 2026-11-30 | Added the Modular Monolith engineering documentation home and recorded the staged legacy cleanup policy | Prior release |
 | 4.7 | 2026-11-30 | Registered ZP-REBUILD-010, reconciled the target Java namespace to `com.zirocraft.pos`, and synchronized the implementation-facing package blueprint | Prior release |
-| 4.8 | 2026-11-30 | Updated ZP-ARCH-016 and ZP-REBUILD-010 with the isolated POS bootstrap, POS-specific database profile, and H2 context smoke-test baseline | Active release |
+| 4.8 | 2026-11-30 | Updated ZP-ARCH-016 and ZP-REBUILD-010 with the isolated POS bootstrap, POS-specific database profile, and H2 context smoke-test baseline | Prior release |
+| 4.9 | 2026-12-01 | Registered ZP-REBUILD-011, the proposed internal module contract foundation merged through PR #6 | Prior release |
+| 5.0 | 2026-12-01 | Added implementation-facing API engineering standards and synchronized ZP-ARCH-006 revision metadata | Active release |

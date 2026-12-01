@@ -1,7 +1,7 @@
 # ZiroPOS — API Contract Strategy & Implementation Specification
 
 **Document ID:** ZP-ARCH-006  
-**Version:** 1.1  
+**Version:** 1.2  
 **Status:** PROPOSED — Owner review required; validate against current backend and frontend contracts  
 **Applies to:** Public/client-facing HTTP APIs, internal module contracts where relevant, webhooks, real-time interfaces, and frontend integration  
 **Related documents:** Architecture Documents 01, 03–05, 07–09, 11; AI Implementation Authority; canonical ADR/OAD registers.
@@ -353,9 +353,65 @@ db/v9/ziropos_v9_schema.sql is the Owner-confirmed V9 fresh-install schema artif
 
 Clients must not control store_id, actor IDs, role, payment status, fulfillment status, price snapshots, or other server-authoritative fields merely because related columns exist in V9. Map commands to approved domain behavior and derive response contracts from accepted API semantics.
 
-## 20. Revision history
+## 20. Implementation-facing API engineering baseline
+
+This section turns the strategy above into a review checklist for new HTTP adapters. It does not freeze endpoint-specific semantics or close OAD-018/OAD-028.
+
+### 20.1 Controller and DTO rules
+
+- Controllers are transport adapters: parse, validate transport input, resolve authenticated context through approved adapters, invoke one application use case, and map its result.
+- Controllers must not contain multi-step domain workflows, direct repository calls, cross-module entity access, or authorization decisions based only on client-supplied identifiers.
+- Use separate request and response DTOs. Do not reuse JPA entities, domain aggregates, or persistence projections as wire models.
+- Use explicit allow-lists for writable properties. Unknown fields should be handled consistently and documented; never silently bind protected fields.
+- Avoid exposing internal enum names or implementation class names as a public compatibility promise unless explicitly approved.
+- Keep DTO constructors/mappers deterministic and free of persistence or remote I/O.
+
+### 20.2 Validation and serialization
+
+- Validate syntax/shape at the transport boundary and enforce business invariants again in the owning application/domain layer.
+- Define maximum request sizes, collection sizes, string lengths, decimal precision, and pagination bounds.
+- Distinguish omitted, explicit null, and empty values for partial updates; do not let serializer defaults accidentally define business behavior.
+- Use explicit timezone/instant formats and documented currency/quantity representations.
+- Do not serialize lazy relationships, bidirectional object graphs, stack traces, internal exception messages, credentials, or secrets.
+- Return a stable error code and safe message; log internal diagnostics with correlation context rather than exposing them.
+
+### 20.3 Pagination, filtering, and sorting
+
+- Every collection endpoint must have bounded result sizes.
+- Define default and maximum page size, stable sort order, allowed sort fields, and filter semantics.
+- Never pass arbitrary client sort/property names directly into persistence query construction.
+- Cursor pagination is preferred for large or frequently changing collections when stable cursor semantics are available; offset pagination may be used for bounded administrative views.
+- Include total counts only when required and operationally acceptable; do not compute expensive counts by default.
+
+### 20.4 Authentication, authorization, and scope
+
+- Authentication identifies the principal; it does not grant access to every tenant, store, or resource.
+- Resolve tenant/store scope from authenticated, server-validated context and explicit membership/assignment rules, not from an untrusted body field.
+- Enforce function-level and object-level authorization in the owning application use case. Apply property-level allow-lists to prevent mass assignment.
+- Fail closed when required authorization or scope data cannot be loaded.
+- Do not reveal whether a resource exists outside the caller's permitted scope unless an approved policy explicitly allows it.
+- Support access, privileged approvals, MFA, and realtime authorization remain governed by their respective OADs.
+
+### 20.5 API review checklist
+
+A new endpoint is not ready for implementation review until its specification identifies:
+1. Consumer and business purpose.
+2. Owning module and application use case.
+3. Actor, authentication method, tenant/store scope, and authorization requirements.
+4. Request/response schemas and writable-field allow-list.
+5. Validation, pagination, filtering, and sorting rules.
+6. Side effects, transaction boundaries, idempotency, and concurrency behavior.
+7. Stable success and failure outcomes, including retry guidance.
+8. Audit/event requirements and sensitive-data classification.
+9. OpenAPI documentation and contract tests.
+10. Compatibility and deprecation impact.
+
+**Verification status:** standards/checklist only. Existing endpoints have not been audited or certified against this section.
+
+## 21. Revision history
 
 | Version | Date | Description | Status |
 |---|---|---|---|
 | 1.0 | 2026-11-06 | Expanded API strategy into implementation-oriented specification; documented OAD boundaries, request/response/error semantics, idempotency, compatibility, OpenAPI, webhook, frontend, evidence, and vendor references | Superseded |
-| 1.1 | 2026-11-06 | Added explicit OAD-023 realtime API and OAD-025 supervisor PIN lifecycle decision boundaries | PROPOSED |
+| 1.1 | 2026-11-06 | Added explicit OAD-023 realtime API and OAD-025 supervisor PIN lifecycle decision boundaries | Superseded |
+| 1.2 | 2026-11-30 | Added implementation-facing controller, DTO, validation, serialization, pagination, authorization, and endpoint review standards without closing OADs | PROPOSED |
