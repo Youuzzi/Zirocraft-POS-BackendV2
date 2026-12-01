@@ -1,7 +1,7 @@
 # ZiroPOS Document Registry
 
 **Document ID:** ZP-GOV-DOC-REG-001
-**Version:** 5.9
+**Version:** 6.0
 **Status:** ACTIVE — authoritative document identity and inventory register
 **Last updated:** 2026-12-01
 **Authority:** Repository-wide document identity, canonical path, category, version, and recorded status.
@@ -127,6 +127,7 @@ Used for controlled discovery, audit, and design artifacts that support the isol
 | ZP-REBUILD-010 | Modular Monolith Module Structure and Package Boundaries | `docs/modular-monolith/01_MODULE_STRUCTURE_AND_BOUNDARIES.md` | 1.0 | PROPOSED ENGINEERING BLUEPRINT — implementation-facing package boundaries; OADs remain authoritative |
 | ZP-REBUILD-011 | Modular Monolith Internal Module Contract Foundation | `docs/modular-monolith/02_INTERNAL_MODULE_CONTRACT_FOUNDATION.md` | 1.0 | PROPOSED INTERNAL CONTRACT STANDARD — implementation and architecture tests pending |
 | ZP-REBUILD-012 | OAD-001 Tenant/Store Decision Brief | `docs/rebuild/10_OAD_001_TENANT_STORE_DECISION_BRIEF.md` | 1.0 | PROPOSED DECISION BRIEF — Option B recommended for owner review; OAD-001 remains OPEN |
+| ZP-REBUILD-018 | OAD-002 Business Type and Vertical Scope Decision Brief | `docs/rebuild/16_OAD_002_BUSINESS_TYPE_SCOPE_DECISION_BRIEF.md` | 1.0 | PROPOSED DECISION BRIEF — Option B recommended for owner review; OAD-002 remains OPEN |
 | ZP-REBUILD-013 | OAD-004 Role Assignment Scope Decision Brief | `docs/rebuild/11_OAD_004_ROLE_ASSIGNMENT_SCOPE_DECISION_BRIEF.md` | 1.0 | PROPOSED DECISION BRIEF — Option C recommended for owner review; OAD-004 remains OPEN |
 | ZP-REBUILD-014 | OAD-024 Administrative Role Assignment and Least Privilege Decision Brief | `docs/rebuild/12_OAD_024_ADMIN_ROLE_GOVERNANCE_DECISION_BRIEF.md` | 1.0 | PROPOSED DECISION BRIEF — Option A with lifecycle and scope guardrails recommended; OAD-024 remains OPEN |
 | ZP-REBUILD-015 | POS Role Catalogue and Permission Vocabulary Proposal | `docs/rebuild/13_POS_ROLE_CATALOGUE_AND_PERMISSION_VOCABULARY.md` | 1.1 | PROPOSED DESIGN — candidate role responsibilities and permission vocabulary; no role grants or implementation approval |
@@ -225,3 +226,4 @@ Non-Markdown assets and application source files are outside this documentation 
 | 5.7 | 2026-12-01 | Added official documentation alignment standard and aligned module, API, security, OAD, role, and verification documents with official references | Prior release |
 | 5.8 | 2026-12-01 | Registered separate official engineering standards catalogue as ZP-REBUILD-017 and corrected parallel-branch document identity collision | Prior release |
 | 5.9 | 2026-12-01 | Added standards-based API, security, database/migration, and verification acceptance criteria; no blanket compliance claim or OAD closure | Active release |
+| 6.0 | 2026-12-02 | Registered OAD-002 Business Type and Vertical Scope decision brief; recommendation only, no OAD closure or runtime/schema approval | Active release |
