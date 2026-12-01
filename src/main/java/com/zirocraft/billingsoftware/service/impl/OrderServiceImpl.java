@@ -53,7 +53,9 @@ public class OrderServiceImpl {
             throw new BusinessException("Transaksi ini sedang diproses atau sudah selesai.");
         }
 
-        ShiftEntity shift = shiftRepository.findByIdAndStoreIdAndDeletedAt(shiftId, storeId, 0L)
+        // Serialize checkout with shift close/reconciliation. Acquire the shift lock before
+        // inventory/item locks so every shift-affecting command follows the same lock order.
+        ShiftEntity shift = shiftRepository.findByIdAndStoreIdForUpdate(shiftId, storeId)
                 .orElseThrow(() -> new BusinessException("Shift tidak ditemukan!"));
         if (shift.getStatus() != ShiftStatus.OPEN) throw new BusinessException("Gagal: Shift sudah ditutup.");
 
