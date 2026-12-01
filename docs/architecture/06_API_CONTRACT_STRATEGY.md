@@ -457,4 +457,12 @@ This section pins external contract references and turns them into reviewable AP
 | 1.1 | 2026-11-06 | Added explicit OAD-023 realtime API and OAD-025 supervisor PIN lifecycle decision boundaries | Superseded |
 | 1.2 | 2026-11-30 | Added implementation-facing controller, DTO, validation, serialization, pagination, authorization, and endpoint review standards without closing OADs | PROPOSED |
 | 1.3 | 2026-11-30 | Added official OpenAPI, RFC 9457, and OWASP API security alignment and verification requirements | Superseded |
-| 1.4 | 2026-12-01 | Added version-pinned API acceptance criteria for OpenAPI, RFC 9457, OWASP API risks, authorization, idempotency, and evidence; OADs remain open | PROPOSED |
+| 1.4 | 2026-12-01 | Added version-pinned API acceptance criteria for OpenAPI, RFC 9457, OWASP API risks, authorization, idempotency, and evidence; OADs remain open | Prior revision |
+| 1.5 | 2026-12-02 | Documented interim nested order shift and actor serialization containment; standalone shift response contract remains unchanged | PROPOSED |
+
+
+## 21. Legacy order entity serialization containment status
+
+The legacy order controller still returns JPA entities directly; this is not the target API architecture. As an interim fail-closed containment, nested order shift serialization excludes cash balances, sales/expense totals, variance, store metadata, and nested shift-user relations. Nested order actor summaries exclude email, phone, account status, and account-security metadata. This containment is deliberately scoped to relations serialized through `OrderEntity`; standalone shift endpoint serialization is not changed by this patch. These annotations reduce known exposure but do not replace explicit response DTOs or role-aware property authorization.
+
+The remaining migration must inventory all order endpoints and their consumers, define stable response DTOs, and verify each role/scope contract without silently removing required business fields. This containment does not approve a new public API contract or close OAD-018/OAD-024.

@@ -191,4 +191,12 @@ OAD-001, OAD-004, OAD-023, OAD-024, OAD-025, OAD-027, and other security-relevan
 | Version | Date | Description | Status |
 |---|---|---|---|
 | 1.1 | 2026-11-30 | Updated security and financial integrity evidence after targeted legacy containment work | Prior revision |
-| 1.2 | 2026-12-01 | Mapped threat areas to OWASP ASVS 5.0.0, API Security Top 10, and multi-tenant guidance; added evidence and risk-based release gates without claiming compliance | PROPOSED |
+| 1.2 | 2026-12-01 | Mapped threat areas to OWASP ASVS 5.0.0, API Security Top 10, and multi-tenant guidance; added evidence and risk-based release gates without claiming compliance | Prior revision |
+| 1.3 | 2026-12-02 | Recorded nested order shift and actor serialization containment with regression assertions; SEC-11 remains open | PROPOSED |
+
+
+### Order response nested shift and user containment
+
+Order responses retain only non-financial shift metadata (identifier, business date, start/end times, and status) from the nested shift relation. Shift cash balances, sales totals, expenses, variance, store identifiers, and nested shift-user relations are excluded from the order response. Nested order actor summaries exclude email, phone, account status, and account-security metadata. This is scoped to nested serialization through `OrderEntity`; standalone shift endpoint serialization remains unchanged. The checkout integration regression test asserts that shift financial values and user contact fields do not appear in the order response.
+
+This remains a serialization containment measure pending explicit response DTOs and role-aware field authorization across all order endpoints. SEC-11 remains OPEN as an implementation requirement.

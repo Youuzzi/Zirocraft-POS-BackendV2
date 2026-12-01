@@ -24,10 +24,15 @@ public class OrderEntity extends BaseTenantEntity {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "shift_id", nullable = false)
+    @JsonIgnoreProperties(value = {"storeId", "externalId", "deletedAt", "createdAt", "updatedAt",
+            "openingBalance", "totalSales", "totalSalesCash", "totalSalesNonCash", "totalExpenses",
+            "expectedBalance", "actualBalance", "variance", "user", "openedBy", "closedBy"})
     private ShiftEntity shift;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "created_by") // Sinkron dengan DB: created_by
+    @JsonIgnoreProperties(value = {"email", "phone", "status", "emailVerifiedAt", "passwordChangedAt",
+            "lastLogin", "failedLoginCount", "lockedUntil", "deletedAt", "createdAt", "updatedAt"})
     private UserEntity createdBy;
 
     @Column(name = "order_number", nullable = false)
@@ -86,6 +91,8 @@ public class OrderEntity extends BaseTenantEntity {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "void_by")
+    @JsonIgnoreProperties(value = {"email", "phone", "status", "emailVerifiedAt", "passwordChangedAt",
+            "lastLogin", "failedLoginCount", "lockedUntil", "deletedAt", "createdAt", "updatedAt"})
     private UserEntity voidBy;
 
     @Column(name = "void_at")
