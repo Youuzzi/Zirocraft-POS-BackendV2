@@ -1,7 +1,7 @@
 # ZiroPOS Security and Financial Integrity Threat / Failure Matrix
 
 **Document ID:** ZP-REBUILD-003  
-**Version:** 1.1  
+**Version:** 1.2  
 **Status:** PROPOSED DESIGN / TEST INPUT — NOT IMPLEMENTATION APPROVAL  
 **Applies to:** New ZiroPOS Modular Monolith  
 **Related:** ZP-REBUILD-001, ZP-REBUILD-002, ZP-ARCH-011, OPEN_ARCHITECTURE_DECISIONS.md
@@ -152,3 +152,43 @@ This is concurrency containment only. It does not define whether voids or other 
 Order-line API serialization no longer traverses the live catalog `ItemEntity` relationship. Historical order responses retain the order-line snapshots (item name, accepted prices, quantity, tax/discount/service snapshots, and fulfillment metadata) without exposing current catalog operational data such as cost and stock. The internal `costSnapshot` is excluded from JSON serialization. This containment applies to order-line responses and does not globally suppress catalog fields for other authorized use cases. A checkout integration regression test asserts that the response retains the order-line snapshot while omitting cost, stock, and the nested live item entity.
 
 This is a targeted containment step, not completion of the API response DTO migration. Other nested relations (including shift and user summaries) and role-specific response contracts still require separate audit. SEC-11 remains an ongoing implementation requirement.
+
+
+## 8. Official security standards mapping and release evidence
+
+This matrix uses [OWASP ASVS 5.0.0](https://asvs.owasp.org/) as a source of verifiable application-security requirements and [OWASP API Security Top 10 (2023)](https://owasp.org/API-Security/editions/2023/en/0x11-t10/) as an API threat taxonomy. [OWASP Multi-Tenant Application Security](https://cheatsheetseries.owasp.org/cheatsheets/Multi_Tenant_Security_Cheat_Sheet.html) provides tenant-isolation guidance. These references inform target controls; they are not a certification or compliance claim.
+
+| POS risk/control area | Reference focus | Minimum evidence before production acceptance |
+|---|---|---|
+| Identity and session lifecycle | ASVS authentication/session; API2 Broken Authentication | Expired, revoked, rotated, malformed, replayed, and wrong-audience credentials rejected; invalidation verified |
+| Tenant/store isolation | OWASP Multi-Tenant guidance; API1 Broken Object Level Authorization | Cross-tenant/store read, create, update, delete, export, file, cache, and background-job tests deny access |
+| Function and property authorization | ASVS access control; API3 Broken Object Property Level Authorization; API5 Broken Function Level Authorization | Direct service and HTTP tests prove denied operations and forbidden property writes cannot bypass authorization |
+| Sensitive business flows | API6 Unrestricted Access to Sensitive Business Flows | Abuse/rate-limit tests for order submission, refund, void, discount, cash movement, inventory adjustment, and privileged approval |
+| Resource consumption | API4 Unrestricted Resource Consumption | Request/body/page/date-range limits, bounded expensive operations, and throttling are tested |
+| Security configuration and inventory | ASVS secure configuration; API8 Security Misconfiguration; API9 Improper Inventory Management | Route inventory, exposed management endpoints, CORS/security headers, dependency and configuration review |
+| External provider and event trust | ASVS integration/input controls; API10 Unsafe Consumption of APIs | Signature verification, payload validation, timeout/retry policy, untrusted response handling, and event deduplication |
+| Audit and sensitive data | ASVS data protection/logging | Privileged and financial actions produce attributable audit evidence; logs redact credentials, tokens, and sensitive payloads |
+
+### 8.1 Mandatory security verification rules
+
+1. Map each applicable ASVS requirement to an implementation location, test, and evidence link. Mark non-applicable requirements with rationale.
+2. Select the target ASVS verification level through risk analysis and owner review. Do not infer a level or claim ASVS compliance from using the checklist.
+3. Tenant context must be server-resolved and independently authorized for every tenant-owned resource. A valid JWT, route matcher, UI restriction, or request tenant ID is not sufficient proof.
+4. Test authorization at the application/service boundary and transport boundary. Include direct invocation, forged identifiers, stale claims, revoked membership, and authorization-data read failures.
+5. Fail closed when identity, tenant membership, store assignment, permission, or required policy cannot be established.
+6. Security tests include allowed and denied cases. Happy-path-only access tests are incomplete.
+7. Security exceptions require an owner, rationale, compensating control, expiry/review date, and evidence.
+8. Tenant-scoped files, caches, queues, scheduled jobs, websocket subscriptions, exports, and audit search are security boundaries.
+
+### 8.2 Risk-based release gate
+
+A security-sensitive capability is blocked from production acceptance if an applicable critical/high-risk negative test is missing or failing; cross-tenant access is untested; authorization can be bypassed by direct service invocation; required authorization lookup fails open; or evidence is not reproducible.
+
+OAD-001, OAD-004, OAD-023, OAD-024, OAD-025, OAD-027, and other security-relevant decisions remain authoritative. This mapping does not decide unresolved policy choices.
+
+## 9. Revision history
+
+| Version | Date | Description | Status |
+|---|---|---|---|
+| 1.1 | 2026-11-30 | Updated security and financial integrity evidence after targeted legacy containment work | Prior revision |
+| 1.2 | 2026-12-01 | Mapped threat areas to OWASP ASVS 5.0.0, API Security Top 10, and multi-tenant guidance; added evidence and risk-based release gates without claiming compliance | PROPOSED |
