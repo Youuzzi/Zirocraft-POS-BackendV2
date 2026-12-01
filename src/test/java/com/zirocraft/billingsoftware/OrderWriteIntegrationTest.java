@@ -239,6 +239,22 @@ class OrderWriteIntegrationTest extends AbstractDatabaseIntegrationTest {
         assertThat(orders).isEqualTo(0);
     }
 
+    @Test
+    void checkoutOnClosedShiftIsRejectedBeforeStockMutation() throws Exception {
+        Session kasir = loginToStore(EMAIL_KASIR_A, storeA);
+        Long shiftId = openShift(kasir.access());
+        MvcResult close = postAs(kasir.access(), "/shifts/close",
+                Map.of("shiftId", shiftId, "actualBalance", "100000"));
+        assertThat(status(close)).isEqualTo(200);
+
+        MvcResult checkout = checkoutAs(kasir.access(), shiftId, "CASH", itemA, 1);
+
+        assertThat(status(checkout)).isEqualTo(400);
+        assertThat(stockOf(itemA)).isEqualByComparingTo("10");
+        assertThat(jdbc.queryForObject(
+                "SELECT COUNT(*) FROM tbl_orders WHERE store_id = ?", Integer.class, storeA)).isZero();
+    }
+
     // ---------- helpers ----------
 
     private Long openShift(String token) throws Exception {

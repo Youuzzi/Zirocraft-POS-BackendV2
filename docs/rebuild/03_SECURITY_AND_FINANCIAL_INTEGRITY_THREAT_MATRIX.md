@@ -130,3 +130,11 @@ OAD-023 remains OPEN. No realtime authorization model or product decision is clo
 ### Shift opening reconciliation guard
 
 Opening a new shift must not implicitly close an existing OPEN shift. The legacy service now rejects a second opening for the same user and store until the prior shift is explicitly closed through the existing cash reconciliation endpoint. This containment guard does not define stale-shift handling, business-date policy, or cash-session ownership; OAD-008/OAD-009 remain open.
+
+
+
+### Checkout / shift-close serialization containment
+
+Checkout now obtains the same pessimistic write lock on the store-scoped shift row that shift close and cash reconciliation use, before acquiring item/inventory locks. This serializes the OPEN-state check and checkout's stock/order/revenue writes against shift closure: if checkout wins, close waits for its commit and then evaluates the resulting ACTIVE order; if close wins, checkout waits and then rejects the now-CLOSED shift before mutating inventory. The lock order is shift first, then item rows, to avoid introducing an inverse shift/item lock sequence in this path.
+
+This is runtime containment for the legacy checkout flow, not a complete cash movement model. Payment/void/update lifecycle concurrency and all cash movement categories remain subject to separate verification; OAD-008/OAD-009 remain OPEN.
