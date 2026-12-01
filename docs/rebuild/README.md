@@ -31,3 +31,4 @@ Both rebuild audit documents are design/discovery artifacts only. They do not ap
 
 16. `14_OFFICIAL_DOCUMENTATION_ALIGNMENT_AND_ENGINEERING_STANDARD.md` — official framework, API, ADR, SaaS isolation, authorization, and security references mapped to POS product invariants, document taxonomy, quality gates, and adoption actions.
 17. `15_OFFICIAL_ENGINEERING_STANDARDS_ALIGNMENT.md` — official engineering references for architecture, tenancy, security, API, database, verification, and CI/CD; tailored to POS without blanket compliance claims.
+18. `16_OAD_002_BUSINESS_TYPE_SCOPE_DECISION_BRIEF.md` — decision-ready alternatives for Tenant Business Profile and Store vertical scope; Option B recommended for owner review, OAD-002 remains OPEN, and no implementation is approved.
