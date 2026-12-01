@@ -145,3 +145,10 @@ This is runtime containment for the legacy checkout flow, not a complete cash mo
 Order update, pending-payment finalization, void, kitchen-status updates, and fulfillment-status updates now resolve the order's store-scoped shift, acquire the same pessimistic shift-row lock used by checkout/expense/close, and then acquire a pessimistic lock on the order row before validating or mutating it. The consistent lock order is shift first, order second, and inventory-item rows afterward where applicable. This prevents these order commands from racing through stale order state while checkout, cash movements, or shift closure serialize on the shift aggregate.
 
 This is concurrency containment only. It does not define whether voids or other adjustments are permitted after a shift is closed, nor does it settle cash ownership/movement policy. OAD-008/OAD-009 and the relevant order-lifecycle decisions remain OPEN.
+
+
+### Order-line response serialization containment
+
+Order-line API serialization no longer traverses the live catalog `ItemEntity` relationship. Historical order responses retain the order-line snapshots (item name, accepted prices, quantity, tax/discount/service snapshots, and fulfillment metadata) without exposing current catalog operational data such as cost and stock. The internal `costSnapshot` is excluded from JSON serialization. This containment applies to order-line responses and does not globally suppress catalog fields for other authorized use cases. A checkout integration regression test asserts that the response retains the order-line snapshot while omitting cost, stock, and the nested live item entity.
+
+This is a targeted containment step, not completion of the API response DTO migration. Other nested relations (including shift and user summaries) and role-specific response contracts still require separate audit. SEC-11 remains an ongoing implementation requirement.
