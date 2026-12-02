@@ -1,0 +1,107 @@
+# Current POS Implementation Gap Register
+
+**Document ID:** ZP-REBUILD-021  
+**Version:** 1.0  
+**Date:** 2026-12-02  
+**Status:** VERIFIED SOURCE-BASELINE / GAP REGISTER — not implementation approval  
+**Baseline commit:** `738373a2aae740834b032e0e2d6ee46d33174f44`  
+**Scope:** Current GitHub `main` source and controlled architecture/governance documents.
+
+## 1. Purpose and evidence rules
+
+This register translates the current repository state into an actionable gap map. It is a source inspection snapshot, not a target-state approval or a claim that all runtime paths have been exhaustively penetration-tested.
+
+Evidence classifications:
+- **Verified present:** directly observed in source/configuration.
+- **Verified absent from inspected tree:** no matching source artifact exists in the complete Git tree snapshot; does not rule out external deployment configuration or runtime infrastructure.
+- **Not yet verified:** requires call-site, database, deployment, or behavioral testing.
+- **Decision blocked:** implementation depends on an OPEN or partially resolved OAD.
+
+A green CI pipeline validates only its configured checks. It does not close any gap in this register.
+
+## 2. Executive baseline
+
+The repository is in a **legacy-containment plus new-runtime-foundation** stage, not yet a complete new POS modular monolith.
+
+Verified baseline:
+1. The new `com.zirocraft.pos` namespace contains a dedicated `PosApplication`, package boundary markers, opaque `TenantId`/`StoreId` value objects, context smoke tests, and ArchUnit rules.
+2. The new POS application scans only `com.zirocraft.pos`; it does not import or component-scan the legacy namespace.
+3. The Maven packaged default main class is still `com.zirocraft.billingsoftware.BillingsoftwareApplication`. The POM explicitly says the default artifact remains legacy until the new-runtime cutover gate.
+4. Legacy `application.properties` still configures `spring.jpa.hibernate.ddl-auto=update` and `spring.jpa.open-in-view=true`; it uses `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, and `JWT_SECRET`.
+5. The legacy `SecurityConfig` enables method security and a stateless JWT chain, but contains route-level role rules tied to legacy role names and a CORS localhost fallback.
+6. Legacy `StoreContext` and `TenantConfig` are two separate ThreadLocal holders for store scope. Their coexistence requires an explicit compatibility/cleanup plan and complete call-site tracing.
+7. No complete Tenant, Store, Identity, Membership, Authorization, Subscription, Entitlement, Order, Payment, Cash, Inventory, or Audit module exists under the new POS namespace in the inspected tree.
+8. The WebSocket starter dependency is present in the POM, but no WebSocket/STOMP configuration class appears in the inspected source tree. The older threat matrix records a disabled legacy KDS containment state; keep that fail-closed posture unless current runtime evidence proves otherwise.
+
+## 3. Verified implementation gaps
+
+| ID | Priority | Area | Current evidence | Gap / consequence | Required next evidence or action | Decision dependency |
+|---|---|---|---|---|---|---|
+| GAP-001 | P0 | Runtime cutover | POM packaged `mainClass` remains legacy; `PosApplication` is separately selectable | Production artifact can still launch legacy runtime; new architecture is not the default | Define cutover gate, profile/artifact behavior, migration and rollback plan; verify packaged JAR entry point | OAD-017, OAD-032, OAD-033, OAD-034 |
+| GAP-002 | P0 | Persistence safety | Legacy `application.properties` has `ddl-auto=update`; `open-in-view=true` | Legacy startup may mutate schema implicitly and retain persistence context across web response | Keep new runtime isolated; require explicit migration ownership and validate-only mode; test packaged profiles | OAD-017, OAD-032 |
+| GAP-003 | P0 | New modular domain implementation | New namespace has only bootstrap, package markers, IDs and architecture rules | No complete new business module or production use case exists | Build the first approved vertical-agnostic Core slice only after OAD prerequisites and module contract | OAD-001, OAD-004, OAD-006, OAD-027, OAD-032 |
+| GAP-004 | P0 | Tenant/store foundation | Legacy Tenant/Store entities and services exist; new namespace has only ID value objects; OAD-001 open | No approved new membership/cardinality model or end-to-end scoped query enforcement | Finish OAD-001 evidence and owner decision; then design Tenant, Store, membership and scoped repository contracts | OAD-001 |
+| GAP-005 | P0 | Authorization enforcement | Legacy route rules use hard-coded `ROLE_*` authorities; OAD-004 and OAD-024 open; new namespace has no authorization module | No approved scoped assignment model or central application-layer evaluator in new runtime | Resolve role assignment and administrative governance; define permission vocabulary/evaluator; negative service-level tests | OAD-004, OAD-024, OAD-025 |
+| GAP-006 | P0 | Realtime security | WebSocket dependency is present; no STOMP/WebSocket config class in inspected tree; OAD-023 open | Do not assume realtime capability is safely implemented or available | Preserve disabled/fail-closed posture; confirm no endpoint exposure in packaged runtime; decide whether realtime remains in MVP | OAD-023 |
+| GAP-007 | P1 | Scope context lifecycle | Legacy `StoreContext` and `TenantConfig` each maintain their own ThreadLocal store ID | Duplicate context can diverge; propagation/cleanup under async execution is not demonstrated | Inventory all set/get/clear call sites; establish one request context contract with guaranteed cleanup and async rules | OAD-001, OAD-004 |
+| GAP-008 | P1 | Configuration hardening | Legacy CORS reads `CORS_ALLOWED_ORIGIN` directly and falls back to localhost; datasource/JWT use environment placeholders | Configuration validation, per-environment origins, startup failure semantics, and secrets management need explicit tests | Move new runtime configuration to typed properties; reject unsafe production defaults; profile-specific tests | OAD-022, OAD-023 |
+| GAP-009 | P1 | Identity and credential lifecycle | Legacy identity/session/token entities exist; V9 trace identifies unmapped `tbl_account_tokens`; OAD-025 open | Account activation, recovery, PIN delivery/lockout and approval attribution are not a completed contract | Trace token consumers; decide PIN lifecycle; test expiry, replay, lockout and revocation | OAD-025 |
+| GAP-010 | P1 | Audit durability | Legacy audit entities/services exist; OAD-027 only partially resolved; threat matrix requires audit failure policy | Entity presence does not prove atomic audit, append-only controls, or complete actor/scope evidence | Specify audit contract and mutation atomicity; inject audit persistence failure in critical flows | OAD-027 |
+| GAP-011 | P1 | API contract and error model | Legacy controllers/DTOs coexist; OAD-018 and OAD-028 open | No approved new API compatibility/version/error registry contract | Define new API baseline and stable error catalogue before exposing new module endpoints | OAD-018, OAD-028 |
+| GAP-012 | P1 | Order/payment/financial model | Legacy `OrderEntity` and service carry multiple lifecycle concerns; OAD-010–012 and OAD-031 remain detailed/open | Existing entity model is not evidence of target payment/refund/finalization semantics | Separate order commitment, payment attempts/settlement, fulfillment and financial finalization contracts; add concurrency/failure tests | OAD-010, OAD-011, OAD-012, OAD-031, OAD-035 |
+| GAP-013 | P1 | Inventory ownership | Legacy item stock and stock ledger both exist; V9 trace flags overlapping source-of-truth risk | Potential dual balance authority and unclear reservation/physical issue/consumption semantics | Trace every stock mutation and report; define one ledger authority and vertical-owned trigger policies | OAD-013, OAD-029, OAD-030 |
+| GAP-014 | P1 | Subscription and entitlement | OAD-003 and OAD-020 now have decision briefs but remain OPEN; no new module exists | Subscription/billing implementation is not authorized and must not be inferred from brief recommendations | Obtain owner decisions; keep billing control-plane and POS enforcement boundaries separate | OAD-003, OAD-020, OAD-024 |
+| GAP-015 | P2 | Module boundary enforcement | ArchUnit rules exist; some rules use `allowEmptyShould(true)`; only a small number of real modules exist | Rules for empty packages cannot prove actual module isolation or contract discipline | As modules appear, remove/narrow empty allowances and add forbidden/allowed dependency tests | Architecture baseline; no OAD closure required |
+| GAP-016 | P2 | Verification evidence | Context smoke test uses isolated H2; Testcontainers baseline exists for legacy; full new-module MySQL evidence absent | Context startup is not migration, MySQL transaction, authorization, or business correctness evidence | Add MySQL 8.4 Testcontainers evidence per implemented module and migration; add adversarial and concurrency suites | OAD-017, OAD-022 and relevant domain OADs |
+
+## 4. OAD decision readiness map
+
+Decision briefs prepared and merged are recommendations only:
+- OAD-001 — Tenant and Store Relationship: brief #29; Option B recommendation; OPEN.
+- OAD-002 — Business Type Scope: brief #36; Option B recommendation; OPEN.
+- OAD-003 — Plan and Capability Scope: brief #37; Option C recommendation; OPEN.
+- OAD-004 — Role Assignment Scope: brief #30; Option C recommendation; OPEN.
+- OAD-020 — Subscription Billing Scope: brief #38; Option B recommendation; OPEN.
+- OAD-024 — Administrative Role Governance: brief #31; Option A + guardrails recommendation; OPEN.
+
+Other high-impact partially resolved or open areas requiring detailed design include OAD-006 through OAD-019, OAD-023, OAD-025 through OAD-035. Their status must be checked in the current OAD register before implementation; this register does not restate or override their owner decisions.
+
+## 5. Recommended execution sequence
+
+### Track A — governance and domain decisions
+1. Owner review of OAD-001, OAD-004 and OAD-024 because they gate tenant/store scope and authorization.
+2. Continue detailed technical design for already partially resolved lifecycle principles without inventing unresolved business policy.
+3. Review OAD-017/OAD-032/OAD-033/OAD-034 as one coordinated persistence and cutover gate.
+4. Keep OAD-003/OAD-020 separate; do not build billing until scope and platform authority are approved.
+
+### Track B — immediate source and runtime evidence
+1. Verify the exact packaged artifact entry point and profile selection in CI.
+2. Trace all legacy store-context set/get/clear call sites and async paths.
+3. Verify the legacy realtime endpoint is unreachable in the current packaged runtime; preserve fail-closed behavior.
+4. Complete the SEC-11 explicit DTO/property-authorization audit without applying global entity serialization changes.
+5. Complete source-to-table tracing for unmapped V9 tables and dual inventory balance candidates.
+
+### Track C — new runtime foundation
+1. Implement only approved Tenant/Store/Identity/Authorization contracts after their OAD gates.
+2. Keep new runtime database schema under explicit migration control and Hibernate validation.
+3. Add MySQL 8.4 integration, tenant/store isolation, security-negative, audit atomicity, and concurrency tests alongside each module.
+4. Make each main merge update its architecture, API, data ownership, verification and operations documentation.
+
+## 6. Non-goals and safeguards
+
+- This register does not authorize a production cutover, schema migration, payment gateway, subscription billing, new role catalogue, or realtime reactivation.
+- Do not infer OAD approval from a merged decision brief.
+- Do not combine Central Platform operator authorization with POS tenant authorization.
+- Do not make POS depend on WMS or share their tenant IDs, database, runtime, or inventory ownership.
+- Do not use legacy entity mappings as the target domain model.
+- Do not count empty package markers or context startup as completed module implementation.
+
+## 7. Review and update rule
+
+Revalidate this register against current `main` before each implementation wave. Change a finding from “gap” to “implemented” only when source, tests, CI evidence, and documentation agree. Record exact commit and test evidence for each status transition.
+
+## Revision history
+
+| Version | Date | Description |
+|---|---|---|
+| 1.0 | 2026-12-02 | Initial verified source-baseline gap register for the isolated POS Modular Monolith |
