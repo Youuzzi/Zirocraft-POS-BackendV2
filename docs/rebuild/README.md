@@ -51,3 +51,6 @@ Both rebuild audit documents are design/discovery artifacts only. They do not ap
 31. `28_IDENTITY_MEMBERSHIP_AND_AUTHORIZATION_SOURCE_AUDIT.md` — read-only trace of global POS identity, store membership, platform operator persistence, route/service authorization, credential recovery, MFA/PIN, and session lifecycle; GAP-047–GAP-052 added, OAD-001/004/024/025 remain decision gates, no implementation approval.
 
 32. `29_STORE_CONFIGURATION_LIFECYCLE_AND_BUSINESS_CALENDAR_SOURCE_AUDIT.md` — read-only trace of Tenant/Store lifecycle enforcement, Store timezone/operating configuration, settings and `tbl_store_policies`, Business Calendar/Business Date attribution, and date-based reporting; GAP-053–GAP-057 added, OAD-001/002/005/006/026 remain decision gates.
+
+
+33. `30_TERMINAL_POS_SESSION_AND_DEVICE_TRUST_SOURCE_AUDIT.md` — read-only trace of legacy terminal DDL versus V9/runtime mappings, STORE session/token lifecycle, client-supplied terminal attribution, device trust, idle activity and revocation gaps; GAP-058–GAP-059 added, OAD-007 remains OPEN.
