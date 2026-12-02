@@ -1,10 +1,10 @@
 # Current POS Implementation Gap Register
 
 **Document ID:** ZP-REBUILD-021  
-**Version:** 1.1  
+**Version:** 1.2  
 **Date:** 2026-12-02  
 **Status:** VERIFIED SOURCE-BASELINE / GAP REGISTER — not implementation approval  
-**Baseline commit:** `a29e9ab2df7744d9e89b213d0b7d95dbefe26f91`  
+**Baseline commit:** `fe519a5a7fe6a6e4dd52df7d209b91a8494aac73`  
 **Scope:** Current GitHub `main` source and controlled architecture/governance documents.
 
 ## 1. Purpose and evidence rules
@@ -61,6 +61,15 @@ This pass inspected the current `main` source after PR #39. It is source/configu
 3. Confirm the absence of TenantConfig callers with a full repository search at the implementation commit; remove it only in a separate reviewed change with regression coverage.
 4. Do not replace or consolidate context holders as a drive-by cleanup. Define the target Tenant/Store request context only under the approved tenant and authorization contracts.
 
+## 2B. Realtime and SEC-11 response-property verification pass (2026-12-02)
+
+- No application WebSocket/STOMP configuration or handler was found in the inspected legacy source tree. The WebSocket starter dependency is present. `SecurityConfig` applies `anyRequest().authenticated()`, and `TenantIsolationIntegrationTest` asserts an unauthenticated `/ws-ziro/info` request returns 401. This supports a fail-closed tested handshake path, not proof that all transport variants or authenticated store-scoped subscriptions are safe. Keep realtime disabled/not advertised; OAD-023 remains open.
+- Several legacy controllers return persistence entities directly: `OrderController` returns `OrderEntity`/`OrderItemEntity`, `ShiftController` returns `ShiftEntity`, and `AuditController` returns `AuditLogEntity`. The User, Item, Category, and Recipe paths demonstrate explicit DTO usage.
+- Existing order and user serialization tests exclude selected sensitive properties, but they are not complete role-specific response allowlists. `ShiftEntity` includes cash totals and variance; `AuditLogEntity` includes before/after JSON, details, IP/device metadata, and nested actor data. Direct entity responses make exposure dependent on persistence model and Jackson annotations.
+- Treat these as P1 DTO/property-authorization risks and test gaps, not as proof every field leaks on every route. Add endpoint-level positive allowlists and negative forbidden-property assertions for each role, nested object, and collection route. Keep endpoint-specific DTOs; do not apply global entity serialization annotations.
+- `OrderController.getSummary` selects the first authority from the authentication authority collection. Replace this with an explicit deterministic projection/authorization policy as part of the response-contract remediation.
+- Detailed evidence and remediation sequence: `20_REALTIME_AND_SEC11_RESPONSE_PROPERTY_AUDIT.md`.
+
 ## 3. Verified implementation gaps
 
 | ID | Priority | Area | Current evidence | Gap / consequence | Required next evidence or action | Decision dependency |
@@ -71,6 +80,8 @@ This pass inspected the current `main` source after PR #39. It is source/configu
 | GAP-004 | P0 | Tenant/store foundation | Legacy Tenant/Store entities and services exist; new namespace has only ID value objects; OAD-001 open | No approved new membership/cardinality model or end-to-end scoped query enforcement | Finish OAD-001 evidence and owner decision; then design Tenant, Store, membership and scoped repository contracts | OAD-001 |
 | GAP-005 | P0 | Authorization enforcement | Legacy route rules use hard-coded `ROLE_*` authorities; OAD-004 and OAD-024 open; new namespace has no authorization module | No approved scoped assignment model or central application-layer evaluator in new runtime | Resolve role assignment and administrative governance; define permission vocabulary/evaluator; negative service-level tests | OAD-004, OAD-024, OAD-025 |
 | GAP-006 | P0 | Realtime security | WebSocket dependency is present; no STOMP/WebSocket config class in inspected tree; OAD-023 open | Do not assume realtime capability is safely implemented or available | Preserve disabled/fail-closed posture; confirm no endpoint exposure in packaged runtime; decide whether realtime remains in MVP | OAD-023 |
+| GAP-017 | P1 | Response DTO/property authorization (SEC-11) | Legacy Order, Shift, and Audit controllers return persistence entities directly; selected serialization exclusions/tests exist but no complete role-specific property allowlists | Persistence model changes can alter API output; shift financial and audit metadata fields lack explicit endpoint field policy | Introduce endpoint-specific DTOs, define role-aware property allowlists, and add positive/negative endpoint tests across nested and collection responses | OAD-004, OAD-024, OAD-018 |
+| GAP-018 | P1 | Realtime endpoint verification | WebSocket starter exists; no app handler/config found; unauthenticated `/ws-ziro/info` test returns 401 | Tested handshake is fail-closed but authenticated transport/subscription/store authorization and packaged mappings remain unverified | Keep disabled; test all transport paths and packaged handler mappings before any activation | OAD-023 |
 | GAP-007 | P1 | Scope context lifecycle | `TenantFilter`, `OrderEventListener`, and `ShiftCleanupTask` set/clear `StoreContext` in visible request/async/scheduled paths; `TenantConfig` has no discovered callers | Main-path cleanup is visible but not directly tested; duplicate holder remains dead-code/compatibility risk; full executor propagation is unproven | Add exception-path, async and scheduled cleanup/isolation tests; confirm dead-code candidate with full search; define one target context contract | OAD-001, OAD-004 |
 | GAP-008 | P1 | Configuration hardening | Legacy CORS reads `CORS_ALLOWED_ORIGIN` directly and falls back to localhost; datasource/JWT use environment placeholders | Configuration validation, per-environment origins, startup failure semantics, and secrets management need explicit tests | Move new runtime configuration to typed properties; reject unsafe production defaults; profile-specific tests | OAD-022, OAD-023 |
 | GAP-009 | P1 | Identity and credential lifecycle | Legacy identity/session/token entities exist; V9 trace identifies unmapped `tbl_account_tokens`; OAD-025 open | Account activation, recovery, PIN delivery/lockout and approval attribution are not a completed contract | Trace token consumers; decide PIN lifecycle; test expiry, replay, lockout and revocation | OAD-025 |
@@ -134,3 +145,4 @@ Revalidate this register against current `main` before each implementation wave.
 |---|---|---|
 | 1.0 | 2026-12-02 | Initial verified source-baseline gap register for the isolated POS Modular Monolith |
 | 1.1 | 2026-12-02 | Added source-level runtime entry-point and legacy store-context lifecycle verification; separated POM configuration evidence from packaged-JAR proof |
+| 1.2 | 2026-12-02 | Added realtime handshake/source findings and SEC-11 direct-entity response/property authorization gaps |
