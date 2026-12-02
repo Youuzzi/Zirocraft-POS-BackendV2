@@ -180,7 +180,7 @@ Detailed evidence: `30_TERMINAL_POS_SESSION_AND_DEVICE_TRUST_SOURCE_AUDIT.md`.
 
 ## 15. Fulfillment and Kitchen workflow authority follow-up (2026-12-02)
 
-Detailed evidence: `30_FULFILLMENT_AND_KITCHEN_WORKFLOW_AUTHORITY_SOURCE_AUDIT.md`.
+Detailed evidence: `31_FULFILLMENT_AND_KITCHEN_WORKFLOW_AUTHORITY_SOURCE_AUDIT.md`.
 
 - Order commitment, payment and fulfillment are stored as separate fields; item Kitchen progress is stored separately on each OrderItem.
 - Fulfillment accepts client-supplied enum values and rejects only ordinal backward movement. No explicit transition graph, prerequisites, derived-state contract or vertical/channel applicability is enforced.
