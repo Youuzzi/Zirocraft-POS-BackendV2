@@ -1,7 +1,7 @@
 # Employee Shift and Cash Accountability Source Audit
 
 **Document ID:** ZP-REBUILD-025  
-**Version:** 1.0  
+**Version:** 1.1  
 **Date:** 2026-12-02  
 **Status:** READ-ONLY LEGACY SOURCE AUDIT — no shift, cash, role, or financial policy approved  
 **Baseline commit:** `1e32066c4e6c7a92b1aa8470f8b67c833c4377a1`  
@@ -33,7 +33,7 @@ The legacy shift implementation embeds drawer accounting directly in `ShiftEntit
 
 `openingBalance + totalSalesCash - totalExpenses`
 
-and stores actual cash and variance on shift close. There is no separate Cash Session entity, repository, service or API in the inspected source inventory. This is a verified legacy-to-approved-architecture gap, not an instruction to split or migrate tables immediately.
+and stores actual cash and variance on shift close. There is no separate Cash Session entity, repository, service or API in the inspected source inventory, and the V9 schema has no cash-session or cash-movement table (the cash-related tables are `tbl_shifts` and `tbl_expenses`). Cash revenue mutation is also distributed into `OrderServiceImpl.updateShiftRevenue`, which directly changes shift cash/non-cash totals and expected balance when order revenue is added or reversed. This is a verified legacy-to-approved-architecture gap, not an instruction to split or migrate tables immediately.
 
 **Boundary:** Employee Shift should represent employee work/accountability lifecycle. Cash Session should own cash-point lifecycle, movements, handover and reconciliation according to the owner-approved principle. The detailed relationship between an employee shift and one or more cash sessions must wait for OAD-009 design decisions.
 
@@ -69,7 +69,7 @@ The controller similarly parses opening and actual cash from untyped maps. No ex
 
 ### 5.3 Arithmetic scope
 
-The legacy expected-cash formula includes opening balance, cash sales and expenses. Non-cash sales are stored separately and excluded from drawer cash, which is consistent with the field names. However, refunds, cash movements, paid-in/paid-out, cash transfer, cash handover, change float, tips and cash corrections are not represented by this formula as separate typed movement records. Do not extend the formula without the Cash Session movement contract.
+The legacy expected-cash formula includes opening balance, cash sales and expenses. Non-cash sales are stored separately and excluded from drawer cash, which is consistent with the field names. Order revenue changes are applied by `OrderServiceImpl.updateShiftRevenue`, not a Cash domain service. The inspected V9 table list has no dedicated payment, cash-session or cash-movement ledger table. Refunds, cash movements, paid-in/paid-out, cash transfer, cash handover, change float, tips and cash corrections are not represented as separate typed movement records. Do not extend the formula without the Cash Session movement contract.
 
 ## 6. Business Date attribution
 
@@ -130,3 +130,4 @@ This is already tracked broadly by GAP-017 (SEC-11). No global Jackson entity an
 | Version | Date | Description | Status |
 |---|---|---|---|
 | 1.0 | 2026-12-02 | Initial read-only source audit of Employee Shift, legacy cash embedding, authorization, amount validation, audit and Business Date gaps | READ-ONLY |
+| 1.1 | 2026-12-02 | Added evidence that OrderServiceImpl mutates shift cash totals and V9 has no dedicated payment/cash movement tables | READ-ONLY |
