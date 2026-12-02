@@ -4,7 +4,7 @@ import com.zirocraft.billingsoftware.exception.MissingStoreContextException;
 
 /**
  * StoreContext: Thread-local store scope management.
- * - Menggantikan TenantConfig untuk mengelola scope toko secara eksplisit.
+ * - Owns the active legacy request store scope with fail-closed access.
  * - Fail-Closed: Mengembalikan exception jika context kosong (tidak ada fallback ke store 1).
  * - Wajib panggil clear() di blok finally untuk mencegah memory leak.
  */
