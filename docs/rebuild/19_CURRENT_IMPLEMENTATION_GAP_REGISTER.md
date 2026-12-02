@@ -1,10 +1,10 @@
 # Current POS Implementation Gap Register
 
 **Document ID:** ZP-REBUILD-021  
-**Version:** 1.3  
+**Version:** 1.4  
 **Date:** 2026-12-02  
 **Status:** VERIFIED SOURCE-BASELINE / GAP REGISTER — not implementation approval  
-**Baseline commit:** `fe519a5a7fe6a6e4dd52df7d209b91a8494aac73`  
+**Baseline commit:** `67d20a85e3f0d19665438a8db7d38db318a39a1f`  
 **Scope:** Current GitHub `main` source and controlled architecture/governance documents.
 
 ## 1. Purpose and evidence rules
@@ -80,6 +80,17 @@ This pass inspected the current `main` source after PR #39. It is source/configu
 - The engine accepts integer absolute quantity while item/ledger quantities are decimal(19,4); fractional quantity behavior requires call-site and policy verification.
 - Detailed evidence: `21_INVENTORY_BALANCE_AND_LEDGER_SOURCE_AUDIT.md`. No inventory source-of-truth decision is approved and no production data inconsistency is asserted.
 
+## 2D. Order lifecycle and V9 unmapped-table verification pass (2026-12-02)
+
+- Checkout, order edit, pending-payment finalization and void paths were traced through `OrderController`, `OrderServiceImpl` and `InventoryEngine`. Checkout/edit/void execute under service transactions and lock shift/order/item records in the observed paths; MySQL concurrency and rollback behavior still require dedicated tests.
+- Order numbering uses a store/business-date count query plus one. It does not use V9 `tbl_order_counters`; that table is referenced by test cleanup only. V9's unique store/order-number key can reject collisions but does not make count-and-increment atomic.
+- Checkout has an idempotency pre-check and V9 has a unique `(store_id, idempotency_key)` key. Concurrent duplicate behavior and deterministic rollback/API response are not covered by the inspected tests.
+- Existing tests cover cash/non-cash/pending void, stock restoration, shift reversal, edit deltas, omitted cart lines, duplicate cart lines, invalid quantities/payment methods, closed shift and cross-store denial. They do not establish concurrent numbering/idempotency, deadlock/retry, fractional quantities, refund/return/cancellation, or approval/token/policy workflows.
+- `OrderRequest.CartItem.qty` is Integer and edit/void paths use `BigDecimal.intValue()`, while V9 order-line, stock, ledger and recipe quantities are DECIMAL(19,4). Fractional POS sale-unit policy remains a decision.
+- No refund implementation was found in the inspected production source tree. V9 contains `REFUNDED` and `REFUND` schema vocabulary; this is not evidence of a working refund flow. No separate refund, return or cancellation endpoint was found in the inspected OrderController.
+- DDL and repository-wide source search confirm four unmapped V9 tables: `tbl_account_tokens`, `tbl_store_policies`, `tbl_order_counters`, and `tbl_approvals`. The order counter has test-fixture cleanup usage but no production consumer. Ownership and lifecycle remain open under OAD-026/OAD-033.
+- Detailed evidence: `22_ORDER_LIFECYCLE_AND_V9_TABLE_SOURCE_AUDIT.md`. No runtime/schema/policy changes are authorized.
+
 ## 3. Verified implementation gaps
 
 | ID | Priority | Area | Current evidence | Gap / consequence | Required next evidence or action | Decision dependency |
@@ -92,6 +103,11 @@ This pass inspected the current `main` source after PR #39. It is source/configu
 | GAP-006 | P0 | Realtime security | WebSocket dependency is present; no STOMP/WebSocket config class in inspected tree; OAD-023 open | Do not assume realtime capability is safely implemented or available | Preserve disabled/fail-closed posture; confirm no endpoint exposure in packaged runtime; decide whether realtime remains in MVP | OAD-023 |
 | GAP-019 | P1 | Inventory opening balance and ledger completeness | Item creation persists initial `tbl_items.stock` but does not append an opening ledger row; later adjustments and order/BOM mutations write ledger entries | Ledger cannot reconstruct balances from first creation without an opening snapshot/event; `tbl_items.stock` and ledger after-balance can drift | Define approved opening event and reconciliation invariant; add transactional MySQL tests for every stock mutation path | OAD-026, OAD-032, OAD-033 |
 | GAP-020 | P1 | Inventory source-of-truth and BOM semantics | Item balance and stock ledger both store balance representations; recipe path mutates ingredients rather than finished product stock | No explicit reconciliation contract; recipe changes/reversals and fractional quantities need defined semantics | Trace all mutation call sites; decide authority, idempotency, recipe revision and fractional quantity rules; test concurrency/rollback on MySQL | OAD-030, OAD-032, OAD-033 |
+| GAP-021 | P1 | Order number allocation | Runtime uses count-by-store/business-date + 1; V9 `tbl_order_counters` has no production consumer; unique order number key exists | Concurrent checkout can calculate the same next number and one transaction can fail on uniqueness | Decide allocation invariant and implement atomic counter/locking only after OAD; add deterministic MySQL concurrency tests | OAD-010, OAD-032, OAD-033 |
+| GAP-022 | P1 | Checkout idempotency under concurrency | Application pre-check plus V9 unique `(store_id,idempotency_key)` constraint; no concurrent duplicate integration test found | Concurrent duplicate requests may race at the constraint; deterministic response and rollback behavior are not established | Add same-key concurrent submission test and verify no duplicate order, stock mutation, or ledger row | OAD-010, OAD-032 |
+| GAP-023 | P1 | Order lifecycle completeness | Checkout/edit/pay/void exist; no refund/return/cancel endpoint or production refund implementation found in inspected tree; V9 has REFUNDED vocabulary | Cancellation, return, refund, partial payment and post-fulfillment correction contracts remain incomplete/unverified | Resolve lifecycle and payment decisions before adding workflows; keep schema vocabulary distinct from implemented capability | OAD-009, OAD-010, OAD-031, OAD-035 |
+| GAP-024 | P1 | Fractional order quantity contract | API quantity is Integer; service uses `BigDecimal.intValue()`; V9 order/stock/ledger/BOM quantities are DECIMAL(19,4) | Fractional quantities cannot be submitted and persisted fractional quantities would be truncated by current conversion paths | Decide supported sale units/precision and rounding; add conversion and MySQL persistence tests before widening API | OAD-010, OAD-030, OAD-032 |
+| GAP-025 | P1 | Four unmapped V9 table lifecycles | No production mappings/consumers found for account tokens, store policies, order counters, approvals; counter appears only in test cleanup | Token, policy, numbering and sensitive-action approval lifecycle/ownership remain unresolved | Resolve table ownership and contracts; do not map/drop/repurpose by inference | OAD-026, OAD-033 |
 | GAP-017 | P1 | Response DTO/property authorization (SEC-11) | Legacy Order, Shift, and Audit controllers return persistence entities directly; selected serialization exclusions/tests exist but no complete role-specific property allowlists | Persistence model changes can alter API output; shift financial and audit metadata fields lack explicit endpoint field policy | Introduce endpoint-specific DTOs, define role-aware property allowlists, and add positive/negative endpoint tests across nested and collection responses | OAD-004, OAD-024, OAD-018 |
 | GAP-018 | P1 | Realtime endpoint verification | WebSocket starter exists; no app handler/config found; unauthenticated `/ws-ziro/info` test returns 401 | Tested handshake is fail-closed but authenticated transport/subscription/store authorization and packaged mappings remain unverified | Keep disabled; test all transport paths and packaged handler mappings before any activation | OAD-023 |
 | GAP-007 | P1 | Scope context lifecycle | `TenantFilter`, `OrderEventListener`, and `ShiftCleanupTask` set/clear `StoreContext` in visible request/async/scheduled paths; `TenantConfig` has no discovered callers | Main-path cleanup is visible but not directly tested; duplicate holder remains dead-code/compatibility risk; full executor propagation is unproven | Add exception-path, async and scheduled cleanup/isolation tests; confirm dead-code candidate with full search; define one target context contract | OAD-001, OAD-004 |
@@ -159,3 +175,4 @@ Revalidate this register against current `main` before each implementation wave.
 | 1.1 | 2026-12-02 | Added source-level runtime entry-point and legacy store-context lifecycle verification; separated POM configuration evidence from packaged-JAR proof |
 | 1.2 | 2026-12-02 | Added realtime handshake/source findings and SEC-11 direct-entity response/property authorization gaps |
 | 1.3 | 2026-12-02 | Added opening-stock/ledger completeness, inventory source-of-truth and BOM mutation trace |
+| 1.4 | 2026-12-02 | Added order lifecycle, counter/idempotency concurrency, fractional quantity and four unmapped V9 table findings |
