@@ -176,3 +176,15 @@ Detailed evidence: `30_TERMINAL_POS_SESSION_AND_DEVICE_TRUST_SOURCE_AUDIT.md`.
 - Legacy db/schema.sql contains tbl_terminals/tbl_shift_sessions and terminal references, while the V9 Testcontainers schema and mapped Shift/Order entities do not. The two schema artifacts must not be conflated or treated as deployed-database parity.
 - Ordinary access requests do not update lastSeenAt; successful refresh does. PASSWORD_CHANGED is declared but no session-revocation consumer was found. GAP-052 is refined; GAP-058–GAP-059 added.
 - OAD-007 remains OPEN. No terminal, device, session, API, schema, JWT, or runtime policy is approved by this audit.
+
+
+## 15. Fulfillment and Kitchen workflow authority follow-up (2026-12-02)
+
+Detailed evidence: `30_FULFILLMENT_AND_KITCHEN_WORKFLOW_AUTHORITY_SOURCE_AUDIT.md`.
+
+- Order commitment, payment and fulfillment are stored as separate fields; item Kitchen progress is stored separately on each OrderItem.
+- Fulfillment accepts client-supplied enum values and rejects only ordinal backward movement. No explicit transition graph, prerequisites, derived-state contract or vertical/channel applicability is enforced.
+- Kitchen status accepts any enum value, including VOID, without an item transition contract or demonstrated reason/reversal semantics. Parent fulfillment is not shown to derive from item states.
+- Route-level role lists exist, but service methods do not receive the acting principal or enforce action-level permission/station assignment. Async events use Order creator email rather than an established acting-operator identity.
+- No dedicated transition matrix, station/actor authorization, audit-failure, or concurrency integration coverage was found in the inspected test tree.
+- GAP-060–GAP-061 added. OAD-029 remains OPEN; OAD-023/OAD-027 remain separate realtime and audit gates. No state, role, station, schema, API or runtime policy is approved.
