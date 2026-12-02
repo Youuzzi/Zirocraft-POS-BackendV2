@@ -64,3 +64,6 @@ Both rebuild audit documents are design/discovery artifacts only. They do not ap
 
 
 37. `34_FRONTEND_BACKEND_API_CONSUMER_SOURCE_AUDIT.md` — read-only cross-repository audit of the actual POS Frontend V2 authentication/session flow, API endpoint and payload compatibility, response-envelope/pagination assumptions, client-side RBAC presentation, and demo/local feature state; GAP-068–GAP-071 added, no frontend remediation or API contract approval.
+
+
+38. `35_BACKEND_SOURCE_FILE_INVENTORY_PHASE1.md` — initial Phase 1 backend file inventory covering all 133 production Java paths, 28 test paths, runtime resources, new-vs-legacy namespace, candidate domain ownership and provisional dispositions; partial working inventory only, not Phase 1 exit acceptance.
