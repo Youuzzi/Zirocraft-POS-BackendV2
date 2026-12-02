@@ -1,7 +1,7 @@
 # ZiroPOS Document Registry
 
 **Document ID:** ZP-GOV-DOC-REG-001
-**Version:** 8.7
+**Version:** 8.8
 **Status:** ACTIVE — authoritative document identity and inventory register
 **Last updated:** 2026-12-03
 **Authority:** Repository-wide document identity, canonical path, category, version, and recorded status.
@@ -255,7 +255,8 @@ Non-Markdown assets and application source files are outside this documentation 
 | 8.4 | 2026-12-03 | Registered V9 entity-to-schema conformance review ZP-REBUILD-039; recorded actor-membership FK mismatches and schema-only tables as partial Phase 1 evidence | Prior release |
 | 8.5 | 2026-12-03 | Registered Phase 1 repository, tenant-scope, async/scheduled execution and upload-path audit ZP-REBUILD-040; synchronized the previously omitted ZP-REBUILD-039 registry row; partial evidence only | Prior release |
 | 8.6 | 2026-12-03 | Registered Phase 1 identity/session/platform/system-scoped repository audit ZP-REBUILD-041; partial evidence only, no authorization or remediation approval | Prior release |
-| 8.7 | 2026-12-03 | Registered Phase 1 runtime configuration, resource, and packaging audit ZP-REBUILD-042; recorded legacy profile and packaged-runtime gaps without cutover or deletion approval | Active release |
+| 8.7 | 2026-12-03 | Registered Phase 1 runtime configuration, resource, and packaging audit ZP-REBUILD-042; recorded legacy profile and packaged-runtime gaps without cutover or deletion approval | Prior release |
+| 8.8 | 2026-12-03 | Registered Phase 1 transaction, concurrency, and lock-boundary audit ZP-REBUILD-043; recorded order-number/idempotency races, lock-order risks, and missing concurrent/fault-injection verification without runtime or schema remediation approval | Active release |
 | 8.6 | 2026-12-03 | Registered Phase 1 identity/session, platform persistence, system-scoped repository and targeted SQL-access audit ZP-REBUILD-041; partial evidence only, no implementation or authorization approval | Active release |
 
 | ZP-REBUILD-024 | Order Lifecycle and V9 Unmapped Table Source Audit | `docs/rebuild/22_ORDER_LIFECYCLE_AND_V9_TABLE_SOURCE_AUDIT.md` | 1.0 | READ-ONLY SOURCE AUDIT — no order, payment, approval, or schema policy approved |
