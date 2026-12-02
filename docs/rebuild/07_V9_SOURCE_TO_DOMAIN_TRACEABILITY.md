@@ -120,3 +120,15 @@ The detailed source trace is recorded in `25_PRICING_TAX_DISCOUNT_AND_RECEIPT_SO
 - Active-order edit updates subtotal using current catalog price but leaves existing line base/final price snapshots unchanged, potentially producing inconsistent receipt lines.
 - Receipt serialization failure is swallowed; a paid order may persist without a snapshot. Snapshot does not include payment method or currency identity; recovery/reprint/versioning behavior is not established.
 - OAD-015 remains partially resolved; no tax, currency, discount, commercial, API, runtime or schema policy is approved by this audit.
+
+
+## 11. Catalog, product, category, and recipe follow-up (2026-12-02)
+
+The detailed source trace is recorded in `27_CATALOG_PRODUCT_CATEGORY_AND_RECIPE_SOURCE_AUDIT.md`.
+
+- V9 has Category and Item as its catalog tables; Item combines catalog fields and stock. Variants, modifiers/add-ons, bundles, unit conversion, serial/lot/expiry and service-duration models were not found. OAD-014 remains OPEN.
+- Item update silently ignores supplied categoryId; category update API is absent; multipart controllers do not invoke Bean Validation.
+- Category soft-delete does not guard active item references. Asset operations are performed before DB outcome and are not transactionally coordinated.
+- No per-store SKU/barcode uniqueness contract or enforcement was found.
+- Recipe save replaces all current mappings; no retained revision/consumption snapshot or cycle/self-reference rejection was found. OAD-013 and OAD-030 remain open.
+- No runtime/API/schema/catalog/asset/inventory/vertical policy is approved by this source audit.
