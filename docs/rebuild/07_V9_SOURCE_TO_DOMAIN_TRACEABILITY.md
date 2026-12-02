@@ -188,3 +188,15 @@ Detailed evidence: `31_FULFILLMENT_AND_KITCHEN_WORKFLOW_AUTHORITY_SOURCE_AUDIT.m
 - Route-level role lists exist, but service methods do not receive the acting principal or enforce action-level permission/station assignment. Async events use Order creator email rather than an established acting-operator identity.
 - No dedicated transition matrix, station/actor authorization, audit-failure, or concurrency integration coverage was found in the inspected test tree.
 - GAP-060–GAP-061 added. OAD-029 remains OPEN; OAD-023/OAD-027 remain separate realtime and audit gates. No state, role, station, schema, API or runtime policy is approved.
+
+
+## 16. HTTP error mapping and API versioning follow-up (2026-12-02)
+
+Detailed evidence: `32_HTTP_ERROR_MAPPING_AND_API_VERSIONING_SOURCE_AUDIT.md`.
+
+- `ApiErrorResponse` exposes statusCode/message/path/optional details/local timestamp, but no stable application code or correlation ID.
+- `BusinessException` universally maps to 400, including selected not-found outcomes; Category deletion separately maps BusinessException to 404. Equivalent semantics are inconsistent.
+- `ResponseStatusException` reasons are returned verbatim. Category JSON parsing and User registration append caught exception messages; User registration catches broad Exception and maps it to 400.
+- `TenantFilter` uses `sendError`; JwtRequestFilter leaves invalid-token requests unauthenticated; SecurityConfig has no custom AuthenticationEntryPoint/AccessDeniedHandler. Filter-chain rejections are not proven to use ApiErrorResponse.
+- `/api/v1.0` is configured as servlet context path; controller mappings are unversioned. OAD-018 still lacks approved version/coexistence/deprecation semantics.
+- GAP-062–GAP-063 added. OAD-018/OAD-028 remain OPEN; no error or versioning behavior is approved.

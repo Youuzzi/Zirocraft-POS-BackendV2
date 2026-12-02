@@ -56,3 +56,5 @@ Both rebuild audit documents are design/discovery artifacts only. They do not ap
 33. `30_TERMINAL_POS_SESSION_AND_DEVICE_TRUST_SOURCE_AUDIT.md` — read-only trace of legacy terminal DDL versus V9/runtime mappings, STORE session/token lifecycle, client-supplied terminal attribution, device trust, idle activity and revocation gaps; GAP-058–GAP-059 added, OAD-007 remains OPEN.
 
 34. `31_FULFILLMENT_AND_KITCHEN_WORKFLOW_AUTHORITY_SOURCE_AUDIT.md` — read-only trace of direct fulfillment/Kitchen status mutation, transition validation, actor attribution, station/vertical authority and test coverage; GAP-060–GAP-061 added, OAD-029 remains OPEN.
+
+35. `32_HTTP_ERROR_MAPPING_AND_API_VERSIONING_SOURCE_AUDIT.md` — read-only trace of MVC and filter-chain error mapping, exception-reason exposure, validation coverage, and the existing `/api/v1.0` context path; GAP-062–GAP-063 added, OAD-018/OAD-028 remain OPEN.
