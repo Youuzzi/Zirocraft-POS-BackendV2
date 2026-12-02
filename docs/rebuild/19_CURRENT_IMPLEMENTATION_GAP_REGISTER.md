@@ -1,10 +1,10 @@
 # Current POS Implementation Gap Register
 
 **Document ID:** ZP-REBUILD-021  
-**Version:** 1.7  
+**Version:** 1.8  
 **Date:** 2026-12-02  
 **Status:** VERIFIED SOURCE-BASELINE / GAP REGISTER — not implementation approval  
-**Baseline commit:** `1e32066c4e6c7a92b1aa8470f8b67c833c4377a1`  
+**Baseline commit:** `a2c926089aa56c6a32855d0a95ed30865e43c5c8`  
 **Scope:** Current GitHub `main` source and controlled architecture/governance documents.
 
 ## 1. Purpose and evidence rules
@@ -91,6 +91,16 @@ This pass inspected the current `main` source after PR #39. It is source/configu
 - DDL and repository-wide source search confirm four unmapped V9 tables: `tbl_account_tokens`, `tbl_store_policies`, `tbl_order_counters`, and `tbl_approvals`. The order counter has test-fixture cleanup usage but no production consumer. Ownership and lifecycle remain open under OAD-026/OAD-033.
 - Detailed evidence: `22_ORDER_LIFECYCLE_AND_V9_TABLE_SOURCE_AUDIT.md`. No runtime/schema/policy changes are authorized.
 
+## 2E. Audit, payment, and financial finalization verification pass (2026-12-02)
+
+- Tenant `AuditLogEntity` is mutable and uses a standard repository; V9 `tbl_audit_logs` has no append-only UPDATE/DELETE triggers. Platform audit differs: `PlatformAuditLogEntity` is `@Immutable` and V9 has UPDATE/DELETE rejection triggers for `tbl_platform_audit_logs`.
+- Tenant audit service call sites are sparse. Shift open, expense creation and close have no explicit audit call. Order events use `@Async @EventListener` and call audit asynchronously; no transactional outbox or durable delivery guarantee is established.
+- `AuditController` is owner-only but returns `AuditLogEntity` directly and converts all read exceptions into an empty list, obscuring failure.
+- Legacy payment is represented by order-level `paymentStatus` and `paymentMethod`. Checkout records one method/status; pending payment permits only a single full settlement and rejects PARTIAL. No payment-attempt, settlement, refund, or cash-movement implementation/table was found in the inspected tree/V9 baseline.
+- Paid-order void restores inventory and subtracts local shift sales aggregates; it does not establish an external cash/card refund or provider reversal. V9 `REFUNDED`/ `REFUND` vocabulary is not an implemented workflow.
+- Shift close is a cash-count snapshot for one shift. No period finalization run, readiness snapshot, immutable financial report snapshot, or post-finalization adjustment implementation was found. OAD-035's coordinator pattern is accepted, but detailed period and data ownership remain open.
+- Detailed evidence and missing verification: `24_AUDIT_PAYMENT_AND_FINANCIAL_FINALIZATION_SOURCE_AUDIT.md`. OAD-010, OAD-027, OAD-031 and OAD-035 remain decision gates; no runtime/schema/accounting/payment-gateway changes are authorized.
+ 
 ## 3. Verified implementation gaps
 
 | ID | Priority | Area | Current evidence | Gap / consequence | Required next evidence or action | Decision dependency |
@@ -113,6 +123,10 @@ This pass inspected the current `main` source after PR #39. It is source/configu
 | GAP-028 | P1 | Shift/cash amount request validation | Expense/open/close accept untyped Map payloads and have no explicit non-null/range validation in controller/service; V9 only has expense CHECK(amount > 0), no equivalent shift amount checks | Invalid amounts may reach persistence and produce DB-level errors; stable domain validation and opening/actual cash rules are undefined | Define amount/precision/range rules; use typed validated request contracts and stable errors after owner policy; test null/zero/negative/precision/overflow | OAD-009, OAD-018 |
 | GAP-029 | P1 | Shift and expense audit evidence | ShiftServiceImpl has no AuditServiceImpl calls for open, expense creation or close; tenant AuditLogEntity/Repository remain mutable and V9 tenant audit table has no append-only triggers; observed audit call sites are sparse; async order audit is not a durable outbox; AuditController hides read failures as an empty list | Business lifecycle events lack explicit durable actor-attributed audit evidence in inspected source | Define atomic audit events and failure policy; test successful and failed audit persistence before implementing | OAD-027, OAD-009 |
 | GAP-030 | P1 | Store-local shift Business Date | openShift assigns LocalDate.now() using JVM default timezone; no Business Calendar/Store timezone resolution in the call path | Shift Business Date may not follow Store-local timezone/cutoff for multi-timezone operation | Integrate only through approved Business Calendar contract; add timezone, DST, cutoff and historical-attribution tests | OAD-006 |
+| GAP-031 | P1 | Tenant audit integrity and delivery | Mutable tenant audit entity/repository; no V9 append-only tenant audit triggers; order audit is asynchronous without durable outbox evidence; sparse business-action calls; read failures hidden as empty history | Critical business history is not proven atomic, durable, tamper-resistant or complete | Define event/actor/atomicity/failure/retention contract; add failure-injection, replay, immutability and read-error tests | OAD-027 |
+| GAP-032 | P1 | Payment records and settlement lifecycle | Legacy order stores one payment method/status; no payment attempt, settlement, refund or cash-movement entity/table/flow found; PARTIAL payment is rejected | Split tender, partial settlement, provider evidence, fees, settlement reconciliation and payment reversals are unsupported/unverified | Resolve OAD-010/OAD-031; design payment attempt/settlement lifecycle and MySQL idempotency/reconciliation tests before schema changes | OAD-010, OAD-031 |
+| GAP-033 | P1 | Paid void versus refund semantics | Paid void restores stock and subtracts shift aggregates; no customer/provider refund flow; V9 REFUNDED/REFUND vocabulary only | Local order/shift reversal can be mistaken for returning funds; refund and void semantics are not established | Define paid cancellation, refund, partial refund, provider reversal, approval and idempotency contracts; add adversarial tests | OAD-010, OAD-027, OAD-031 |
+| GAP-034 | P1 | Financial-period finalization | Shift close records physical cash and variance; no period finalization run, cross-domain readiness snapshot, immutable financial snapshot or adjustment flow found | Shift close cannot establish reconciled, immutable store-period financial reporting | Resolve period identity, domain readiness, source watermark, snapshot owner, exception policy and recovery before implementation | OAD-006, OAD-027, OAD-035 |
 | GAP-017 | P1 | Response DTO/property authorization (SEC-11) | Legacy Order, Shift, and Audit controllers return persistence entities directly; selected serialization exclusions/tests exist but no complete role-specific property allowlists | Persistence model changes can alter API output; shift financial and audit metadata fields lack explicit endpoint field policy | Introduce endpoint-specific DTOs, define role-aware property allowlists, and add positive/negative endpoint tests across nested and collection responses | OAD-004, OAD-024, OAD-018 |
 | GAP-018 | P1 | Realtime endpoint verification | WebSocket starter exists; no app handler/config found; unauthenticated `/ws-ziro/info` test returns 401 | Tested handshake is fail-closed but authenticated transport/subscription/store authorization and packaged mappings remain unverified | Keep disabled; test all transport paths and packaged handler mappings before any activation | OAD-023 |
 | GAP-007 | P1 | Scope context lifecycle | `TenantFilter`, `OrderEventListener`, and `ShiftCleanupTask` set/clear `StoreContext` in visible request/async/scheduled paths; `TenantConfig` has no discovered callers | Main-path cleanup is visible but not directly tested; duplicate holder remains dead-code/compatibility risk; full executor propagation is unproven | Add exception-path, async and scheduled cleanup/isolation tests; confirm dead-code candidate with full search; define one target context contract | OAD-001, OAD-004 |
@@ -183,4 +197,5 @@ Revalidate this register against current `main` before each implementation wave.
 | 1.4 | 2026-12-02 | Added order lifecycle, counter/idempotency concurrency, fractional quantity and four unmapped V9 table findings |
 | 1.5 | 2026-12-02 | Added Employee Shift/Cash Session boundary, same-store authorization, amount validation, audit evidence and Store-local Business Date findings |
 | 1.6 | 2026-12-02 | Extended Cash boundary evidence to OrderServiceImpl revenue mutations and absence of V9 payment/cash-movement tables |
-| 1.7 | 2026-12-02 | Added tenant audit immutability, async call-site, test-coverage and audit-read failure evidence |
+| 1.7 | 2026-12-02 | Added tenant audit immutability, async call-site, test-coverage and audit-read failure evidence | Prior revision |
+| 1.8 | 2026-12-02 | Added payment/settlement, paid void versus refund, tenant audit delivery, and financial-period finalization source gaps | Current revision |

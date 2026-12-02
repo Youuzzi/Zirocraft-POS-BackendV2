@@ -97,3 +97,14 @@ The detailed source trace is recorded in `23_EMPLOYEE_SHIFT_AND_CASH_ACCOUNTABIL
 - `AuditController` catches all read exceptions and returns an empty list, obscuring retrieval failure.
 - These are source-level distinctions and gaps, not evidence of production audit rows being altered or lost. OAD-027 remains the policy gate.
 
+
+
+## 8. Audit, payment, and financial finalization follow-up (2026-12-02)
+
+The detailed source trace is recorded in `24_AUDIT_PAYMENT_AND_FINANCIAL_FINALIZATION_SOURCE_AUDIT.md`.
+
+- Tenant audit is mutable and lacks the append-only DDL controls present on platform audit; critical order audit is asynchronous via `@Async @EventListener`, not a durable outbox. Shift/expense lifecycle audit calls are absent, and audit read failures are returned as empty results.
+- Legacy payment is a single order-level method/status; pending settlement rejects PARTIAL. No payment-attempt, settlement, refund or cash-movement model was found in the inspected source tree/V9 schema.
+- Paid-order void reverses stock and shift aggregates, but no customer/provider refund or settlement reversal is implemented by that path. V9 REFUNDED/REFUND enum vocabulary is not proof of a refund workflow.
+- Shift close records physical cash and variance for a shift; no period-level readiness/finalization run or immutable financial snapshot was found.
+- OAD-010, OAD-027, OAD-031 and OAD-035 remain open/partially resolved as recorded in the canonical OAD register. No schema, payment gateway, accounting or runtime policy is approved by this source audit.
