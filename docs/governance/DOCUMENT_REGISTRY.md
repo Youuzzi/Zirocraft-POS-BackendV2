@@ -1,9 +1,9 @@
 # ZiroPOS Document Registry
 
 **Document ID:** ZP-GOV-DOC-REG-001
-**Version:** 7.7
+**Version:** 8.0
 **Status:** ACTIVE — authoritative document identity and inventory register
-**Last updated:** 2026-12-02
+**Last updated:** 2026-12-03
 **Authority:** Repository-wide document identity, canonical path, category, version, and recorded status.
 
 ---
@@ -74,7 +74,7 @@ Used for controlled discovery, audit, and design artifacts that support the isol
 | ZP-ARCH-003 | Domain Catalog and Boundaries | `docs/architecture/03_DOMAIN_CATALOG_AND_BOUNDARIES.md` | 1.8 | PROPOSED — Partial owner decisions recorded; full domain catalog pending owner review |
 | ZP-ARCH-004 | Dependency and Integration Rules | `docs/architecture/04_DEPENDENCY_AND_INTEGRATION_RULES.md` | Not declared in source | PROPOSED — Enforce after module boundaries are approved |
 | ZP-ARCH-005 | Database and Migration Strategy | `docs/architecture/05_DATABASE_AND_MIGRATION_STRATEGY.md` | Not declared in source | PROPOSED — V9 baseline owner-confirmed; deployment parity and upgrade path remain unverified |
-| ZP-ARCH-006 | API Contract Strategy & Implementation Specification | `docs/architecture/06_API_CONTRACT_STRATEGY.md` | 1.4 | PROPOSED — implementation and standards-based acceptance criteria added; validate against current backend and frontend contracts |
+| ZP-ARCH-006 | API Contract Strategy & Implementation Specification | `docs/architecture/06_API_CONTRACT_STRATEGY.md` | 1.6 | PROPOSED — standards-based API baseline with legacy source audit evidence; target contracts and OADs remain open |
 | ZP-ARCH-007 | Final Backend Refactor Roadmap | `docs/architecture/07_FINAL_BACKEND_REFACTOR_ROADMAP.md` | 1.2 | APPROVED — PRIMARY IMPLEMENTATION ROADMAP |
 | ZP-ARCH-008 | Frontend Architecture and Backend Integration | `docs/architecture/08_FRONTEND_ARCHITECTURE_AND_INTEGRATION.md` | Not declared in source | PROPOSED — Current frontend implementation requires review |
 | ZP-ARCH-009 | Verification and Quality Matrix | `docs/architecture/09_VERIFICATION_AND_QUALITY_MATRIX.md` | Not declared in source | PROPOSED — Tailor test execution to repository and implementation |
@@ -247,7 +247,8 @@ Non-Markdown assets and application source files are outside this documentation 
 | 7.6 | 2026-12-02 | Registered Store configuration/lifecycle/Business Calendar audit and GAP-053–GAP-057; OAD-001/002/005/006/026 remain decision gates | Prior release |
 | 7.7 | 2026-12-02 | Registered terminal/POS session/device trust source audit and GAP-058–GAP-059; OAD-007 remains OPEN and GAP-052 session evidence refined | Prior release |
 | 7.8 | 2026-12-02 | Registered fulfillment/Kitchen workflow authority audit and GAP-060–GAP-061; OAD-029 remains OPEN, no workflow or role policy approved | Prior release |
-| 7.9 | 2026-12-02 | Registered HTTP error mapping and API versioning audit, GAP-062–GAP-063; OAD-018/OAD-028 remain OPEN | Active release |
+| 7.9 | 2026-12-02 | Registered HTTP error mapping and API versioning audit, GAP-062–GAP-063; OAD-018/OAD-028 remain OPEN | Prior release |
+| 8.0 | 2026-12-03 | Registered API contract surface source audit ZP-REBUILD-035 and GAP-064–GAP-067; reconciled API strategy version and registry metadata | Active release |
 
 | ZP-REBUILD-024 | Order Lifecycle and V9 Unmapped Table Source Audit | `docs/rebuild/22_ORDER_LIFECYCLE_AND_V9_TABLE_SOURCE_AUDIT.md` | 1.0 | READ-ONLY SOURCE AUDIT — no order, payment, approval, or schema policy approved |
 
@@ -263,3 +264,5 @@ Non-Markdown assets and application source files are outside this documentation 
 | ZP-REBUILD-033 | Fulfillment and Kitchen Workflow Authority Source Audit | `docs/rebuild/31_FULFILLMENT_AND_KITCHEN_WORKFLOW_AUTHORITY_SOURCE_AUDIT.md` | 1.0 | READ-ONLY LEGACY SOURCE AUDIT — no fulfillment, Kitchen, station, override, vertical workflow, or role policy approved |
 
 | ZP-REBUILD-034 | HTTP Error Mapping and API Versioning Source Audit | `docs/rebuild/32_HTTP_ERROR_MAPPING_AND_API_VERSIONING_SOURCE_AUDIT.md` | 1.0 | READ-ONLY LEGACY SOURCE AUDIT — no error mapping, stable code registry, RFC 9457 envelope, correlation, or version compatibility policy approved |
+
+| ZP-REBUILD-035 | API Contract Surface Source Audit | `docs/rebuild/33_API_CONTRACT_SURFACE_SOURCE_AUDIT.md` | 1.0 | READ-ONLY LEGACY SOURCE AUDIT — no endpoint DTO, validation, pagination, OpenAPI security, or compatibility policy approved |
