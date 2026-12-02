@@ -82,7 +82,7 @@ The following mismatches are directly visible in the frontend service and backen
 
 The global frontend `ApiResponse<T>` type assumes `success/message/data/statusCode/timestamp`. The inspected success controller methods return DTOs, entities, lists, or pagination objects directly rather than that envelope. No global success-response wrapper was established by the inspected controller signatures. Therefore service code reading `response.data.data` is not supported by the observed success response shape.
 
-The frontend `PaginatedResponse<T>` additionally expects `currentPage`, `pageSize`, `hasNext`, and `hasPrevious`; exact backend wrapper field names must be compared and pinned in a generated contract before claiming compatibility. This audit does not infer that every page currently renders a failure; it records the incompatible declared assumptions.
+The legacy backend `PaginatedResponse<T>` was inspected directly: its `content`, `totalPages`, `totalElements`, `currentPage`, `pageSize`, `hasNext`, and `hasPrevious` fields match the frontend interface. This is a verified partial shape match for paged endpoints, not proof that all services return that wrapper or that the shared `ApiResponse.data` envelope exists. No automated consumer contract test pins this compatibility. This audit does not infer that every page currently renders a failure; it records the unverified cross-endpoint contract.
 
 ## 5. Authorization and feature-state ownership
 
