@@ -143,3 +143,14 @@ The detailed source trace is recorded in `27_CATALOG_PRODUCT_CATEGORY_AND_RECIPE
 - No per-store SKU/barcode uniqueness contract or enforcement was found.
 - Recipe save replaces all current mappings; no retained revision/consumption snapshot or cycle/self-reference rejection was found. OAD-013 and OAD-030 remain open.
 - No runtime/API/schema/catalog/asset/inventory/vertical policy is approved by this source audit.
+
+
+## 12. Identity, membership, and authorization follow-up (2026-12-02)
+
+The detailed source trace is recorded in `28_IDENTITY_MEMBERSHIP_AND_AUTHORIZATION_SOURCE_AUDIT.md`.
+
+- `tbl_users` maps to global internal login identity; `tbl_store_memberships` maps directly to store membership and role. Neither is customer identity. No tenant-membership or separate store-assignment relation exists in V9; OAD-001/OAD-004 remain OPEN.
+- Store roles are enforced by selected HTTP route matchers and reloaded from the database per request. The inspected application services do not demonstrate a centralized permission evaluator or complete OAD-024 role-grant lifecycle enforcement.
+- Platform membership, permission, and append-only audit persistence exist, but platform authentication/session, permission evaluation, enforcement, and audit production were not found in the inspected production tree. Platform entities are scaffolding, not proof of an active control plane.
+- `tbl_account_tokens` is unmapped. Password reset, email verification, invitation tokens, MFA, and a complete supervisor PIN attempt/approval lifecycle were not found.
+- STORE refresh rotation/reuse detection and membership revalidation exist. Ordinary-request idle-session activity update and password-change invalidation are not established. No identity, authorization, MFA, PIN, JWT, schema, or runtime policy is approved.
