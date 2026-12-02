@@ -1,10 +1,10 @@
 # Current POS Implementation Gap Register
 
 **Document ID:** ZP-REBUILD-021  
-**Version:** 1.8  
+**Version:** 1.9  
 **Date:** 2026-12-02  
 **Status:** VERIFIED SOURCE-BASELINE / GAP REGISTER — not implementation approval  
-**Baseline commit:** `a2c926089aa56c6a32855d0a95ed30865e43c5c8`  
+**Baseline commit:** `ef10707777bdf8b6d293d174f2ed4791e0efd2b8`  
 **Scope:** Current GitHub `main` source and controlled architecture/governance documents.
 
 ## 1. Purpose and evidence rules
@@ -101,6 +101,16 @@ This pass inspected the current `main` source after PR #39. It is source/configu
 - Shift close is a cash-count snapshot for one shift. No period finalization run, readiness snapshot, immutable financial report snapshot, or post-finalization adjustment implementation was found. OAD-035's coordinator pattern is accepted, but detailed period and data ownership remain open.
 - Detailed evidence and missing verification: `24_AUDIT_PAYMENT_AND_FINANCIAL_FINALIZATION_SOURCE_AUDIT.md`. OAD-010, OAD-027, OAD-031 and OAD-035 remain decision gates; no runtime/schema/accounting/payment-gateway changes are authorized.
  
+## 2F. Pricing, tax, discount, and receipt verification pass (2026-12-02)
+
+- Legacy `PricingEngine` applies service charge to subtotal, tax to subtotal plus service, then rounds gross total to the nearest 500 using HALF_UP. The 500 quantum is hardcoded and is not currency/tender/policy-aware.
+- `SettingServiceImpl` lazily creates defaults of Rp, 11% tax, 5% service and Rp100,000 float. `SettingController` accepts/returns the persistence entity; inspected service path has no rate/range validation. Updating settings copies store name, float, tax and service but not currency symbol/day-close hour.
+- Checkout derives line price from the server catalog; client price and total are not trusted for persisted calculation. Checkout sets discount to zero; no discount/promotion application path was found in inspected production source.
+- Per-line tax/discount/service/modifier snapshot columns exist in entity/V9 DDL but are not populated in inspected checkout/edit paths.
+- Active-order edit recalculates subtotal using current catalog price but leaves existing line `basePrice`/`finalPrice` snapshots unchanged, creating a possible mismatch after catalog price changes.
+- Receipt snapshot is created for paid checkout/payment; serializer exceptions are caught and only logged, allowing paid order persistence without a receipt snapshot. Snapshot omits payment method and currency identity; receipt recovery/reprint and policy-version behavior are unverified.
+- OAD-015 remains partially resolved. Detailed evidence: `25_PRICING_TAX_DISCOUNT_AND_RECEIPT_SOURCE_AUDIT.md`. No tax, currency, discount, commercial, API, runtime or schema policy is approved.
+ 
 ## 3. Verified implementation gaps
 
 | ID | Priority | Area | Current evidence | Gap / consequence | Required next evidence or action | Decision dependency |
@@ -127,6 +137,10 @@ This pass inspected the current `main` source after PR #39. It is source/configu
 | GAP-032 | P1 | Payment records and settlement lifecycle | Legacy order stores one payment method/status; no payment attempt, settlement, refund or cash-movement entity/table/flow found; PARTIAL payment is rejected | Split tender, partial settlement, provider evidence, fees, settlement reconciliation and payment reversals are unsupported/unverified | Resolve OAD-010/OAD-031; design payment attempt/settlement lifecycle and MySQL idempotency/reconciliation tests before schema changes | OAD-010, OAD-031 |
 | GAP-033 | P1 | Paid void versus refund semantics | Paid void restores stock and subtracts shift aggregates; no customer/provider refund flow; V9 REFUNDED/REFUND vocabulary only | Local order/shift reversal can be mistaken for returning funds; refund and void semantics are not established | Define paid cancellation, refund, partial refund, provider reversal, approval and idempotency contracts; add adversarial tests | OAD-010, OAD-027, OAD-031 |
 | GAP-034 | P1 | Financial-period finalization | Shift close records physical cash and variance; no period finalization run, cross-domain readiness snapshot, immutable financial snapshot or adjustment flow found | Shift close cannot establish reconciled, immutable store-period financial reporting | Resolve period identity, domain readiness, source watermark, snapshot owner, exception policy and recovery before implementation | OAD-006, OAD-027, OAD-035 |
+| GAP-035 | P1 | Pricing, tax, and rounding policy | Legacy formula applies service to subtotal, tax to subtotal plus service, and hardcodes nearest-500 rounding; lazy defaults hardcode Rp/11%/5% | Legacy formula/defaults are not established as approved currency-, jurisdiction-, tender- or effective-date-aware policy | Resolve currency, tax inclusion/jurisdiction, service charge, calculation order, tender rounding and effective dating; add boundary tests | OAD-015 |
+| GAP-036 | P1 | Discount and per-line pricing lifecycle | Checkout forces order discount to zero; no discount/promotion application path found; line tax/discount/service/modifier snapshot fields are not populated in inspected paths | Discount eligibility/stacking and line-level calculation evidence are not implemented/verified | Define discount model, authority, stacking, allocation and snapshot semantics before implementing; add adversarial pricing tests | OAD-010, OAD-015 |
+| GAP-037 | P1 | Editable order price snapshot consistency | Active-order edit recalculates subtotal from current catalog price but does not update existing line base/final price snapshots | Existing line snapshots can disagree with line subtotal and subsequent receipt after catalog price changes | Define accepted-order price amendment semantics; preserve price/policy provenance and test catalog price changes during pending order edits | OAD-010, OAD-015 |
+| GAP-038 | P1 | Receipt snapshot reliability and completeness | Receipt serialization exceptions are swallowed; snapshot omits payment method/currency identity and has no verified recovery/reprint/versioning contract | Paid orders may persist without a receipt snapshot; receipt evidence may be incomplete or unrecoverable | Define receipt issuance/completeness/failure/recovery/reprint contract and test serialization failure, immutability and historical reproducibility | OAD-010, OAD-015, OAD-018, OAD-027 |
 | GAP-017 | P1 | Response DTO/property authorization (SEC-11) | Legacy Order, Shift, and Audit controllers return persistence entities directly; selected serialization exclusions/tests exist but no complete role-specific property allowlists | Persistence model changes can alter API output; shift financial and audit metadata fields lack explicit endpoint field policy | Introduce endpoint-specific DTOs, define role-aware property allowlists, and add positive/negative endpoint tests across nested and collection responses | OAD-004, OAD-024, OAD-018 |
 | GAP-018 | P1 | Realtime endpoint verification | WebSocket starter exists; no app handler/config found; unauthenticated `/ws-ziro/info` test returns 401 | Tested handshake is fail-closed but authenticated transport/subscription/store authorization and packaged mappings remain unverified | Keep disabled; test all transport paths and packaged handler mappings before any activation | OAD-023 |
 | GAP-007 | P1 | Scope context lifecycle | `TenantFilter`, `OrderEventListener`, and `ShiftCleanupTask` set/clear `StoreContext` in visible request/async/scheduled paths; `TenantConfig` has no discovered callers | Main-path cleanup is visible but not directly tested; duplicate holder remains dead-code/compatibility risk; full executor propagation is unproven | Add exception-path, async and scheduled cleanup/isolation tests; confirm dead-code candidate with full search; define one target context contract | OAD-001, OAD-004 |
@@ -198,4 +212,5 @@ Revalidate this register against current `main` before each implementation wave.
 | 1.5 | 2026-12-02 | Added Employee Shift/Cash Session boundary, same-store authorization, amount validation, audit evidence and Store-local Business Date findings |
 | 1.6 | 2026-12-02 | Extended Cash boundary evidence to OrderServiceImpl revenue mutations and absence of V9 payment/cash-movement tables |
 | 1.7 | 2026-12-02 | Added tenant audit immutability, async call-site, test-coverage and audit-read failure evidence | Prior revision |
-| 1.8 | 2026-12-02 | Added payment/settlement, paid void versus refund, tenant audit delivery, and financial-period finalization source gaps | Current revision |
+| 1.8 | 2026-12-02 | Added payment/settlement, paid void versus refund, tenant audit delivery, and financial-period finalization source gaps | Prior revision |
+| 1.9 | 2026-12-02 | Added pricing/tax policy, discount lifecycle, editable price snapshot consistency, and receipt reliability gaps | Current revision |
