@@ -345,9 +345,23 @@ coexist?
 
 ### OAD-020 --- Subscription Billing Scope
 
+**Status:** OPEN — decision brief prepared; owner decision required.
+
 **Question:** Is initial subscription functionality limited to
 entitlement configuration, or does it include invoicing, payment
 collection, grace periods, and suspension?
+
+**Current recommendation (ZP-REBUILD-020, 2026-12-02; not owner-approved):**
+Use a staged subscription lifecycle. The initial commercial foundation
+should manage Tenant-anchored subscriptions, plan/entitlement assignment,
+contract dates, invoice records, and auditable manual payment-status
+reconciliation where required. Do not integrate an automated payment
+gateway or store payment credentials in the initial scope. Define
+configurable grace and suspension policy, but require explicit, auditable
+platform action for suspension until automated collection, dunning, and
+recovery behavior are separately approved. Keep entitlement enforcement
+in POS and billing governance in the Central Platform; platform billing
+must not directly mutate POS business data.
 
 **Why it matters:** Prevents platform scope from expanding prematurely.
 
