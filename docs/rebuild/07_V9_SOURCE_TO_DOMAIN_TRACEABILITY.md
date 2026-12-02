@@ -73,3 +73,27 @@ The follow-up source trace is recorded in `22_ORDER_LIFECYCLE_AND_V9_TABLE_SOURC
 - The current order request accepts integer quantity only. V9 order-line, item stock, stock ledger and recipe quantities use decimal precision; existing `intValue()` conversions make fractional semantics unsafe to assume.
 - Checkout, active-order edit, pending payment and void paths are present. No refund/return/cancel endpoint or production refund implementation was found in the inspected source tree; V9 status/action enums are schema vocabulary only.
 - The four unmapped tables have distinct lifecycle questions: token security, typed policy registry, atomic order numbering, and one-time sensitive-action approvals. No ownership/mapping is accepted by this audit.
+
+
+## 6. Employee Shift and Cash accountability follow-up (2026-12-02)
+
+The detailed source trace is recorded in `23_EMPLOYEE_SHIFT_AND_CASH_ACCOUNTABILITY_SOURCE_AUDIT.md`.
+
+- Legacy `ShiftEntity` and V9 `tbl_shifts` combine employee shift lifecycle with opening/actual cash, cash/non-cash sales, expenses, expected balance and variance. No separate Cash Session implementation was found in the inspected source tree, despite OAD-009's owner-approved separation principle.
+- `/shifts/**` route authorization includes cashier, supervisor, admin and owner. Shift close/expense service methods validate the actor as a member of the active store but do not explicitly compare the actor to the shift owner or require a separate delegation permission. Cross-store denial is tested; same-store cross-member policy is not.
+- Expense/open/close inputs are untyped maps without explicit controller/service amount validation. V9 has a positive expense CHECK but no equivalent checks for shift opening/actual cash.
+- Shift open, expense creation and close do not call `AuditServiceImpl`; stale-shift detection is not a substitute for business-action audit evidence.
+- Shift open assigns `LocalDate.now()`, not a Store-local Business Calendar result; OAD-006 governs the target Business Date contract.
+- Shift and expense endpoints return persistence entities directly; broader property allowlist issue remains tracked under GAP-017.
+
+
+
+## 7. Tenant and platform audit distinction (2026-12-02)
+
+- Tenant `tbl_audit_logs` maps to mutable `AuditLogEntity` and standard `AuditLogRepository`; inspected V9 DDL defines no append-only UPDATE/DELETE triggers for this table.
+- Platform `tbl_platform_audit_logs` maps to `@Immutable PlatformAuditLogEntity` and V9 has database triggers rejecting UPDATE and DELETE.
+- Observed tenant audit service call sites include item create/delete, recipe update, asynchronous order event handling and stale-shift detection. Shift open, expense and close have no explicit audit calls.
+- `OrderEventListener` uses `@Async @EventListener`; no transactional event listener or durable outbox is established by this source path.
+- `AuditController` catches all read exceptions and returns an empty list, obscuring retrieval failure.
+- These are source-level distinctions and gaps, not evidence of production audit rows being altered or lost. OAD-027 remains the policy gate.
+
