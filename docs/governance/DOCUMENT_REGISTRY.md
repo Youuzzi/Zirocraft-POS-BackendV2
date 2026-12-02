@@ -1,7 +1,7 @@
 # ZiroPOS Document Registry
 
 **Document ID:** ZP-GOV-DOC-REG-001
-**Version:** 7.0
+**Version:** 7.1
 **Status:** ACTIVE — authoritative document identity and inventory register
 **Last updated:** 2026-12-02
 **Authority:** Repository-wide document identity, canonical path, category, version, and recorded status.
@@ -237,8 +237,11 @@ Non-Markdown assets and application source files are outside this documentation 
 | 6.3 | 2026-12-02 | Registered current implementation gap register based on verified main source baseline; no implementation or OAD approval implied | Prior release |
 | 6.4 | 2026-12-02 | Registered runtime entry-point and store-context verification revision; packaged-JAR proof remains open | Prior release |
 | 6.5 | 2026-12-02 | Registered realtime exposure and SEC-11 response-property source audit; no endpoint activation or remediation approval | Prior release |
-| 6.6 | 2026-12-02 | Registered POS inventory balance and stock-ledger source audit; no source-of-truth or schema decision implied | Active release |
+| 6.6 | 2026-12-02 | Registered POS inventory balance and stock-ledger source audit; no source-of-truth or schema decision implied | Prior release |
+| 7.0 | 2026-12-02 | Registered Employee Shift and Cash Accountability source audit and synchronized GAP-026–GAP-030 | Prior release |
+| 7.1 | 2026-12-02 | Registered tenant audit, payment/settlement, refund, and financial-period finalization source audit; no OAD closure or implementation approval | Active release |
 
 | ZP-REBUILD-024 | Order Lifecycle and V9 Unmapped Table Source Audit | `docs/rebuild/22_ORDER_LIFECYCLE_AND_V9_TABLE_SOURCE_AUDIT.md` | 1.0 | READ-ONLY SOURCE AUDIT — no order, payment, approval, or schema policy approved |
 
 | ZP-REBUILD-025 | Employee Shift and Cash Accountability Source Audit | `docs/rebuild/23_EMPLOYEE_SHIFT_AND_CASH_ACCOUNTABILITY_SOURCE_AUDIT.md` | 1.2 | READ-ONLY LEGACY SOURCE AUDIT — no shift, cash, role, or financial policy approved |
+| ZP-REBUILD-026 | Audit Trail, Payment Lifecycle, and Financial Finalization Source Audit | `docs/rebuild/24_AUDIT_PAYMENT_AND_FINANCIAL_FINALIZATION_SOURCE_AUDIT.md` | 1.0 | READ-ONLY LEGACY SOURCE AUDIT — no audit, payment, refund, accounting, or schema policy approved |
