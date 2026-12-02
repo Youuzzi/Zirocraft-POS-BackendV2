@@ -299,4 +299,3 @@ Revalidate this register against current `main` before each implementation wave.
 | 2.6 | 2026-12-02 | Added stable HTTP error contract and API version compatibility findings GAP-062–GAP-063 | Prior revision |
 | 2.7 | 2026-12-03 | Added API DTO boundary, request validation, bounded collection/pagination, and OpenAPI operation-security findings GAP-064–GAP-067 | Prior revision |
 | 2.8 | 2026-12-03 | Added cross-repository frontend authentication/session, endpoint/payload, response-envelope/pagination, and demo-state integration findings GAP-068–GAP-071 | Current revision |
-| 2.8 | 2026-12-03 | Added cross-repository frontend authentication/session, endpoint/payload, response-envelope/pagination, and demo-state integration findings GAP-068–GAP-071 | Current revision |
