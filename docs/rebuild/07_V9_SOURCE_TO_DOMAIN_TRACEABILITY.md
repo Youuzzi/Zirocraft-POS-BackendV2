@@ -131,3 +131,15 @@ The detailed source trace is recorded in `26_CUSTOMER_LOYALTY_PROMOTION_AND_VOUC
 - No loyalty account/points ledger or promotion/campaign/voucher/redemption model or V9 tables were found. Checkout sets discount to zero.
 - Canonical OAD register has no dedicated customer/CRM/loyalty/promotion OAD. OAD-014/015 do not imply approval of these capabilities. Owner decision is required before implementation or schema work.
 - GAP-039–GAP-041 record the verified absence and required decision gates; no runtime/API/schema/commercial policy is approved.
+
+
+## 11. Catalog, product, category, and recipe follow-up (2026-12-02)
+
+The detailed source trace is recorded in `27_CATALOG_PRODUCT_CATEGORY_AND_RECIPE_SOURCE_AUDIT.md`.
+
+- V9 has Category and Item as its catalog tables; Item combines catalog fields and stock. Variants, modifiers/add-ons, bundles, unit conversion, serial/lot/expiry and service-duration models were not found. OAD-014 remains OPEN.
+- Item update silently ignores supplied categoryId; category update API is absent; multipart controllers do not invoke Bean Validation.
+- Category soft-delete does not guard active item references. Asset operations are performed before DB outcome and are not transactionally coordinated.
+- No per-store SKU/barcode uniqueness contract or enforcement was found.
+- Recipe save replaces all current mappings; no retained revision/consumption snapshot or cycle/self-reference rejection was found. OAD-013 and OAD-030 remain open.
+- No runtime/API/schema/catalog/asset/inventory/vertical policy is approved by this source audit.

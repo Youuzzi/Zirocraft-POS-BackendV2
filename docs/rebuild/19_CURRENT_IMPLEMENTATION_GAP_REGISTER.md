@@ -1,7 +1,7 @@
 # Current POS Implementation Gap Register
 
 **Document ID:** ZP-REBUILD-021  
-**Version:** 2.0  
+**Version:** 2.1  
 **Date:** 2026-12-02  
 **Status:** VERIFIED SOURCE-BASELINE / GAP REGISTER — not implementation approval  
 **Baseline commit:** `6b86d5e9c5ac199191c9e3f71bec95c877015726`  
@@ -120,6 +120,16 @@ This pass inspected the current `main` source after PR #39. It is source/configu
 - The canonical OAD register has no dedicated CRM/customer/loyalty/promotion decision. OAD-014 Catalog and OAD-015 Pricing do not approve those domains.
 - Detailed evidence and missing tests: `26_CUSTOMER_LOYALTY_PROMOTION_AND_VOUCHER_SOURCE_AUDIT.md`. No customer identity, loyalty, marketing, promotion, voucher, discount or schema policy is approved.
  
+## 2H. Catalog, product, category, and recipe verification pass (2026-12-02)
+
+- V9 catalog has only Category and Item tables; Item combines catalog identity/pricing/cost with stock. No variant, modifier/add-on, bundle, unit conversion, price list, serial/lot/expiry, or service-duration extension was found. OAD-014 remains OPEN.
+- Item update accepts `categoryId` in `ItemRequest` but never resolves or assigns it; no category update endpoint was found. Multipart controllers manually deserialize JSON and do not invoke Bean Validation with `@Valid`.
+- Category soft-delete has no active-item guard/reassignment policy. The category image is deleted before the database soft-delete operation.
+- Item create uploads before DB persistence; item image replacement deletes old file before new upload. External asset operations are not atomic with DB transactions and have no durable cleanup/reconciliation path.
+- V9 has no per-store unique SKU/barcode constraints and ItemService has no duplicate check. Intended identifier uniqueness remains undecided.
+- Recipe replacement deletes prior rows and inserts the submitted map; successful changes do not retain revisions or consumption-time snapshot. Audit stores only ingredient count. Self-reference/cycle prevention was not found. OAD-030 and OAD-013 remain open.
+- Detailed evidence and test gaps: `27_CATALOG_PRODUCT_CATEGORY_AND_RECIPE_SOURCE_AUDIT.md`. No catalog, schema, asset, inventory or vertical policy is approved.
+ 
 ## 3. Verified implementation gaps
 
 | ID | Priority | Area | Current evidence | Gap / consequence | Required next evidence or action | Decision dependency |
@@ -153,6 +163,11 @@ This pass inspected the current `main` source after PR #39. It is source/configu
 | GAP-039 | P1 | Customer identity and order relationship | Order stores only free-text `customer_name` with Walk-in default; no customer profile/master, stable customer reference, API or customer history contract found; internal users/store memberships are distinct | No reliable customer identity, deduplication, customer attribution or customer-scoped order history capability | Obtain owner decision on MVP and tenant/brand/store ownership; define separate customer identity, privacy, lifecycle and order-reference contracts before implementation | New owner decision required; do not infer from OAD-014/015 |
 | GAP-040 | P2 | Loyalty account and points ledger | No customer loyalty account, points ledger, earn/redeem, expiry, adjustment or reversal lifecycle found in source/V9 DDL | Loyalty balances and point liability cannot be reconstructed or safely redeemed | Decide whether loyalty is in scope and its store/tenant/brand boundary; if approved, design append-only idempotent points ledger and void/refund reversal contract | New owner decision required |
 | GAP-041 | P2 | Promotion and voucher lifecycle | No campaign/promotion/voucher model or redemption flow found; checkout discount remains zero and discount snapshot columns are not a redemption implementation | Eligibility, usage limits, stacking, secure voucher redemption, budget and reversal are undefined | Decide scope and commercial policy; coordinate with OAD-010/012/015/027 and payment/receipt snapshots before implementation | New owner decision required; related OAD-010/012/015/027 |
+| GAP-042 | P1 | Catalog/product model and vertical extensions | Category/Item is a simple single-category item model with stock embedded; no variant/modifier/add-on, bundle, unit conversion, serial/lot/expiry, service-duration or vertical extension found | Current legacy model is not evidence of an approved universal catalog model | Resolve universal versus vertical-specific fields, product identity, variants/modifiers and units before target catalog implementation | OAD-014 |
+| GAP-043 | P1 | Catalog lifecycle and request validation | Item update ignores request categoryId; no category update endpoint; multipart controllers bypass Bean Validation annotations; category soft-delete has no active-item policy | API accepts fields it does not apply and malformed data may bypass declared DTO validation; active items may reference hidden categories | Define category reassignment/deletion policy and validated API contracts; add multipart boundary and active-reference tests | OAD-014, OAD-018 |
+| GAP-044 | P2 | SKU/barcode identity constraints | No per-store unique SKU/barcode DDL constraint or explicit duplicate check/normalization contract found | Duplicate identifiers can exist; lookup and scan behavior is undefined | Decide identifier cardinality, normalization, symbologies and per-store uniqueness before adding constraints | OAD-014 |
+| GAP-045 | P1 | Catalog asset/database consistency | Upload/delete operations happen before DB transaction outcome; replacement deletes old file before new upload; no durable cleanup/reconciliation path found | Failed upload/DB operations can leave orphaned assets or persisted URLs pointing to missing files | Define storage lifecycle, staged replacement, cleanup/retry and reconciliation contract; test injected failures | OAD-018, OAD-027 |
+| GAP-046 | P1 | Recipe revision and cycle integrity | Recipe updates delete/reinsert current mapping with count-only audit; no revision/consumption snapshot or self/cycle rejection found | Historical order consumption cannot be tied to a retained recipe revision; cyclic/self-referencing BOM behavior is not explicitly guarded | Resolve recipe revision/effective-date/consumption snapshot and cycle policy; add MySQL history, cycle and concurrency tests | OAD-013, OAD-030 |
 | GAP-017 | P1 | Response DTO/property authorization (SEC-11) | Legacy Order, Shift, and Audit controllers return persistence entities directly; selected serialization exclusions/tests exist but no complete role-specific property allowlists | Persistence model changes can alter API output; shift financial and audit metadata fields lack explicit endpoint field policy | Introduce endpoint-specific DTOs, define role-aware property allowlists, and add positive/negative endpoint tests across nested and collection responses | OAD-004, OAD-024, OAD-018 |
 | GAP-018 | P1 | Realtime endpoint verification | WebSocket starter exists; no app handler/config found; unauthenticated `/ws-ziro/info` test returns 401 | Tested handshake is fail-closed but authenticated transport/subscription/store authorization and packaged mappings remain unverified | Keep disabled; test all transport paths and packaged handler mappings before any activation | OAD-023 |
 | GAP-007 | P1 | Scope context lifecycle | `TenantFilter`, `OrderEventListener`, and `ShiftCleanupTask` set/clear `StoreContext` in visible request/async/scheduled paths; `TenantConfig` has no discovered callers | Main-path cleanup is visible but not directly tested; duplicate holder remains dead-code/compatibility risk; full executor propagation is unproven | Add exception-path, async and scheduled cleanup/isolation tests; confirm dead-code candidate with full search; define one target context contract | OAD-001, OAD-004 |
@@ -226,4 +241,5 @@ Revalidate this register against current `main` before each implementation wave.
 | 1.7 | 2026-12-02 | Added tenant audit immutability, async call-site, test-coverage and audit-read failure evidence | Prior revision |
 | 1.8 | 2026-12-02 | Added payment/settlement, paid void versus refund, tenant audit delivery, and financial-period finalization source gaps | Prior revision |
 | 1.9 | 2026-12-02 | Added pricing/tax policy, discount lifecycle, editable price snapshot consistency, and receipt reliability gaps | Prior revision |
-| 2.0 | 2026-12-02 | Added customer identity/order association, loyalty ledger, and promotion/voucher lifecycle source gaps | Current revision |
+| 2.0 | 2026-12-02 | Added customer identity/order association, loyalty ledger, and promotion/voucher lifecycle source gaps | Prior revision |
+| 2.1 | 2026-12-02 | Added catalog model, catalog lifecycle/validation, SKU/barcode, asset consistency, and recipe revision/cycle gaps | Current revision |
