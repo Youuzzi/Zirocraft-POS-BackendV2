@@ -2,9 +2,9 @@
 
 **Document ID:** ZP-REBUILD-021  
 **Version:** 2.7  
-**Date:** 2026-12-02  
+**Date:** 2026-12-03  
 **Status:** VERIFIED SOURCE-BASELINE / GAP REGISTER — not implementation approval  
-**Baseline commit:** `20b51e3c1eb0a09e9b1db4275db18b03bfb37f63`  
+**Baseline commit:** `1dd8fa4ad4611fc28d9c5ac61cee3384b35d9852`  
 **Scope:** Current GitHub `main` source and controlled architecture/governance documents.
 
 ## 1. Purpose and evidence rules
