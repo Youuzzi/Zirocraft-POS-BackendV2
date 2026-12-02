@@ -280,4 +280,6 @@ Revalidate this register against current `main` before each implementation wave.
 | 2.1 | 2026-12-02 | Added catalog model, catalog lifecycle/validation, SKU/barcode, asset consistency, and recipe revision/cycle gaps | Prior revision |
 | 2.2 | 2026-12-02 | Added platform authorization, tenant membership/store assignment, service-boundary permission, account-token, MFA/PIN, and session lifecycle findings GAP-047–GAP-052 | Prior revision |
 | 2.3 | 2026-12-02 | Added Store timezone/operating configuration, Business Calendar, settings/policy registry, Business Date reporting attribution, and Tenant/Store lifecycle enforcement findings GAP-053–GAP-057 | Prior revision |
-| 2.4 | 2026-12-02 | Added terminal registry/device trust findings GAP-058–GAP-059 and refined session idle/password-change evidence in GAP-052 | Prior revision |\n| 2.5 | 2026-12-02 | Added fulfillment authority and Kitchen item transition/actor evidence findings GAP-060–GAP-061 | Prior revision |\n| 2.6 | 2026-12-02 | Added stable HTTP error contract and API version compatibility findings GAP-062–GAP-063 | Current revision |
+| 2.4 | 2026-12-02 | Added terminal registry/device trust findings GAP-058–GAP-059 and refined session idle/password-change evidence in GAP-052 | Prior revision |
+| 2.5 | 2026-12-02 | Added fulfillment authority and Kitchen item transition/actor evidence findings GAP-060–GAP-061 | Prior revision |
+| 2.6 | 2026-12-02 | Added stable HTTP error contract and API version compatibility findings GAP-062–GAP-063 | Current revision |
