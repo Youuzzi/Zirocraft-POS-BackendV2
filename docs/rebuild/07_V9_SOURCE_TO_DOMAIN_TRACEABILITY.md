@@ -164,3 +164,15 @@ Detailed evidence: `29_STORE_CONFIGURATION_LIFECYCLE_AND_BUSINESS_CALENDAR_SOURC
 - `tbl_settings` maps partially to SettingEntity/SettingServiceImpl. GET creates hard-coded defaults, PUT omits currency symbol/day-close hour, and day-close hour has no production consumer. `tbl_store_policies` has JSON key/value DDL but no production entity/repository/service consumer (OAD-026/OAD-033 OPEN).
 - No Business Calendar/policy/period/cursor implementation was found. Shift creation uses JVM-default LocalDate; orders inherit Shift date; selected recent-order/dashboard windows use fixed Asia/Jakarta and created_at. OAD-006 principles are owner-approved but detailed design remains open.
 - GAP-053–GAP-057 added. No lifecycle, timezone, policy, Business Calendar, schema, or runtime change approved.
+
+
+## 14. Terminal, device trust, and POS session follow-up (2026-12-02)
+
+Detailed evidence: `30_TERMINAL_POS_SESSION_AND_DEVICE_TRUST_SOURCE_AUDIT.md`.
+
+- STORE authentication sessions and hashed refresh-token rotation are implemented. Access tokens carry a session ID; each protected request checks session revocation/expiry and revalidates user and Store membership.
+- Session device fields contain User-Agent and remote IP metadata only. No terminal registry, device fingerprint verification, or terminal-to-session binding was found in the V9 runtime.
+- Client-supplied OrderRequest.terminalId flows through OrderEvent into AuditLogEntity.terminalId without a registered-terminal lookup; this is unverified attribution, not trusted device identity.
+- Legacy db/schema.sql contains tbl_terminals/tbl_shift_sessions and terminal references, while the V9 Testcontainers schema and mapped Shift/Order entities do not. The two schema artifacts must not be conflated or treated as deployed-database parity.
+- Ordinary access requests do not update lastSeenAt; successful refresh does. PASSWORD_CHANGED is declared but no session-revocation consumer was found. GAP-052 is refined; GAP-058–GAP-059 added.
+- OAD-007 remains OPEN. No terminal, device, session, API, schema, JWT, or runtime policy is approved by this audit.
