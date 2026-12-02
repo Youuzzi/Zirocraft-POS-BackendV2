@@ -42,7 +42,8 @@ This pass inspected the current `main` source after PR #39. It is source/configu
 - **Verified configuration:** `pom.xml` explicitly configures Spring Boot Maven Plugin `mainClass=com.zirocraft.billingsoftware.BillingsoftwareApplication`; its adjacent comment says the packaged default remains legacy until the cutover gate.
 - **Verified configuration:** the legacy entry point enables scheduling and async execution. The isolated `PosApplication` scans only `com.zirocraft.pos`.
 - **Verified configuration:** `application-pos.properties` uses `POS_DB_URL`, `POS_DB_USERNAME`, and `POS_DB_PASSWORD`, with Hibernate `validate` and Open Session in View disabled. The default `application.properties` remains legacy and has `ddl-auto=update` and `open-in-view=true`.
-- **Not yet verified:** no packaged JAR was built and inspected in this pass. Therefore the POM's configured main class is verified, but the actual artifact manifest/start-class and profile selection in CI/deployment still require artifact-level evidence.
+- **CI packaging evidence:** the CodeQL workflow runs `./mvnw --batch-mode --no-transfer-progress -DskipTests package`; the quality workflow runs `-Pquality verify`. These commands build/package the project, but neither workflow retains the executable JAR as an artifact for manifest inspection.
+- **Not yet verified:** the actual packaged JAR manifest/start-class and profile selection in deployment have not been inspected. The POM's configured main class is verified, while artifact/deployment behavior remains an evidence gap.
 
 ### Legacy store-context call-site trace
 
