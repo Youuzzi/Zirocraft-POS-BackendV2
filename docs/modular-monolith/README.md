@@ -100,6 +100,10 @@ This authorization is executed safely in stages:
 
 No change to `main`, PR merge, production cutover, or irreversible external data operation is implied by this branch-level work.
 
+## Verified legacy cleanup already applied
+
+- Removed `src/main/java/com/zirocraft/billingsoftware/config/TenantConfig.java` after repository-wide code search confirmed there were no production or test callers. The legacy `StoreContext` remains untouched; this deletion removes only an unused duplicate ThreadLocal holder.
+
 ## Current Phase 1 inventory evidence
 
 - [Backend Source File Inventory — Phase 1 Initial Baseline](../rebuild/35_BACKEND_SOURCE_FILE_INVENTORY_PHASE1.md) — inventories all production Java source paths, legacy/new namespace split, test paths, runtime resources, and provisional file dispositions. This is a partial working inventory; source-level dependency tracing and Phase 1 exit criteria remain open.
