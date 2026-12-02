@@ -250,7 +250,6 @@ Non-Markdown assets and application source files are outside this documentation 
 | 7.9 | 2026-12-02 | Registered HTTP error mapping and API versioning audit, GAP-062–GAP-063; OAD-018/OAD-028 remain OPEN | Prior release |
 | 8.0 | 2026-12-03 | Registered API contract surface source audit ZP-REBUILD-035 and GAP-064–GAP-067; reconciled API strategy version and registry metadata | Active release |
 | 8.1 | 2026-12-03 | Registered cross-repository frontend consumer audit ZP-REBUILD-036 and GAP-068–GAP-071; synchronized rebuild navigation | Active release |
-| 8.1 | 2026-12-03 | Registered cross-repository frontend consumer audit ZP-REBUILD-036 and GAP-068–GAP-071; synchronized rebuild navigation | Active release |
 
 | ZP-REBUILD-024 | Order Lifecycle and V9 Unmapped Table Source Audit | `docs/rebuild/22_ORDER_LIFECYCLE_AND_V9_TABLE_SOURCE_AUDIT.md` | 1.0 | READ-ONLY SOURCE AUDIT — no order, payment, approval, or schema policy approved |
 
