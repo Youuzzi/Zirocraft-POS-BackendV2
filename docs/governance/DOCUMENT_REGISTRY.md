@@ -1,7 +1,7 @@
 # ZiroPOS Document Registry
 
 **Document ID:** ZP-GOV-DOC-REG-001
-**Version:** 6.4
+**Version:** 6.5
 **Status:** ACTIVE — authoritative document identity and inventory register
 **Last updated:** 2026-12-02
 **Authority:** Repository-wide document identity, canonical path, category, version, and recorded status.
@@ -135,7 +135,8 @@ Used for controlled discovery, audit, and design artifacts that support the isol
 | ZP-REBUILD-018 | OAD-002 Business Type and Vertical Scope Decision Brief | `docs/rebuild/16_OAD_002_BUSINESS_TYPE_SCOPE_DECISION_BRIEF.md` | 1.0 | PROPOSED DECISION BRIEF — Option B recommended for owner review; OAD-002 remains OPEN |
 | ZP-REBUILD-019 | OAD-003 Plan and Capability Scope Decision Brief | `docs/rebuild/17_OAD_003_PLAN_AND_CAPABILITY_SCOPE_DECISION_BRIEF.md` | 1.0 | PROPOSED DECISION BRIEF — Option C recommended for owner review; OAD-003 remains OPEN |
 | ZP-REBUILD-020 | OAD-020 Subscription Billing Scope Decision Brief | `docs/rebuild/18_OAD_020_SUBSCRIPTION_BILLING_SCOPE_DECISION_BRIEF.md` | 1.0 | PROPOSED DECISION BRIEF — staged billing scope recommended for owner review; OAD-020 remains OPEN |
-| ZP-REBUILD-021 | Current POS Implementation Gap Register | `docs/rebuild/19_CURRENT_IMPLEMENTATION_GAP_REGISTER.md` | 1.1 | VERIFIED SOURCE-BASELINE / GAP REGISTER — no implementation or OAD approval implied |
+| ZP-REBUILD-021 | Current POS Implementation Gap Register | `docs/rebuild/19_CURRENT_IMPLEMENTATION_GAP_REGISTER.md` | 1.2 | VERIFIED SOURCE-BASELINE / GAP REGISTER — no implementation or OAD approval implied |
+| ZP-REBUILD-022 | Realtime Exposure and Legacy API Property Audit | `docs/rebuild/20_REALTIME_AND_SEC11_RESPONSE_PROPERTY_AUDIT.md` | 1.0 | VERIFIED SOURCE REVIEW / SECURITY GAP INVENTORY — no remediation or OAD approval implied |
 
 ## 7. Navigation and supporting documentation artifacts
 
@@ -232,4 +233,6 @@ Non-Markdown assets and application source files are outside this documentation 
 | 6.0 | 2026-12-02 | Registered OAD-002 Business Type and Vertical Scope decision brief; recommendation only, no OAD closure or runtime/schema approval | Active release |
 | 6.1 | 2026-12-02 | Registered OAD-003 Plan and Capability Scope decision brief; recommendation only, no OAD closure or subscription/entitlement/runtime approval | Prior release |
 | 6.2 | 2026-12-02 | Registered OAD-020 Subscription Billing Scope decision brief; recommendation only, no OAD closure or billing/payment/runtime approval | Prior release |
-| 6.3 | 2026-12-02 | Registered current implementation gap register based on verified main source baseline; no implementation or OAD approval implied | Active release |
+| 6.3 | 2026-12-02 | Registered current implementation gap register based on verified main source baseline; no implementation or OAD approval implied | Prior release |
+| 6.4 | 2026-12-02 | Registered runtime entry-point and store-context verification revision; packaged-JAR proof remains open | Prior release |
+| 6.5 | 2026-12-02 | Registered realtime exposure and SEC-11 response-property source audit; no endpoint activation or remediation approval | Active release |
