@@ -246,7 +246,8 @@ Non-Markdown assets and application source files are outside this documentation 
 | 7.5 | 2026-12-02 | Registered identity/membership/authorization source audit and GAP-047–GAP-052; OAD-001/004/024/025 remain open | Prior release |
 | 7.6 | 2026-12-02 | Registered Store configuration/lifecycle/Business Calendar audit and GAP-053–GAP-057; OAD-001/002/005/006/026 remain decision gates | Prior release |
 | 7.7 | 2026-12-02 | Registered terminal/POS session/device trust source audit and GAP-058–GAP-059; OAD-007 remains OPEN and GAP-052 session evidence refined | Prior release |
-| 7.8 | 2026-12-02 | Registered fulfillment/Kitchen workflow authority audit and GAP-060–GAP-061; OAD-029 remains OPEN, no workflow or role policy approved | Prior release |\n| 7.9 | 2026-12-02 | Registered HTTP error mapping and API versioning audit, GAP-062–GAP-063; OAD-018/OAD-028 remain OPEN | Active release |
+| 7.8 | 2026-12-02 | Registered fulfillment/Kitchen workflow authority audit and GAP-060–GAP-061; OAD-029 remains OPEN, no workflow or role policy approved | Prior release |
+| 7.9 | 2026-12-02 | Registered HTTP error mapping and API versioning audit, GAP-062–GAP-063; OAD-018/OAD-028 remain OPEN | Active release |
 
 | ZP-REBUILD-024 | Order Lifecycle and V9 Unmapped Table Source Audit | `docs/rebuild/22_ORDER_LIFECYCLE_AND_V9_TABLE_SOURCE_AUDIT.md` | 1.0 | READ-ONLY SOURCE AUDIT — no order, payment, approval, or schema policy approved |
 
