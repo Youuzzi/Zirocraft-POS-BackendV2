@@ -1,7 +1,7 @@
 # ZiroPOS Document Registry
 
 **Document ID:** ZP-GOV-DOC-REG-001
-**Version:** 7.4
+**Version:** 7.5
 **Status:** ACTIVE — authoritative document identity and inventory register
 **Last updated:** 2026-12-02
 **Authority:** Repository-wide document identity, canonical path, category, version, and recorded status.
@@ -242,7 +242,8 @@ Non-Markdown assets and application source files are outside this documentation 
 | 7.1 | 2026-12-02 | Registered tenant audit, payment/settlement, refund, and financial-period finalization source audit; no OAD closure or implementation approval | Prior release |
 | 7.2 | 2026-12-02 | Registered pricing/tax/discount/receipt source audit and GAP-035–GAP-038; OAD-015 remains partially resolved | Prior release |
 | 7.3 | 2026-12-02 | Registered customer/loyalty/promotion/voucher source audit and GAP-039–GAP-041; new owner decisions required before implementation | Prior release |
-| 7.4 | 2026-12-02 | Registered catalog/product/category/recipe source audit and GAP-042–GAP-046; OAD-013/014/030 remain open | Active release |
+| 7.4 | 2026-12-02 | Registered catalog/product/category/recipe source audit and GAP-042–GAP-046; OAD-013/014/030 remain open | Prior release |
+| 7.5 | 2026-12-02 | Registered identity/membership/authorization source audit and GAP-047–GAP-052; OAD-001/004/024/025 remain open | Active release |
 
 | ZP-REBUILD-024 | Order Lifecycle and V9 Unmapped Table Source Audit | `docs/rebuild/22_ORDER_LIFECYCLE_AND_V9_TABLE_SOURCE_AUDIT.md` | 1.0 | READ-ONLY SOURCE AUDIT — no order, payment, approval, or schema policy approved |
 
@@ -251,3 +252,4 @@ Non-Markdown assets and application source files are outside this documentation 
 | ZP-REBUILD-027 | Pricing, Tax, Discount, and Receipt Source Audit | `docs/rebuild/25_PRICING_TAX_DISCOUNT_AND_RECEIPT_SOURCE_AUDIT.md` | 1.0 | READ-ONLY LEGACY SOURCE AUDIT — no tax, currency, discount, commercial, or schema policy approved |
 | ZP-REBUILD-028 | Customer, Loyalty, Promotion, and Voucher Source Audit | `docs/rebuild/26_CUSTOMER_LOYALTY_PROMOTION_AND_VOUCHER_SOURCE_AUDIT.md` | 1.0 | READ-ONLY SOURCE AUDIT — no CRM, customer identity, loyalty, promotion, voucher, or marketing policy approved |
 | ZP-REBUILD-029 | Catalog, Product, Category, and Recipe Source Audit | `docs/rebuild/27_CATALOG_PRODUCT_CATEGORY_AND_RECIPE_SOURCE_AUDIT.md` | 1.0 | READ-ONLY SOURCE AUDIT — no catalog, inventory, asset, or vertical policy approved |
+| ZP-REBUILD-030 | Identity, Membership, Role, and Permission Enforcement Source Audit | `docs/rebuild/28_IDENTITY_MEMBERSHIP_AND_AUTHORIZATION_SOURCE_AUDIT.md` | 1.0 | READ-ONLY LEGACY SOURCE AUDIT — no identity, membership, role, permission, MFA, or platform-access policy approved |
