@@ -1,7 +1,7 @@
 # Current POS Implementation Gap Register
 
 **Document ID:** ZP-REBUILD-021  
-**Version:** 2.9  
+**Version:** 3.0  
 **Date:** 2026-12-03  
 **Status:** VERIFIED SOURCE-BASELINE / GAP REGISTER — not implementation approval  
 **Baseline commit:** `1dd8fa4ad4611fc28d9c5ac61cee3384b35d9852`  
@@ -29,7 +29,7 @@ Verified baseline:
 3. The Maven packaged default main class is still `com.zirocraft.billingsoftware.BillingsoftwareApplication`. The POM explicitly says the default artifact remains legacy until the new-runtime cutover gate.
 4. Legacy `application.properties` still configures `spring.jpa.hibernate.ddl-auto=update` and `spring.jpa.open-in-view=true`; it uses `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, and `JWT_SECRET`.
 5. The legacy `SecurityConfig` enables method security and a stateless JWT chain, but contains route-level role rules tied to legacy role names and a CORS localhost fallback.
-6. Legacy `StoreContext` and `TenantConfig` are two separate ThreadLocal holders for store scope. Their coexistence requires an explicit compatibility/cleanup plan and complete call-site tracing.
+6. Legacy `StoreContext` remains the active legacy store-scope holder. The unused `TenantConfig` duplicate has been removed after repository-wide code search found no production or test callers; its only source occurrence outside its own declaration was a historical comment in `StoreContext`.
 7. No complete Tenant, Store, Identity, Membership, Authorization, Subscription, Entitlement, Order, Payment, Cash, Inventory, or Audit module exists under the new POS namespace in the inspected tree.
 8. The WebSocket starter dependency is present in the POM, but no WebSocket/STOMP configuration class appears in the inspected source tree. The older threat matrix records a disabled legacy KDS containment state; keep that fail-closed posture unless current runtime evidence proves otherwise.
 
@@ -50,16 +50,16 @@ This pass inspected the current `main` source after PR #39. It is source/configu
 - `TenantFilter` clears `StoreContext` before processing, derives a store ID from the bearer token, validates the store, sets the context, and clears it in `finally`. It is registered in the Spring Security chain; servlet auto-registration is explicitly disabled in `SecurityConfig`.
 - Store-scoped services/controllers and `AuditServiceImpl` read `StoreContext`. `OrderEventListener` establishes the event's explicit store ID on its async thread and clears it in `finally`.
 - `ShiftCleanupTask` establishes a store scope for each active store and clears it in each loop iteration's `finally`. It is a scheduled job under the legacy application.
-- `TenantConfig` declares an independent ThreadLocal and setter/getter/clear methods. Repository-wide source search found no production or test call sites beyond its own declaration; classify it as a **dead-code candidate**, not yet approved for deletion.
+- **Removed from the new cleanup branch:** `TenantConfig` was a duplicate legacy ThreadLocal holder with no production or test callers. Repository-wide GitHub code search found only its own declaration, a historical `StoreContext` comment stating it had replaced `TenantConfig`, and documentation references. The class is deleted; active `StoreContext` call sites are unchanged.
 - **Test evidence and limits:** `TenantIsolationIntegrationTest` covers store-bound access tokens, session store binding, rejection of a soft-deleted store, and an unauthenticated legacy WebSocket handshake. It does not directly assert ThreadLocal cleanup, missing/invalid store-claim behavior, async listener cleanup, scheduled-job isolation, or TenantConfig usage. No dedicated tests for `OrderEventListener` or `ShiftCleanupTask` were found in the inspected test tree.
-- **Residual risk:** cleanup is visible in the principal request/async/scheduled paths, but that does not prove context propagation across every executor or transaction boundary. The two context holders remain a maintenance hazard until callers and compatibility are exhaustively verified.
+- **Residual risk:** cleanup is visible in the principal request/async/scheduled paths, but that does not prove context propagation across every executor or transaction boundary. Removing the unused duplicate does not consolidate or replace active `StoreContext` behavior.
 
 ### Required follow-up
 
 1. Build the exact CI packaging command and inspect the resulting executable JAR manifest/start-class; test each supported profile with safe test-only datasource settings.
 2. Add focused tests for TenantFilter cleanup on success and exception, missing/invalid claims, async event scope isolation/cleanup, and scheduled per-store isolation/cleanup.
-3. Confirm the absence of TenantConfig callers with a full repository search at the implementation commit; remove it only in a separate reviewed change with regression coverage.
-4. Do not replace or consolidate context holders as a drive-by cleanup. Define the target Tenant/Store request context only under the approved tenant and authorization contracts.
+3. **Completed in cleanup branch:** repository-wide source search confirmed no `TenantConfig` callers; the dead class is removed. No active context behavior or persistence was changed.
+4. Do not replace or consolidate active legacy context behavior as a drive-by cleanup. Define the target Tenant/Store request context only under the approved tenant and authorization contracts.
 
 ## 2B. Realtime and SEC-11 response-property verification pass (2026-12-02)
 
