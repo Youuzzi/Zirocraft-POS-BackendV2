@@ -43,3 +43,5 @@ Both rebuild audit documents are design/discovery artifacts only. They do not ap
 26. `24_AUDIT_PAYMENT_AND_FINANCIAL_FINALIZATION_SOURCE_AUDIT.md` — read-only trace of tenant/platform audit guarantees, asynchronous audit delivery, order-level payment, paid void versus refund, and absence of financial-period finalization; no audit, payment, refund, accounting, or schema policy approved.
 
 27. `25_PRICING_TAX_DISCOUNT_AND_RECEIPT_SOURCE_AUDIT.md` — read-only trace of legacy pricing/tax formula, store-setting defaults, discount and per-line snapshots, editable-order price consistency, and receipt reliability; no tax, currency, discount, commercial or schema policy approved.
+
+28. `26_CUSTOMER_LOYALTY_PROMOTION_AND_VOUCHER_SOURCE_AUDIT.md` — read-only source audit of free-text customer attribution, internal-user versus customer identity boundary, absence of loyalty ledger, and absence of promotion/voucher redemption; no CRM, loyalty, marketing, discount, voucher or schema policy approved.

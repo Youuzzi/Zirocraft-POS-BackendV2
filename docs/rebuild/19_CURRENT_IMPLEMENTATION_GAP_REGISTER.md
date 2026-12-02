@@ -1,10 +1,10 @@
 # Current POS Implementation Gap Register
 
 **Document ID:** ZP-REBUILD-021  
-**Version:** 1.9  
+**Version:** 2.0  
 **Date:** 2026-12-02  
 **Status:** VERIFIED SOURCE-BASELINE / GAP REGISTER — not implementation approval  
-**Baseline commit:** `ef10707777bdf8b6d293d174f2ed4791e0efd2b8`  
+**Baseline commit:** `6b86d5e9c5ac199191c9e3f71bec95c877015726`  
 **Scope:** Current GitHub `main` source and controlled architecture/governance documents.
 
 ## 1. Purpose and evidence rules
@@ -111,6 +111,15 @@ This pass inspected the current `main` source after PR #39. It is source/configu
 - Receipt snapshot is created for paid checkout/payment; serializer exceptions are caught and only logged, allowing paid order persistence without a receipt snapshot. Snapshot omits payment method and currency identity; receipt recovery/reprint and policy-version behavior are unverified.
 - OAD-015 remains partially resolved. Detailed evidence: `25_PRICING_TAX_DISCOUNT_AND_RECEIPT_SOURCE_AUDIT.md`. No tax, currency, discount, commercial, API, runtime or schema policy is approved.
  
+## 2G. Customer, loyalty, promotion, and voucher verification pass (2026-12-02)
+
+- No dedicated customer entity/repository/service/controller/API or V9 customer table was found. Orders accept only free-text `customerName`, defaulting to `Walk-in`; there is no stable customer ID or customer order-history contract in the inspected path.
+- Global `UserEntity` is internal authentication identity and `MembershipEntity` is store-scoped operator authorization. Neither is a customer or loyalty account.
+- No loyalty account, points ledger, earn/redeem, expiry, adjustment or reversal model was found in source or V9 DDL.
+- No promotion/campaign/voucher entity, API, redemption service or V9 table was found. Checkout sets order discount to zero; existing discount columns are not evidence of a working promotion lifecycle.
+- The canonical OAD register has no dedicated CRM/customer/loyalty/promotion decision. OAD-014 Catalog and OAD-015 Pricing do not approve those domains.
+- Detailed evidence and missing tests: `26_CUSTOMER_LOYALTY_PROMOTION_AND_VOUCHER_SOURCE_AUDIT.md`. No customer identity, loyalty, marketing, promotion, voucher, discount or schema policy is approved.
+ 
 ## 3. Verified implementation gaps
 
 | ID | Priority | Area | Current evidence | Gap / consequence | Required next evidence or action | Decision dependency |
@@ -141,6 +150,9 @@ This pass inspected the current `main` source after PR #39. It is source/configu
 | GAP-036 | P1 | Discount and per-line pricing lifecycle | Checkout forces order discount to zero; no discount/promotion application path found; line tax/discount/service/modifier snapshot fields are not populated in inspected paths | Discount eligibility/stacking and line-level calculation evidence are not implemented/verified | Define discount model, authority, stacking, allocation and snapshot semantics before implementing; add adversarial pricing tests | OAD-010, OAD-015 |
 | GAP-037 | P1 | Editable order price snapshot consistency | Active-order edit recalculates subtotal from current catalog price but does not update existing line base/final price snapshots | Existing line snapshots can disagree with line subtotal and subsequent receipt after catalog price changes | Define accepted-order price amendment semantics; preserve price/policy provenance and test catalog price changes during pending order edits | OAD-010, OAD-015 |
 | GAP-038 | P1 | Receipt snapshot reliability and completeness | Receipt serialization exceptions are swallowed; snapshot omits payment method/currency identity and has no verified recovery/reprint/versioning contract | Paid orders may persist without a receipt snapshot; receipt evidence may be incomplete or unrecoverable | Define receipt issuance/completeness/failure/recovery/reprint contract and test serialization failure, immutability and historical reproducibility | OAD-010, OAD-015, OAD-018, OAD-027 |
+| GAP-039 | P1 | Customer identity and order relationship | Order stores only free-text `customer_name` with Walk-in default; no customer profile/master, stable customer reference, API or customer history contract found; internal users/store memberships are distinct | No reliable customer identity, deduplication, customer attribution or customer-scoped order history capability | Obtain owner decision on MVP and tenant/brand/store ownership; define separate customer identity, privacy, lifecycle and order-reference contracts before implementation | New owner decision required; do not infer from OAD-014/015 |
+| GAP-040 | P2 | Loyalty account and points ledger | No customer loyalty account, points ledger, earn/redeem, expiry, adjustment or reversal lifecycle found in source/V9 DDL | Loyalty balances and point liability cannot be reconstructed or safely redeemed | Decide whether loyalty is in scope and its store/tenant/brand boundary; if approved, design append-only idempotent points ledger and void/refund reversal contract | New owner decision required |
+| GAP-041 | P2 | Promotion and voucher lifecycle | No campaign/promotion/voucher model or redemption flow found; checkout discount remains zero and discount snapshot columns are not a redemption implementation | Eligibility, usage limits, stacking, secure voucher redemption, budget and reversal are undefined | Decide scope and commercial policy; coordinate with OAD-010/012/015/027 and payment/receipt snapshots before implementation | New owner decision required; related OAD-010/012/015/027 |
 | GAP-017 | P1 | Response DTO/property authorization (SEC-11) | Legacy Order, Shift, and Audit controllers return persistence entities directly; selected serialization exclusions/tests exist but no complete role-specific property allowlists | Persistence model changes can alter API output; shift financial and audit metadata fields lack explicit endpoint field policy | Introduce endpoint-specific DTOs, define role-aware property allowlists, and add positive/negative endpoint tests across nested and collection responses | OAD-004, OAD-024, OAD-018 |
 | GAP-018 | P1 | Realtime endpoint verification | WebSocket starter exists; no app handler/config found; unauthenticated `/ws-ziro/info` test returns 401 | Tested handshake is fail-closed but authenticated transport/subscription/store authorization and packaged mappings remain unverified | Keep disabled; test all transport paths and packaged handler mappings before any activation | OAD-023 |
 | GAP-007 | P1 | Scope context lifecycle | `TenantFilter`, `OrderEventListener`, and `ShiftCleanupTask` set/clear `StoreContext` in visible request/async/scheduled paths; `TenantConfig` has no discovered callers | Main-path cleanup is visible but not directly tested; duplicate holder remains dead-code/compatibility risk; full executor propagation is unproven | Add exception-path, async and scheduled cleanup/isolation tests; confirm dead-code candidate with full search; define one target context contract | OAD-001, OAD-004 |
@@ -213,4 +225,5 @@ Revalidate this register against current `main` before each implementation wave.
 | 1.6 | 2026-12-02 | Extended Cash boundary evidence to OrderServiceImpl revenue mutations and absence of V9 payment/cash-movement tables |
 | 1.7 | 2026-12-02 | Added tenant audit immutability, async call-site, test-coverage and audit-read failure evidence | Prior revision |
 | 1.8 | 2026-12-02 | Added payment/settlement, paid void versus refund, tenant audit delivery, and financial-period finalization source gaps | Prior revision |
-| 1.9 | 2026-12-02 | Added pricing/tax policy, discount lifecycle, editable price snapshot consistency, and receipt reliability gaps | Current revision |
+| 1.9 | 2026-12-02 | Added pricing/tax policy, discount lifecycle, editable price snapshot consistency, and receipt reliability gaps | Prior revision |
+| 2.0 | 2026-12-02 | Added customer identity/order association, loyalty ledger, and promotion/voucher lifecycle source gaps | Current revision |

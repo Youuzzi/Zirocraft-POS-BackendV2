@@ -120,3 +120,14 @@ The detailed source trace is recorded in `25_PRICING_TAX_DISCOUNT_AND_RECEIPT_SO
 - Active-order edit updates subtotal using current catalog price but leaves existing line base/final price snapshots unchanged, potentially producing inconsistent receipt lines.
 - Receipt serialization failure is swallowed; a paid order may persist without a snapshot. Snapshot does not include payment method or currency identity; recovery/reprint/versioning behavior is not established.
 - OAD-015 remains partially resolved; no tax, currency, discount, commercial, API, runtime or schema policy is approved by this audit.
+
+
+## 10. Customer, loyalty, promotion, and voucher follow-up (2026-12-02)
+
+The detailed source trace is recorded in `26_CUSTOMER_LOYALTY_PROMOTION_AND_VOUCHER_SOURCE_AUDIT.md`.
+
+- Customer is represented only by optional free-text `customer_name` on Order (default `Walk-in`); no customer master, stable reference, API, or customer order-history query was found.
+- Internal `UserEntity` and store `MembershipEntity` are authentication/operator authorization records, not customer identities or loyalty membership.
+- No loyalty account/points ledger or promotion/campaign/voucher/redemption model or V9 tables were found. Checkout sets discount to zero.
+- Canonical OAD register has no dedicated customer/CRM/loyalty/promotion OAD. OAD-014/015 do not imply approval of these capabilities. Owner decision is required before implementation or schema work.
+- GAP-039–GAP-041 record the verified absence and required decision gates; no runtime/API/schema/commercial policy is approved.
