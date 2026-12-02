@@ -1,7 +1,7 @@
 # Current POS Implementation Gap Register
 
 **Document ID:** ZP-REBUILD-021  
-**Version:** 2.4  
+**Version:** 2.6  
 **Date:** 2026-12-02  
 **Status:** VERIFIED SOURCE-BASELINE / GAP REGISTER — not implementation approval  
 **Baseline commit:** `20b51e3c1eb0a09e9b1db4275db18b03bfb37f63`  
@@ -215,6 +215,8 @@ This pass inspected the current `main` source after PR #39. It is source/configu
 
 | GAP-060 | P1 | Fulfillment authority and transition contract | Legacy Order fulfillment accepts client-supplied enum values and checks only ordinal monotonicity; OAD-029 remains OPEN | No explicit transition graph, prerequisites, derived-state contract, partial-fulfillment semantics, or vertical/channel applicability is enforced | Resolve OAD-029; define allowed transitions and derivation/override contract, then add adversarial and concurrency tests | OAD-010, OAD-029, OAD-027 |
 | GAP-061 | P1 | Kitchen item transition and actor evidence | Legacy item Kitchen status accepts any enum value; service does not receive acting principal and async event uses Order creator email | Item VOID semantics, station authority, transition prerequisites, and reliable actor-attributed audit are not established | Define item lifecycle/station/actor contract; add transition, role, station, audit-failure and concurrent-update tests | OAD-023, OAD-027, OAD-029 |
+| GAP-062 | P1 | Stable and consistent HTTP error contract | `ApiErrorResponse` has no stable machine-readable code or correlation ID; `BusinessException` broadly maps to 400; filter-chain failures may bypass the MVC advice envelope; exception-derived reasons can be returned verbatim | Equivalent failures can produce inconsistent status/envelope semantics, internal exception details may be exposed, and clients lack stable error identifiers across MVC/security paths | Classify business/authentication/authorization/not-found/conflict errors; define safe message and field-error rules, stable code registry, correlation propagation and uniform MVC/filter handling; add cross-layer contract and redaction tests after owner approval | OAD-018, OAD-028, OAD-027 |
+| GAP-063 | P1 | API version compatibility governance | `server.servlet.context-path=/api/v1.0` exists, but controller mappings are unversioned and no approved coexistence, deprecation, sunset, compatibility-window or contract-test policy was found | The current path prefix does not establish version semantics or protect existing clients from breaking changes | Approve versioning mechanism and client coexistence/deprecation policy; publish canonical OpenAPI contract and compatibility checks before changing API paths or payloads | OAD-018 |
 
 ## 4. OAD decision readiness map
 
