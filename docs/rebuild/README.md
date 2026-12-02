@@ -43,3 +43,5 @@ Both rebuild audit documents are design/discovery artifacts only. They do not ap
 26. `24_AUDIT_PAYMENT_AND_FINANCIAL_FINALIZATION_SOURCE_AUDIT.md` — read-only trace of tenant/platform audit guarantees, asynchronous audit delivery, order-level payment, paid void versus refund, and absence of financial-period finalization; no audit, payment, refund, accounting, or schema policy approved.
 
 27. `25_PRICING_TAX_DISCOUNT_AND_RECEIPT_SOURCE_AUDIT.md` — read-only trace of legacy pricing/tax formula, store-setting defaults, discount and per-line snapshots, editable-order price consistency, and receipt reliability; no tax, currency, discount, commercial or schema policy approved.
+
+29. `27_CATALOG_PRODUCT_CATEGORY_AND_RECIPE_SOURCE_AUDIT.md` — read-only trace of Category/Item model boundaries, SKU/barcode identity, ignored category updates, multipart validation, asset/database consistency, and recipe revision/cycle gaps; no catalog, inventory, asset or vertical policy approved.
