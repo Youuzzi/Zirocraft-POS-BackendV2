@@ -1,10 +1,10 @@
 # Current POS Implementation Gap Register
 
 **Document ID:** ZP-REBUILD-021  
-**Version:** 2.2  
+**Version:** 2.3  
 **Date:** 2026-12-02  
 **Status:** VERIFIED SOURCE-BASELINE / GAP REGISTER — not implementation approval  
-**Baseline commit:** `278743066c967813b6c9e85c415b485574e8dc12`  
+**Baseline commit:** `945ce3d97b2bce4d9d0f6b52b522a56714da5f58`  
 **Scope:** Current GitHub `main` source and controlled architecture/governance documents.
 
 ## 1. Purpose and evidence rules
@@ -139,6 +139,14 @@ This pass inspected the current `main` source after PR #39. It is source/configu
 - Access request checks validate persisted session and membership; ordinary-request `last_seen_at` update and password-change invalidation are not established. Detailed source evidence and missing tests: `28_IDENTITY_MEMBERSHIP_AND_AUTHORIZATION_SOURCE_AUDIT.md`.
 - No identity, role, permission, platform access, MFA, PIN, JWT, API, schema, or runtime policy is approved by this audit.
 
+## 2J. Store configuration, lifecycle, and Business Calendar verification pass (2026-12-02)
+
+- Tenant has a persisted status, but inspected store selection and TenantFilter do not enforce it. Store has no lifecycle status, timezone, operating mode, or vertical assignment; OAD-001/OAD-002 remain OPEN.
+- `tbl_settings.day_close_hour` is mapped but unused. Settings GET creates hard-coded defaults; update omits currency symbol and day-close hour. `tbl_store_policies` is an unmapped JSON registry table and OAD-026 remains OPEN.
+- No Business Calendar, Business Date policy, period, or cursor exists. Shift opening uses JVM-default `LocalDate.now()`; orders inherit Shift date. Selected recent-order/dashboard windows use fixed Asia/Jakarta and `created_at`, not Store Business Date.
+- GAP-053–GAP-057 added. Detailed evidence and missing tests: `29_STORE_CONFIGURATION_LIFECYCLE_AND_BUSINESS_CALENDAR_SOURCE_AUDIT.md`.
+- OAD-006 owner-approved principles remain authoritative, but detailed DST, event attribution, offline trust, persistence and transition semantics remain open. No Store, calendar, settings, schema or runtime policy is approved by this audit.
+
 ## 3. Verified implementation gaps
 
 | ID | Priority | Area | Current evidence | Gap / consequence | Required next evidence or action | Decision dependency |
@@ -196,6 +204,12 @@ This pass inspected the current `main` source after PR #39. It is source/configu
 | GAP-050 | P1 | Account recovery and account-token lifecycle | V9 `tbl_account_tokens` has no observed production entity/repository/service consumer | Password reset, email verification, and invitation token lifecycle are not established | Specify hashed one-time token issuance, expiry, consumption, revocation, enumeration resistance, and audit before implementation | Credential/recovery OAD; OAD-027 |
 | GAP-051 | P1 | MFA and supervisor PIN assurance | No MFA implementation found; PIN verifier does not update persisted attempts/lockout or bind approval evidence to actor | Sensitive step-up assurance is not demonstrated; PIN is not MFA or a complete approval record | Owner decision and detailed OAD-025 design; add enrollment/challenge/recovery and PIN adversarial tests | OAD-025, OAD-027 |
 | GAP-052 | P1 | Session lifecycle consistency | STORE session/refresh flow exists; ordinary request idle activity update and password-change invalidation not established; PLATFORM lifecycle absent | Idle timeout and credential-change revocation semantics may differ from intended policy; platform session scope is scaffolding only | Define idle/absolute/session audience semantics and implement MySQL-backed revocation/race tests after policy approval | OAD-005, OAD-025; credential lifecycle |
+
+| GAP-053 | P1 | Store timezone and operating configuration | V9/StoreEntity have no timezone, operating mode, or Store vertical assignment; OAD-006 assigns timezone/operating config ownership to Store | Business Date and Store behavior cannot be resolved from a Store-owned configuration source; OAD-002 vertical scope is also open | Define Store configuration ownership and effective-dated timezone/operating attributes after OAD decisions | OAD-001, OAD-002, OAD-006 |
+| GAP-054 | P1 | Business Calendar and Business Date policy | No calendar/policy/period/cursor implementation; Shift uses JVM-local date and orders inherit Shift Business Date | Legacy Business Date is not Store-policy-derived; DST, cutoff changes, late/offline events and historical attribution are unhandled/unverified | Complete OAD-006 detailed design and implement shared Business Date resolution with MySQL concurrency/immutability tests | OAD-006, OAD-027, OAD-032 |
+| GAP-055 | P1 | Store configuration and policy registry | Settings GET persists hard-coded defaults; update omits currency/day-close fields; day-close unused; `tbl_store_policies` has no consumer | Read-side mutation and partial settings contract can establish incomplete configuration; JSON policy ownership/validation unresolved | Separate typed Store configuration from domain settings; decide OAD-026 registry vs typed columns before mapping | OAD-026, OAD-033 |
+| GAP-056 | P1 | Business Date reporting attribution | Selected reports use fixed Asia/Jakarta and created_at windows while Order/Shift persist business_date | Reports can disagree with Store Business Date around timezone/cutoff boundaries; event-time semantics are not uniform | Declare date basis per report and use shared Business Calendar attribution where appropriate; test multi-zone/cutoff boundaries | OAD-006, OAD-015, OAD-027, OAD-035 |
+| GAP-057 | P1 | Tenant and Store lifecycle enforcement | Tenant status exists, but store selection and TenantFilter check Store soft-delete only; Store has no lifecycle status | Tenant suspension/closure and Store lifecycle denial semantics are not established for existing/new sessions | Define Tenant/Store lifecycle transitions, session revocation, background-job behavior and audit after OAD-001 | OAD-001, OAD-027 |
 
 ## 4. OAD decision readiness map
 
@@ -259,4 +273,5 @@ Revalidate this register against current `main` before each implementation wave.
 | 1.9 | 2026-12-02 | Added pricing/tax policy, discount lifecycle, editable price snapshot consistency, and receipt reliability gaps | Prior revision |
 | 2.0 | 2026-12-02 | Added customer identity/order association, loyalty ledger, and promotion/voucher lifecycle source gaps | Prior revision |
 | 2.1 | 2026-12-02 | Added catalog model, catalog lifecycle/validation, SKU/barcode, asset consistency, and recipe revision/cycle gaps | Prior revision |
-| 2.2 | 2026-12-02 | Added platform authorization, tenant membership/store assignment, service-boundary permission, account-token, MFA/PIN, and session lifecycle findings GAP-047–GAP-052 | Current revision |
+| 2.2 | 2026-12-02 | Added platform authorization, tenant membership/store assignment, service-boundary permission, account-token, MFA/PIN, and session lifecycle findings GAP-047–GAP-052 | Prior revision |
+| 2.3 | 2026-12-02 | Added Store timezone/operating configuration, Business Calendar, settings/policy registry, Business Date reporting attribution, and Tenant/Store lifecycle enforcement findings GAP-053–GAP-057 | Current revision |
