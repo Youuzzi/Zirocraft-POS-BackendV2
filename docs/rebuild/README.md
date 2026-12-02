@@ -67,3 +67,5 @@ Both rebuild audit documents are design/discovery artifacts only. They do not ap
 
 
 38. `35_BACKEND_SOURCE_FILE_INVENTORY_PHASE1.md` — initial Phase 1 backend file inventory covering all 133 production Java paths, 28 test paths, runtime resources, new-vs-legacy namespace, candidate domain ownership and provisional dispositions; partial working inventory only, not Phase 1 exit acceptance.
+
+39. `36_RUNTIME_CRITICAL_LEGACY_DEPENDENCY_AND_EXECUTION_TRACE.md` — focused source-level dependency and execution trace across security, tenant/store context, authentication, order/pricing/inventory, persistence locks, asynchronous audit events, and scheduled shift cleanup; partial evidence only, no relocation or deletion authorization.
