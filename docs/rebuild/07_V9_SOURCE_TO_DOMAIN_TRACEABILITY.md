@@ -108,3 +108,15 @@ The detailed source trace is recorded in `24_AUDIT_PAYMENT_AND_FINANCIAL_FINALIZ
 - Paid-order void reverses stock and shift aggregates, but no customer/provider refund or settlement reversal is implemented by that path. V9 REFUNDED/REFUND enum vocabulary is not proof of a refund workflow.
 - Shift close records physical cash and variance for a shift; no period-level readiness/finalization run or immutable financial snapshot was found.
 - OAD-010, OAD-027, OAD-031 and OAD-035 remain open/partially resolved as recorded in the canonical OAD register. No schema, payment gateway, accounting or runtime policy is approved by this source audit.
+
+
+## 9. Pricing, tax, discount, and receipt follow-up (2026-12-02)
+
+The detailed source trace is recorded in `25_PRICING_TAX_DISCOUNT_AND_RECEIPT_SOURCE_AUDIT.md`.
+
+- The legacy PricingEngine applies service charge before tax and rounds gross totals to the nearest 500; rounding quantum and defaults are hardcoded rather than policy-driven.
+- Store settings lazily default to Rp, 11% tax, 5% service and Rp100,000 float. Settings update has no inspected rate validation and does not update currency symbol/day-close hour.
+- Checkout uses server catalog prices, ignoring client price/total for calculation. It always sets discount to zero; no discount application path was found. Per-line tax/discount/service/modifier snapshot fields are unpopulated in inspected paths.
+- Active-order edit updates subtotal using current catalog price but leaves existing line base/final price snapshots unchanged, potentially producing inconsistent receipt lines.
+- Receipt serialization failure is swallowed; a paid order may persist without a snapshot. Snapshot does not include payment method or currency identity; recovery/reprint/versioning behavior is not established.
+- OAD-015 remains partially resolved; no tax, currency, discount, commercial, API, runtime or schema policy is approved by this audit.
