@@ -58,3 +58,6 @@ Both rebuild audit documents are design/discovery artifacts only. They do not ap
 34. `31_FULFILLMENT_AND_KITCHEN_WORKFLOW_AUTHORITY_SOURCE_AUDIT.md` — read-only trace of direct fulfillment/Kitchen status mutation, transition validation, actor attribution, station/vertical authority and test coverage; GAP-060–GAP-061 added, OAD-029 remains OPEN.
 
 35. `32_HTTP_ERROR_MAPPING_AND_API_VERSIONING_SOURCE_AUDIT.md` — read-only trace of MVC and filter-chain error mapping, exception-reason exposure, validation coverage, and the existing `/api/v1.0` context path; GAP-062–GAP-063 added, OAD-018/OAD-028 remain OPEN.
+
+
+36. `33_API_CONTRACT_SURFACE_SOURCE_AUDIT.md` — read-only inventory of legacy HTTP operations, request/response DTO boundaries, validation, collection pagination, OpenAPI security declarations, and verification coverage; GAP-064–GAP-067 added, OAD-018/OAD-028 remain OPEN.
