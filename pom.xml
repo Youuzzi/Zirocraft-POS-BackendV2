@@ -285,6 +285,17 @@
 	<!-- Optional quality profile: reports are baseline-only until legacy findings are triaged. -->
 	<profiles>
 		<profile>
+			<id>pos-runtime</id>
+			<build><plugins><plugin>
+				<groupId>org.springframework.boot</groupId>
+				<artifactId>spring-boot-maven-plugin</artifactId>
+				<configuration>
+					<!-- Opt-in POS artifact only; default packaging remains legacy until approved cutover. -->
+					<mainClass>com.zirocraft.pos.bootstrap.PosApplication</mainClass>
+				</configuration>
+			</plugin></plugins></build>
+		</profile>
+		<profile>
 			<id>quality</id>
 			<build>
 				<plugins>
