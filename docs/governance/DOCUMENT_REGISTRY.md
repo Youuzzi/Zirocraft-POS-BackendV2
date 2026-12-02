@@ -1,7 +1,7 @@
 # ZiroPOS Document Registry
 
 **Document ID:** ZP-GOV-DOC-REG-001
-**Version:** 8.5
+**Version:** 8.6
 **Status:** ACTIVE — authoritative document identity and inventory register
 **Last updated:** 2026-12-03
 **Authority:** Repository-wide document identity, canonical path, category, version, and recorded status.
@@ -253,7 +253,8 @@ Non-Markdown assets and application source files are outside this documentation 
 | 8.2 | 2026-12-03 | Registered initial Phase 1 backend source-file inventory ZP-REBUILD-037; recorded all production Java/test paths and provisional dispositions without authorizing moves or deletion | Prior release |
 | 8.3 | 2026-12-03 | Registered focused runtime-critical dependency and execution trace ZP-REBUILD-038; documented auth/tenant/order/inventory/async/scheduled edges as partial evidence | Prior release |
 | 8.4 | 2026-12-03 | Registered V9 entity-to-schema conformance review ZP-REBUILD-039; recorded actor-membership FK mismatches and schema-only tables as partial Phase 1 evidence | Prior release |
-| 8.5 | 2026-12-03 | Registered Phase 1 repository, tenant-scope, async/scheduled execution and upload-path audit ZP-REBUILD-040; synchronized the previously omitted ZP-REBUILD-039 registry row; partial evidence only | Active release |
+| 8.5 | 2026-12-03 | Registered Phase 1 repository, tenant-scope, async/scheduled execution and upload-path audit ZP-REBUILD-040; synchronized the previously omitted ZP-REBUILD-039 registry row; partial evidence only | Prior release |
+| 8.6 | 2026-12-03 | Registered Phase 1 identity/session, platform persistence, system-scoped repository and targeted SQL-access audit ZP-REBUILD-041; partial evidence only, no implementation or authorization approval | Active release |
 
 | ZP-REBUILD-024 | Order Lifecycle and V9 Unmapped Table Source Audit | `docs/rebuild/22_ORDER_LIFECYCLE_AND_V9_TABLE_SOURCE_AUDIT.md` | 1.0 | READ-ONLY SOURCE AUDIT — no order, payment, approval, or schema policy approved |
 
@@ -276,3 +277,4 @@ Non-Markdown assets and application source files are outside this documentation 
 | ZP-REBUILD-038 | Runtime-Critical Legacy Dependency and Execution Trace | `docs/rebuild/36_RUNTIME_CRITICAL_LEGACY_DEPENDENCY_AND_EXECUTION_TRACE.md` | 1.0 | PHASE 1 WORKING TRACE — PARTIAL / NOT EXIT-ACCEPTED |
 | ZP-REBUILD-039 | V9 Entity-to-Schema Conformance Review | `docs/rebuild/37_V9_ENTITY_TO_SCHEMA_CONFORMANCE_REVIEW.md` | 1.0 | PHASE 1 WORKING REVIEW — PARTIAL / NOT EXIT-ACCEPTED |
 | ZP-REBUILD-040 | Phase 1 Repository, Tenant Scope, and Background Execution Audit | `docs/rebuild/38_PHASE1_REPOSITORY_TENANT_AND_BACKGROUND_EXECUTION_AUDIT.md` | 1.0 | PHASE 1 WORKING AUDIT — PARTIAL / NOT EXIT-ACCEPTED |
+| ZP-REBUILD-041 | Phase 1 Identity, Session, Platform, and System-Scoped Repository Audit | `docs/rebuild/39_PHASE1_IDENTITY_PLATFORM_AND_SYSTEM_REPOSITORY_AUDIT.md` | 1.0 | PHASE 1 WORKING AUDIT — PARTIAL / NOT EXIT-ACCEPTED |
