@@ -103,6 +103,8 @@ No change to `main`, PR merge, production cutover, or irreversible external data
 ## Current Phase 1 inventory evidence
 
 - [Backend Source File Inventory — Phase 1 Initial Baseline](../rebuild/35_BACKEND_SOURCE_FILE_INVENTORY_PHASE1.md) — inventories all production Java source paths, legacy/new namespace split, test paths, runtime resources, and provisional file dispositions. This is a partial working inventory; source-level dependency tracing and Phase 1 exit criteria remain open.
+- [Runtime-Critical Legacy Dependency and Execution Trace](../rebuild/36_RUNTIME_CRITICAL_LEGACY_DEPENDENCY_AND_EXECUTION_TRACE.md) — records focused dependency edges and execution concerns for authentication, tenant/store context, order, pricing, inventory, persistence locking, asynchronous audit, and scheduled shift processing; partial Phase 1 evidence only.
+- [V9 Entity-to-Schema Conformance Review](../rebuild/37_V9_ENTITY_TO_SCHEMA_CONFORMANCE_REVIEW.md) — compares 20 legacy entity mappings with V9 DDL and records actor-membership FK mismatches, soft-delete/idempotency risks, and schema-only tables; partial Phase 1 evidence only.
 
 ## Documentation governance
 
