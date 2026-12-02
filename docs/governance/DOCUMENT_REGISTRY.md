@@ -1,9 +1,9 @@
 # ZiroPOS Document Registry
 
 **Document ID:** ZP-GOV-DOC-REG-001
-**Version:** 5.9
+**Version:** 6.0
 **Status:** ACTIVE — authoritative document identity and inventory register
-**Last updated:** 2026-12-01
+**Last updated:** 2026-12-02
 **Authority:** Repository-wide document identity, canonical path, category, version, and recorded status.
 
 ---
@@ -132,6 +132,7 @@ Used for controlled discovery, audit, and design artifacts that support the isol
 | ZP-REBUILD-015 | POS Role Catalogue and Permission Vocabulary Proposal | `docs/rebuild/13_POS_ROLE_CATALOGUE_AND_PERMISSION_VOCABULARY.md` | 1.1 | PROPOSED DESIGN — candidate role responsibilities and permission vocabulary; no role grants or implementation approval |
 | ZP-REBUILD-016 | Official Documentation Alignment and Engineering Documentation Standard | `docs/rebuild/14_OFFICIAL_DOCUMENTATION_ALIGNMENT_AND_ENGINEERING_STANDARD.md` | 1.0 | PROPOSED ENGINEERING GOVERNANCE STANDARD — maps official references to POS-specific documentation and verification practices |
 | ZP-REBUILD-017 | Official Engineering Standards Alignment | `docs/rebuild/15_OFFICIAL_ENGINEERING_STANDARDS_ALIGNMENT.md` | 1.0 | PROPOSED REFERENCE BASELINE — official engineering standards tailored to POS; no blanket compliance or OAD closure |
+| ZP-REBUILD-018 | OAD-002 Business Type and Vertical Scope Decision Brief | `docs/rebuild/16_OAD_002_BUSINESS_TYPE_SCOPE_DECISION_BRIEF.md` | 1.0 | PROPOSED DECISION BRIEF — Option B recommended for owner review; OAD-002 remains OPEN |
 
 ## 7. Navigation and supporting documentation artifacts
 
@@ -225,3 +226,4 @@ Non-Markdown assets and application source files are outside this documentation 
 | 5.7 | 2026-12-01 | Added official documentation alignment standard and aligned module, API, security, OAD, role, and verification documents with official references | Prior release |
 | 5.8 | 2026-12-01 | Registered separate official engineering standards catalogue as ZP-REBUILD-017 and corrected parallel-branch document identity collision | Prior release |
 | 5.9 | 2026-12-01 | Added standards-based API, security, database/migration, and verification acceptance criteria; no blanket compliance claim or OAD closure | Active release |
+| 6.0 | 2026-12-02 | Registered OAD-002 Business Type and Vertical Scope decision brief; recommendation only, no OAD closure or runtime/schema approval | Active release |
