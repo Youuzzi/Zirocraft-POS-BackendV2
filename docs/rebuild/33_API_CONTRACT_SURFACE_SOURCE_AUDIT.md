@@ -44,7 +44,7 @@ The legacy code does use request/response DTOs in several places, including `Ord
 
 The following controller operations expose or accept persistence entities directly:
 
-- `OrderController`: checkout, update, pending orders, payment, recent orders, search, void-adjacent entity serialization, and fulfillment status return `OrderEntity` or `OrderItemEntity` in observed method signatures.
+- `OrderController`: checkout, update, pending orders, payment, recent orders, search, and fulfillment status return `OrderEntity` or `OrderItemEntity` in observed method signatures; summary and top-products use DTOs, while void returns a string.
 - `ShiftController`: current/open/close/history return `ShiftEntity`; expense creation/list returns `ExpenseEntity`.
 - `SettingController`: GET and PUT use `SettingEntity` directly.
 - `AuditController`: GET returns `List<AuditLogEntity>`.
@@ -75,7 +75,7 @@ Thus DTO annotations alone do not prove that constraints execute for every HTTP 
 
 ## 5. Collection and pagination evidence
 
-Three paginated list families expose `page` and `size` request parameters with defaults: Items (50), Users (50), deprecated Ingredients (100), and Orders recent history (5). The Item and User services construct Spring Data `PageRequest.of(page, size)` directly from caller values. No shared maximum page-size policy or controller-level upper bound was found in the inspected paths.
+Four paginated list endpoints expose `page` and `size` request parameters with defaults: Items (50), Users (50), deprecated Ingredients (100), and Orders recent history (5). The Item and User services construct Spring Data `PageRequest.of(page, size)` directly from caller values. No shared maximum page-size policy or controller-level upper bound was found in the inspected paths.
 
 Other collection operations return unpaged lists, including pending/search orders, categories, shift history, expenses, recipe lines, and audit logs. The source does not establish a common maximum result count, stable sort contract, cursor contract, or documented filtering/sorting semantics for these collections.
 
