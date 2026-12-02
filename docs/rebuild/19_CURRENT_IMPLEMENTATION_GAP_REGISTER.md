@@ -1,10 +1,10 @@
 # Current POS Implementation Gap Register
 
 **Document ID:** ZP-REBUILD-021  
-**Version:** 2.1  
+**Version:** 2.2  
 **Date:** 2026-12-02  
 **Status:** VERIFIED SOURCE-BASELINE / GAP REGISTER — not implementation approval  
-**Baseline commit:** `6b86d5e9c5ac199191c9e3f71bec95c877015726`  
+**Baseline commit:** `278743066c967813b6c9e85c415b485574e8dc12`  
 **Scope:** Current GitHub `main` source and controlled architecture/governance documents.
 
 ## 1. Purpose and evidence rules
@@ -130,6 +130,15 @@ This pass inspected the current `main` source after PR #39. It is source/configu
 - Recipe replacement deletes prior rows and inserts the submitted map; successful changes do not retain revisions or consumption-time snapshot. Audit stores only ingredient count. Self-reference/cycle prevention was not found. OAD-030 and OAD-013 remain open.
 - Detailed evidence and test gaps: `27_CATALOG_PRODUCT_CATEGORY_AND_RECIPE_SOURCE_AUDIT.md`. No catalog, schema, asset, inventory or vertical policy is approved.
  
+## 2I. Identity, membership, role, and permission verification pass (2026-12-02)
+
+- Legacy `UserEntity` is a global internal login identity; `MembershipEntity` is a direct store-scoped role assignment. Neither is a customer identity. V9 has no tenant-membership or separate store-assignment table; OAD-001/OAD-004 remain OPEN.
+- The six legacy store roles are applied through route matchers and a current-role lookup on each request. Selected role tests pass, but no centralized application-service permission evaluator or complete OAD-024 assignment lifecycle enforcement was found.
+- Platform membership/permission entities, repositories, DDL, and append-only platform audit storage exist, but no platform authentication/session/evaluation/enforcement consumer or audit producer was found in the inspected production tree. The four-value legacy PlatformRole enum differs from the six-role Central Platform proposal.
+- Password login lockout, store selection, persisted STORE sessions, hashed refresh rotation/reuse detection, logout, and membership revalidation exist. MFA and account-token flows were not found. Supervisor PIN verification does not update its persisted attempt/lock fields or bind a durable approval to a specific actor.
+- Access request checks validate persisted session and membership; ordinary-request `last_seen_at` update and password-change invalidation are not established. Detailed source evidence and missing tests: `28_IDENTITY_MEMBERSHIP_AND_AUTHORIZATION_SOURCE_AUDIT.md`.
+- No identity, role, permission, platform access, MFA, PIN, JWT, API, schema, or runtime policy is approved by this audit.
+
 ## 3. Verified implementation gaps
 
 | ID | Priority | Area | Current evidence | Gap / consequence | Required next evidence or action | Decision dependency |
@@ -180,6 +189,13 @@ This pass inspected the current `main` source after PR #39. It is source/configu
 | GAP-014 | P1 | Subscription and entitlement | OAD-003 and OAD-020 now have decision briefs but remain OPEN; no new module exists | Subscription/billing implementation is not authorized and must not be inferred from brief recommendations | Obtain owner decisions; keep billing control-plane and POS enforcement boundaries separate | OAD-003, OAD-020, OAD-024 |
 | GAP-015 | P2 | Module boundary enforcement | ArchUnit rules exist; some rules use `allowEmptyShould(true)`; only a small number of real modules exist | Rules for empty packages cannot prove actual module isolation or contract discipline | As modules appear, remove/narrow empty allowances and add forbidden/allowed dependency tests | Architecture baseline; no OAD closure required |
 | GAP-016 | P2 | Verification evidence | Context smoke test uses isolated H2; Testcontainers baseline exists for legacy; full new-module MySQL evidence absent | Context startup is not migration, MySQL transaction, authorization, or business correctness evidence | Add MySQL 8.4 Testcontainers evidence per implemented module and migration; add adversarial and concurrency suites | OAD-017, OAD-022 and relevant domain OADs |
+
+| GAP-047 | P1 | Platform operator authorization | Platform role/permission entities, repositories, V9 tables, and immutable audit persistence exist; no platform auth/session/evaluator/enforcement or audit producer found | Platform persistence is not an enforceable Central Platform control plane; legacy four-role enum differs from six-role proposal | Define separate platform principal/session audience, permission evaluator, admin lifecycle, and audit producer after architecture approval | ZP-ARCH-014; platform governance |
+| GAP-048 | P1 | Tenant membership and Store assignment | Legacy/V9 has direct user-to-store membership; no tenant-membership or separate store-assignment table | OAD-001 recommended model is not implemented; direct store membership cannot settle tenant membership or scope inheritance | Owner decision on OAD-001 and OAD-004; then model explicit membership/assignment lifecycle and cross-tenant integrity | OAD-001, OAD-004 |
+| GAP-049 | P1 | Service-boundary authorization and role governance | Route-level matchers and selected role tests exist; no centralized service permission evaluator or complete OAD-024 grant lifecycle enforcement found | Direct application-service invocation and role-escalation paths lack a demonstrated uniform authorization contract | Define permission contracts and enforce actor/target/scope checks in application services after owner decisions | OAD-004, OAD-024, OAD-027 |
+| GAP-050 | P1 | Account recovery and account-token lifecycle | V9 `tbl_account_tokens` has no observed production entity/repository/service consumer | Password reset, email verification, and invitation token lifecycle are not established | Specify hashed one-time token issuance, expiry, consumption, revocation, enumeration resistance, and audit before implementation | Credential/recovery OAD; OAD-027 |
+| GAP-051 | P1 | MFA and supervisor PIN assurance | No MFA implementation found; PIN verifier does not update persisted attempts/lockout or bind approval evidence to actor | Sensitive step-up assurance is not demonstrated; PIN is not MFA or a complete approval record | Owner decision and detailed OAD-025 design; add enrollment/challenge/recovery and PIN adversarial tests | OAD-025, OAD-027 |
+| GAP-052 | P1 | Session lifecycle consistency | STORE session/refresh flow exists; ordinary request idle activity update and password-change invalidation not established; PLATFORM lifecycle absent | Idle timeout and credential-change revocation semantics may differ from intended policy; platform session scope is scaffolding only | Define idle/absolute/session audience semantics and implement MySQL-backed revocation/race tests after policy approval | OAD-005, OAD-025; credential lifecycle |
 
 ## 4. OAD decision readiness map
 
@@ -242,4 +258,5 @@ Revalidate this register against current `main` before each implementation wave.
 | 1.8 | 2026-12-02 | Added payment/settlement, paid void versus refund, tenant audit delivery, and financial-period finalization source gaps | Prior revision |
 | 1.9 | 2026-12-02 | Added pricing/tax policy, discount lifecycle, editable price snapshot consistency, and receipt reliability gaps | Prior revision |
 | 2.0 | 2026-12-02 | Added customer identity/order association, loyalty ledger, and promotion/voucher lifecycle source gaps | Prior revision |
-| 2.1 | 2026-12-02 | Added catalog model, catalog lifecycle/validation, SKU/barcode, asset consistency, and recipe revision/cycle gaps | Current revision |
+| 2.1 | 2026-12-02 | Added catalog model, catalog lifecycle/validation, SKU/barcode, asset consistency, and recipe revision/cycle gaps | Prior revision |
+| 2.2 | 2026-12-02 | Added platform authorization, tenant membership/store assignment, service-boundary permission, account-token, MFA/PIN, and session lifecycle findings GAP-047–GAP-052 | Current revision |
