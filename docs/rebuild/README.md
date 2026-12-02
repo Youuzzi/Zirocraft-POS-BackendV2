@@ -74,3 +74,5 @@ Both rebuild audit documents are design/discovery artifacts only. They do not ap
 
 
 41. `38_PHASE1_REPOSITORY_TENANT_AND_BACKGROUND_EXECUTION_AUDIT.md` — read-only Phase 1 trace of repository query/call-site scope, HTTP tenant filter and Hibernate Session lifecycle, async order audit, scheduled shift cleanup, public upload exposure, and upload storage/resource path consistency; partial evidence only, no remediation or Phase 1 exit acceptance.
+
+42. `39_PHASE1_IDENTITY_PLATFORM_AND_SYSTEM_REPOSITORY_AUDIT.md` — read-only trace of session/refresh-token repository contracts, platform membership/permission and audit persistence, system-scoped Store access, TenantRepository coverage, and targeted SQL-access search; partial evidence only, no authorization or remediation approval.
