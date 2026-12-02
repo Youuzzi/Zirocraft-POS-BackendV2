@@ -30,7 +30,7 @@
 | `tbl_orders` | `OrderEntity` | `OrderRepository`; `OrderServiceImpl`, controllers, event listener | `core.order` plus vertical workflow contracts | Mapping observed; entity currently combines order, payment, fulfillment and void concerns |
 | `tbl_order_items` | `OrderItemEntity` | `OrderRepository` and `OrderServiceImpl`; kitchen status flow | `core.order` + vertical fulfillment | Mapping observed; snapshot and kitchen lifecycle need separate invariants |
 | `tbl_expenses` | `ExpenseEntity` | `ExpenseRepository`; cash/shift consumer paths require detailed call-site trace | `core.cash` / operations candidate | Mapping observed; OAD-009 and financial ownership unresolved |
-| `tbl_stock_ledger` | `StockLedgerEntity` | `StockLedgerRepository`; `InventoryEngine`, order/recipe flows | `core.inventory` | Mapping observed; POS outlet stock only, not WMS warehouse stock |
+| `tbl_stock_ledger` | `StockLedgerEntity` | `StockLedgerRepository`; `InventoryEngine`, `ItemServiceImpl`, order/recipe flows | `core.inventory` | Mapping observed; POS outlet stock only, not WMS warehouse stock. Opening stock in `ItemServiceImpl.add` has no ledger event; see ZP-REBUILD-023 |
 | `tbl_recipes` | `RecipeEntity` | `RecipeRepository`; `RecipeServiceImpl`, inventory consumption | `business.fnb` | Mapping observed; immutable recipe version/effective-date policy required |
 | `tbl_approvals` | No matching entity in inspected source inventory | No matching repository/service identified | `core.authorization` candidate | Unmapped V9 table; approval must bind actor, action, resource, scope, reason, expiry and one-time use |
 | `tbl_audit_logs` | `AuditLogEntity` | `AuditLogRepository`; `AuditServiceImpl` and audit controller | `core.audit` | Mapping observed; define append-only guarantees and sensitive-field policy |
@@ -42,6 +42,8 @@
 | `tbl_auth_refresh_tokens` | `RefreshTokenEntity` | `RefreshTokenRepository`; authentication/session services | `core.identity` | Mapping observed; rotation, reuse detection and revocation need adversarial tests |
 
 ## 3. Highest-priority trace gaps
+
+0. Inventory has two balance representations: `tbl_items.stock` and `tbl_stock_ledger.balance_after`. Item creation does not append an opening ledger event, while manual adjustment and engine mutation do. The ledger cannot reconstruct the initial balance without a separate opening event/snapshot; see `21_INVENTORY_BALANCE_AND_LEDGER_SOURCE_AUDIT.md`.
 
 1. Four V9 tables have no direct matching entity in the inspected source tree: `tbl_account_tokens`, `tbl_store_policies`, `tbl_order_counters`, and `tbl_approvals`. Their absence from the inspected tree is not proof of non-use.
 2. Platform tables have entities and repositories, but the product/control-plane boundary is unresolved. Do not move them into a new module until their actual actor and authority model is traced.
