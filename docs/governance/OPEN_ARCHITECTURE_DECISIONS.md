@@ -58,13 +58,29 @@ OAD-001 and OAD-003 remain separate dependencies.
 
 ### OAD-003 --- Plan and Capability Scope
 
-**Question:** Are entitlements assigned at tenant level, store level, or
-both? Can a store override tenant defaults?
+**Status:** OPEN — decision brief prepared; owner decision required.
 
-**Why it matters:** Determines inheritance and effective capability
-resolution.
+**Question:** Is the commercial subscription owned by the Tenant, each
+Store independently, or by a Tenant with layered Store entitlements?
+Which capabilities and limits are Tenant-wide, Store-scoped, or pooled?
+Under what rules may a Store override an inherited Tenant default?
 
-**Blocks:** Capability and subscription persistence design.
+**Current recommendation (ZP-REBUILD-019, 2026-12-02; not owner-approved):**
+Anchor the commercial subscription to the Tenant. Tenant entitlements
+provide the inherited baseline and contracted ceiling for eligible Stores.
+Allow Store-specific grants, opt-outs, restrictions, and allocations only
+where the capability and plan explicitly support Store scope. A Store
+must never exceed the Tenant's contracted ceiling. Each capability and
+quota must declare its scope and effective-resolution rules.
+
+**Why it matters:** Determines subscription ownership, entitlement
+inheritance, Store add-ons, pooled/per-Store quota semantics, effective
+capability evaluation, lifecycle handling, and persistence design.
+
+**Blocks:** Capability and subscription entitlement persistence,
+effective capability resolution, Store-level add-on/override policy,
+and quota enforcement design. OAD-020 separately governs billing scope.
+No schema, API, billing, or runtime behavior is approved by this brief.
 
 ### OAD-004 --- Role Assignment Scope
 
