@@ -1,7 +1,7 @@
 # ZiroPOS — API Contract Strategy & Implementation Specification
 
 **Document ID:** ZP-ARCH-006  
-**Version:** 1.4  
+**Version:** 1.6  
 **Status:** PROPOSED — Owner review required; validate against current backend and frontend contracts  
 **Applies to:** Public/client-facing HTTP APIs, internal module contracts where relevant, webhooks, real-time interfaces, and frontend integration  
 **Related documents:** Architecture Documents 01, 03–05, 07–09, 11; AI Implementation Authority; canonical ADR/OAD registers.
@@ -458,7 +458,8 @@ This section pins external contract references and turns them into reviewable AP
 | 1.2 | 2026-11-30 | Added implementation-facing controller, DTO, validation, serialization, pagination, authorization, and endpoint review standards without closing OADs | PROPOSED |
 | 1.3 | 2026-11-30 | Added official OpenAPI, RFC 9457, and OWASP API security alignment and verification requirements | Superseded |
 | 1.4 | 2026-12-01 | Added version-pinned API acceptance criteria for OpenAPI, RFC 9457, OWASP API risks, authorization, idempotency, and evidence; OADs remain open | Prior revision |
-| 1.5 | 2026-12-02 | Documented interim nested order shift and actor serialization containment; standalone shift response contract remains unchanged | PROPOSED |
+| 1.5 | 2026-12-02 | Documented interim nested order shift and actor serialization containment; standalone shift response contract remains unchanged | Prior revision |
+| 1.6 | 2026-12-03 | Added evidence status from ZP-REBUILD-035: legacy API surface inventory and verified DTO, validation, pagination, and OpenAPI security gaps; target rules remain proposed | PROPOSED |
 
 
 ## 21. Legacy order entity serialization containment status
@@ -466,3 +467,10 @@ This section pins external contract references and turns them into reviewable AP
 The legacy order controller still returns JPA entities directly; this is not the target API architecture. As an interim fail-closed containment, nested order shift serialization excludes cash balances, sales/expense totals, variance, store metadata, and nested shift-user relations. Nested order actor summaries exclude email, phone, account status, and account-security metadata. This containment is deliberately scoped to relations serialized through `OrderEntity`; standalone shift endpoint serialization is not changed by this patch. These annotations reduce known exposure but do not replace explicit response DTOs or role-aware property authorization.
 
 The remaining migration must inventory all order endpoints and their consumers, define stable response DTOs, and verify each role/scope contract without silently removing required business fields. This containment does not approve a new public API contract or close OAD-018/OAD-024.
+
+
+## 24. Legacy API contract audit evidence status
+
+The read-only audit in `docs/rebuild/33_API_CONTRACT_SURFACE_SOURCE_AUDIT.md` inventories the legacy controller surface and verifies gaps in explicit request/response DTO boundaries, transport validation, bounded collection pagination, and operation-level OpenAPI security declarations. The audit does not certify runtime behavior or replace endpoint-consumer compatibility analysis.
+
+The source findings are recorded as GAP-064–GAP-067 in the current implementation gap register. They remain discovery evidence, not approval to change the legacy API. OAD-018 and OAD-028 remain OPEN. Any remediation must preserve the existing client contract until consumer impact and migration policy are approved, and must be implemented in the new POS runtime through the approved module/application contracts rather than extending legacy persistence coupling.
