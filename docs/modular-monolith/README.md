@@ -107,6 +107,7 @@ No change to `main`, PR merge, production cutover, or irreversible external data
 - [V9 Entity-to-Schema Conformance Review](../rebuild/37_V9_ENTITY_TO_SCHEMA_CONFORMANCE_REVIEW.md) — compares 20 legacy entity mappings with V9 DDL and records actor-membership FK mismatches, soft-delete/idempotency risks, and schema-only tables; partial Phase 1 evidence only.
 - [Phase 1 Repository, Tenant Scope, and Background Execution Audit](../rebuild/38_PHASE1_REPOSITORY_TENANT_AND_BACKGROUND_EXECUTION_AUDIT.md) — maps selected repository query call sites, HTTP tenant-filter/session scope, async and scheduled execution, public upload exposure, and upload storage/resource path consistency; partial Phase 1 evidence only.
 - [Phase 1 Identity, Session, Platform, and System-Scoped Repository Audit](../rebuild/39_PHASE1_IDENTITY_PLATFORM_AND_SYSTEM_REPOSITORY_AUDIT.md) — traces session and refresh-token persistence, platform membership/permission/audit repository usage, system-scoped Store and Tenant repository coverage, and targeted direct-SQL access search; partial evidence only.
+- [Phase 1 Runtime Configuration, Resource, and Packaging Audit](../rebuild/40_PHASE1_RUNTIME_CONFIGURATION_RESOURCE_AND_PACKAGING_AUDIT.md) — records legacy versus POS profile behavior, packaged default entry point, tracked static media, and missing packaged-runtime verification; partial evidence only.
 
 ## Documentation governance
 
