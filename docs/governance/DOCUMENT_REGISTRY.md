@@ -1,7 +1,7 @@
 # ZiroPOS Document Registry
 
 **Document ID:** ZP-GOV-DOC-REG-001
-**Version:** 6.6
+**Version:** 6.7
 **Status:** ACTIVE — authoritative document identity and inventory register
 **Last updated:** 2026-12-02
 **Authority:** Repository-wide document identity, canonical path, category, version, and recorded status.
@@ -135,7 +135,7 @@ Used for controlled discovery, audit, and design artifacts that support the isol
 | ZP-REBUILD-018 | OAD-002 Business Type and Vertical Scope Decision Brief | `docs/rebuild/16_OAD_002_BUSINESS_TYPE_SCOPE_DECISION_BRIEF.md` | 1.0 | PROPOSED DECISION BRIEF — Option B recommended for owner review; OAD-002 remains OPEN |
 | ZP-REBUILD-019 | OAD-003 Plan and Capability Scope Decision Brief | `docs/rebuild/17_OAD_003_PLAN_AND_CAPABILITY_SCOPE_DECISION_BRIEF.md` | 1.0 | PROPOSED DECISION BRIEF — Option C recommended for owner review; OAD-003 remains OPEN |
 | ZP-REBUILD-020 | OAD-020 Subscription Billing Scope Decision Brief | `docs/rebuild/18_OAD_020_SUBSCRIPTION_BILLING_SCOPE_DECISION_BRIEF.md` | 1.0 | PROPOSED DECISION BRIEF — staged billing scope recommended for owner review; OAD-020 remains OPEN |
-| ZP-REBUILD-021 | Current POS Implementation Gap Register | `docs/rebuild/19_CURRENT_IMPLEMENTATION_GAP_REGISTER.md` | 1.2 | VERIFIED SOURCE-BASELINE / GAP REGISTER — no implementation or OAD approval implied |
+| ZP-REBUILD-021 | Current POS Implementation Gap Register | `docs/rebuild/19_CURRENT_IMPLEMENTATION_GAP_REGISTER.md` | 1.4 | VERIFIED SOURCE-BASELINE / GAP REGISTER — no implementation or OAD approval implied |
 | ZP-REBUILD-022 | Realtime Exposure and Legacy API Property Audit | `docs/rebuild/20_REALTIME_AND_SEC11_RESPONSE_PROPERTY_AUDIT.md` | 1.0 | VERIFIED SOURCE REVIEW / SECURITY GAP INVENTORY — no remediation or OAD approval implied |
 | ZP-REBUILD-023 | POS Inventory Balance and Stock Ledger Source Audit | `docs/rebuild/21_INVENTORY_BALANCE_AND_LEDGER_SOURCE_AUDIT.md` | 1.0 | VERIFIED LEGACY SOURCE TRACE — no inventory policy or persistence approval implied |
 
@@ -238,3 +238,5 @@ Non-Markdown assets and application source files are outside this documentation 
 | 6.4 | 2026-12-02 | Registered runtime entry-point and store-context verification revision; packaged-JAR proof remains open | Prior release |
 | 6.5 | 2026-12-02 | Registered realtime exposure and SEC-11 response-property source audit; no endpoint activation or remediation approval | Prior release |
 | 6.6 | 2026-12-02 | Registered POS inventory balance and stock-ledger source audit; no source-of-truth or schema decision implied | Active release |
+
+| ZP-REBUILD-024 | Order Lifecycle and V9 Unmapped Table Source Audit | `docs/rebuild/22_ORDER_LIFECYCLE_AND_V9_TABLE_SOURCE_AUDIT.md` | 1.0 | READ-ONLY SOURCE AUDIT — no order, payment, approval, or schema policy approved |
