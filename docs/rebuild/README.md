@@ -71,3 +71,6 @@ Both rebuild audit documents are design/discovery artifacts only. They do not ap
 39. `36_RUNTIME_CRITICAL_LEGACY_DEPENDENCY_AND_EXECUTION_TRACE.md` — focused source-level dependency and execution trace across security, tenant/store context, authentication, order/pricing/inventory, persistence locks, asynchronous audit events, and scheduled shift cleanup; partial evidence only, no relocation or deletion authorization.
 
 40. `37_V9_ENTITY_TO_SCHEMA_CONFORMANCE_REVIEW.md` — focused comparison of 20 legacy entity mappings against V9 DDL, including store-membership actor FK mismatches, soft-delete and idempotency metadata risks, and four schema-only tables; partial Phase 1 evidence only.
+
+
+41. `38_PHASE1_REPOSITORY_TENANT_AND_BACKGROUND_EXECUTION_AUDIT.md` — read-only Phase 1 trace of repository query/call-site scope, HTTP tenant filter and Hibernate Session lifecycle, async order audit, scheduled shift cleanup, public upload exposure, and upload storage/resource path consistency; partial evidence only, no remediation or Phase 1 exit acceptance.
