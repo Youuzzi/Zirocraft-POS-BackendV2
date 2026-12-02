@@ -61,3 +61,6 @@ Both rebuild audit documents are design/discovery artifacts only. They do not ap
 
 
 36. `33_API_CONTRACT_SURFACE_SOURCE_AUDIT.md` — read-only inventory of legacy HTTP operations, request/response DTO boundaries, validation, collection pagination, OpenAPI security declarations, and verification coverage; GAP-064–GAP-067 added, OAD-018/OAD-028 remain OPEN.
+
+
+37. `34_FRONTEND_BACKEND_API_CONSUMER_SOURCE_AUDIT.md` — read-only cross-repository audit of the actual POS Frontend V2 authentication/session flow, API endpoint and payload compatibility, response-envelope/pagination assumptions, client-side RBAC presentation, and demo/local feature state; GAP-068–GAP-071 added, no frontend remediation or API contract approval.

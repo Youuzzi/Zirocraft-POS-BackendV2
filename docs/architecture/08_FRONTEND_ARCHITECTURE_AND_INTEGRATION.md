@@ -173,3 +173,10 @@ types and forms must follow approved API DTOs, not SQL table definitions.
 The frontend must not infer authorization or lifecycle transitions from
 the presence of a V9 column, nor submit database-controlled scope/actor
 fields as trusted values.
+
+
+## 12. Current frontend consumer audit evidence
+
+The read-only cross-repository source audit is recorded in [ZP-REBUILD-036](../rebuild/34_FRONTEND_BACKEND_API_CONSUMER_SOURCE_AUDIT.md). It verified that the mounted frontend login still uses local demo authentication, the Axios client and React auth context use separate state stores, frontend auth routes/payloads drift from the backend's two-step session lifecycle, catalog/user/order service contracts contain endpoint or payload mismatches, and Product/Shift contexts retain local demo state.
+
+This evidence does not change the target responsibilities in this document. Frontend RBAC remains presentation-only; the backend owns authorization, tenant/store scope, and authoritative business state. The audit is read-only and does not approve an API contract, owner decision, or frontend implementation.

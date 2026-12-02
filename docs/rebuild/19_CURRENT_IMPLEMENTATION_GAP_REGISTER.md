@@ -1,7 +1,7 @@
 # Current POS Implementation Gap Register
 
 **Document ID:** ZP-REBUILD-021  
-**Version:** 2.7  
+**Version:** 2.8  
 **Date:** 2026-12-03  
 **Status:** VERIFIED SOURCE-BASELINE / GAP REGISTER — not implementation approval  
 **Baseline commit:** `1dd8fa4ad4611fc28d9c5ac61cee3384b35d9852`  
@@ -147,6 +147,10 @@ This pass inspected the current `main` source after PR #39. It is source/configu
 - GAP-053–GAP-057 added. Detailed evidence and missing tests: `29_STORE_CONFIGURATION_LIFECYCLE_AND_BUSINESS_CALENDAR_SOURCE_AUDIT.md`.
 - OAD-006 owner-approved principles remain authoritative, but detailed DST, event attribution, offline trust, persistence and transition semantics remain open. No Store, calendar, settings, schema or runtime policy is approved by this audit.
 
+## 2K. Frontend V2 consumer integration audit (2026-12-03)
+
+The frontend repository `Youuzzi/Zirocraft-POS-FrontendV2` was inspected at commit `eaf36f5dd76ffe3cd36e18e3f13540099e7b2a07` and compared with backend `main` at `fd931372ce0cd90e38190b3cc6f900dd2b2ab287`. Verified findings include local demo authentication and client-generated tokens in the mounted AuthProvider, a separate Zustand token store read by Axios, mismatch with the backend two-step login/store-selection flow, refresh/logout route and payload drift, multipart/catalog/user/order endpoint mismatches, unpinned success-envelope/pagination assumptions, and local Product/Shift demo state. See `docs/rebuild/34_FRONTEND_BACKEND_API_CONSUMER_SOURCE_AUDIT.md`. GAP-068–GAP-071 are consumer integration findings and do not duplicate backend GAP-047–GAP-067.
+
 ## 3. Verified implementation gaps
 
 | ID | Priority | Area | Current evidence | Gap / consequence | Required next evidence or action | Decision dependency |
@@ -221,6 +225,10 @@ This pass inspected the current `main` source after PR #39. It is source/configu
 | GAP-065 | P1 | Consistent request validation at transport boundary | `AuthRequest` and `UserRequest` declare constraints but their controller parameters lack `@Valid`; Shift commands use `Map<String,Object>`; selected command endpoints do not use typed validated request models | Declared constraints may not execute and malformed/missing/wrongly typed business inputs are parsed or rejected inconsistently | Define typed command DTOs, apply `@Valid` consistently, validate path/query parameters and multipart metadata, and add boundary tests for missing, null, malformed, oversized, and out-of-range values | OAD-018, OAD-028 |
 | GAP-066 | P1 | Bounded collection and pagination contract | Pending orders, search, categories, shift history/expenses, recipes, and audit logs return unpaged collections; paged endpoints pass client page/size directly to `PageRequest.of` without a maximum size contract | Large or adversarial requests can create unbounded response and database work; collection semantics and ordering differ by endpoint | Define endpoint-specific pagination/filter/sort semantics, maximum page sizes, stable ordering, and bounded list behavior; add boundary and query-cost tests | OAD-018 |
 | GAP-067 | P2 | OpenAPI operation-level security and contract verification | `OpenAPIConfig` adds a global `bearerAuth` requirement; login, store selection, refresh, and logout are explicitly `permitAll` in SecurityConfig; no endpoint-specific security overrides or OpenAPI contract tests were found | Published documentation can incorrectly imply bearer authentication is required for public token/bootstrap operations, and drift is not detected automatically | Model public and authenticated operations explicitly, generate and validate the deployed OpenAPI document, and test security declarations against the actual filter-chain policy | OAD-018, OAD-028 |
+| GAP-068 | P1 | Frontend authentication is not wired to the backend session lifecycle | The mounted AuthProvider authenticates against local demo credentials and creates a client-generated token; it does not call AuthService or implement the backend's two-step login/store-selection flow | The UI can appear authenticated without a backend-issued session, and the Axios interceptor reads a separate Zustand auth store | Implement one authoritative frontend session store against the approved login, store-selection, refresh-rotation, and logout-revocation contract; add real backend integration tests | OAD-001, OAD-004, OAD-018, OAD-024 |
+| GAP-069 | P1 | Frontend API endpoint and payload contracts drift from controller mappings | Refresh/logout paths and logout body differ; multipart catalog operations, category update, user operations, product filters, and payment parameters do not match inspected controller mappings | Client calls can fail, silently omit required data, or deserialize a different response shape than declared | Reconcile each consumer against the approved OpenAPI contract; verify method/path/content-type/request/response/status semantics with consumer contract tests before enabling integration | OAD-018, OAD-028 |
+| GAP-070 | P1 | Frontend success-envelope and pagination assumptions are not pinned to backend responses | Services assume a universal ApiResponse.data envelope while inspected controllers return direct DTO/entity/list/page values; pagination metadata fields match the legacy wrapper but no automated consumer contract test pins that compatibility | Consumers can read undefined nested data or mis-handle page navigation and empty results | Establish one documented response policy, generate/pin OpenAPI schemas, and add contract tests for envelope, pagination metadata, status codes, and empty-page behavior | OAD-018 |
+| GAP-071 | P1 | Demo/local feature state can be mistaken for persisted business truth | Product and Shift contexts use seeded/local browser state; RBAC role state and permission checks are client-controlled presentation mechanisms | Catalog, shift, cash, and permission state can diverge from server-owned business state and must not authorize or finalize operational actions | Replace demo contexts incrementally with server-backed workflows only after owning backend modules/contracts exist; enforce all authorization and financial/inventory invariants server-side | OAD-024, OAD-027 |
 
 ## 4. OAD decision readiness map
 
@@ -289,4 +297,5 @@ Revalidate this register against current `main` before each implementation wave.
 | 2.4 | 2026-12-02 | Added terminal registry/device trust findings GAP-058–GAP-059 and refined session idle/password-change evidence in GAP-052 | Prior revision |
 | 2.5 | 2026-12-02 | Added fulfillment authority and Kitchen item transition/actor evidence findings GAP-060–GAP-061 | Prior revision |
 | 2.6 | 2026-12-02 | Added stable HTTP error contract and API version compatibility findings GAP-062–GAP-063 | Prior revision |
-| 2.7 | 2026-12-03 | Added API DTO boundary, request validation, bounded collection/pagination, and OpenAPI operation-security findings GAP-064–GAP-067 | Current revision |
+| 2.7 | 2026-12-03 | Added API DTO boundary, request validation, bounded collection/pagination, and OpenAPI operation-security findings GAP-064–GAP-067 | Prior revision |
+| 2.8 | 2026-12-03 | Added cross-repository frontend authentication/session, endpoint/payload, response-envelope/pagination, and demo-state integration findings GAP-068–GAP-071 | Current revision |
