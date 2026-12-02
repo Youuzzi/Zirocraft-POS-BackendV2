@@ -1,7 +1,7 @@
 # Employee Shift and Cash Accountability Source Audit
 
 **Document ID:** ZP-REBUILD-025  
-**Version:** 1.1  
+**Version:** 1.2  
 **Date:** 2026-12-02  
 **Status:** READ-ONLY LEGACY SOURCE AUDIT — no shift, cash, role, or financial policy approved  
 **Baseline commit:** `1e32066c4e6c7a92b1aa8470f8b67c833c4377a1`  
@@ -56,6 +56,14 @@ This may be intentional for supervisors/managers, but the current route set also
 `ShiftServiceImpl` does not inject or call `AuditServiceImpl` for shift open, expense creation or shift close. The hourly stale-shift job does log stale detection and processing errors, but that is not a durable event history for the business actions themselves.
 
 The current source therefore does not establish durable actor-attributed audit records for opening, closing, expense creation, or cash reconciliation. The exact audit event contract, atomicity and append-only controls remain subject to OAD-027 and the future Cash design.
+
+The underlying tenant audit infrastructure also has integrity/observability gaps:
+- `AuditLogEntity` is mutable (`@Data`), `AuditLogRepository` is a standard `JpaRepository`, and V9 `tbl_audit_logs` has no append-only UPDATE/DELETE triggers in the inspected DDL. By contrast, `PlatformAuditLogEntity` is `@Immutable` and V9 defines database triggers preventing UPDATE/DELETE on `tbl_platform_audit_logs`.
+- The observed `AuditServiceImpl` call sites are item create/delete, recipe update, asynchronous order-event handling, and stale-shift detection. No explicit audit call exists for shift open/expense/close. No audit-specific test class was found in the inspected test tree.
+- `OrderEventListener` uses `@Async` with `@EventListener`; the inspected path is not a transactional event listener or durable outbox. This does not establish atomic audit persistence with the originating order transaction.
+- `AuditController.getLogs` catches every exception and returns an empty list, making read failure indistinguishable from a genuinely empty audit history.
+
+These findings strengthen the existing OAD-027/GAP-010 audit durability concern; they do not imply the platform audit table and tenant audit table share the same policy.
 
 ## 5. Amount validation and cash arithmetic
 
@@ -131,3 +139,4 @@ This is already tracked broadly by GAP-017 (SEC-11). No global Jackson entity an
 |---|---|---|---|
 | 1.0 | 2026-12-02 | Initial read-only source audit of Employee Shift, legacy cash embedding, authorization, amount validation, audit and Business Date gaps | READ-ONLY |
 | 1.1 | 2026-12-02 | Added evidence that OrderServiceImpl mutates shift cash totals and V9 has no dedicated payment/cash movement tables | READ-ONLY |
+| 1.2 | 2026-12-02 | Extended audit evidence to tenant audit mutability, asynchronous call sites, missing coverage and swallowed read failures | READ-ONLY |
