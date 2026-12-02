@@ -1,7 +1,7 @@
 # Backend Source File Inventory — Phase 1 (Initial Baseline)
 
 **Document ID:** ZP-REBUILD-037  
-**Version:** 1.0  
+**Version:** 1.1  
 **Date:** 2026-12-03  
 **Status:** PHASE 1 WORKING INVENTORY — PARTIAL / NOT EXIT-ACCEPTED  
 **Backend baseline:** `main` after merge `ff9e2b6b5bcc9579052653ffbba1caaa16f54a32`  
@@ -30,9 +30,9 @@ The recursive Git tree contains 279 tracked files overall. The source-focused co
 
 | Surface | Count | Evidence |
 |---|---:|---|
-| Production Java files | 133 | Complete path inventory |
+| Production Java files | 132 | Complete path inventory after removal of unused `TenantConfig` |
 | New `com.zirocraft.pos` Java files | 11 | Complete path inventory |
-| Legacy `com.zirocraft.billingsoftware` Java files | 122 | Complete path inventory |
+| Legacy `com.zirocraft.billingsoftware` Java files | 121 | Complete path inventory after removal of unused `TenantConfig` |
 | Java test files | 28 | Complete path inventory |
 | New POS test files | 4 | Complete path inventory |
 | Legacy runtime test files | 24 | Complete path inventory |
@@ -88,7 +88,7 @@ The following table covers all 122 legacy production Java files. Ownership is a 
 | `src/main/java/com/zirocraft/billingsoftware/config/RateLimitConfig.java` | Legacy | Infrastructure / security adapter | REBUILD/REFACTOR — infrastructure and scope adapters | PATH-ONLY / UNVERIFIED |
 | `src/main/java/com/zirocraft/billingsoftware/config/SecurityConfig.java` | Legacy | Infrastructure / security adapter | REBUILD/REFACTOR — infrastructure and scope adapters | SOURCE-INSPECTED (focused sample) |
 | `src/main/java/com/zirocraft/billingsoftware/config/StoreContext.java` | Legacy | Core Store / configuration (OAD-gated) | REBUILD/REFACTOR — infrastructure and scope adapters | SOURCE-INSPECTED (focused sample) |
-| `src/main/java/com/zirocraft/billingsoftware/config/TenantConfig.java` | Legacy | Core Tenant / membership (OAD-gated) | REBUILD/REFACTOR — infrastructure and scope adapters | SOURCE-INSPECTED (focused sample) |
+
 | `src/main/java/com/zirocraft/billingsoftware/config/WebConfig.java` | Legacy | Cross-cutting / ownership not yet verified | REBUILD/REFACTOR — infrastructure and scope adapters | PATH-ONLY / UNVERIFIED |
 | `src/main/java/com/zirocraft/billingsoftware/controller/AuditController.java` | Legacy | Core Audit | REBUILD — transport adapter against approved DTO/API | PATH-ONLY / UNVERIFIED |
 | `src/main/java/com/zirocraft/billingsoftware/controller/AuthController.java` | Legacy | Core Identity / session | REBUILD — transport adapter against approved DTO/API | SOURCE-INSPECTED (focused sample) |
@@ -283,7 +283,7 @@ The repository includes multiple binary files under `src/main/resources/static/u
 The following were inspected beyond path discovery:
 - New `PosApplication`, `TenantId`, and `StoreId`.
 - New POS architecture boundary test and context smoke test; TenantId/StoreId unit tests.
-- Legacy runtime entry point, SecurityConfig, TenantConfig, StoreContext.
+- Legacy runtime entry point, SecurityConfig, and StoreContext. The unused `TenantConfig` duplicate was removed after repository-wide source search found no callers.
 - Legacy Auth, Order, Item, Category, Shift, and User controllers.
 - Legacy Order, User, Tenant, and Store entities.
 - Legacy AuthServiceImpl, OrderServiceImpl, and ShiftServiceImpl.
@@ -306,8 +306,8 @@ This inventory does not close Phase 1. Remaining work:
 
 ## 10. Safety and status
 
-- Read-only inventory; no runtime source, frontend, schema, test, or resource files were changed.
-- No legacy file is deleted, moved, or declared dead.
+- Initial inventory was read-only. Follow-up cleanup removes only the unreferenced `TenantConfig` class; no active runtime behavior, frontend, schema, test, or resource file is changed.
+- Follow-up cleanup deletes `TenantConfig` only after repository-wide source search confirms no production or test references; all other legacy dispositions remain unchanged.
 - No OAD is closed and no role, permission, persistence, or workflow policy is approved.
 - Phase 0 and Phase 1 remain open; this is a partial evidence artifact, not a phase checkpoint.
 - The new POS application is still not the configured Maven production entry point.

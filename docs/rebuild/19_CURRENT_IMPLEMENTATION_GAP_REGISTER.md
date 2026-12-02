@@ -1,7 +1,7 @@
 # Current POS Implementation Gap Register
 
 **Document ID:** ZP-REBUILD-021  
-**Version:** 2.9  
+**Version:** 3.0  
 **Date:** 2026-12-03  
 **Status:** VERIFIED SOURCE-BASELINE / GAP REGISTER — not implementation approval  
 **Baseline commit:** `1dd8fa4ad4611fc28d9c5ac61cee3384b35d9852`  
@@ -29,7 +29,7 @@ Verified baseline:
 3. The Maven packaged default main class is still `com.zirocraft.billingsoftware.BillingsoftwareApplication`. The POM explicitly says the default artifact remains legacy until the new-runtime cutover gate.
 4. Legacy `application.properties` still configures `spring.jpa.hibernate.ddl-auto=update` and `spring.jpa.open-in-view=true`; it uses `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, and `JWT_SECRET`.
 5. The legacy `SecurityConfig` enables method security and a stateless JWT chain, but contains route-level role rules tied to legacy role names and a CORS localhost fallback.
-6. Legacy `StoreContext` and `TenantConfig` are two separate ThreadLocal holders for store scope. Their coexistence requires an explicit compatibility/cleanup plan and complete call-site tracing.
+6. Legacy `StoreContext` remains the active legacy store-scope holder. The unused `TenantConfig` duplicate has been removed after repository-wide code search found no production or test callers; its only source occurrence outside its own declaration was a historical comment in `StoreContext`.
 7. No complete Tenant, Store, Identity, Membership, Authorization, Subscription, Entitlement, Order, Payment, Cash, Inventory, or Audit module exists under the new POS namespace in the inspected tree.
 8. The WebSocket starter dependency is present in the POM, but no WebSocket/STOMP configuration class appears in the inspected source tree. The older threat matrix records a disabled legacy KDS containment state; keep that fail-closed posture unless current runtime evidence proves otherwise.
 
@@ -50,16 +50,16 @@ This pass inspected the current `main` source after PR #39. It is source/configu
 - `TenantFilter` clears `StoreContext` before processing, derives a store ID from the bearer token, validates the store, sets the context, and clears it in `finally`. It is registered in the Spring Security chain; servlet auto-registration is explicitly disabled in `SecurityConfig`.
 - Store-scoped services/controllers and `AuditServiceImpl` read `StoreContext`. `OrderEventListener` establishes the event's explicit store ID on its async thread and clears it in `finally`.
 - `ShiftCleanupTask` establishes a store scope for each active store and clears it in each loop iteration's `finally`. It is a scheduled job under the legacy application.
-- `TenantConfig` declares an independent ThreadLocal and setter/getter/clear methods. Repository-wide source search found no production or test call sites beyond its own declaration; classify it as a **dead-code candidate**, not yet approved for deletion.
-- **Test evidence and limits:** `TenantIsolationIntegrationTest` covers store-bound access tokens, session store binding, rejection of a soft-deleted store, and an unauthenticated legacy WebSocket handshake. It does not directly assert ThreadLocal cleanup, missing/invalid store-claim behavior, async listener cleanup, scheduled-job isolation, or TenantConfig usage. No dedicated tests for `OrderEventListener` or `ShiftCleanupTask` were found in the inspected test tree.
-- **Residual risk:** cleanup is visible in the principal request/async/scheduled paths, but that does not prove context propagation across every executor or transaction boundary. The two context holders remain a maintenance hazard until callers and compatibility are exhaustively verified.
+- **Removed from the new cleanup branch:** `TenantConfig` was a duplicate legacy ThreadLocal holder with no production or test callers. Repository-wide GitHub code search found only its own declaration, a historical `StoreContext` comment stating it had replaced `TenantConfig`, and documentation references. The class is deleted; active `StoreContext` call sites are unchanged.
+- **Test evidence and limits:** `TenantIsolationIntegrationTest` covers store-bound access tokens, session store binding, rejection of a soft-deleted store, and an unauthenticated legacy WebSocket handshake. It does not directly assert ThreadLocal cleanup, missing/invalid store-claim behavior, async listener cleanup, or scheduled-job isolation. No dedicated tests for `OrderEventListener` or `ShiftCleanupTask` were found in the inspected test tree.
+- **Residual risk:** cleanup is visible in the principal request/async/scheduled paths, but that does not prove context propagation across every executor or transaction boundary. Removing the unused duplicate does not consolidate or replace active `StoreContext` behavior.
 
 ### Required follow-up
 
 1. Build the exact CI packaging command and inspect the resulting executable JAR manifest/start-class; test each supported profile with safe test-only datasource settings.
 2. Add focused tests for TenantFilter cleanup on success and exception, missing/invalid claims, async event scope isolation/cleanup, and scheduled per-store isolation/cleanup.
-3. Confirm the absence of TenantConfig callers with a full repository search at the implementation commit; remove it only in a separate reviewed change with regression coverage.
-4. Do not replace or consolidate context holders as a drive-by cleanup. Define the target Tenant/Store request context only under the approved tenant and authorization contracts.
+3. **Completed in cleanup branch:** repository-wide source search confirmed no `TenantConfig` callers; the dead class is removed. No active context behavior or persistence was changed.
+4. Do not replace or consolidate active legacy context behavior as a drive-by cleanup. Define the target Tenant/Store request context only under the approved tenant and authorization contracts.
 
 ## 2B. Realtime and SEC-11 response-property verification pass (2026-12-02)
 
@@ -199,7 +199,7 @@ The frontend repository `Youuzzi/Zirocraft-POS-FrontendV2` was inspected at comm
 | GAP-046 | P1 | Recipe revision and cycle integrity | Recipe updates delete/reinsert current mapping with count-only audit; no revision/consumption snapshot or self/cycle rejection found | Historical order consumption cannot be tied to a retained recipe revision; cyclic/self-referencing BOM behavior is not explicitly guarded | Resolve recipe revision/effective-date/consumption snapshot and cycle policy; add MySQL history, cycle and concurrency tests | OAD-013, OAD-030 |
 | GAP-017 | P1 | Response DTO/property authorization (SEC-11) | Legacy Order, Shift, and Audit controllers return persistence entities directly; selected serialization exclusions/tests exist but no complete role-specific property allowlists | Persistence model changes can alter API output; shift financial and audit metadata fields lack explicit endpoint field policy | Introduce endpoint-specific DTOs, define role-aware property allowlists, and add positive/negative endpoint tests across nested and collection responses | OAD-004, OAD-024, OAD-018 |
 | GAP-018 | P1 | Realtime endpoint verification | WebSocket starter exists; no app handler/config found; unauthenticated `/ws-ziro/info` test returns 401 | Tested handshake is fail-closed but authenticated transport/subscription/store authorization and packaged mappings remain unverified | Keep disabled; test all transport paths and packaged handler mappings before any activation | OAD-023 |
-| GAP-007 | P1 | Scope context lifecycle | `TenantFilter`, `OrderEventListener`, and `ShiftCleanupTask` set/clear `StoreContext` in visible request/async/scheduled paths; `TenantConfig` has no discovered callers | Main-path cleanup is visible but not directly tested; duplicate holder remains dead-code/compatibility risk; full executor propagation is unproven | Add exception-path, async and scheduled cleanup/isolation tests; confirm dead-code candidate with full search; define one target context contract | OAD-001, OAD-004 |
+| GAP-007 | P1 | Scope context lifecycle | `TenantFilter`, `OrderEventListener`, and `ShiftCleanupTask` set/clear the active `StoreContext` in visible request/async/scheduled paths; unused duplicate `TenantConfig` removed after full source search | Main-path cleanup is visible but not directly tested; full executor propagation is unproven | Add exception-path, async and scheduled cleanup/isolation tests; define one target context contract | OAD-001, OAD-004 |
 | GAP-008 | P1 | Configuration hardening | Legacy CORS reads `CORS_ALLOWED_ORIGIN` directly and falls back to localhost; datasource/JWT use environment placeholders | Configuration validation, per-environment origins, startup failure semantics, and secrets management need explicit tests | Move new runtime configuration to typed properties; reject unsafe production defaults; profile-specific tests | OAD-022, OAD-023 |
 | GAP-009 | P1 | Identity and credential lifecycle | Legacy identity/session/token entities exist; V9 trace identifies unmapped `tbl_account_tokens`; OAD-025 open | Account activation, recovery, PIN delivery/lockout and approval attribution are not a completed contract | Trace token consumers; decide PIN lifecycle; test expiry, replay, lockout and revocation | OAD-025 |
 | GAP-010 | P1 | Audit durability | Legacy audit entities/services exist; OAD-027 only partially resolved; threat matrix requires audit failure policy | Entity presence does not prove atomic audit, append-only controls, or complete actor/scope evidence | Specify audit contract and mutation atomicity; inject audit persistence failure in critical flows | OAD-027 |
