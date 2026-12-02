@@ -1,7 +1,7 @@
 # Current POS Implementation Gap Register
 
 **Document ID:** ZP-REBUILD-021  
-**Version:** 1.2  
+**Version:** 1.3  
 **Date:** 2026-12-02  
 **Status:** VERIFIED SOURCE-BASELINE / GAP REGISTER — not implementation approval  
 **Baseline commit:** `fe519a5a7fe6a6e4dd52df7d209b91a8494aac73`  
@@ -70,6 +70,16 @@ This pass inspected the current `main` source after PR #39. It is source/configu
 - `OrderController.getSummary` selects the first authority from the authentication authority collection. Replace this with an explicit deterministic projection/authorization policy as part of the response-contract remediation.
 - Detailed evidence and remediation sequence: `20_REALTIME_AND_SEC11_RESPONSE_PROPERTY_AUDIT.md`.
 
+## 2C. Inventory balance and stock-ledger trace (2026-12-02)
+
+- `ItemEntity.stock` (`tbl_items.stock`) and `StockLedgerEntity` (`tbl_stock_ledger`) both represent balance state. `StockLedgerRepository` is a bare JPA repository; no explicit reconciliation contract was found in the inspected source tree.
+- `ItemServiceImpl.add` persists the requested initial stock and emits a general audit event, but does not create a stock-ledger opening event. Ledger history therefore cannot independently reconstruct the item balance from first creation without a trusted opening snapshot/event.
+- `ItemServiceImpl.update` writes an `ADJUSTMENT` ledger row and updates item stock when the requested stock changes, within a transactional method.
+- `InventoryEngine` locks the relevant item row, updates item balance and writes ledger entries transactionally. For BOM products it mutates ingredient items rather than finished-product stock; for products without recipes it mutates the product item.
+- `OrderServiceImpl.voidOrder` calls the engine with `VOID`, which follows the engine's IN/restoration branch. Full exactly-once behavior across all order edit/refund/return states is not yet proven.
+- The engine accepts integer absolute quantity while item/ledger quantities are decimal(19,4); fractional quantity behavior requires call-site and policy verification.
+- Detailed evidence: `21_INVENTORY_BALANCE_AND_LEDGER_SOURCE_AUDIT.md`. No inventory source-of-truth decision is approved and no production data inconsistency is asserted.
+
 ## 3. Verified implementation gaps
 
 | ID | Priority | Area | Current evidence | Gap / consequence | Required next evidence or action | Decision dependency |
@@ -80,6 +90,8 @@ This pass inspected the current `main` source after PR #39. It is source/configu
 | GAP-004 | P0 | Tenant/store foundation | Legacy Tenant/Store entities and services exist; new namespace has only ID value objects; OAD-001 open | No approved new membership/cardinality model or end-to-end scoped query enforcement | Finish OAD-001 evidence and owner decision; then design Tenant, Store, membership and scoped repository contracts | OAD-001 |
 | GAP-005 | P0 | Authorization enforcement | Legacy route rules use hard-coded `ROLE_*` authorities; OAD-004 and OAD-024 open; new namespace has no authorization module | No approved scoped assignment model or central application-layer evaluator in new runtime | Resolve role assignment and administrative governance; define permission vocabulary/evaluator; negative service-level tests | OAD-004, OAD-024, OAD-025 |
 | GAP-006 | P0 | Realtime security | WebSocket dependency is present; no STOMP/WebSocket config class in inspected tree; OAD-023 open | Do not assume realtime capability is safely implemented or available | Preserve disabled/fail-closed posture; confirm no endpoint exposure in packaged runtime; decide whether realtime remains in MVP | OAD-023 |
+| GAP-019 | P1 | Inventory opening balance and ledger completeness | Item creation persists initial `tbl_items.stock` but does not append an opening ledger row; later adjustments and order/BOM mutations write ledger entries | Ledger cannot reconstruct balances from first creation without an opening snapshot/event; `tbl_items.stock` and ledger after-balance can drift | Define approved opening event and reconciliation invariant; add transactional MySQL tests for every stock mutation path | OAD-026, OAD-032, OAD-033 |
+| GAP-020 | P1 | Inventory source-of-truth and BOM semantics | Item balance and stock ledger both store balance representations; recipe path mutates ingredients rather than finished product stock | No explicit reconciliation contract; recipe changes/reversals and fractional quantities need defined semantics | Trace all mutation call sites; decide authority, idempotency, recipe revision and fractional quantity rules; test concurrency/rollback on MySQL | OAD-030, OAD-032, OAD-033 |
 | GAP-017 | P1 | Response DTO/property authorization (SEC-11) | Legacy Order, Shift, and Audit controllers return persistence entities directly; selected serialization exclusions/tests exist but no complete role-specific property allowlists | Persistence model changes can alter API output; shift financial and audit metadata fields lack explicit endpoint field policy | Introduce endpoint-specific DTOs, define role-aware property allowlists, and add positive/negative endpoint tests across nested and collection responses | OAD-004, OAD-024, OAD-018 |
 | GAP-018 | P1 | Realtime endpoint verification | WebSocket starter exists; no app handler/config found; unauthenticated `/ws-ziro/info` test returns 401 | Tested handshake is fail-closed but authenticated transport/subscription/store authorization and packaged mappings remain unverified | Keep disabled; test all transport paths and packaged handler mappings before any activation | OAD-023 |
 | GAP-007 | P1 | Scope context lifecycle | `TenantFilter`, `OrderEventListener`, and `ShiftCleanupTask` set/clear `StoreContext` in visible request/async/scheduled paths; `TenantConfig` has no discovered callers | Main-path cleanup is visible but not directly tested; duplicate holder remains dead-code/compatibility risk; full executor propagation is unproven | Add exception-path, async and scheduled cleanup/isolation tests; confirm dead-code candidate with full search; define one target context contract | OAD-001, OAD-004 |
@@ -146,3 +158,4 @@ Revalidate this register against current `main` before each implementation wave.
 | 1.0 | 2026-12-02 | Initial verified source-baseline gap register for the isolated POS Modular Monolith |
 | 1.1 | 2026-12-02 | Added source-level runtime entry-point and legacy store-context lifecycle verification; separated POM configuration evidence from packaged-JAR proof |
 | 1.2 | 2026-12-02 | Added realtime handshake/source findings and SEC-11 direct-entity response/property authorization gaps |
+| 1.3 | 2026-12-02 | Added opening-stock/ledger completeness, inventory source-of-truth and BOM mutation trace |
