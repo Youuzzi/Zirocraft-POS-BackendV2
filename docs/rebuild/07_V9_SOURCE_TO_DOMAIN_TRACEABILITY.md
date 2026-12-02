@@ -86,3 +86,14 @@ The detailed source trace is recorded in `23_EMPLOYEE_SHIFT_AND_CASH_ACCOUNTABIL
 - Shift open assigns `LocalDate.now()`, not a Store-local Business Calendar result; OAD-006 governs the target Business Date contract.
 - Shift and expense endpoints return persistence entities directly; broader property allowlist issue remains tracked under GAP-017.
 
+
+
+## 7. Tenant and platform audit distinction (2026-12-02)
+
+- Tenant `tbl_audit_logs` maps to mutable `AuditLogEntity` and standard `AuditLogRepository`; inspected V9 DDL defines no append-only UPDATE/DELETE triggers for this table.
+- Platform `tbl_platform_audit_logs` maps to `@Immutable PlatformAuditLogEntity` and V9 has database triggers rejecting UPDATE and DELETE.
+- Observed tenant audit service call sites include item create/delete, recipe update, asynchronous order event handling and stale-shift detection. Shift open, expense and close have no explicit audit calls.
+- `OrderEventListener` uses `@Async @EventListener`; no transactional event listener or durable outbox is established by this source path.
+- `AuditController` catches all read exceptions and returns an empty list, obscuring retrieval failure.
+- These are source-level distinctions and gaps, not evidence of production audit rows being altered or lost. OAD-027 remains the policy gate.
+
