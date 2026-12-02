@@ -245,7 +245,8 @@ Non-Markdown assets and application source files are outside this documentation 
 | 7.4 | 2026-12-02 | Registered catalog/product/category/recipe source audit and GAP-042–GAP-046; OAD-013/014/030 remain open | Prior release |
 | 7.5 | 2026-12-02 | Registered identity/membership/authorization source audit and GAP-047–GAP-052; OAD-001/004/024/025 remain open | Prior release |
 | 7.6 | 2026-12-02 | Registered Store configuration/lifecycle/Business Calendar audit and GAP-053–GAP-057; OAD-001/002/005/006/026 remain decision gates | Prior release |
-| 7.7 | 2026-12-02 | Registered terminal/POS session/device trust source audit and GAP-058–GAP-059; OAD-007 remains OPEN and GAP-052 session evidence refined | Prior release |\n| 7.8 | 2026-12-02 | Registered fulfillment/Kitchen workflow authority audit and GAP-060–GAP-061; OAD-029 remains OPEN, no workflow or role policy approved | Active release |
+| 7.7 | 2026-12-02 | Registered terminal/POS session/device trust source audit and GAP-058–GAP-059; OAD-007 remains OPEN and GAP-052 session evidence refined | Prior release |
+| 7.8 | 2026-12-02 | Registered fulfillment/Kitchen workflow authority audit and GAP-060–GAP-061; OAD-029 remains OPEN, no workflow or role policy approved | Active release |
 
 | ZP-REBUILD-024 | Order Lifecycle and V9 Unmapped Table Source Audit | `docs/rebuild/22_ORDER_LIFECYCLE_AND_V9_TABLE_SOURCE_AUDIT.md` | 1.0 | READ-ONLY SOURCE AUDIT — no order, payment, approval, or schema policy approved |
 
@@ -258,4 +259,4 @@ Non-Markdown assets and application source files are outside this documentation 
 | ZP-REBUILD-031 | Store Configuration, Lifecycle, and Business Calendar Source Audit | `docs/rebuild/29_STORE_CONFIGURATION_LIFECYCLE_AND_BUSINESS_CALENDAR_SOURCE_AUDIT.md` | 1.0 | READ-ONLY LEGACY SOURCE AUDIT — no Store lifecycle, timezone, Business Calendar, policy registry, or reporting-date policy approved |
 | ZP-REBUILD-032 | Terminal, POS Session, and Device Trust Source Audit | `docs/rebuild/30_TERMINAL_POS_SESSION_AND_DEVICE_TRUST_SOURCE_AUDIT.md` | 1.0 | READ-ONLY LEGACY SOURCE AUDIT — no terminal, device identity, session binding, or idle-lock policy approved |
 
-| ZP-REBUILD-033 | Fulfillment and Kitchen Workflow Authority Source Audit | `docs/rebuild/30_FULFILLMENT_AND_KITCHEN_WORKFLOW_AUTHORITY_SOURCE_AUDIT.md` | 1.0 | READ-ONLY LEGACY SOURCE AUDIT — no fulfillment, Kitchen, station, override, vertical workflow, or role policy approved |
+| ZP-REBUILD-033 | Fulfillment and Kitchen Workflow Authority Source Audit | `docs/rebuild/31_FULFILLMENT_AND_KITCHEN_WORKFLOW_AUTHORITY_SOURCE_AUDIT.md` | 1.0 | READ-ONLY LEGACY SOURCE AUDIT — no fulfillment, Kitchen, station, override, vertical workflow, or role policy approved |
