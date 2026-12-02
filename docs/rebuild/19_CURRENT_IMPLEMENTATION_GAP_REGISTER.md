@@ -162,7 +162,7 @@ The frontend repository `Youuzzi/Zirocraft-POS-FrontendV2` was inspected at comm
 
 ## 2M. Opt-in POS runtime packaging verification pass (2026-12-03)
 
-- Added the Maven pos-runtime profile to select com.zirocraft.pos.bootstrap.PosApplication for an explicitly requested POS artifact.
+- Added the Maven pos-runtime profile to select com.zirocraft.pos.bootstrap.PosApplication through a profile-scoped runtime.main-class property override. The initial plugin-level override failed the manifest assertion; it was replaced with property-based selection to avoid plugin configuration merge ambiguity.
 - Default Maven packaging remains configured for com.zirocraft.billingsoftware.BillingsoftwareApplication; no default runtime switch occurred.
 - CodeQL now builds and verifies both packaging paths independently by inspecting each executable JAR manifest: default legacy Start-Class, then opt-in POS Start-Class.
 - Invocation: ./mvnw -Ppos-runtime package. This selects the POS bootstrap class only; it does not establish production readiness, deployment profile completeness, or successful application startup.
