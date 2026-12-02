@@ -47,3 +47,5 @@ Both rebuild audit documents are design/discovery artifacts only. They do not ap
 28. `26_CUSTOMER_LOYALTY_PROMOTION_AND_VOUCHER_SOURCE_AUDIT.md` — read-only source audit of free-text customer attribution, internal-user versus customer identity boundary, absence of loyalty ledger, and absence of promotion/voucher redemption; no CRM, loyalty, marketing, discount, voucher or schema policy approved.
 
 30. `27_CATALOG_PRODUCT_CATEGORY_AND_RECIPE_SOURCE_AUDIT.md` — read-only trace of Category/Item model boundaries, SKU/barcode identity, ignored category updates, multipart validation, asset/database consistency, and recipe revision/cycle gaps; no catalog, inventory, asset or vertical policy approved.
+
+23. `28_IDENTITY_MEMBERSHIP_AND_AUTHORIZATION_SOURCE_AUDIT.md` — read-only trace of global POS identity, store membership, platform operator persistence, route/service authorization, credential recovery, MFA/PIN, and session lifecycle; GAP-047–GAP-052 added, OAD-001/004/024/025 remain decision gates, no implementation approval.
