@@ -1,7 +1,7 @@
 # Current POS Implementation Gap Register
 
 **Document ID:** ZP-REBUILD-021  
-**Version:** 2.8  
+**Version:** 2.9  
 **Date:** 2026-12-03  
 **Status:** VERIFIED SOURCE-BASELINE / GAP REGISTER — not implementation approval  
 **Baseline commit:** `1dd8fa4ad4611fc28d9c5ac61cee3384b35d9852`  
@@ -151,11 +151,19 @@ This pass inspected the current `main` source after PR #39. It is source/configu
 
 The frontend repository `Youuzzi/Zirocraft-POS-FrontendV2` was inspected at commit `eaf36f5dd76ffe3cd36e18e3f13540099e7b2a07` and compared with backend `main` at `fd931372ce0cd90e38190b3cc6f900dd2b2ab287`. Verified findings include local demo authentication and client-generated tokens in the mounted AuthProvider, a separate Zustand token store read by Axios, mismatch with the backend two-step login/store-selection flow, refresh/logout route and payload drift, multipart/catalog/user/order endpoint mismatches, unpinned success-envelope/pagination assumptions, and local Product/Shift demo state. See `docs/rebuild/34_FRONTEND_BACKEND_API_CONSUMER_SOURCE_AUDIT.md`. GAP-068–GAP-071 are consumer integration findings and do not duplicate backend GAP-047–GAP-067.
 
+
+## 2L. Executable JAR manifest verification pass (2026-12-03)
+
+- The CodeQL workflow now inspects the executable JAR produced by its Maven packaging step and fails unless the manifest `Start-Class` is exactly `com.zirocraft.billingsoftware.BillingsoftwareApplication`.
+- This is an intentional guard: the packaged default remains legacy until the owner-approved POS runtime cutover. The check prevents an unreviewed Maven main-class change from silently changing the default runtime.
+- This closes only the artifact-manifest evidence subtask of GAP-001. It does not prove that a deployed environment selects the expected Spring profile, that the JAR was launched, or that production uses the same artifact/configuration.
+- A real executable-JAR launch/profile smoke test remains deferred to the cutover gate because the default legacy runtime requires external datasource/JWT configuration and the POS profile is not yet a production-ready application.
+
 ## 3. Verified implementation gaps
 
 | ID | Priority | Area | Current evidence | Gap / consequence | Required next evidence or action | Decision dependency |
 |---|---|---|---|---|---|---|
-| GAP-001 | P0 | Runtime cutover | POM explicitly configures legacy `mainClass`; `PosApplication` is separately selectable | New architecture is not the configured packaged default | Inspect executable JAR manifest/start-class and CI/deployment profile selection; define cutover, migration and rollback gates | OAD-017, OAD-032, OAD-033, OAD-034 |
+| GAP-001 | P0 | Runtime cutover | POM explicitly configures legacy `mainClass`; CodeQL CI now packages the executable JAR and asserts manifest `Start-Class=com.zirocraft.billingsoftware.BillingsoftwareApplication`; `PosApplication` remains separately selectable | New architecture is not the configured packaged default; deployment profile selection and actual JAR launch remain unverified | Retain CI manifest guard; add deployment/profile matrix and executable-JAR launch test at the approved cutover gate; define migration and rollback gates | OAD-017, OAD-032, OAD-033, OAD-034 |
 | GAP-002 | P0 | Persistence safety | Legacy `application.properties` has `ddl-auto=update`; `open-in-view=true` | Legacy startup may mutate schema implicitly and retain persistence context across web response | Keep new runtime isolated; require explicit migration ownership and validate-only mode; test packaged profiles | OAD-017, OAD-032 |
 | GAP-003 | P0 | New modular domain implementation | New namespace has only bootstrap, package markers, IDs and architecture rules | No complete new business module or production use case exists | Build the first approved vertical-agnostic Core slice only after OAD prerequisites and module contract | OAD-001, OAD-004, OAD-006, OAD-027, OAD-032 |
 | GAP-004 | P0 | Tenant/store foundation | Legacy Tenant/Store entities and services exist; new namespace has only ID value objects; OAD-001 open | No approved new membership/cardinality model or end-to-end scoped query enforcement | Finish OAD-001 evidence and owner decision; then design Tenant, Store, membership and scoped repository contracts | OAD-001 |
@@ -298,4 +306,5 @@ Revalidate this register against current `main` before each implementation wave.
 | 2.5 | 2026-12-02 | Added fulfillment authority and Kitchen item transition/actor evidence findings GAP-060–GAP-061 | Prior revision |
 | 2.6 | 2026-12-02 | Added stable HTTP error contract and API version compatibility findings GAP-062–GAP-063 | Prior revision |
 | 2.7 | 2026-12-03 | Added API DTO boundary, request validation, bounded collection/pagination, and OpenAPI operation-security findings GAP-064–GAP-067 | Prior revision |
-| 2.8 | 2026-12-03 | Added cross-repository frontend authentication/session, endpoint/payload, response-envelope/pagination, and demo-state integration findings GAP-068–GAP-071 | Current revision |
+| 2.8 | 2026-12-03 | Added cross-repository frontend authentication/session, endpoint/payload, response-envelope/pagination, and demo-state integration findings GAP-068–GAP-071 | Prior revision |
+| 2.9 | 2026-12-03 | Added packaged executable-JAR manifest guard evidence for GAP-001; deployment profile selection and actual launch remain open | Current revision |
