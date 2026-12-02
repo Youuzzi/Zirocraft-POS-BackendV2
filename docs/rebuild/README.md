@@ -78,3 +78,6 @@ Both rebuild audit documents are design/discovery artifacts only. They do not ap
 42. `39_PHASE1_IDENTITY_PLATFORM_AND_SYSTEM_REPOSITORY_AUDIT.md` — read-only trace of session/refresh-token repository contracts, platform membership/permission and audit persistence, system-scoped Store access, TenantRepository coverage, and targeted SQL-access search; partial evidence only, no authorization or remediation approval.
 
 43. `40_PHASE1_RUNTIME_CONFIGURATION_RESOURCE_AND_PACKAGING_AUDIT.md` — read-only trace of Maven default runtime selection, legacy versus POS property profiles, tracked static upload resources, and packaged-artifact verification gaps; partial evidence only, no runtime cutover or resource deletion approval.
+
+
+44. `41_PHASE1_TRANSACTION_CONCURRENCY_AND_LOCK_BOUNDARY_AUDIT.md` — read-only Phase 1 trace of checkout/order-number allocation, idempotency uniqueness, item/ingredient lock ordering, shift coordination, stock-ledger transaction boundaries, and missing concurrent/fault-injection tests; partial evidence only, no runtime or schema remediation approved.
