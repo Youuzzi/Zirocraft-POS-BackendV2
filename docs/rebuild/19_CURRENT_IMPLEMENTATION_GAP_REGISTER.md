@@ -1,10 +1,10 @@
 # Current POS Implementation Gap Register
 
 **Document ID:** ZP-REBUILD-021  
-**Version:** 1.0  
+**Version:** 1.1  
 **Date:** 2026-12-02  
 **Status:** VERIFIED SOURCE-BASELINE / GAP REGISTER — not implementation approval  
-**Baseline commit:** `738373a2aae740834b032e0e2d6ee46d33174f44`  
+**Baseline commit:** `a29e9ab2df7744d9e89b213d0b7d95dbefe26f91`  
 **Scope:** Current GitHub `main` source and controlled architecture/governance documents.
 
 ## 1. Purpose and evidence rules
@@ -33,17 +33,45 @@ Verified baseline:
 7. No complete Tenant, Store, Identity, Membership, Authorization, Subscription, Entitlement, Order, Payment, Cash, Inventory, or Audit module exists under the new POS namespace in the inspected tree.
 8. The WebSocket starter dependency is present in the POM, but no WebSocket/STOMP configuration class appears in the inspected source tree. The older threat matrix records a disabled legacy KDS containment state; keep that fail-closed posture unless current runtime evidence proves otherwise.
 
+## 2A. Runtime and context verification pass (2026-12-02)
+
+This pass inspected the current `main` source after PR #39. It is source/configuration evidence, not a locally executed packaged-JAR or production-runtime test.
+
+### Runtime entry point and profiles
+
+- **Verified configuration:** `pom.xml` explicitly configures Spring Boot Maven Plugin `mainClass=com.zirocraft.billingsoftware.BillingsoftwareApplication`; its adjacent comment says the packaged default remains legacy until the cutover gate.
+- **Verified configuration:** the legacy entry point enables scheduling and async execution. The isolated `PosApplication` scans only `com.zirocraft.pos`.
+- **Verified configuration:** `application-pos.properties` uses `POS_DB_URL`, `POS_DB_USERNAME`, and `POS_DB_PASSWORD`, with Hibernate `validate` and Open Session in View disabled. The default `application.properties` remains legacy and has `ddl-auto=update` and `open-in-view=true`.
+- **CI packaging evidence:** the CodeQL workflow runs `./mvnw --batch-mode --no-transfer-progress -DskipTests package`; the quality workflow runs `-Pquality verify`. These commands build/package the project, but neither workflow retains the executable JAR as an artifact for manifest inspection.
+- **Not yet verified:** the actual packaged JAR manifest/start-class and profile selection in deployment have not been inspected. The POM's configured main class is verified, while artifact/deployment behavior remains an evidence gap.
+
+### Legacy store-context call-site trace
+
+- `TenantFilter` clears `StoreContext` before processing, derives a store ID from the bearer token, validates the store, sets the context, and clears it in `finally`. It is registered in the Spring Security chain; servlet auto-registration is explicitly disabled in `SecurityConfig`.
+- Store-scoped services/controllers and `AuditServiceImpl` read `StoreContext`. `OrderEventListener` establishes the event's explicit store ID on its async thread and clears it in `finally`.
+- `ShiftCleanupTask` establishes a store scope for each active store and clears it in each loop iteration's `finally`. It is a scheduled job under the legacy application.
+- `TenantConfig` declares an independent ThreadLocal and setter/getter/clear methods. Repository-wide source search found no production or test call sites beyond its own declaration; classify it as a **dead-code candidate**, not yet approved for deletion.
+- **Test evidence and limits:** `TenantIsolationIntegrationTest` covers store-bound access tokens, session store binding, rejection of a soft-deleted store, and an unauthenticated legacy WebSocket handshake. It does not directly assert ThreadLocal cleanup, missing/invalid store-claim behavior, async listener cleanup, scheduled-job isolation, or TenantConfig usage. No dedicated tests for `OrderEventListener` or `ShiftCleanupTask` were found in the inspected test tree.
+- **Residual risk:** cleanup is visible in the principal request/async/scheduled paths, but that does not prove context propagation across every executor or transaction boundary. The two context holders remain a maintenance hazard until callers and compatibility are exhaustively verified.
+
+### Required follow-up
+
+1. Build the exact CI packaging command and inspect the resulting executable JAR manifest/start-class; test each supported profile with safe test-only datasource settings.
+2. Add focused tests for TenantFilter cleanup on success and exception, missing/invalid claims, async event scope isolation/cleanup, and scheduled per-store isolation/cleanup.
+3. Confirm the absence of TenantConfig callers with a full repository search at the implementation commit; remove it only in a separate reviewed change with regression coverage.
+4. Do not replace or consolidate context holders as a drive-by cleanup. Define the target Tenant/Store request context only under the approved tenant and authorization contracts.
+
 ## 3. Verified implementation gaps
 
 | ID | Priority | Area | Current evidence | Gap / consequence | Required next evidence or action | Decision dependency |
 |---|---|---|---|---|---|---|
-| GAP-001 | P0 | Runtime cutover | POM packaged `mainClass` remains legacy; `PosApplication` is separately selectable | Production artifact can still launch legacy runtime; new architecture is not the default | Define cutover gate, profile/artifact behavior, migration and rollback plan; verify packaged JAR entry point | OAD-017, OAD-032, OAD-033, OAD-034 |
+| GAP-001 | P0 | Runtime cutover | POM explicitly configures legacy `mainClass`; `PosApplication` is separately selectable | New architecture is not the configured packaged default | Inspect executable JAR manifest/start-class and CI/deployment profile selection; define cutover, migration and rollback gates | OAD-017, OAD-032, OAD-033, OAD-034 |
 | GAP-002 | P0 | Persistence safety | Legacy `application.properties` has `ddl-auto=update`; `open-in-view=true` | Legacy startup may mutate schema implicitly and retain persistence context across web response | Keep new runtime isolated; require explicit migration ownership and validate-only mode; test packaged profiles | OAD-017, OAD-032 |
 | GAP-003 | P0 | New modular domain implementation | New namespace has only bootstrap, package markers, IDs and architecture rules | No complete new business module or production use case exists | Build the first approved vertical-agnostic Core slice only after OAD prerequisites and module contract | OAD-001, OAD-004, OAD-006, OAD-027, OAD-032 |
 | GAP-004 | P0 | Tenant/store foundation | Legacy Tenant/Store entities and services exist; new namespace has only ID value objects; OAD-001 open | No approved new membership/cardinality model or end-to-end scoped query enforcement | Finish OAD-001 evidence and owner decision; then design Tenant, Store, membership and scoped repository contracts | OAD-001 |
 | GAP-005 | P0 | Authorization enforcement | Legacy route rules use hard-coded `ROLE_*` authorities; OAD-004 and OAD-024 open; new namespace has no authorization module | No approved scoped assignment model or central application-layer evaluator in new runtime | Resolve role assignment and administrative governance; define permission vocabulary/evaluator; negative service-level tests | OAD-004, OAD-024, OAD-025 |
 | GAP-006 | P0 | Realtime security | WebSocket dependency is present; no STOMP/WebSocket config class in inspected tree; OAD-023 open | Do not assume realtime capability is safely implemented or available | Preserve disabled/fail-closed posture; confirm no endpoint exposure in packaged runtime; decide whether realtime remains in MVP | OAD-023 |
-| GAP-007 | P1 | Scope context lifecycle | Legacy `StoreContext` and `TenantConfig` each maintain their own ThreadLocal store ID | Duplicate context can diverge; propagation/cleanup under async execution is not demonstrated | Inventory all set/get/clear call sites; establish one request context contract with guaranteed cleanup and async rules | OAD-001, OAD-004 |
+| GAP-007 | P1 | Scope context lifecycle | `TenantFilter`, `OrderEventListener`, and `ShiftCleanupTask` set/clear `StoreContext` in visible request/async/scheduled paths; `TenantConfig` has no discovered callers | Main-path cleanup is visible but not directly tested; duplicate holder remains dead-code/compatibility risk; full executor propagation is unproven | Add exception-path, async and scheduled cleanup/isolation tests; confirm dead-code candidate with full search; define one target context contract | OAD-001, OAD-004 |
 | GAP-008 | P1 | Configuration hardening | Legacy CORS reads `CORS_ALLOWED_ORIGIN` directly and falls back to localhost; datasource/JWT use environment placeholders | Configuration validation, per-environment origins, startup failure semantics, and secrets management need explicit tests | Move new runtime configuration to typed properties; reject unsafe production defaults; profile-specific tests | OAD-022, OAD-023 |
 | GAP-009 | P1 | Identity and credential lifecycle | Legacy identity/session/token entities exist; V9 trace identifies unmapped `tbl_account_tokens`; OAD-025 open | Account activation, recovery, PIN delivery/lockout and approval attribution are not a completed contract | Trace token consumers; decide PIN lifecycle; test expiry, replay, lockout and revocation | OAD-025 |
 | GAP-010 | P1 | Audit durability | Legacy audit entities/services exist; OAD-027 only partially resolved; threat matrix requires audit failure policy | Entity presence does not prove atomic audit, append-only controls, or complete actor/scope evidence | Specify audit contract and mutation atomicity; inject audit persistence failure in critical flows | OAD-027 |
@@ -105,3 +133,4 @@ Revalidate this register against current `main` before each implementation wave.
 | Version | Date | Description |
 |---|---|---|
 | 1.0 | 2026-12-02 | Initial verified source-baseline gap register for the isolated POS Modular Monolith |
+| 1.1 | 2026-12-02 | Added source-level runtime entry-point and legacy store-context lifecycle verification; separated POM configuration evidence from packaged-JAR proof |
