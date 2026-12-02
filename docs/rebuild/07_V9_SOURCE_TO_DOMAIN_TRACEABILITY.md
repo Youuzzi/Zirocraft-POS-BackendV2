@@ -154,3 +154,13 @@ The detailed source trace is recorded in `28_IDENTITY_MEMBERSHIP_AND_AUTHORIZATI
 - Platform membership, permission, and append-only audit persistence exist, but platform authentication/session, permission evaluation, enforcement, and audit production were not found in the inspected production tree. Platform entities are scaffolding, not proof of an active control plane.
 - `tbl_account_tokens` is unmapped. Password reset, email verification, invitation tokens, MFA, and a complete supervisor PIN attempt/approval lifecycle were not found.
 - STORE refresh rotation/reuse detection and membership revalidation exist. Ordinary-request idle-session activity update and password-change invalidation are not established. No identity, authorization, MFA, PIN, JWT, schema, or runtime policy is approved.
+
+
+## 13. Store configuration, lifecycle, and Business Calendar follow-up (2026-12-02)
+
+Detailed evidence: `29_STORE_CONFIGURATION_LIFECYCLE_AND_BUSINESS_CALENDAR_SOURCE_AUDIT.md`.
+
+- `tbl_tenants` maps to TenantEntity with status, but store selection and TenantFilter do not enforce Tenant status. `tbl_stores` maps to StoreEntity with tenant_id/basic profile only; no Store status, timezone, operating mode, or vertical assignment is represented.
+- `tbl_settings` maps partially to SettingEntity/SettingServiceImpl. GET creates hard-coded defaults, PUT omits currency symbol/day-close hour, and day-close hour has no production consumer. `tbl_store_policies` has JSON key/value DDL but no production entity/repository/service consumer (OAD-026/OAD-033 OPEN).
+- No Business Calendar/policy/period/cursor implementation was found. Shift creation uses JVM-default LocalDate; orders inherit Shift date; selected recent-order/dashboard windows use fixed Asia/Jakarta and created_at. OAD-006 principles are owner-approved but detailed design remains open.
+- GAP-053–GAP-057 added. No lifecycle, timezone, policy, Business Calendar, schema, or runtime change approved.

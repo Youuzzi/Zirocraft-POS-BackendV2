@@ -49,3 +49,5 @@ Both rebuild audit documents are design/discovery artifacts only. They do not ap
 30. `27_CATALOG_PRODUCT_CATEGORY_AND_RECIPE_SOURCE_AUDIT.md` — read-only trace of Category/Item model boundaries, SKU/barcode identity, ignored category updates, multipart validation, asset/database consistency, and recipe revision/cycle gaps; no catalog, inventory, asset or vertical policy approved.
 
 31. `28_IDENTITY_MEMBERSHIP_AND_AUTHORIZATION_SOURCE_AUDIT.md` — read-only trace of global POS identity, store membership, platform operator persistence, route/service authorization, credential recovery, MFA/PIN, and session lifecycle; GAP-047–GAP-052 added, OAD-001/004/024/025 remain decision gates, no implementation approval.
+
+32. `29_STORE_CONFIGURATION_LIFECYCLE_AND_BUSINESS_CALENDAR_SOURCE_AUDIT.md` — read-only trace of Tenant/Store lifecycle enforcement, Store timezone/operating configuration, settings and `tbl_store_policies`, Business Calendar/Business Date attribution, and date-based reporting; GAP-053–GAP-057 added, OAD-001/002/005/006/026 remain decision gates.
