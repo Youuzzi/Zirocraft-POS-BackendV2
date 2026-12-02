@@ -7,7 +7,7 @@
 **Backend baseline commit:** `fd931372ce0cd90e38190b3cc6f900dd2b2ab287`  
 **Frontend baseline commit:** `eaf36f5dd76ffe3cd36e18e3f13540099e7b2a07`  
 **Repositories:** `Youuzzi/Zirocraft-POS-BackendV2`, `Youuzzi/Zirocraft-POS-FrontendV2`  
-**Related:** ZP-ARCH-006, ZP-ARCH-008, ZP-REBUILD-035, GAP-047–GAP-070; OAD-001, OAD-004, OAD-018, OAD-024, OAD-028
+**Related:** ZP-ARCH-006, ZP-ARCH-008, ZP-REBUILD-035, GAP-047–GAP-071; OAD-001, OAD-004, OAD-018, OAD-024, OAD-028
 
 ## 1. Purpose and evidence boundary
 
