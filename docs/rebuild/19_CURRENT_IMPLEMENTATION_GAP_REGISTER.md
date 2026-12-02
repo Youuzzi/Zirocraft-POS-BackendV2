@@ -1,10 +1,10 @@
 # Current POS Implementation Gap Register
 
 **Document ID:** ZP-REBUILD-021  
-**Version:** 1.9  
+**Version:** 2.1  
 **Date:** 2026-12-02  
 **Status:** VERIFIED SOURCE-BASELINE / GAP REGISTER — not implementation approval  
-**Baseline commit:** `ef10707777bdf8b6d293d174f2ed4791e0efd2b8`  
+**Baseline commit:** `6b86d5e9c5ac199191c9e3f71bec95c877015726`  
 **Scope:** Current GitHub `main` source and controlled architecture/governance documents.
 
 ## 1. Purpose and evidence rules
@@ -111,6 +111,16 @@ This pass inspected the current `main` source after PR #39. It is source/configu
 - Receipt snapshot is created for paid checkout/payment; serializer exceptions are caught and only logged, allowing paid order persistence without a receipt snapshot. Snapshot omits payment method and currency identity; receipt recovery/reprint and policy-version behavior are unverified.
 - OAD-015 remains partially resolved. Detailed evidence: `25_PRICING_TAX_DISCOUNT_AND_RECEIPT_SOURCE_AUDIT.md`. No tax, currency, discount, commercial, API, runtime or schema policy is approved.
  
+## 2H. Catalog, product, category, and recipe verification pass (2026-12-02)
+
+- V9 catalog has only Category and Item tables; Item combines catalog identity/pricing/cost with stock. No variant, modifier/add-on, bundle, unit conversion, price list, serial/lot/expiry, or service-duration extension was found. OAD-014 remains OPEN.
+- Item update accepts `categoryId` in `ItemRequest` but never resolves or assigns it; no category update endpoint was found. Multipart controllers manually deserialize JSON and do not invoke Bean Validation with `@Valid`.
+- Category soft-delete has no active-item guard/reassignment policy. The category image is deleted before the database soft-delete operation.
+- Item create uploads before DB persistence; item image replacement deletes old file before new upload. External asset operations are not atomic with DB transactions and have no durable cleanup/reconciliation path.
+- V9 has no per-store unique SKU/barcode constraints and ItemService has no duplicate check. Intended identifier uniqueness remains undecided.
+- Recipe replacement deletes prior rows and inserts the submitted map; successful changes do not retain revisions or consumption-time snapshot. Audit stores only ingredient count. Self-reference/cycle prevention was not found. OAD-030 and OAD-013 remain open.
+- Detailed evidence and test gaps: `27_CATALOG_PRODUCT_CATEGORY_AND_RECIPE_SOURCE_AUDIT.md`. No catalog, schema, asset, inventory or vertical policy is approved.
+ 
 ## 3. Verified implementation gaps
 
 | ID | Priority | Area | Current evidence | Gap / consequence | Required next evidence or action | Decision dependency |
@@ -213,4 +223,6 @@ Revalidate this register against current `main` before each implementation wave.
 | 1.6 | 2026-12-02 | Extended Cash boundary evidence to OrderServiceImpl revenue mutations and absence of V9 payment/cash-movement tables |
 | 1.7 | 2026-12-02 | Added tenant audit immutability, async call-site, test-coverage and audit-read failure evidence | Prior revision |
 | 1.8 | 2026-12-02 | Added payment/settlement, paid void versus refund, tenant audit delivery, and financial-period finalization source gaps | Prior revision |
-| 1.9 | 2026-12-02 | Added pricing/tax policy, discount lifecycle, editable price snapshot consistency, and receipt reliability gaps | Current revision |
+| 1.9 | 2026-12-02 | Added pricing/tax policy, discount lifecycle, editable price snapshot consistency, and receipt reliability gaps | Prior revision |
+| 2.0 | 2026-12-02 | Added customer identity/order association, loyalty ledger, and promotion/voucher lifecycle source gaps | Prior revision |
+| 2.1 | 2026-12-02 | Added catalog model, catalog lifecycle/validation, SKU/barcode, asset consistency, and recipe revision/cycle gaps | Current revision |
