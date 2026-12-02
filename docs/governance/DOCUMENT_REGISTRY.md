@@ -282,3 +282,4 @@ Non-Markdown assets and application source files are outside this documentation 
 | ZP-REBUILD-040 | Phase 1 Repository, Tenant Scope, and Background Execution Audit | `docs/rebuild/38_PHASE1_REPOSITORY_TENANT_AND_BACKGROUND_EXECUTION_AUDIT.md` | 1.0 | PHASE 1 WORKING AUDIT — PARTIAL / NOT EXIT-ACCEPTED |
 | ZP-REBUILD-041 | Phase 1 Identity, Session, Platform, and System-Scoped Repository Audit | `docs/rebuild/39_PHASE1_IDENTITY_PLATFORM_AND_SYSTEM_REPOSITORY_AUDIT.md` | 1.0 | PHASE 1 WORKING AUDIT — PARTIAL / NOT EXIT-ACCEPTED |
 | ZP-REBUILD-042 | Phase 1 Runtime Configuration, Resource, and Packaging Audit | `docs/rebuild/40_PHASE1_RUNTIME_CONFIGURATION_RESOURCE_AND_PACKAGING_AUDIT.md` | 1.0 | PHASE 1 WORKING AUDIT — PARTIAL / NOT EXIT-ACCEPTED |
+| ZP-REBUILD-043 | Phase 1 Transaction, Concurrency, and Lock-Boundary Audit | `docs/rebuild/41_PHASE1_TRANSACTION_CONCURRENCY_AND_LOCK_BOUNDARY_AUDIT.md` | 1.0 | PHASE 1 WORKING AUDIT — PARTIAL / NOT EXIT-ACCEPTED |
