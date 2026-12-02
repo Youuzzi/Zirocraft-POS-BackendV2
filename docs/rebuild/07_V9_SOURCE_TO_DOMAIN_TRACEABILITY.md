@@ -62,3 +62,14 @@
 - Attach adversarial tests to each security-sensitive query and transaction boundary.
 
 No OAD is closed or implicitly approved by this mapping.
+
+
+## 5. Order lifecycle and unmapped-table follow-up (2026-12-02)
+
+The follow-up source trace is recorded in `22_ORDER_LIFECYCLE_AND_V9_TABLE_SOURCE_AUDIT.md`.
+
+- Runtime order numbering uses a store/business-date count query plus one; it does not consume `tbl_order_counters`. The V9 counter is only referenced by test cleanup in the inspected tree.
+- Checkout has both an application idempotency pre-check and V9 unique key `(store_id,idempotency_key)`; concurrent duplicate response and rollback behavior remain untested.
+- The current order request accepts integer quantity only. V9 order-line, item stock, stock ledger and recipe quantities use decimal precision; existing `intValue()` conversions make fractional semantics unsafe to assume.
+- Checkout, active-order edit, pending payment and void paths are present. No refund/return/cancel endpoint or production refund implementation was found in the inspected source tree; V9 status/action enums are schema vocabulary only.
+- The four unmapped tables have distinct lifecycle questions: token security, typed policy registry, atomic order numbering, and one-time sensitive-action approvals. No ownership/mapping is accepted by this audit.
