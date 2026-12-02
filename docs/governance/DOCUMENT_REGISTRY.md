@@ -257,7 +257,8 @@ Non-Markdown assets and application source files are outside this documentation 
 | 8.6 | 2026-12-03 | Registered Phase 1 identity/session/platform/system-scoped repository audit ZP-REBUILD-041; partial evidence only, no authorization or remediation approval | Prior release |
 | 8.7 | 2026-12-03 | Registered Phase 1 runtime configuration, resource, and packaging audit ZP-REBUILD-042; recorded legacy profile and packaged-runtime gaps without cutover or deletion approval | Prior release |
 | 8.8 | 2026-12-03 | Registered Phase 1 transaction, concurrency, and lock-boundary audit ZP-REBUILD-043; recorded order-number/idempotency races, lock-order risks, and missing concurrent/fault-injection verification without runtime or schema remediation approval | Prior release |
-| 8.9 | 2026-12-03 | Updated ZP-REBUILD-042 with executable-JAR manifest guard evidence and refined GAP-001 artifact verification status; deployment profile/launch and Phase 1 exit remain open | Active release |
+| 8.9 | 2026-12-03 | Updated ZP-REBUILD-042 with executable-JAR manifest guard evidence and refined GAP-001 artifact verification status; deployment profile/launch and Phase 1 exit remain open | Prior release |
+| 9.0 | 2026-12-03 | Recorded opt-in POS Maven runtime packaging profile and dual legacy/POS executable-JAR manifest verification; default runtime and cutover gates unchanged | Active release |
 | 8.6 | 2026-12-03 | Registered Phase 1 identity/session, platform persistence, system-scoped repository and targeted SQL-access audit ZP-REBUILD-041; partial evidence only, no implementation or authorization approval | Active release |
 
 | ZP-REBUILD-024 | Order Lifecycle and V9 Unmapped Table Source Audit | `docs/rebuild/22_ORDER_LIFECYCLE_AND_V9_TABLE_SOURCE_AUDIT.md` | 1.0 | READ-ONLY SOURCE AUDIT — no order, payment, approval, or schema policy approved |
