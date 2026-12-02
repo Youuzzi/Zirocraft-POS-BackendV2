@@ -37,6 +37,7 @@
 
 	<properties>
 		<java.version>21</java.version>
+	  <runtime.main-class>com.zirocraft.billingsoftware.BillingsoftwareApplication</runtime.main-class>
 	</properties>
 
 	<!-- ========================================================= -->
@@ -267,7 +268,7 @@
 
 				<configuration>
 					<!-- Keep the packaged default runtime on legacy until the new POS cutover gate. -->
-					<mainClass>com.zirocraft.billingsoftware.BillingsoftwareApplication</mainClass>
+					<mainClass>${runtime.main-class}</mainClass>
 					<excludes>
 						<exclude>
 							<groupId>org.projectlombok</groupId>
@@ -286,14 +287,9 @@
 	<profiles>
 		<profile>
 			<id>pos-runtime</id>
-			<build><plugins><plugin>
-				<groupId>org.springframework.boot</groupId>
-				<artifactId>spring-boot-maven-plugin</artifactId>
-				<configuration>
-					<!-- Opt-in POS artifact only; default packaging remains legacy until approved cutover. -->
-					<mainClass>com.zirocraft.pos.bootstrap.PosApplication</mainClass>
-				</configuration>
-			</plugin></plugins></build>
+			<properties>
+				<runtime.main-class>com.zirocraft.pos.bootstrap.PosApplication</runtime.main-class>
+			</properties>
 		</profile>
 		<profile>
 			<id>quality</id>
