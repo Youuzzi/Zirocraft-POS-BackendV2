@@ -64,6 +64,28 @@ jobs:
           }
           echo 'Verified: executable JAR default Start-Class remains the legacy application until an approved cutover.'
 
+      - name: Build and verify opt-in POS executable JAR
+        run: bash ./mvnw --batch-mode --no-transfer-progress -DskipTests -Ppos-runtime package
+
+      - name: Verify packaged POS application entry point
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t jars < <(find target -maxdepth 1 -type f -name '*.jar' ! -name '*.jar.original' | sort)
+          if [[ "${#jars[@]}" -ne 1 ]]; then
+            printf 'Expected exactly one executable JAR for POS profile, found %s\\n' "${#jars[@]}" >&2
+            printf '%s\\n' "${jars[@]}" >&2
+            exit 1
+          fi
+
+          manifest="$(unzip -p "${jars[0]}" META-INF/MANIFEST.MF | tr -d '\\r')"
+          printf '%s\\n' "$manifest"
+          grep -Fqx 'Start-Class: com.zirocraft.pos.bootstrap.PosApplication' <<< "$manifest" || {
+            echo 'Packaged POS Start-Class differs from the explicit POS runtime profile.' >&2
+            exit 1
+          }
+          echo 'Verified: -Ppos-runtime packages the POS bootstrap without changing the default legacy entry point.'
+
       - name: Analyze
         uses: github/codeql-action/analyze@v4
         with:
