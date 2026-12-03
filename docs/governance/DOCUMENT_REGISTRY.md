@@ -1,7 +1,7 @@
 # ZiroPOS Document Registry
 
 **Document ID:** ZP-GOV-DOC-REG-001
-**Version:** 9.1
+**Version:** 9.2
 **Status:** ACTIVE — authoritative document identity and inventory register
 **Last updated:** 2026-12-03
 **PR #68 runtime packaging follow-up:** CI showed that profile-level plugin configuration did not override the parent repackage execution; the POS profile now overrides the parent's `repackage` execution by its inherited execution ID and supplies the POS `mainClass` directly. Dual-manifest CI verification pending.
@@ -260,7 +260,8 @@ Non-Markdown assets and application source files are outside this documentation 
 | 8.8 | 2026-12-03 | Registered Phase 1 transaction, concurrency, and lock-boundary audit ZP-REBUILD-043; recorded order-number/idempotency races, lock-order risks, and missing concurrent/fault-injection verification without runtime or schema remediation approval | Prior release |
 | 8.9 | 2026-12-03 | Updated ZP-REBUILD-042 with executable-JAR manifest guard evidence and refined GAP-001 artifact verification status; deployment profile/launch and Phase 1 exit remain open | Prior release |
 | 9.0 | 2026-12-03 | Recorded profile-level plugin mainClass configuration and dual-manifest CI gate; superseded after CI proved the parent repackage execution retained legacy Start-Class | Prior revision |
-| 9.1 | 2026-12-03 | Switched to Spring Boot parent-supported root/profile `start-class` properties after the packaged POS profile still retained the legacy entry point | Active release |
+| 9.1 | 2026-12-03 | Attempted Spring Boot parent-supported root/profile `start-class` properties; CI proved the POS profile still retained the legacy entry point | Prior revision |
+| 9.2 | 2026-12-03 | Corrected POS packaging by overriding the inherited `repackage` execution ID and setting its POS `mainClass`; dual-manifest CI verification pending | Active release |
 | 8.6 | 2026-12-03 | Registered Phase 1 identity/session, platform persistence, system-scoped repository and targeted SQL-access audit ZP-REBUILD-041; partial evidence only, no implementation or authorization approval | Active release |
 
 | ZP-REBUILD-024 | Order Lifecycle and V9 Unmapped Table Source Audit | `docs/rebuild/22_ORDER_LIFECYCLE_AND_V9_TABLE_SOURCE_AUDIT.md` | 1.0 | READ-ONLY SOURCE AUDIT — no order, payment, approval, or schema policy approved |
