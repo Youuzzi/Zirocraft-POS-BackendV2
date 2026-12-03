@@ -286,10 +286,23 @@
 	<profiles>
 		<profile>
 			<id>pos-runtime</id>
-			<properties>
-				<!-- Opt-in executable JAR entry point for the isolated POS runtime. -->
-				<start-class>com.zirocraft.pos.bootstrap.PosApplication</start-class>
-			</properties>
+			<build>
+				<plugins>
+					<plugin>
+						<groupId>org.springframework.boot</groupId>
+						<artifactId>spring-boot-maven-plugin</artifactId>
+						<executions>
+							<!-- Match the parent's execution ID so this config customizes, not duplicates, repackage. -->
+							<execution>
+								<id>repackage</id>
+								<configuration>
+									<mainClass>com.zirocraft.pos.bootstrap.PosApplication</mainClass>
+								</configuration>
+							</execution>
+						</executions>
+					</plugin>
+				</plugins>
+			</build>
 		</profile>
 		<profile>
 			<id>quality</id>
