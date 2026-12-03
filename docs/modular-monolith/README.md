@@ -7,7 +7,8 @@ This directory is the canonical home for documentation that directly governs the
 
 ## Start here
 
-- [Module Structure and Package Boundaries](01_MODULE_STRUCTURE_AND_BOUNDARIES.md) — current implementation-facing blueprint for the new `com.zirocraft.pos` Modular Monolith.\n- [Legacy-to-Modular-Monolith Migration Decisions](02_LEGACY_MIGRATION_DECISIONS.md) — evidence-based migration ledger and completed migration slices.
+- [Module Structure and Package Boundaries](01_MODULE_STRUCTURE_AND_BOUNDARIES.md) — current implementation-facing blueprint for the new `com.zirocraft.pos` Modular Monolith.
+- [Legacy-to-Modular-Monolith Migration Decisions](02_LEGACY_MIGRATION_DECISIONS.md) — evidence-based migration ledger and completed migration slices.
 - [Internal Module Contract Foundation](02_INTERNAL_MODULE_CONTRACT_FOUNDATION.md) — proposed rules for module APIs, commands, queries, events, dependency direction, and contract tests.
 - [Official Engineering Standards Alignment](../rebuild/15_OFFICIAL_ENGINEERING_STANDARDS_ALIGNMENT.md) — official engineering references tailored to POS; no blanket adoption or compliance certification.
 - [Target Backend Package Structure](../architecture/02_TARGET_PACKAGE_STRUCTURE.md) — reconciled architecture proposal and historical package-name decision record.
