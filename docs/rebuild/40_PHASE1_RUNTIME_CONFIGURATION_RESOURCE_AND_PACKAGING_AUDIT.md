@@ -1,7 +1,7 @@
 # Phase 1 Runtime Configuration, Resource, and Packaging Audit
 
 **Document ID:** ZP-REBUILD-042  
-**Version:** 1.5  
+**Version:** 1.6  
 **Status:** PHASE 1 WORKING AUDIT — PARTIAL / NOT EXIT-ACCEPTED  
 **Baseline:** `66d1202c9a1918eb993b0e62e4ed999cfe4eb808` (PR #61 merge)  
 **Scope:** Read-only inspection of Maven packaging, runtime property profiles, static resources, security configuration touchpoints, and existing verification boundaries.
@@ -30,7 +30,7 @@ The first CI attempt verified that the default JAR retained the legacy entry poi
 
 The profile's conventional start-class property alone did not reliably override the inherited Spring Boot Maven Plugin configuration in the effective packaging path. The POM now binds the plugin mainClass directly to a dedicated runtime.main-class property; the base property retains the legacy class and the opt-in profile overrides it with PosApplication.
 
-**Verification gate:** the CodeQL workflow must prove both manifests independently on the same commit. This packaging assertion is not a POS startup, database, migration, or production-readiness test.
+**Verification gate:** the CodeQL workflow must prove both manifests independently on the same commit, including the explicit POS main-class user property in the opt-in build. This packaging assertion is not a POS startup, database, migration, or production-readiness test.
 
 ### RT-02 — Legacy default profile retains schema mutation and Open Session in View
 
