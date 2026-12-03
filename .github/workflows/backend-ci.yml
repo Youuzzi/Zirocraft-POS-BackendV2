@@ -34,4 +34,4 @@ jobs:
         run: bash ./mvnw --version
 
       - name: Run unit and integration tests
-        run: bash ./mvnw --batch-mode --no-transfer-progress test
+        run: bash ./mvnw --settings .mvn/settings.xml --batch-mode --no-transfer-progress test

@@ -47,7 +47,8 @@ jobs:
         env:
           NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
         run: |
-          bash ./mvnw --batch-mode --no-transfer-progress \
+          bash ./mvnw --settings .mvn/settings.xml --batch-mode --no-transfer-progress \
+            -Dmaven.wagon.http.retryHandler.count=5 \
             org.owasp:dependency-check-maven:12.1.0:check \
             -DdataDirectory="${GITHUB_WORKSPACE}/.dependency-check-data" \
             -DnvdApiKeyEnvironmentVariable=NVD_API_KEY \

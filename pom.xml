@@ -37,6 +37,8 @@
 
 	<properties>
 		<java.version>21</java.version>
+		<!-- Spring Boot parent uses start-class for the repackage execution. -->
+		<start-class>com.zirocraft.billingsoftware.BillingsoftwareApplication</start-class>
 	</properties>
 
 	<!-- ========================================================= -->
@@ -266,8 +268,6 @@
 				<artifactId>spring-boot-maven-plugin</artifactId>
 
 				<configuration>
-					<!-- Keep the packaged default runtime on legacy until the new POS cutover gate. -->
-					<mainClass>com.zirocraft.billingsoftware.BillingsoftwareApplication</mainClass>
 					<excludes>
 						<exclude>
 							<groupId>org.projectlombok</groupId>
@@ -284,6 +284,38 @@
 
 	<!-- Optional quality profile: reports are baseline-only until legacy findings are triaged. -->
 	<profiles>
+
+		<!-- Optional runtime profile: selects the POS bootstrap without changing the legacy default. -->
+		<profile>
+			<id>pos-runtime</id>
+			<build>
+				<plugins>
+					<plugin>
+						<groupId>org.springframework.boot</groupId>
+						<artifactId>spring-boot-maven-plugin</artifactId>
+						<executions>
+							<!-- Disable the inherited legacy repackage execution only in this opt-in profile. -->
+							<execution>
+								<id>repackage</id>
+								<configuration>
+									<skip>true</skip>
+								</configuration>
+							</execution>
+							<!-- Use an independent execution so inherited parent configuration cannot retain the legacy main class. -->
+							<execution>
+								<id>pos-repackage</id>
+								<goals>
+									<goal>repackage</goal>
+								</goals>
+								<configuration>
+									<mainClass>com.zirocraft.pos.bootstrap.PosApplication</mainClass>
+								</configuration>
+							</execution>
+						</executions>
+					</plugin>
+				</plugins>
+			</build>
+		</profile>
 		<profile>
 			<id>quality</id>
 			<build>
