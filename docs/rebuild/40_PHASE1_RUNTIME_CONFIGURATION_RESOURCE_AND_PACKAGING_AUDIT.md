@@ -1,7 +1,7 @@
 # Phase 1 Runtime Configuration, Resource, and Packaging Audit
 
 **Document ID:** ZP-REBUILD-042  
-**Version:** 1.3  
+**Version:** 1.4  
 **Status:** PHASE 1 WORKING AUDIT — PARTIAL / NOT EXIT-ACCEPTED  
 **Baseline:** `66d1202c9a1918eb993b0e62e4ed999cfe4eb808` (PR #61 merge)  
 **Scope:** Read-only inspection of Maven packaging, runtime property profiles, static resources, security configuration touchpoints, and existing verification boundaries.
@@ -104,14 +104,17 @@ The test resource file sets `spring.jpa.hibernate.ddl-auto=create-only` and the 
 - No authorization to switch the packaged main class, change Hibernate defaults, relocate media, delete legacy assets, or alter tenant/public media policy.
 - No GAP/OAD closure and no Phase 1 exit acceptance.
 
-## 8. PR #68 profile-level plugin configuration correction (2026-12-03)
+## 8. PR #68 runtime profile packaging investigation (2026-12-03)
 
-The prior CI run proved that `-Ppos-runtime` still packaged the legacy `Start-Class`, despite a successful Maven build. Both the profile-scoped `start-class` property and a literal `mainClass` on the inherited `repackage` execution failed to alter the artifact. PR #68 retains the base build's explicit legacy `mainClass` and adds a literal POS `mainClass` in the `pos-runtime` profile at the Spring Boot Maven Plugin level. This uses Maven's profile merge against the same plugin declaration rather than changing the inherited execution. The initial PR #68 quality workflow caught malformed POM nesting before Maven could build. The profile block has been moved inside the existing root `<profiles>` container. Subsequent CI proved that both Maven package commands succeed and the default manifest is correct, but the POS manifest assertion failed because its shell normalization used an over-escaped `tr` expression, which removed literal `r` characters from the manifest before comparison. This was a CI assertion defect, not a Maven profile or packaged-JAR defect. The POS check now uses the same carriage-return normalization as the passing default check and the same newline formatting. Re-run CodeQL must confirm both manifest assertions. The PR is based on current `main` and retains the merged Apache Tika 3.2.2 dependency.
+CI evidence from the latest failed run established the actual behavior: both Maven package commands completed successfully, and the default artifact correctly declared `com.zirocraft.billingsoftware.BillingsoftwareApplication`. However, the `-Ppos-runtime` artifact also declared that legacy class, so the profile-level plugin `mainClass` was not applied to the effective `repackage` execution. The Spring Boot parent supplies a `repackage` execution with execution-scoped configuration; that execution-level configuration takes precedence over the plugin-level profile override. Earlier `start-class` property attempts were also masked while the POM retained a hard-coded plugin `mainClass`.
 
+The correction removes the hard-coded plugin `mainClass`, declares the root `start-class` property as the legacy application, and overrides that property inside the `pos-runtime` profile with `com.zirocraft.pos.bootstrap.PosApplication`. This follows the Spring Boot parent-supported mechanism for selecting the main class used by its `repackage` execution. The CodeQL workflow continues to verify both packaged manifests; the new configuration is not accepted until the next run proves both expected values. The earlier malformed-POM and manifest-normalization defects remain recorded as resolved CI issues. PR #68 retains Apache Tika 3.2.2 and does not change the default runtime or authorize cutover.
 ## 9. Revision history
 
 | Version | Date | Description |
 |---|---|---|
 | 1.0 | 2026-12-03 | Initial read-only runtime configuration, resource, packaging, and verification audit |
 | 1.1 | 2026-12-03 | Added CodeQL CI executable-JAR manifest guard for the explicitly retained legacy default Start-Class; deployment profile and launch verification remain open | Prior revision |
-| 1.2 | 2026-12-03 | Added opt-in POS profile-level plugin mainClass configuration and dual-manifest CI assertion; verification pending | Prior revision |\n| 1.3 | 2026-12-03 | Fixed over-escaped carriage-return stripping in the POS manifest assertion after logs proved the JAR was correct but the comparison input was corrupted | Current revision |
+| 1.2 | 2026-12-03 | Added opt-in POS profile-level plugin mainClass configuration and dual-manifest CI assertion; verification pending | Prior revision |
+| 1.3 | 2026-12-03 | Fixed over-escaped carriage-return stripping in the POS manifest assertion after logs proved the JAR was correct but the comparison input was corrupted | Prior revision |
+| 1.4 | 2026-12-03 | Corrected the actual Maven precedence issue by using root/profile `start-class` properties instead of plugin-level `mainClass`; dual-manifest CI revalidation pending | Current revision |
