@@ -1,10 +1,10 @@
 # ZiroPOS Document Registry
 
 **Document ID:** ZP-GOV-DOC-REG-001
-**Version:** 9.0
+**Version:** 9.1
 **Status:** ACTIVE — authoritative document identity and inventory register
 **Last updated:** 2026-12-03
-**PR #68 runtime packaging follow-up:** CI showed that profile-level plugin configuration did not override the parent repackage execution; the POM now uses Spring Boot's documented `start-class` property with a legacy default and POS profile override. Dual-manifest CI verification pending.
+**PR #68 runtime packaging follow-up:** CI showed that profile-level plugin configuration did not override the parent repackage execution; the POS profile now overrides the parent's `repackage` execution by its inherited execution ID and supplies the POS `mainClass` directly. Dual-manifest CI verification pending.
 **Authority:** Repository-wide document identity, canonical path, category, version, and recorded status.
 
 ---
