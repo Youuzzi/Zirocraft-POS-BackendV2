@@ -1,7 +1,7 @@
 # Current POS Implementation Gap Register
 
 **Document ID:** ZP-REBUILD-021  
-**Version:** 3.1  
+**Version:** 3.2  
 **Date:** 2026-12-03  
 **Status:** VERIFIED SOURCE-BASELINE / GAP REGISTER — not implementation approval  
 **Baseline commit:** `1dd8fa4ad4611fc28d9c5ac61cee3384b35d9852`  
@@ -316,4 +316,5 @@ Revalidate this register against current `main` before each implementation wave.
 | 2.8 | 2026-12-03 | Added cross-repository frontend authentication/session, endpoint/payload, response-envelope/pagination, and demo-state integration findings GAP-068–GAP-071 | Prior revision |
 | 2.9 | 2026-12-03 | Added packaged executable-JAR manifest guard evidence for GAP-001; deployment profile selection and actual launch remain open | Prior revision |
 | 3.0 | 2026-12-03 | Recorded failed profile-property and execution-level overrides; added profile-level plugin mainClass correction in PR #68, awaiting dual-manifest CI evidence | Prior revision |
-| 3.1 | 2026-12-03 | Recorded CI evidence that plugin-level override did not affect the parent repackage execution; replaced it with root/profile `start-class` property configuration | Current revision |
+| 3.1 | 2026-12-03 | Recorded CI evidence that root/profile `start-class` property configuration did not change the inherited repackage main class | Prior revision |
+| 3.2 | 2026-12-03 | Replaced the ineffective property override with a POS-profile override of the inherited `repackage` execution ID and direct `mainClass`; awaiting dual-manifest CI evidence | Current revision |
