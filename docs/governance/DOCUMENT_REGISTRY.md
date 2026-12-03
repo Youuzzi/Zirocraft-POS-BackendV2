@@ -1,10 +1,10 @@
 # ZiroPOS Document Registry
 
 **Document ID:** ZP-GOV-DOC-REG-001
-**Version:** 9.9
+**Version:** 9.11
 **Status:** ACTIVE — authoritative document identity and inventory register
-**Last updated:** 2026-12-03
-**POS runtime packaging and launch verification:** PR #68–#71 merged; each passed all six required PR workflows. PR #70 and #71 post-merge commits also passed all six workflows. PR #70 launches the packaged POS JAR against disposable MySQL; PR #71 verifies startup without legacy environment variables. The PR #71 merge-commit Dependency-Check report is recorded for separate applicability and remediation work. PR #75 added the dependency-tree artifact; PR #77 remediated and verified Guava 33.7.2-jre and Commons Lang 3.18.0 with all six required PR workflows passing.
+**Last updated:** 2026-12-04
+**POS runtime packaging and launch verification:** PR #68–#71 merged; PR #70 launches the packaged POS JAR against disposable MySQL and PR #71 verifies startup without legacy environment variables. PR #75/#77 dependency work is recorded separately. PR #84 merged at `592b1340f7c6c436d95eb1a7aa9ad39cc131f0c7`; its eight exact-head checks passed and it strengthened executable ArchUnit dependency boundaries.
 **Authority:** Repository-wide document identity, canonical path, category, version, and recorded status.
 
 ---
@@ -295,4 +295,5 @@ Non-Markdown assets and application source files are outside this documentation 
 | 9.5 | 2026-12-03 | Recorded PR #68 post-merge six-workflow success and POS profile datasource/validate-mode smoke-test hardening | Prior revision |
 | 9.6 | 2026-12-03 | Recorded PR #69 six-workflow success and the PR #70 packaged POS executable-JAR launch verification; synchronized ZP-REBUILD-042 v1.9 | Prior revision |
 | 9.7 | 2026-12-03 | Recorded PR #70 runtime launch and dependency-scan evidence; synchronized ZP-REBUILD-042 v2.0 and PR #71 runtime environment isolation test | Prior revision |
-| 9.8 | 2026-12-03 | Recorded PR #71 merge and six-workflow post-merge success; synchronized ZP-REBUILD-042 v2.1 with the exact merge-commit Dependency-Check report and applicability boundary | Prior revision |\n| 9.9 | 2026-12-03 | Recorded PR #75 dependency-tree evidence and PR #77 verified Guava/Commons Lang remediation; synchronized ZP-REBUILD-042 v2.2 and the Spring Boot 4.2 compatibility-spike follow-up | Prior revision |\n| 9.10 | 2026-12-04 | Expanded ArchUnit dependency enforcement for domain/application separation and infrastructure/bootstrap isolation; documented the executable boundary baseline | Current revision |
+| 9.8 | 2026-12-03 | Recorded PR #71 merge and six-workflow post-merge success; synchronized ZP-REBUILD-042 v2.1 with the exact merge-commit Dependency-Check report and applicability boundary | Prior revision |\n| 9.9 | 2026-12-03 | Recorded PR #75 dependency-tree evidence and PR #77 verified Guava/Commons Lang remediation; synchronized ZP-REBUILD-042 v2.2 and the Spring Boot 4.2 compatibility-spike follow-up | Prior revision |\n| 9.10 | 2026-12-04 | Expanded ArchUnit dependency enforcement for domain/application separation and infrastructure/bootstrap isolation; documented the executable boundary baseline | Prior revision |
+| 9.11 | 2026-12-04 | Recorded PR #84 merge and eight passing exact-head checks; reconciled the gap register with verified packaged POS JAR launch evidence and retained production cutover as OPEN | Current revision |
