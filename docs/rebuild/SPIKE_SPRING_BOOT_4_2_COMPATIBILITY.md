@@ -126,3 +126,10 @@ The next CI pass must verify whether the compatibility module restores the requi
   - `CVE-2025-7962` was matched to `angus-activation-2.0.3` with low CPE confidence. The advisory concerns Jakarta Mail SMTP handling; the resolved graph contains Angus Activation and Jakarta Activation API, not Jakarta Mail. Non-applicable CPE match.
   - `CVE-2026-66755` applies to Apache Tika's ISA-Tab parser. The resolved graph contains only `tika-core:3.2.2`; no ISA-Tab parser module is present, so the affected parser code is not packaged.
 - No suppressions were added. Keep the raw report and dependency tree as audit evidence; do not hide these matches with broad suppressions. Reassess if Jakarta Mail or the Tika ISA-Tab parser is added, or if scanner evidence changes.
+
+### Base-branch synchronization — PR #78 and PR #79
+
+- Compared `main` with this spike branch. The spike was two commits behind `main` (PR #78 dependency-audit documentation and PR #79 sanitizer security update).
+- Synchronized the applicable PR #79 dependency remediation into this isolated Boot 4.2 branch: OWASP Java HTML Sanitizer `20220608.1` → `20260101.1`, matching current `main`.
+- The earlier Boot 4.2 OWASP report was generated before this synchronization and therefore does not include the patched sanitizer version. A fresh dependency audit and full required CI run on the synchronized head are required before relying on the previous four-match triage.
+- PR #78's main-branch dependency-audit evidence remains on `main`; this spike's own audit record is maintained here with the exact Boot 4.2 dependency graph and findings.
