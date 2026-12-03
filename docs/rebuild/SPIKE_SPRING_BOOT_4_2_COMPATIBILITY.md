@@ -95,3 +95,12 @@ The next CI pass must verify whether the compatibility module restores the requi
 - This deliberately tests both the Jackson 3-backed springdoc document generation path and the packaged Swagger UI web resources, rather than treating dependency resolution or compilation as proof of runtime compatibility.
 - Scope limitation: the new POS bootstrap scans only `com.zirocraft.pos`, which currently contains bootstrap/core package skeletons and no REST controllers. Its existing context test explicitly disables springdoc. Therefore this new test verifies springdoc on the legacy application context only; it does not claim that the isolated POS runtime currently exposes a REST API or Swagger endpoints.
 - CI on the new head must pass before these checks are considered verified. The spike remains unmerged and non-production.
+
+
+### Springdoc endpoint test failure — route mismatch, not dependency startup failure
+
+- First runtime-test head: `40c26adc37999209f9f79057863eb0a2263683b1`.
+- Backend CI run [47187759625](https://github.com/Youuzzi/Zirocraft-POS-BackendV2/actions/runs/47187759625) and Maven Quality run [47187759640](https://github.com/Youuzzi/Zirocraft-POS-BackendV2/actions/runs/47187759640) both failed only on the two newly added OpenAPI endpoint assertions; the other 102 tests passed.
+- Root cause: the test incorrectly requested springdoc defaults `/v3/api-docs` and `/swagger-ui/index.html`, but the existing application explicitly configures `springdoc.api-docs.path=/api/v1.0/api-docs` and `springdoc.swagger-ui.path=/api/v1.0/swagger-ui.html`. Springdoc's startup log confirmed the configured docs endpoint. The resulting 404s were a test URL mismatch, not evidence that the springdoc 3.2.1 auto-configuration failed to start.
+- Corrected the integration test to exercise the repository's configured paths. No production application configuration or API behavior was changed.
+- Re-run all six workflows on the corrected exact head before treating the runtime endpoints as verified.
