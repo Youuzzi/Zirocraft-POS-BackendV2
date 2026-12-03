@@ -56,6 +56,14 @@ jobs:
             -DossindexAnalyzerEnabled=false \
             -DfailBuildOnCVSS=11
 
+      - name: Generate Maven dependency tree
+        run: |
+          mkdir -p target
+          bash ./mvnw --settings .mvn/settings.xml --batch-mode --no-transfer-progress \
+            -DskipTests dependency:tree \
+            -Dverbose \
+            -DoutputFile=target/dependency-tree.txt
+
       - name: Save Dependency-Check database
         if: success() && steps.dependency-check-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -74,3 +82,4 @@ jobs:
             target/dependency-check-report.html
             target/dependency-check-report.json
             target/dependency-check-report.sarif
+            target/dependency-tree.txt
