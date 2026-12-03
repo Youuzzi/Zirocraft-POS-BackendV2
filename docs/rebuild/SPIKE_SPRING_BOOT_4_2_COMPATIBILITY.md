@@ -113,3 +113,16 @@ The next CI pass must verify whether the compatibility module restores the requi
   - The packaged POS JAR launched against ephemeral MySQL 8.4 using only `POS_DB_URL`, `POS_DB_USERNAME`, and `POS_DB_PASSWORD`; startup confirmed the `pos` profile and Tomcat listener, and the HTTP probe returned 401 (reachable endpoint protected by security).
 - Remaining runtime limitation: the default legacy executable JAR manifest is verified but the workflow does not launch the legacy packaged JAR. The POS HTTP probe confirms listener reachability only; it does not establish an authenticated POS API contract or Swagger endpoints, because no POS REST controllers exist yet.
 - The compatibility spike still needs focused review of dependency-tree/OWASP output, Hibernate/JPA 7 mapping and transaction behavior, servlet/filter/error handling, and the temporary Jackson 2 bridge before a final go/no-go recommendation.
+
+### Boot 4.2 dependency graph and OWASP triage — sixth compatibility gate
+
+- Tested head: `cbe71105b0aaf62725780afad94b3bff1c91ac15`.
+- OWASP Dependency-Check 12.1.0 run [47190638289](https://github.com/Youuzzi/Zirocraft-POS-BackendV2/actions/runs/47190638289) completed successfully. Artifact: `owasp-dependency-check-report` (artifact ID `15768835143`).
+- Scan inventory: 131 dependency instances, 82 unique dependencies, 4 CVE associations, 0 suppressions. These are scanner matches, not four confirmed exploitable vulnerabilities. The workflow currently sets `failBuildOnCVSS=11`, above the maximum CVSS score, so a green scan is evidence/reporting only and is not a severity gate.
+- Resolved framework line in the generated dependency tree: Spring Boot 4.2.0, Spring Framework 7.1.0, Spring Security 7.2.0, Spring Data JPA 4.2.0, Hibernate ORM 7.4.15.Final, Hibernate Validator 9.1.6.Final, Tomcat 11.0.27, Jackson 2.21.8 (temporary legacy bridge) and Jackson 3.1.8 (Boot/springdoc path).
+- Triage of all four scanner associations:
+  - `CVE-2022-31691` was matched to `spring-boot-devtools-4.2.0.jar` because its embedded `livereload.js` triggered a Spring Tools CPE. The advisory describes Spring Tools IDE/editor extensions, not the Spring Boot DevTools artifact; treat as a CPE false positive.
+  - `CVE-2025-15104` was matched to Hibernate Validator 9.1.6.Final, but the advisory concerns Nu Html Checker (`validator.nu`), not Hibernate Validator; false positive.
+  - `CVE-2025-7962` was matched to `angus-activation-2.0.3` with low CPE confidence. The advisory concerns Jakarta Mail SMTP handling; the resolved graph contains Angus Activation and Jakarta Activation API, not Jakarta Mail. Non-applicable CPE match.
+  - `CVE-2026-66755` applies to Apache Tika's ISA-Tab parser. The resolved graph contains only `tika-core:3.2.2`; no ISA-Tab parser module is present, so the affected parser code is not packaged.
+- No suppressions were added. Keep the raw report and dependency tree as audit evidence; do not hide these matches with broad suppressions. Reassess if Jakarta Mail or the Tika ISA-Tab parser is added, or if scanner evidence changes.
