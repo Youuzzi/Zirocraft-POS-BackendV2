@@ -110,6 +110,13 @@
 			<scope>test</scope>
 		</dependency>
 
+		<!-- Boot 4 separates Spring MVC test support from the core test starter. -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-webmvc-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+
 		<!-- In-memory database for isolated new-runtime context tests only -->
 		<dependency>
 			<groupId>com.h2database</groupId>
