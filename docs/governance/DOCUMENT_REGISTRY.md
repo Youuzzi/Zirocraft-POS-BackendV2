@@ -1,10 +1,10 @@
 # ZiroPOS Document Registry
 
 **Document ID:** ZP-GOV-DOC-REG-001
-**Version:** 9.4
+**Version:** 9.5
 **Status:** ACTIVE — authoritative document identity and inventory register
 **Last updated:** 2026-12-03
-**PR #68 runtime packaging follow-up:** CI showed that profile-level plugin configuration did not override the parent repackage execution; CI proved the matching-ID override still retained the legacy Start-Class. The POS profile now skips the inherited legacy execution and adds a separate `pos-repackage` execution; OWASP Dependency Check uses a project-scoped Google Central mirror with retries. Verification pending.
+**PR #68 runtime packaging:** Merged as `217cb92e32ecd2e9fc1973e33aa8c9fd453c909a`; all six required push workflows passed. Follow-up PR adds coverage proving `application-pos.properties` resolves dedicated `POS_DB_*` settings and retains Hibernate `validate` mode.
 **Authority:** Repository-wide document identity, canonical path, category, version, and recorded status.
 
 ---
@@ -288,5 +288,6 @@ Non-Markdown assets and application source files are outside this documentation 
 | ZP-REBUILD-039 | V9 Entity-to-Schema Conformance Review | `docs/rebuild/37_V9_ENTITY_TO_SCHEMA_CONFORMANCE_REVIEW.md` | 1.0 | PHASE 1 WORKING REVIEW — PARTIAL / NOT EXIT-ACCEPTED |
 | ZP-REBUILD-040 | Phase 1 Repository, Tenant Scope, and Background Execution Audit | `docs/rebuild/38_PHASE1_REPOSITORY_TENANT_AND_BACKGROUND_EXECUTION_AUDIT.md` | 1.0 | PHASE 1 WORKING AUDIT — PARTIAL / NOT EXIT-ACCEPTED |
 | ZP-REBUILD-041 | Phase 1 Identity, Session, Platform, and System-Scoped Repository Audit | `docs/rebuild/39_PHASE1_IDENTITY_PLATFORM_AND_SYSTEM_REPOSITORY_AUDIT.md` | 1.0 | PHASE 1 WORKING AUDIT — PARTIAL / NOT EXIT-ACCEPTED |
-| ZP-REBUILD-042 | Phase 1 Runtime Configuration, Resource, and Packaging Audit | `docs/rebuild/40_PHASE1_RUNTIME_CONFIGURATION_RESOURCE_AND_PACKAGING_AUDIT.md` | 1.6 | PHASE 1 WORKING AUDIT — PARTIAL / NOT EXIT-ACCEPTED |
+| ZP-REBUILD-042 | Phase 1 Runtime Configuration, Resource, and Packaging Audit | `docs/rebuild/40_PHASE1_RUNTIME_CONFIGURATION_RESOURCE_AND_PACKAGING_AUDIT.md` | 1.8 | PHASE 1 WORKING AUDIT — PARTIAL / NOT EXIT-ACCEPTED |
 | ZP-REBUILD-043 | Phase 1 Transaction, Concurrency, and Lock-Boundary Audit | `docs/rebuild/41_PHASE1_TRANSACTION_CONCURRENCY_AND_LOCK_BOUNDARY_AUDIT.md` | 1.0 | PHASE 1 WORKING AUDIT — PARTIAL / NOT EXIT-ACCEPTED |
+\n\n| 9.5 | 2026-12-03 | Recorded PR #68 post-merge six-workflow success and POS profile datasource/validate-mode smoke-test hardening | Current revision |\n
