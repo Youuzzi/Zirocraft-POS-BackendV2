@@ -86,3 +86,12 @@ The next CI pass must verify whether the compatibility module restores the requi
 - Official springdoc compatibility matrix maps Spring Boot `4.2.x` to springdoc `3.2.1`; springdoc 3.2.1 is built on Boot 4.2 and moves its Swagger integration to swagger-core 3.0 and Jackson 3 (`tools.jackson`). Reference: https://springdoc.org/index.html#13.81.
 - The spike now aligns both explicitly declared springdoc starters to `3.2.1`. The Jackson 2 compatibility bridge remains temporarily because application services still require Jackson 2 `ObjectMapper`; springdoc's Jackson 3 integration is a separate mapper path.
 - This is an experimental dependency alignment only. CI must verify compilation, complete tests, and application-context behavior. Swagger endpoints and generated OpenAPI output still require dedicated runtime verification before any go/no-go decision.
+
+
+### springdoc 3 runtime verification — fifth compatibility gate
+
+- Added `OpenApiCompatibilityIntegrationTest` on the spike branch to exercise the real legacy application context with the existing MySQL 8.4 Testcontainers fixture and a real tenant-scoped authenticated session.
+- The test requests `/v3/api-docs`, validates the generated OpenAPI document and configured API title, then requests `/swagger-ui/index.html` and validates the HTML response.
+- This deliberately tests both the Jackson 3-backed springdoc document generation path and the packaged Swagger UI web resources, rather than treating dependency resolution or compilation as proof of runtime compatibility.
+- Scope limitation: the new POS bootstrap scans only `com.zirocraft.pos`, which currently contains bootstrap/core package skeletons and no REST controllers. Its existing context test explicitly disables springdoc. Therefore this new test verifies springdoc on the legacy application context only; it does not claim that the isolated POS runtime currently exposes a REST API or Swagger endpoints.
+- CI on the new head must pass before these checks are considered verified. The spike remains unmerged and non-production.
