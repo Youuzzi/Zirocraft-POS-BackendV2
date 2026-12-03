@@ -1,7 +1,7 @@
 # Phase 1 Runtime Configuration, Resource, and Packaging Audit
 
 **Document ID:** ZP-REBUILD-042  
-**Version:** 1.3  
+**Version:** 1.4  
 **Status:** PHASE 1 WORKING AUDIT — PARTIAL / NOT EXIT-ACCEPTED  
 **Baseline:** `66d1202c9a1918eb993b0e62e4ed999cfe4eb808` (PR #61 merge)  
 **Scope:** Read-only inspection of Maven packaging, runtime property profiles, static resources, security configuration touchpoints, and existing verification boundaries.
@@ -64,7 +64,7 @@ This audit intentionally does not duplicate or close UP-01, and does not classif
 
 The Backend CI workflow runs Maven tests on Java 21. CodeQL builds the Maven project with tests skipped. The repository contains a POS bootstrap context test, but the Maven plugin's configured default main class remains the legacy application.
 
-The CodeQL workflow packages the default executable artifact and asserts its manifest `Start-Class` is the explicitly configured legacy `BillingsoftwareApplication`. It then packages with the opt-in Maven `pos-runtime` profile and asserts `Start-Class=com.zirocraft.pos.bootstrap.PosApplication`. The main class is selected through a Maven property with a legacy default and a profile-scoped POS override, avoiding fragile Spring Boot plugin-configuration merging. This proves both artifact-selection paths at manifest level; it does not launch either JAR, prove deployment profile selection, or establish production runtime behavior. No container/runtime deployment manifest was present in the filtered repository tree paths examined for this audit; the full repository tree should be checked before making any repository-wide absence claim.
+The CodeQL workflow packages the default executable artifact and asserts its manifest `Start-Class` is the explicitly configured legacy `BillingsoftwareApplication`. It then packages with the opt-in Maven `pos-runtime` profile and asserts `Start-Class=com.zirocraft.pos.bootstrap.PosApplication`. The intended selection uses Spring Boot's conventional `start-class` Maven property: a legacy default and a profile-scoped POS override. CI exposed that a custom `runtime.main-class` property was not reflected in the repackage manifest; the profile now uses the conventional property and removes the competing explicit plugin `mainClass` configuration. Verification is pending. This proves both artifact-selection paths at manifest level; it does not launch either JAR, prove deployment profile selection, or establish production runtime behavior. No container/runtime deployment manifest was present in the filtered repository tree paths examined for this audit; the full repository tree should be checked before making any repository-wide absence claim.
 
 **Disposition:** CI verifies the packaged default legacy entry point and the opt-in POS entry point separately. Use `./mvnw -Ppos-runtime package` to build the POS-selected artifact; the profile is opt-in and does not change default packaging. Keep legacy runtime behavior explicit until an approved cutover. An executable-JAR launch/profile test remains a cutover gate.
 
@@ -92,7 +92,7 @@ The test resource file sets `spring.jpa.hibernate.ddl-auto=create-only` and the 
 2. Inspect Docker/container/deployment manifests, Maven wrapper/build metadata, packaging exclusions, and final JAR contents.
 3. Verify exact ownership and references for all tracked static upload assets; do not assume they are safe to delete or all are production assets.
 4. Trace CORS, management endpoints, health probes, logging, error handling, secret injection, and runtime resource limits across all profiles.
-5. The CodeQL workflow now asserts both the default legacy and opt-in POS executable-JAR manifest `Start-Class` values; add a reproducible packaged-artifact launch/profile test at the cutover gate to assert the selected application class and active profile.
+5. The CodeQL workflow asserts both the default legacy and opt-in POS executable-JAR manifest `Start-Class` values. The latest CI run confirmed the custom property approach still emitted the legacy Start-Class; the build now uses Spring Boot's conventional `start-class` property and must pass CI before the assertion is treated as verified. Add a reproducible packaged-artifact launch/profile test at the cutover gate to assert the selected application class and active profile.
 6. Reconcile RT-01/RT-02 and RS-01 with the canonical gap register only after checking for existing entries; no GAP/OAD is closed by this audit.
 7. Keep Phase 1 open until source, tests, database/schema, dependencies, runtime resources, and exit criteria are fully reconciled.
 
@@ -111,4 +111,4 @@ The test resource file sets `spring.jpa.hibernate.ddl-auto=create-only` and the 
 | 1.0 | 2026-12-03 | Initial read-only runtime configuration, resource, packaging, and verification audit |
 | 1.1 | 2026-12-03 | Added CodeQL CI executable-JAR manifest guard for the explicitly retained legacy default Start-Class; deployment profile and launch verification remain open |
 | 1.2 | 2026-12-03 | Added opt-in pos-runtime Maven packaging and CodeQL manifest verification for both legacy default and POS profile artifacts; no runtime cutover or launch proof |
-| 1.3 | 2026-12-03 | Corrected profile selection to use an explicit Maven runtime.main-class property override after CI proved plugin configuration merge retained legacy Start-Class; re-verification pending |
+| 1.3 | 2026-12-03 | Replaced profile-level plugin configuration with a custom runtime.main-class property after the initial manifest assertion failed; CI showed the custom property still did not control the repackage manifest |\n| 1.4 | 2026-12-03 | Switched to Spring Boot's conventional start-class property and removed the explicit plugin mainClass override; dual-manifest CI verification pending |
