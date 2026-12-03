@@ -1,7 +1,7 @@
 # Current POS Implementation Gap Register
 
 **Document ID:** ZP-REBUILD-021  
-**Version:** 3.0  
+**Version:** 3.1  
 **Date:** 2026-12-03  
 **Status:** VERIFIED SOURCE-BASELINE / GAP REGISTER — not implementation approval  
 **Baseline commit:** `1dd8fa4ad4611fc28d9c5ac61cee3384b35d9852`  
@@ -40,7 +40,7 @@ This pass inspected the current `main` source after PR #39. It is source/configu
 ### Runtime packaging profile CI follow-up (2026-12-03)
 
 - The default JAR manifest is verified as `com.zirocraft.billingsoftware.BillingsoftwareApplication`. Two opt-in POS profile approaches have failed despite Maven reporting `BUILD SUCCESS`: conventional `start-class` profile override and execution-level `mainClass` configuration on the inherited `repackage` execution.
-- PR #68 starts from the post-Dependabot main branch and keeps Apache Tika 3.2.2. It moves the POS `mainClass` override to the profile-level Spring Boot Maven Plugin configuration, which should merge over the base build's explicit legacy `mainClass`.
+- PR #68 starts from the post-Dependabot main branch and keeps Apache Tika 3.2.2. CI proved that profile-level Spring Boot plugin configuration did not override the parent `repackage` execution; the build completed but the POS artifact still declared the legacy `Start-Class`. The POM now uses the Spring Boot parent-supported `start-class` property with a legacy root default and a `pos-runtime` profile override.
 - The first PR #68 CI attempt found malformed POM nesting because the new profile was inserted outside the existing root `<profiles>` container. The profile block is now placed inside that container.
 - Verification remains pending until CodeQL proves the actual POS JAR manifest contains `com.zirocraft.pos.bootstrap.PosApplication`; no default runtime cutover is authorized.
 
@@ -315,4 +315,5 @@ Revalidate this register against current `main` before each implementation wave.
 | 2.7 | 2026-12-03 | Added API DTO boundary, request validation, bounded collection/pagination, and OpenAPI operation-security findings GAP-064–GAP-067 | Prior revision |
 | 2.8 | 2026-12-03 | Added cross-repository frontend authentication/session, endpoint/payload, response-envelope/pagination, and demo-state integration findings GAP-068–GAP-071 | Prior revision |
 | 2.9 | 2026-12-03 | Added packaged executable-JAR manifest guard evidence for GAP-001; deployment profile selection and actual launch remain open | Prior revision |
-| 3.0 | 2026-12-03 | Recorded failed profile-property and execution-level overrides; added profile-level plugin mainClass correction in PR #68, awaiting dual-manifest CI evidence | Current revision |
+| 3.0 | 2026-12-03 | Recorded failed profile-property and execution-level overrides; added profile-level plugin mainClass correction in PR #68, awaiting dual-manifest CI evidence | Prior revision |
+| 3.1 | 2026-12-03 | Recorded CI evidence that plugin-level override did not affect the parent repackage execution; replaced it with root/profile `start-class` property configuration | Current revision |
