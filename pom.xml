@@ -288,10 +288,23 @@
 		<!-- Optional runtime profile: selects the POS bootstrap without changing the legacy default. -->
 		<profile>
 			<id>pos-runtime</id>
-			<properties>
-				<!-- Override the Spring Boot parent repackage execution's start-class property. -->
-				<start-class>com.zirocraft.pos.bootstrap.PosApplication</start-class>
-			</properties>
+			<build>
+				<plugins>
+					<plugin>
+						<groupId>org.springframework.boot</groupId>
+						<artifactId>spring-boot-maven-plugin</artifactId>
+						<executions>
+							<!-- Match the parent execution ID so this customizes, rather than duplicates, repackage. -->
+							<execution>
+								<id>repackage</id>
+								<configuration>
+									<mainClass>com.zirocraft.pos.bootstrap.PosApplication</mainClass>
+								</configuration>
+							</execution>
+						</executions>
+					</plugin>
+				</plugins>
+			</build>
 		</profile>
 		<profile>
 			<id>quality</id>
