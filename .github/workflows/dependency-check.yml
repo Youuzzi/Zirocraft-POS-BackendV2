@@ -56,6 +56,7 @@ jobs:
             -DossindexAnalyzerEnabled=false \
             -DfailBuildOnCVSS=11
 
+      # Keep the resolved graph beside the scanner output for CVE path triage.
       - name: Generate Maven dependency tree
         run: |
           mkdir -p target
