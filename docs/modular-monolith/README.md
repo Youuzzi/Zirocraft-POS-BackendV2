@@ -14,6 +14,11 @@ This directory is the canonical home for documentation that directly governs the
 - [Target Backend Package Structure](../architecture/02_TARGET_PACKAGE_STRUCTURE.md) — reconciled architecture proposal and historical package-name decision record.
 - [New Modular Monolith Package Blueprint](../architecture/16_NEW_MODULAR_MONOLITH_PACKAGE_BLUEPRINT.md) — initial new-namespace blueprint.
 
+## Current implemented Core slices
+
+- `core.catalog`: catalog content-sanitization port/OWASP adapter plus CategoryName and CatalogItemName domain primitives.
+- `core.media.domain`: evidence-backed image upload size/content-type policy; storage and transport integration are not yet implemented.
+
 ## Product and architecture invariants
 
 1. ZiroCraft POS is an independent product with its own backend, database, tenant identity, authorization, inventory ownership, and business workflows.
