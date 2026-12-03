@@ -1,7 +1,7 @@
 # Current POS Implementation Gap Register
 
 **Document ID:** ZP-REBUILD-021  
-**Version:** 3.3  
+**Version:** 3.4  
 **Date:** 2026-12-03  
 **Status:** VERIFIED SOURCE-BASELINE / GAP REGISTER — not implementation approval  
 **Baseline commit:** `1dd8fa4ad4611fc28d9c5ac61cee3384b35d9852`  
@@ -318,4 +318,5 @@ Revalidate this register against current `main` before each implementation wave.
 | 3.0 | 2026-12-03 | Recorded failed profile-property and execution-level overrides; added profile-level plugin mainClass correction in PR #68, awaiting dual-manifest CI evidence | Prior revision |
 | 3.1 | 2026-12-03 | Recorded CI evidence that root/profile `start-class` property configuration did not change the inherited repackage main class | Prior revision |
 | 3.2 | 2026-12-03 | Replaced the ineffective property override with a same-ID inherited `repackage` execution override; CI still packaged the legacy class | Prior revision |
-| 3.3 | 2026-12-03 | POS profile now skips inherited legacy repackage and adds independent `pos-repackage`; Dependency Check uses Google Central mirror and retries; both require CI verification | Current revision |
+| 3.3 | 2026-12-03 | POS profile now skips inherited legacy repackage and adds independent `pos-repackage`; Dependency Check uses Google Central mirror and retries | Prior revision |
+| 3.4 | 2026-12-03 | Applied project-scoped Google Central mirror to all Maven-based CI workflows to reduce Central HTTP 429 exposure; fresh CI validation remains required | Current revision |
