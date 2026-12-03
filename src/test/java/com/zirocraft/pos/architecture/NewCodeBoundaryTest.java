@@ -101,6 +101,15 @@ class NewCodeBoundaryTest {
                     );
 
     @ArchTest
+    static final ArchRule domainMustNotDependOnApplicationLayer =
+            noClasses()
+                    .that()
+                    .resideInAPackage("com.zirocraft.pos..domain..")
+                    .should()
+                    .dependOnClassesThat()
+                    .resideInAPackage("com.zirocraft.pos..application..");
+
+    @ArchTest
     static final ArchRule applicationMustNotDependOnTransportOrPersistenceInternals =
             noClasses()
                     .that()
@@ -114,7 +123,8 @@ class NewCodeBoundaryTest {
                             "jakarta.persistence..",
                             "javax.persistence..",
                             "org.hibernate..",
-                            "com.zirocraft.pos.infrastructure.persistence.."
+                            "com.zirocraft.pos.infrastructure..",
+                            "com.zirocraft.pos.bootstrap.."
                     )
                     .allowEmptyShould(true);
 

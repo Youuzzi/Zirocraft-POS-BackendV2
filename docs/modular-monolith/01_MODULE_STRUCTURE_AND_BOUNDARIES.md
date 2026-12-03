@@ -121,6 +121,19 @@ Rules:
 
 Architecture tests must enforce these rules as package groups become populated. Rules should be introduced with a clear owner and meaningful failure message; do not use permissive empty-package exceptions to hide real violations.
 
+## 6A. Enforced dependency baseline
+
+The current ArchUnit suite in `NewCodeBoundaryTest` enforces the following dependency directions in CI:
+
+- New POS code cannot depend on the legacy `billingsoftware` namespace.
+- Core cannot depend on business verticals, infrastructure implementations, or tenant-facing platform implementation.
+- Domain packages cannot depend on application packages, Spring/JPA/Hibernate, infrastructure, or bootstrap.
+- Application packages cannot depend on web transport, persistence/framework internals, infrastructure implementations, or bootstrap.
+- Business and infrastructure packages cannot depend inward on bootstrap.
+- Retail, F&B, and Service packages cannot depend on one another.
+
+Some rules use ArchUnit's empty-package allowance while a target package has no implementation yet. This is intentional for staged construction, not proof that an empty module is implemented. As modules gain code, tests must add positive contract tests and narrow any temporary allowance that no longer serves a real purpose.
+
 ## 7. Current implementation footprint
 
 At the time of this blueprint:
