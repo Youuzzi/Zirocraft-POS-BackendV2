@@ -79,3 +79,10 @@ The next CI run must now progress beyond test compilation. Further failures, esp
 - This bridge is explicitly temporary and must not be treated as the final long-term migration. A later phase should migrate application code and integrations to Jackson 3 and remove the deprecated compatibility module.
 
 The next CI pass must verify whether the compatibility module restores the required bean and then expose any subsequent Boot 4 incompatibilities. The spike remains unmerged and non-production.
+
+### springdoc-openapi alignment — fourth compatibility gate
+
+- The POM previously pinned both springdoc UI and API starters to `2.2.0`, a release line built for Spring Boot 3.1, not Boot 4.2.
+- Official springdoc compatibility matrix maps Spring Boot `4.2.x` to springdoc `3.2.1`; springdoc 3.2.1 is built on Boot 4.2 and moves its Swagger integration to swagger-core 3.0 and Jackson 3 (`tools.jackson`). Reference: https://springdoc.org/index.html#13.81.
+- The spike now aligns both explicitly declared springdoc starters to `3.2.1`. The Jackson 2 compatibility bridge remains temporarily because application services still require Jackson 2 `ObjectMapper`; springdoc's Jackson 3 integration is a separate mapper path.
+- This is an experimental dependency alignment only. CI must verify compilation, complete tests, and application-context behavior. Swagger endpoints and generated OpenAPI output still require dedicated runtime verification before any go/no-go decision.
