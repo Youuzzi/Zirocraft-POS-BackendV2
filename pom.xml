@@ -9,6 +9,7 @@
 		<groupId>org.springframework.boot</groupId>
 		<artifactId>spring-boot-starter-parent</artifactId>
 		<version>4.2.0</version>
+		<!-- Isolated compatibility spike only; never merge this parent upgrade directly. -->
 		<relativePath/>
 	</parent>
 
