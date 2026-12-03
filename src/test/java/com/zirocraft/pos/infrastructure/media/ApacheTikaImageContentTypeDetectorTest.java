@@ -34,6 +34,6 @@ class ApacheTikaImageContentTypeDetectorTest {
 
     @Test
     void rejectsANullContentStream() {
-        assertThrows(NullPointerException.class, () -> detector.detectContentType(null));
+        assertThrows(IllegalArgumentException.class, () -> detector.detectContentType(null));
     }
 }
