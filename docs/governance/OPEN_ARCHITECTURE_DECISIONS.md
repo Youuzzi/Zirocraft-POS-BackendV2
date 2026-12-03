@@ -264,9 +264,13 @@ are waste, post-production void, and returns handled?
 
 ### OAD-014 --- Catalog and Product Model
 
+**Status:** OPEN — decision brief prepared; owner decision required (ZP-REBUILD-042, 2026-12-04).
+
 **Question:** Which attributes are universal, and which are
 vertical-specific (variants, modifiers, recipes, serials, expiry,
 service duration)?
+
+**Decision brief recommendation (not owner-approved):** Option C — a small shared Catalog identity/presentation core with typed vertical-owned extensions. Pricing, Inventory, Order, and vertical workflows retain their own facts and invariants. Reject a universal Product aggregate containing every vertical field and an untyped JSON attribute bag as the default. See `docs/rebuild/42_OAD_014_CATALOG_MODEL_DECISION_BRIEF.md`. The brief does not approve schema, API, persistence, or runtime changes.
 
 **Why it matters:** Avoids a universal entity overloaded with unrelated
 fields.
