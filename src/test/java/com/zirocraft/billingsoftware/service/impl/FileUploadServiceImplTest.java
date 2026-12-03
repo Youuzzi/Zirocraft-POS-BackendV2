@@ -8,6 +8,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Base64;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import com.zirocraft.billingsoftware.exception.BusinessException;
 
 class FileUploadServiceImplTest {
     private static final byte[] ONE_PIXEL_PNG = Base64.getDecoder().decode(
@@ -50,4 +52,29 @@ class FileUploadServiceImplTest {
         assertThat(service.deleteFile("/other/image.jpg")).isFalse();
         assertThat(service.deleteFile(null)).isFalse();
     }
+    @Test void uploadRejectsEmptyFiles() {
+        MockMultipartFile upload = new MockMultipartFile(
+                "file", "empty.png", "image/png", new byte[0]);
+
+        assertThatThrownBy(() -> service.uploadFile(upload))
+                .isInstanceOf(BusinessException.class);
+    }
+
+    @Test void uploadRejectsFilesLargerThanTwoMebibytes() {
+        MockMultipartFile upload = new MockMultipartFile(
+                "file", "oversized.png", "image/png", new byte[2 * 1024 * 1024 + 1]);
+
+        assertThatThrownBy(() -> service.uploadFile(upload))
+                .isInstanceOf(BusinessException.class);
+    }
+
+    @Test void uploadRejectsSpoofedImageExtensionWhenContentIsNotAnAllowedImage() {
+        MockMultipartFile upload = new MockMultipartFile(
+                "file", "not-really-an-image.png", "image/png",
+                "<html><script>alert(1)</script></html>".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+
+        assertThatThrownBy(() -> service.uploadFile(upload))
+                .isInstanceOf(BusinessException.class);
+    }
+
 }
