@@ -1,7 +1,7 @@
 # Phase 1 Runtime Configuration, Resource, and Packaging Audit
 
 **Document ID:** ZP-REBUILD-042  
-**Version:** 1.7  
+**Version:** 1.8  
 **Status:** PHASE 1 WORKING AUDIT — PARTIAL / NOT EXIT-ACCEPTED  
 **Baseline:** `66d1202c9a1918eb993b0e62e4ed999cfe4eb808` (PR #61 merge)  
 **Scope:** Read-only inspection of Maven packaging, runtime property profiles, static resources, security configuration touchpoints, and existing verification boundaries.
@@ -123,4 +123,8 @@ The test resource file sets `spring.jpa.hibernate.ddl-auto=create-only` and the 
 
 ## 8. PR #66 packaging correction (2026-12-03)
 
-The previous attempt bound `mainClass` directly to a custom `runtime.main-class` property. The Maven user-property override did not change the packaged `Start-Class`, showing that the direct plugin configuration remained authoritative over the attempted property override. The correction removes that direct `mainClass` binding and uses Spring Boot's conventional `start-class` property: the base value remains the legacy entry point, while the `pos-runtime` profile sets `com.zirocraft.pos.bootstrap.PosApplication`. CI now builds with `-Ppos-runtime` and verifies the resulting JAR manifest. This remains unverified until the workflow passes.
+The previous attempt bound `mainClass` directly to a custom `runtime.main-class` property. The Maven user-property override did not change the packaged `Start-Class`, showing that the direct plugin configuration remained authoritative over the attempted property override. The profile-property-only correction also failed: the packaged manifest still used the legacy class. The profile now customizes the parent's existing Spring Boot `repackage` execution by matching execution ID `repackage` and setting that execution's `mainClass` to `com.zirocraft.pos.bootstrap.PosApplication` directly. This follows Spring Boot's documented same-execution-ID customization rule and avoids relying on profile property interpolation. CI builds with `-Ppos-runtime` and verifies the actual JAR manifest; this remains unverified until the workflow passes.
+
+## 9. Repackage execution binding correction (2026-12-03)
+
+The previous profile-level `start-class` override did not affect the inherited `repackage` execution in the produced artifact. The current profile contributes configuration to the inherited execution using the exact ID `repackage`, with a literal POS `mainClass`. Using the same execution ID is important: it customizes the parent execution rather than adding a second repackage execution. The default build remains on the legacy entry point. See Spring Boot's plugin guidance on [customizing the repackage execution](https://docs.spring.io/spring-boot/maven-plugin/using.html#using.repackage.customizing).
