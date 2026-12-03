@@ -96,3 +96,25 @@ No legacy class is deleted merely because a replacement utility or port exists. 
 - No multipart controller, Tika detector, storage adapter, URL generation, deletion, persistence, or tenant/store media ownership is introduced.
 - The legacy upload service remains the active consumer; no endpoint or runtime behavior changes.
 - The legacy public `/uploads/**` exposure and deployment storage lifecycle remain separate security gaps. Extracting a policy does not close them.
+
+
+## Fourth migration slice — image content detection port and adapter
+
+### Legacy evidence reviewed
+
+- The legacy `FileUploadServiceImpl` calls Apache Tika against the uploaded byte stream and uses the detected media type, rather than the multipart content-type claim or original filename, to select the accepted image format and stored extension.
+- Apache Tika 3.2.2 is already a project dependency; this slice does not add or upgrade a dependency.
+- The detector is a technical capability. It does not decide which media types POS accepts; that remains the responsibility of `ImageUploadPolicy`.
+
+### New implementation
+
+- `core.media.application.port.ImageContentTypeDetector` defines an application-owned outbound contract that accepts an `InputStream` and returns a detected media type.
+- `infrastructure.media.ApacheTikaImageContentTypeDetector` implements the port using Apache Tika and is registered as a Spring component for later use-case wiring.
+- Tests verify that detection uses byte content for a PNG payload and identifies an HTML payload as `text/html`; a null stream is rejected.
+- The adapter does not depend on legacy packages, and the application port does not depend on Tika or Spring.
+
+### Deliberately deferred
+
+- The detector is not yet wired into a new media application service or a legacy consumer. The legacy upload service remains the active runtime path.
+- No storage port/adapter, generated-name policy, URL mapping, deletion workflow, multipart endpoint, tenant/store ownership, or secured media delivery is introduced.
+- `/uploads/**` authorization and deployment persistence/retention remain open security and operations gaps. A detector adapter does not close them.
