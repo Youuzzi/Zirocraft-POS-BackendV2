@@ -1,7 +1,7 @@
 # Phase 1 Runtime Configuration, Resource, and Packaging Audit
 
 **Document ID:** ZP-REBUILD-042  
-**Version:** 1.6  
+**Version:** 1.7  
 **Status:** PHASE 1 WORKING AUDIT — PARTIAL / NOT EXIT-ACCEPTED  
 **Baseline:** `66d1202c9a1918eb993b0e62e4ed999cfe4eb808` (PR #61 merge)  
 **Scope:** Read-only inspection of Maven packaging, runtime property profiles, static resources, security configuration touchpoints, and existing verification boundaries.
@@ -110,7 +110,7 @@ The latest CI run proves the default executable JAR correctly declares `com.ziro
 
 The POS profile now explicitly skips the inherited `repackage` execution and contributes a distinct `pos-repackage` execution with the `repackage` goal and `mainClass=com.zirocraft.pos.bootstrap.PosApplication`. This avoids depending on inherited execution-configuration merge semantics. The CodeQL profile build now runs `clean package` to ensure the manifest assertion inspects a fresh artifact. Acceptance still requires CI to prove the default manifest remains legacy and the POS profile manifest names the POS bootstrap.
 
-The OWASP Dependency Check failure was independent: Maven Central returned HTTP 429 while Maven was resolving Spring Boot Parent 3.5.9, before the dependency audit goal could execute. A project-scoped Maven settings file now mirrors Central through Google's documented Maven Central mirror, and the audit command adds HTTP transfer retries. This is repository transport resilience, not a suppression of dependency findings. The dependency audit must complete and publish its report before the workflow is accepted.
+The OWASP Dependency Check failure was independent: Maven Central returned HTTP 429 while Maven was resolving Spring Boot Parent 3.5.9, before the dependency audit goal could execute. A project-scoped Maven settings file now mirrors Central through Google's documented Maven Central mirror. Backend CI, CodeQL, Maven Quality Reports, and Dependency Check all pass this settings file; Dependency Check also adds HTTP transfer retries. This is repository transport resilience, not a suppression of dependency findings. The dependency audit must complete and publish its report before the workflow is accepted.
 
 No runtime cutover, database/schema change, data migration, API behavior change, or legacy removal is authorized by these packaging and repository-resolution fixes.
 
@@ -124,4 +124,5 @@ No runtime cutover, database/schema change, data migration, API behavior change,
 | 1.3 | 2026-12-03 | Fixed over-escaped carriage-return stripping in the POS manifest assertion after logs proved the JAR was correct but the comparison input was corrupted | Prior revision |
 | 1.4 | 2026-12-03 | Attempted root/profile `start-class` override; CI proved the inherited repackage execution still selected the legacy class | Prior revision |
 | 1.5 | 2026-12-03 | Attempted a same-ID inherited execution override; CI still produced the legacy POS-profile manifest | Prior revision |
-| 1.6 | 2026-12-03 | POS profile now skips inherited repackage and adds an independent POS repackage execution; dependency audit uses a Central mirror and retry policy | Current revision |
+| 1.6 | 2026-12-03 | POS profile now skips inherited repackage and adds an independent POS repackage execution; Dependency Check uses Central mirror and retry policy | Prior revision |
+| 1.7 | 2026-12-03 | Applied project-scoped Central mirror to all Maven-based CI workflows; fresh CI verification of packaging and dependency audit remains required | Current revision |
