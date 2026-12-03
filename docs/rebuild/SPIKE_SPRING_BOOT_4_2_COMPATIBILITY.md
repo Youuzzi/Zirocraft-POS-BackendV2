@@ -68,3 +68,14 @@ The POM still pins springdoc 2.2.0, whose compatibility line predates Spring Boo
 - Maven Central confirms `spring-boot-starter-webmvc-test:4.2.0`: https://central.sonatype.com/artifact/org.springframework.boot/spring-boot-starter-webmvc-test
 
 The next CI run must now progress beyond test compilation. Further failures, especially springdoc/Jackson, JPA/Hibernate, and packaged-runtime compatibility, remain open until independently verified.
+
+### Jackson 2 auto-configuration gap — third CI pass
+
+- Tested head before this correction: `1490926c8af374973b92cdeea26c10029b9883dc`.
+- Backend CI run: [47152091803](https://github.com/Youuzzi/Zirocraft-POS-BackendV2/actions/runs/47152091803); Maven Quality run: [47152091599](https://github.com/Youuzzi/Zirocraft-POS-BackendV2/actions/runs/47152091599).
+- Both jobs compiled successfully but failed while loading the legacy application test context. The first root cause was `OrderServiceImpl` requiring `com.fasterxml.jackson.databind.ObjectMapper`, with no Jackson 2 mapper bean available. The repeated 73 test errors were downstream context-cache failures, not 73 independent defects.
+- Boot 4 defaults to Jackson 3 and moves Jackson 2 auto-configuration into the deprecated `spring-boot-jackson2` compatibility module. The spike adds that module as a temporary bridge; no production source imports or business behavior are changed.
+- Official reference: https://docs.spring.io/spring-boot/reference/features/json.html (Jackson 2 support and auto-configured `ObjectMapper` when `spring-boot-jackson2` is present).
+- This bridge is explicitly temporary and must not be treated as the final long-term migration. A later phase should migrate application code and integrations to Jackson 3 and remove the deprecated compatibility module.
+
+The next CI pass must verify whether the compatibility module restores the required bean and then expose any subsequent Boot 4 incompatibilities. The spike remains unmerged and non-production.
