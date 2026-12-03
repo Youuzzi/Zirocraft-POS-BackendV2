@@ -136,7 +136,7 @@ Used for controlled discovery, audit, and design artifacts that support the isol
 | ZP-REBUILD-018 | OAD-002 Business Type and Vertical Scope Decision Brief | `docs/rebuild/16_OAD_002_BUSINESS_TYPE_SCOPE_DECISION_BRIEF.md` | 1.0 | PROPOSED DECISION BRIEF — Option B recommended for owner review; OAD-002 remains OPEN |
 | ZP-REBUILD-019 | OAD-003 Plan and Capability Scope Decision Brief | `docs/rebuild/17_OAD_003_PLAN_AND_CAPABILITY_SCOPE_DECISION_BRIEF.md` | 1.0 | PROPOSED DECISION BRIEF — Option C recommended for owner review; OAD-003 remains OPEN |
 | ZP-REBUILD-020 | OAD-020 Subscription Billing Scope Decision Brief | `docs/rebuild/18_OAD_020_SUBSCRIPTION_BILLING_SCOPE_DECISION_BRIEF.md` | 1.0 | PROPOSED DECISION BRIEF — staged billing scope recommended for owner review; OAD-020 remains OPEN |
-| ZP-REBUILD-021 | Current POS Implementation Gap Register | `docs/rebuild/19_CURRENT_IMPLEMENTATION_GAP_REGISTER.md` | 1.4 | VERIFIED SOURCE-BASELINE / GAP REGISTER — no implementation or OAD approval implied |
+| ZP-REBUILD-021 | Current POS Implementation Gap Register | `docs/rebuild/19_CURRENT_IMPLEMENTATION_GAP_REGISTER.md` | 3.8 | VERIFIED SOURCE-BASELINE / GAP REGISTER — no implementation or OAD approval implied |
 | ZP-REBUILD-022 | Realtime Exposure and Legacy API Property Audit | `docs/rebuild/20_REALTIME_AND_SEC11_RESPONSE_PROPERTY_AUDIT.md` | 1.0 | VERIFIED SOURCE REVIEW / SECURITY GAP INVENTORY — no remediation or OAD approval implied |
 | ZP-REBUILD-023 | POS Inventory Balance and Stock Ledger Source Audit | `docs/rebuild/21_INVENTORY_BALANCE_AND_LEDGER_SOURCE_AUDIT.md` | 1.0 | VERIFIED LEGACY SOURCE TRACE — no inventory policy or persistence approval implied |
 
@@ -299,4 +299,5 @@ Non-Markdown assets and application source files are outside this documentation 
 | 9.9 | 2026-12-03 | Recorded PR #75 dependency-tree evidence and PR #77 verified Guava/Commons Lang remediation; synchronized ZP-REBUILD-042 v2.2 and the Spring Boot 4.2 compatibility-spike follow-up | Prior revision |
 | 9.10 | 2026-12-04 | Expanded ArchUnit dependency enforcement for domain/application separation and infrastructure/bootstrap isolation; documented the executable boundary baseline | Prior revision |
 | 9.11 | 2026-12-04 | Recorded PR #84 merge and eight passing exact-head checks; reconciled the gap register with verified packaged POS JAR launch evidence and retained production cutover as OPEN | Prior revision |
-| 9.12 | 2026-12-04 | Recorded the image upload validation policy extraction and its explicit boundary; synchronized the migration ledger and GAP-072 | Current revision |
+| 9.12 | 2026-12-04 | Recorded the image upload validation policy extraction and its explicit boundary; synchronized the migration ledger and GAP-072 | Prior revision |
+| 9.13 | 2026-12-04 | Recorded the media content-detection port and Apache Tika adapter; synchronized the migration ledger and post-PR-87 gap baseline | Current revision |
