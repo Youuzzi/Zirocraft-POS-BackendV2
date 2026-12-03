@@ -1,7 +1,7 @@
 # Phase 1 Runtime Configuration, Resource, and Packaging Audit
 
 **Document ID:** ZP-REBUILD-042  
-**Version:** 1.7  
+**Version:** 1.9  
 **Status:** PHASE 1 WORKING AUDIT — PARTIAL / NOT EXIT-ACCEPTED  
 **Baseline:** `66d1202c9a1918eb993b0e62e4ed999cfe4eb808` (PR #61 merge)  
 **Scope:** Read-only inspection of Maven packaging, runtime property profiles, static resources, security configuration touchpoints, and existing verification boundaries.
@@ -92,7 +92,7 @@ The test resource file sets `spring.jpa.hibernate.ddl-auto=create-only` and the 
 2. Inspect Docker/container/deployment manifests, Maven wrapper/build metadata, packaging exclusions, and final JAR contents.
 3. Verify exact ownership and references for all tracked static upload assets; do not assume they are safe to delete or all are production assets.
 4. Trace CORS, management endpoints, health probes, logging, error handling, secret injection, and runtime resource limits across all profiles.
-5. CI asserts both executable-JAR manifest `Start-Class` values. The POS context test now exercises the actual `pos` profile property resolution, dedicated `POS_DB_*` datasource, and `validate` schema mode; a packaged-artifact launch/profile test remains required at the cutover gate.
+5. CI asserts both executable-JAR manifest `Start-Class` values. The POS context test now exercises the actual `pos` profile property resolution, dedicated `POS_DB_*` datasource, and `validate` schema mode; the CodeQL workflow launches the packaged POS executable JAR against an ephemeral MySQL 8.4 service with the real `pos` profile, verifies successful Spring Boot startup, and confirms HTTP connectivity. This is a disposable runtime smoke test, not deployment-readiness or cutover approval.
 6. Reconcile RT-01/RT-02 and RS-01 with the canonical gap register only after checking for existing entries; no GAP/OAD is closed by this audit.
 7. Keep Phase 1 open until source, tests, database/schema, dependencies, runtime resources, and exit criteria are fully reconciled.
 
@@ -100,7 +100,7 @@ The test resource file sets `spring.jpa.hibernate.ddl-auto=create-only` and the 
 
 - No proof that production contains only the tracked static uploads.
 - No proof that every POS profile property is absent from external deployment configuration.
-- CI now verifies the built executable JAR manifest's default `Start-Class`; it does not launch the JAR or prove the deployment's selected profile.
+- CI verifies both executable-JAR manifest entry points and launches the POS artifact with its dedicated profile against disposable MySQL; it does not prove production secrets, deployment topology, or cutover readiness.
 - No authorization to switch the packaged main class, change Hibernate defaults, relocate media, delete legacy assets, or alter tenant/public media policy.
 - No GAP/OAD closure and no Phase 1 exit acceptance.
 
@@ -114,7 +114,21 @@ The OWASP Dependency Check failure was independent: Maven Central returned HTTP 
 
 No runtime cutover, database/schema change, data migration, API behavior change, or legacy removal is authorized by these packaging and repository-resolution fixes.
 
-## 9. PR #68 post-merge verification and POS profile test hardening (2026-12-03)\n\nPR #68 was squash-merged as `217cb92e32ecd2e9fc1973e33aa8c9fd453c909a`. All six required push workflows completed successfully on that merge commit: Backend CI, CodeQL, Gitleaks, Maven Quality Reports, Trivy Filesystem Scan, and OWASP Dependency Check. The manifest checks therefore now have post-merge evidence for both the retained legacy default and the opt-in POS runtime artifact.\n\nA follow-up test hardening increment replaces direct `spring.datasource.*` test overrides with the actual `POS_DB_URL`, `POS_DB_USERNAME`, and `POS_DB_PASSWORD` properties consumed by `application-pos.properties`. It also asserts that the profile retains Hibernate `validate` and can execute a simple query against isolated H2. This closes a test blind spot where direct datasource overrides could let the context start without proving that the POS profile's own datasource placeholders resolve. The test-only H2 database remains isolated; no legacy datasource, production database, schema, or runtime default is changed.\n\nThis is still not a packaged executable-JAR process launch test and does not establish production readiness or authorize cutover.\n\n## 10. Revision history
+## 9. PR #68 post-merge verification and POS profile test hardening (2026-12-03)
+
+PR #68 was squash-merged as `217cb92e32ecd2e9fc1973e33aa8c9fd453c909a`. All six required push workflows completed successfully on that merge commit: Backend CI, CodeQL, Gitleaks, Maven Quality Reports, Trivy Filesystem Scan, and OWASP Dependency Check. The manifest checks therefore now have post-merge evidence for both the retained legacy default and the opt-in POS runtime artifact.
+
+A follow-up test hardening increment replaces direct `spring.datasource.*` test overrides with the actual `POS_DB_URL`, `POS_DB_USERNAME`, and `POS_DB_PASSWORD` properties consumed by `application-pos.properties`. It also asserts that the profile retains Hibernate `validate` and can execute a simple query against isolated H2. This closes a test blind spot where direct datasource overrides could let the context start without proving that the POS profile's own datasource placeholders resolve. The test-only H2 database remains isolated; no legacy datasource, production database, schema, or runtime default is changed.
+
+This is still not a packaged executable-JAR process launch test and does not establish production readiness or authorize cutover.
+
+## 10. PR #70 packaged executable-JAR launch verification (2026-12-03)
+
+The CodeQL workflow now starts the freshly packaged POS executable JAR as a separate operating-system process with `--spring.profiles.active=pos`. The job supplies the dedicated `POS_DB_*` variables and connects only to an ephemeral MySQL 8.4 service created for that CI job. The POS profile's `ddl-auto=validate` remains active; the test does not create, migrate, or mutate a production database. CI waits for the `PosApplication` startup marker, confirms the `pos` profile is active, and probes the HTTP listener before stopping the process. Legacy database variables are set to inert CI-only values because the shared base properties also declare legacy placeholders; the POS profile overrides the datasource properties.
+
+The launch test proves that the packaged artifact can start as a process with the intended entry point, profile, JDBC driver, disposable database, and HTTP server. It does not prove production secret injection, real deployment topology, tenant isolation, operational readiness, or authorize runtime cutover. The default packaged JAR remains the legacy application.
+
+## 11. Revision history
 
 | Version | Date | Description |
 |---|---|---|
@@ -125,4 +139,6 @@ No runtime cutover, database/schema change, data migration, API behavior change,
 | 1.4 | 2026-12-03 | Attempted root/profile `start-class` override; CI proved the inherited repackage execution still selected the legacy class | Prior revision |
 | 1.5 | 2026-12-03 | Attempted a same-ID inherited execution override; CI still produced the legacy POS-profile manifest | Prior revision |
 | 1.6 | 2026-12-03 | POS profile now skips inherited repackage and adds an independent POS repackage execution; Dependency Check uses Central mirror and retry policy | Prior revision |
-| 1.7 | 2026-12-03 | Applied project-scoped Central mirror to all Maven-based CI workflows; fresh CI verification of packaging and dependency audit remains required | Prior revision |\n| 1.8 | 2026-12-03 | Recorded successful six-workflow post-merge evidence and strengthened POS profile smoke test to verify dedicated POS_DB_* resolution and Hibernate validate mode | Current revision |
+| 1.7 | 2026-12-03 | Applied project-scoped Central mirror to all Maven-based CI workflows; fresh CI verification of packaging and dependency audit remains required | Prior revision |
+| 1.8 | 2026-12-03 | Recorded successful six-workflow post-merge evidence and strengthened POS profile smoke test to verify dedicated POS_DB_* resolution and Hibernate validate mode | Prior revision |
+| 1.9 | 2026-12-03 | Added packaged POS executable-JAR process launch verification against disposable MySQL and corrected the prior revision's escaped-newline documentation formatting | Current revision |
