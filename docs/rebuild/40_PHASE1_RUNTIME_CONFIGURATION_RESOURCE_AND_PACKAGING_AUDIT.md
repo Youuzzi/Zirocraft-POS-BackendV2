@@ -1,7 +1,7 @@
 # Phase 1 Runtime Configuration, Resource, and Packaging Audit
 
 **Document ID:** ZP-REBUILD-042  
-**Version:** 1.4  
+**Version:** 1.5  
 **Status:** PHASE 1 WORKING AUDIT — PARTIAL / NOT EXIT-ACCEPTED  
 **Baseline:** `66d1202c9a1918eb993b0e62e4ed999cfe4eb808` (PR #61 merge)  
 **Scope:** Read-only inspection of Maven packaging, runtime property profiles, static resources, security configuration touchpoints, and existing verification boundaries.
@@ -23,6 +23,14 @@ The Spring Boot Maven plugin explicitly sets `com.zirocraft.billingsoftware.Bill
 The separate `application-pos.properties` profile and `com.zirocraft.pos.bootstrap.PosApplication` do not change the packaged default entry point. A successful POS context smoke test therefore does not prove that the default executable JAR launches the POS application.
 
 **Disposition:** Phase 1 runtime inventory / Phase 20 cutover prerequisite. Do not change the entry point until replacement runtime readiness, packaging verification, and rollback plan are accepted.
+
+### RT-01A — Opt-in POS packaging profile requires explicit plugin binding
+
+The first CI attempt verified that the default JAR retained the legacy entry point, but the -Ppos-runtime build still packaged BillingsoftwareApplication. The failure was not a Java compilation error: Maven completed successfully, while the manifest assertion correctly rejected the wrong Start-Class.
+
+The profile's conventional start-class property alone did not reliably override the inherited Spring Boot Maven Plugin configuration in the effective packaging path. The POM now binds the plugin mainClass directly to a dedicated runtime.main-class property; the base property retains the legacy class and the opt-in profile overrides it with PosApplication.
+
+**Verification gate:** the CodeQL workflow must prove both manifests independently on the same commit. This packaging assertion is not a POS startup, database, migration, or production-readiness test.
 
 ### RT-02 — Legacy default profile retains schema mutation and Open Session in View
 
