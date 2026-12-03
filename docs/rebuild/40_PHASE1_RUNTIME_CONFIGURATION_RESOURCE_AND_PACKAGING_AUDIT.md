@@ -1,7 +1,7 @@
 # Phase 1 Runtime Configuration, Resource, and Packaging Audit
 
 **Document ID:** ZP-REBUILD-042  
-**Version:** 2.1  
+**Version:** 2.2  
 **Status:** PHASE 1 WORKING AUDIT — PARTIAL / NOT EXIT-ACCEPTED  
 **Baseline:** `66d1202c9a1918eb993b0e62e4ed999cfe4eb808` (PR #61 merge)  
 **Scope:** Read-only inspection of Maven packaging, runtime property profiles, static resources, security configuration touchpoints, and existing verification boundaries.
@@ -144,7 +144,31 @@ The OWASP Dependency-Check workflow on merge commit `dca7c2d8af08be88c8f21dfd7ef
 
 The source review confirms `jjwt:0.9.1` is directly declared and used by the legacy `com.zirocraft.billingsoftware.util.JwtUtil`; it is not part of the `com.zirocraft.pos` package boundary. However, because the Maven artifact is shared, the dependency may still be packaged in the POS executable JAR. Removing or upgrading it must be treated as a legacy compatibility task and a POS artifact minimization task, not as proof of a POS-native JWT implementation. No dependency version, runtime, schema, API, or business behavior was changed by this audit update.
 
-## 14. Revision history
+## 14. PR #75 dependency evidence workflow and PR #77 transitive dependency remediation (2026-12-03)
+
+PR #75 was squash-merged into `main` as `c0f2b33a4a029f95c3faf90ec84574f04da673c0`. It extends the OWASP Dependency-Check workflow to publish the verbose Maven dependency tree alongside the HTML report. The artifact makes selected Maven versions and their dependency paths reviewable from the same exact scan run rather than relying on a separately executed local tree.
+
+PR #77 was squash-merged as `497de4fd91e22815d322393ee16e08a45b5dba9e` after all six required pull-request workflows passed on exact PR head `28517cac8b51ee527c5fdb6c5b4757063b21e3ea`: Backend CI, OWASP Dependency Check, CodeQL, Trivy Filesystem Scan, Maven Quality Reports, and Gitleaks. The change only adds Maven dependency-management overrides; it does not modify application source, runtime profile selection, database/schema, API, or business behavior.
+
+The PR #77 OWASP run `47140426333` published artifact `15743537028`, generated at `2026-12-03T15:36:41Z`. The paired dependency tree confirms:
+- `com.google.guava:guava:33.7.2-jre` is selected for the `owasp-java-html-sanitizer:20220608.1` transitive path, managed from `30.1-jre`.
+- `org.apache.commons:commons-lang3:3.18.0` is selected for the Springdoc `2.2.0` / Swagger Core `2.2.15` transitive path, managed from `3.12.0`.
+
+The matching Dependency-Check HTML report scanned 115 dependency instances (79 unique), reported 15 dependencies with vulnerability matches and 194 CVE associations, and suppressed none. The exact Guava 33.7.2-jre and Commons Lang 3.18.0 report sections are marked `notvulnerable`; the earlier Guava findings (CVE-2023-2976, CVE-2020-8908, and CVE-2026-102554) and Commons Lang finding (CVE-2025-48924) do not appear against these selected versions in this report. This is evidence for these two selected artifacts only, not a statement that the entire dependency graph is vulnerability-free. The NVD database timestamp in the report is `2026-12-03T12:37:55Z`, so the scan's database freshness remains a separate consideration.
+
+### Remaining applicability and framework work
+
+A targeted source search found ordinary Jackson `ObjectMapper` use in legacy controllers/services, but no matches for `activateDefaultTyping`, `@JsonTypeInfo`, or `ACCEPT_CASE_INSENSITIVE_PROPERTIES` in the searched repository source. This lowers evidence for the specific configuration preconditions previously identified for the Jackson findings; it does not prove that every deserialization path or runtime-supplied mapper configuration is safe. Review request-controlled deserialization and mapper construction before classifying those findings as not applicable.
+
+The legacy `SecurityConfig` uses a custom Spring Security header writer. The Dependency-Check baseline includes Spring Security 6.5.7; its reported advisory must remain a remediation priority until the dependency is moved to a vendor-fixed compatible release or a supported framework line and verified with security regression tests. Do not close this finding solely because the custom header writer was found; the advisory's precise affected component and conditions still require mapping.
+
+The current dependency graph remains on Spring Boot 3.5.9 / Spring Framework 6.2.15. Spring Boot 4.2.0 was released on 2026-11-19 and upgrades to Spring Framework 7.1.0 and Spring Security 7.2.0, among other major dependency changes. The upgrade path is therefore a major compatibility exercise, not a safe property-only override. A separate, non-production compatibility spike should inventory Spring APIs, starters, tests, persistence, security configuration, OpenAPI, and third-party integrations; it must not change the legacy default entry point or authorize runtime cutover. See the [Spring Boot 4.2.0 release announcement](https://spring.io/blog/2026/11/19/spring-boot-4-2-0-available-now/) and [official 4.2 release notes](https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-4.2-Release-Notes).
+
+The Dependency-Check workflow still uses `failBuildOnCVSS=11`, which is above the maximum CVSS score. A green scan means report generation completed; it is not a severity gate. Keep report review and explicit remediation acceptance as required controls until a separate policy change introduces a tested, non-disruptive threshold.
+
+No production runtime, default Start-Class, database/schema, API, business behavior, or legacy compatibility boundary was changed by PR #75, PR #77, or this documentation update.
+
+## 15. Revision history
 
 | Version | Date | Description |
 |---|---|---|
@@ -159,4 +183,4 @@ The source review confirms `jjwt:0.9.1` is directly declared and used by the leg
 | 1.8 | 2026-12-03 | Recorded successful six-workflow post-merge evidence and strengthened POS profile smoke test to verify dedicated POS_DB_* resolution and Hibernate validate mode | Prior revision |
 | 1.9 | 2026-12-03 | Added packaged POS executable-JAR process launch verification against disposable MySQL and corrected the prior revision's escaped-newline documentation formatting | Prior revision |
 | 2.0 | 2026-12-03 | Recorded PR #70 runtime smoke evidence and OWASP dependency findings; documented PR #71's test of POS runtime independence from legacy environment variables | Prior revision |
-| 2.1 | 2026-12-03 | Recorded PR #71 six-workflow PR and post-merge success, exact merge commit, fresh post-merge Dependency-Check report, non-gating threshold, and legacy-only JJWT usage boundary | Current revision |
+| 2.1 | 2026-12-03 | Recorded PR #71 six-workflow PR and post-merge success, exact merge commit, fresh post-merge Dependency-Check report, non-gating threshold, and legacy-only JJWT usage boundary | Prior revision |\n| 2.2 | 2026-12-03 | Recorded dependency-tree workflow, exact PR #77 six-workflow success and merge, verified Guava/Commons Lang fixed versions, updated OWASP counts, applicability boundaries, and Spring Boot 4.2 compatibility-spike scope | Current revision |
