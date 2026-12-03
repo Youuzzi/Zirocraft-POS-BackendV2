@@ -1,7 +1,7 @@
 # Phase 1 Runtime Configuration, Resource, and Packaging Audit
 
 **Document ID:** ZP-REBUILD-042  
-**Version:** 1.6  
+**Version:** 1.7  
 **Status:** PHASE 1 WORKING AUDIT — PARTIAL / NOT EXIT-ACCEPTED  
 **Baseline:** `66d1202c9a1918eb993b0e62e4ed999cfe4eb808` (PR #61 merge)  
 **Scope:** Read-only inspection of Maven packaging, runtime property profiles, static resources, security configuration touchpoints, and existing verification boundaries.
@@ -120,3 +120,7 @@ The test resource file sets `spring.jpa.hibernate.ddl-auto=create-only` and the 
 | 1.1 | 2026-12-03 | Added CodeQL CI executable-JAR manifest guard for the explicitly retained legacy default Start-Class; deployment profile and launch verification remain open |
 | 1.2 | 2026-12-03 | Added opt-in pos-runtime Maven packaging and CodeQL manifest verification for both legacy default and POS profile artifacts; no runtime cutover or launch proof |
 | 1.3 | 2026-12-03 | Replaced profile-level plugin configuration with a custom runtime.main-class property after the initial manifest assertion failed; CI showed the custom property still did not control the repackage manifest |\n| 1.4 | 2026-12-03 | Switched to Spring Boot's conventional start-class property and removed the explicit plugin mainClass override; dual-manifest CI verification pending |
+
+## 8. PR #66 packaging correction (2026-12-03)
+
+The previous attempt bound `mainClass` directly to a custom `runtime.main-class` property. The Maven user-property override did not change the packaged `Start-Class`, showing that the direct plugin configuration remained authoritative over the attempted property override. The correction removes that direct `mainClass` binding and uses Spring Boot's conventional `start-class` property: the base value remains the legacy entry point, while the `pos-runtime` profile sets `com.zirocraft.pos.bootstrap.PosApplication`. CI now builds with `-Ppos-runtime` and verifies the resulting JAR manifest. This remains unverified until the workflow passes.
