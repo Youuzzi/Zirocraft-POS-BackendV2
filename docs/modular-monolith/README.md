@@ -17,7 +17,7 @@ This directory is the canonical home for documentation that directly governs the
 ## Current implemented Core slices
 
 - `core.catalog`: catalog content-sanitization port/OWASP adapter plus CategoryName and CatalogItemName domain primitives.
-- `core.media.domain`: evidence-backed image upload size/content-type policy; storage and transport integration are not yet implemented.
+- `core.media`: evidence-backed image upload size/content-type policy plus an application-owned content-detection port and Apache Tika infrastructure adapter. No media use case, storage adapter, transport integration, tenant/store ownership, or secured delivery is implemented.
 
 ## Product and architecture invariants
 
