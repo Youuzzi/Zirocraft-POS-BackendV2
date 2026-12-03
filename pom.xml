@@ -282,8 +282,10 @@
 	</build>
 
 
-	<!-- Optional runtime profile: selects the POS bootstrap without changing the legacy default. -->
+	<!-- Optional quality profile: reports are baseline-only until legacy findings are triaged. -->
 	<profiles>
+
+		<!-- Optional runtime profile: selects the POS bootstrap without changing the legacy default. -->
 		<profile>
 			<id>pos-runtime</id>
 			<build>
@@ -299,8 +301,6 @@
 				</plugins>
 			</build>
 		</profile>
-	<!-- Optional quality profile: reports are baseline-only until legacy findings are triaged. -->
-	<profiles>
 		<profile>
 			<id>quality</id>
 			<build>
