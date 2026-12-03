@@ -282,6 +282,23 @@
 	</build>
 
 
+	<!-- Optional runtime profile: selects the POS bootstrap without changing the legacy default. -->
+	<profiles>
+		<profile>
+			<id>pos-runtime</id>
+			<build>
+				<plugins>
+					<plugin>
+						<groupId>org.springframework.boot</groupId>
+						<artifactId>spring-boot-maven-plugin</artifactId>
+						<configuration>
+							<!-- Profile-level plugin config overrides the legacy mainClass from the base build. -->
+							<mainClass>com.zirocraft.pos.bootstrap.PosApplication</mainClass>
+						</configuration>
+					</plugin>
+				</plugins>
+			</build>
+		</profile>
 	<!-- Optional quality profile: reports are baseline-only until legacy findings are triaged. -->
 	<profiles>
 		<profile>
