@@ -65,7 +65,7 @@ jobs:
           echo 'Verified: executable JAR default Start-Class remains the legacy application until an approved cutover.'
 
       - name: Build and verify opt-in POS executable JAR
-        run: bash ./mvnw --batch-mode --no-transfer-progress -DskipTests -Ppos-runtime package
+        run: bash ./mvnw --batch-mode --no-transfer-progress -DskipTests -Ppos-runtime clean package
 
       - name: Verify packaged POS application entry point
         shell: bash
