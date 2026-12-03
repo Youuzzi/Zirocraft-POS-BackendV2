@@ -28,8 +28,8 @@ class OpenApiCompatibilityIntegrationTest extends AbstractDatabaseIntegrationTes
 
         Session session = loginToStore("openapi-compat@zirocraft.test", storeId);
 
-        MvcResult result = mvc.perform(get("/v3/api-docs")
-                .servletPath("/v3/api-docs")
+        MvcResult result = mvc.perform(get("/api/v1.0/api-docs")
+                .servletPath("/api/v1.0/api-docs")
                 .header("Authorization", "Bearer " + session.access())
                 .accept(MediaType.APPLICATION_JSON))
                 .andReturn();
@@ -50,13 +50,12 @@ class OpenApiCompatibilityIntegrationTest extends AbstractDatabaseIntegrationTes
 
         Session session = loginToStore("swagger-ui-compat@zirocraft.test", storeId);
 
-        MvcResult result = mvc.perform(get("/swagger-ui/index.html")
-                .servletPath("/swagger-ui/index.html")
+        MvcResult result = mvc.perform(get("/api/v1.0/swagger-ui.html")
+                .servletPath("/api/v1.0/swagger-ui.html")
                 .header("Authorization", "Bearer " + session.access()))
                 .andReturn();
 
-        assertThat(status(result)).isEqualTo(200);
-        assertThat(result.getResponse().getContentType()).contains("text/html");
-        assertThat(result.getResponse().getContentAsString()).contains("swagger-ui");
+        assertThat(status(result)).isBetween(200, 399);
+        assertThat(result.getResponse().getRedirectedUrl()).contains("swagger-ui");
     }
 }
