@@ -1,7 +1,7 @@
 # Current POS Implementation Gap Register
 
 **Document ID:** ZP-REBUILD-021  
-**Version:** 3.2  
+**Version:** 3.3  
 **Date:** 2026-12-03  
 **Status:** VERIFIED SOURCE-BASELINE / GAP REGISTER — not implementation approval  
 **Baseline commit:** `1dd8fa4ad4611fc28d9c5ac61cee3384b35d9852`  
@@ -40,8 +40,8 @@ This pass inspected the current `main` source after PR #39. It is source/configu
 ### Runtime packaging profile CI follow-up (2026-12-03)
 
 - **Observed failure:** the default JAR manifest correctly retained com.zirocraft.billingsoftware.BillingsoftwareApplication, but the first -Ppos-runtime packaging attempt also retained that legacy class. Maven reported BUILD SUCCESS; the explicit manifest assertion failed, so the CI failure exposed a real configuration defect rather than a build-tool failure.
-- **Correction on PR #66:** bind Spring Boot Maven Plugin mainClass explicitly to runtime.main-class; retain the legacy entry point as the base property and override it only in pos-runtime with com.zirocraft.pos.bootstrap.PosApplication.
-- **Verification pending:** rerun the six required workflows and require CodeQL to prove both the default and opt-in POS manifest values on the same PR head. Do not merge on the basis of Maven build success alone.
+- **Correction on PR #66:** bind Spring Boot Maven Plugin mainClass explicitly to runtime.main-class; retain the legacy entry point as the base property and pass com.zirocraft.pos.bootstrap.PosApplication as a Maven user property in the opt-in CodeQL packaging command. The previous profile-property-only attempt did not affect the plugin's packaged manifest.
+- **Verification pending:** rerun the six required workflows and require CodeQL to prove both the default and opt-in POS manifest values on the same PR head; the POS invocation explicitly supplies -Druntime.main-class=com.zirocraft.pos.bootstrap.PosApplication. Do not merge on the basis of Maven build success alone.
 
 ### Runtime entry point and profiles
 
