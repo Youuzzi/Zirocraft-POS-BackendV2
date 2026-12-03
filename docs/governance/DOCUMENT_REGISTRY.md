@@ -1,10 +1,10 @@
 # ZiroPOS Document Registry
 
 **Document ID:** ZP-GOV-DOC-REG-001
-**Version:** 9.8
+**Version:** 9.9
 **Status:** ACTIVE — authoritative document identity and inventory register
 **Last updated:** 2026-12-03
-**POS runtime packaging and launch verification:** PR #68–#71 merged; each passed all six required PR workflows. PR #70 and #71 post-merge commits also passed all six workflows. PR #70 launches the packaged POS JAR against disposable MySQL; PR #71 verifies startup without legacy environment variables. The PR #71 merge-commit Dependency-Check report is recorded for separate applicability and remediation work.
+**POS runtime packaging and launch verification:** PR #68–#71 merged; each passed all six required PR workflows. PR #70 and #71 post-merge commits also passed all six workflows. PR #70 launches the packaged POS JAR against disposable MySQL; PR #71 verifies startup without legacy environment variables. The PR #71 merge-commit Dependency-Check report is recorded for separate applicability and remediation work. PR #75 added the dependency-tree artifact; PR #77 remediated and verified Guava 33.7.2-jre and Commons Lang 3.18.0 with all six required PR workflows passing.
 **Authority:** Repository-wide document identity, canonical path, category, version, and recorded status.
 
 ---
@@ -288,11 +288,11 @@ Non-Markdown assets and application source files are outside this documentation 
 | ZP-REBUILD-039 | V9 Entity-to-Schema Conformance Review | `docs/rebuild/37_V9_ENTITY_TO_SCHEMA_CONFORMANCE_REVIEW.md` | 1.0 | PHASE 1 WORKING REVIEW — PARTIAL / NOT EXIT-ACCEPTED |
 | ZP-REBUILD-040 | Phase 1 Repository, Tenant Scope, and Background Execution Audit | `docs/rebuild/38_PHASE1_REPOSITORY_TENANT_AND_BACKGROUND_EXECUTION_AUDIT.md` | 1.0 | PHASE 1 WORKING AUDIT — PARTIAL / NOT EXIT-ACCEPTED |
 | ZP-REBUILD-041 | Phase 1 Identity, Session, Platform, and System-Scoped Repository Audit | `docs/rebuild/39_PHASE1_IDENTITY_PLATFORM_AND_SYSTEM_REPOSITORY_AUDIT.md` | 1.0 | PHASE 1 WORKING AUDIT — PARTIAL / NOT EXIT-ACCEPTED |
-| ZP-REBUILD-042 | Phase 1 Runtime Configuration, Resource, and Packaging Audit | `docs/rebuild/40_PHASE1_RUNTIME_CONFIGURATION_RESOURCE_AND_PACKAGING_AUDIT.md` | 2.0 | PHASE 1 WORKING AUDIT — PARTIAL / NOT EXIT-ACCEPTED |
+| ZP-REBUILD-042 | Phase 1 Runtime Configuration, Resource, and Packaging Audit | `docs/rebuild/40_PHASE1_RUNTIME_CONFIGURATION_RESOURCE_AND_PACKAGING_AUDIT.md` | 2.2 | PHASE 1 WORKING AUDIT — PARTIAL / NOT EXIT-ACCEPTED |
 | ZP-REBUILD-043 | Phase 1 Transaction, Concurrency, and Lock-Boundary Audit | `docs/rebuild/41_PHASE1_TRANSACTION_CONCURRENCY_AND_LOCK_BOUNDARY_AUDIT.md` | 1.0 | PHASE 1 WORKING AUDIT — PARTIAL / NOT EXIT-ACCEPTED |
 
 
 | 9.5 | 2026-12-03 | Recorded PR #68 post-merge six-workflow success and POS profile datasource/validate-mode smoke-test hardening | Prior revision |
 | 9.6 | 2026-12-03 | Recorded PR #69 six-workflow success and the PR #70 packaged POS executable-JAR launch verification; synchronized ZP-REBUILD-042 v1.9 | Prior revision |
 | 9.7 | 2026-12-03 | Recorded PR #70 runtime launch and dependency-scan evidence; synchronized ZP-REBUILD-042 v2.0 and PR #71 runtime environment isolation test | Prior revision |
-| 9.8 | 2026-12-03 | Recorded PR #71 merge and six-workflow post-merge success; synchronized ZP-REBUILD-042 v2.1 with the exact merge-commit Dependency-Check report and applicability boundary | Current revision |
+| 9.8 | 2026-12-03 | Recorded PR #71 merge and six-workflow post-merge success; synchronized ZP-REBUILD-042 v2.1 with the exact merge-commit Dependency-Check report and applicability boundary | Prior revision |\n| 9.9 | 2026-12-03 | Recorded PR #75 dependency-tree evidence and PR #77 verified Guava/Commons Lang remediation; synchronized ZP-REBUILD-042 v2.2 and the Spring Boot 4.2 compatibility-spike follow-up | Current revision |
