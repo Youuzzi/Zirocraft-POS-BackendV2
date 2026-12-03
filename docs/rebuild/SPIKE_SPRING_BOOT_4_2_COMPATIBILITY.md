@@ -133,3 +133,13 @@ The next CI pass must verify whether the compatibility module restores the requi
 - Synchronized the applicable PR #79 dependency remediation into this isolated Boot 4.2 branch: OWASP Java HTML Sanitizer `20220608.1` → `20260101.1`, matching current `main`.
 - The earlier Boot 4.2 OWASP report was generated before this synchronization and therefore does not include the patched sanitizer version. A fresh dependency audit and full required CI run on the synchronized head are required before relying on the previous four-match triage.
 - PR #78's main-branch dependency-audit evidence remains on `main`; this spike's own audit record is maintained here with the exact Boot 4.2 dependency graph and findings.
+
+### Post-synchronization dependency audit — seventh compatibility gate
+
+- Tested head: `8bf8414ced1e01586c9881f5adc38f6974e2b54b` (after aligning OWASP Java HTML Sanitizer to `20260101.1`).
+- OWASP Dependency-Check 12.1.0 run [47193148364](https://github.com/Youuzzi/Zirocraft-POS-BackendV2/actions/runs/47193148364) completed successfully. Artifact: `owasp-dependency-check-report` (artifact ID `15767554720`). The artifact includes the HTML report and Maven dependency tree.
+- The refreshed scan still reports the same four CPE/CVE associations: `CVE-2022-31691` (Spring Boot DevTools CPE), `CVE-2025-15104` (Hibernate Validator CPE), `CVE-2025-7962` (Angus Activation / Jakarta Mail CPE), and `CVE-2026-66755` (Tika core / ISA-Tab parser CPE). Review of the refreshed report descriptions and dependency tree confirms the same non-applicability rationale recorded above; no new association was introduced by the sanitizer update.
+- The resolved tree explicitly contains `owasp-java-html-sanitizer:20260101.1` (including its Java 8/10 shim modules). Jackson 2.21.8 remains through the temporary `spring-boot-jackson2` bridge alongside Jackson 3.1.8.
+- No vulnerability suppressions were added. The successful workflow is not a clean-vulnerability assertion: the configured `failBuildOnCVSS=11` remains above the maximum CVSS score, so findings must continue to be reviewed manually.
+- Exact-head CI verification: all 8 required checks completed successfully on this head — Backend CI / Maven test, Maven Quality reports, CodeQL, Trivy, OWASP Dependency-Check, and Gitleaks (with the eight individual check runs all green).
+- The branch remains an isolated spike and is still two commits behind `main` by ancestry. The sanitizer fix is present in the spike, but the PR #78 audit-documentation commit and PR #79 merge commits are not ancestors of this branch. This is not a request to merge the spike or to change `main`.
