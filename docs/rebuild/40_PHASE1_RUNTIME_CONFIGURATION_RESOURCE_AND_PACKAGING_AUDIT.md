@@ -1,7 +1,7 @@
 # Phase 1 Runtime Configuration, Resource, and Packaging Audit
 
 **Document ID:** ZP-REBUILD-042  
-**Version:** 1.1  
+**Version:** 1.2  
 **Status:** PHASE 1 WORKING AUDIT — PARTIAL / NOT EXIT-ACCEPTED  
 **Baseline:** `66d1202c9a1918eb993b0e62e4ed999cfe4eb808` (PR #61 merge)  
 **Scope:** Read-only inspection of Maven packaging, runtime property profiles, static resources, security configuration touchpoints, and existing verification boundaries.
@@ -104,9 +104,14 @@ The test resource file sets `spring.jpa.hibernate.ddl-auto=create-only` and the 
 - No authorization to switch the packaged main class, change Hibernate defaults, relocate media, delete legacy assets, or alter tenant/public media policy.
 - No GAP/OAD closure and no Phase 1 exit acceptance.
 
-## 8. Revision history
+## 8. PR #68 profile-level plugin configuration correction (2026-12-03)
+
+The prior CI run proved that `-Ppos-runtime` still packaged the legacy `Start-Class`, despite a successful Maven build. Both the profile-scoped `start-class` property and a literal `mainClass` on the inherited `repackage` execution failed to alter the artifact. PR #68 retains the base build's explicit legacy `mainClass` and adds a literal POS `mainClass` in the `pos-runtime` profile at the Spring Boot Maven Plugin level. This uses Maven's profile merge against the same plugin declaration rather than changing the inherited execution. The CodeQL workflow verifies both manifests on the same head; this remains unverified until the POS assertion passes. The PR is based on current `main` and retains the merged Apache Tika 3.2.2 dependency.
+
+## 9. Revision history
 
 | Version | Date | Description |
 |---|---|---|
 | 1.0 | 2026-12-03 | Initial read-only runtime configuration, resource, packaging, and verification audit |
-| 1.1 | 2026-12-03 | Added CodeQL CI executable-JAR manifest guard for the explicitly retained legacy default Start-Class; deployment profile and launch verification remain open |
+| 1.1 | 2026-12-03 | Added CodeQL CI executable-JAR manifest guard for the explicitly retained legacy default Start-Class; deployment profile and launch verification remain open | Prior revision |
+| 1.2 | 2026-12-03 | Added opt-in POS profile-level plugin mainClass configuration and dual-manifest CI assertion; verification pending |
