@@ -1,10 +1,10 @@
 # Current POS Implementation Gap Register
 
 **Document ID:** ZP-REBUILD-021  
-**Version:** 3.5  
+**Version:** 3.6  
 **Date:** 2026-12-04  
 **Status:** VERIFIED SOURCE-BASELINE / GAP REGISTER — not implementation approval  
-**Baseline commit:** `52f5890f5f28c7f207c1563b73d97d3942adff61`  
+**Baseline commit:** `592b1340f7c6c436d95eb1a7aa9ad39cc131f0c7`  
 **Scope:** Current GitHub `main` source and controlled architecture/governance documents.
 
 ## 1. Purpose and evidence rules
@@ -160,12 +160,14 @@ This pass inspected the current `main` source after PR #39. It is source/configu
 The frontend repository `Youuzzi/Zirocraft-POS-FrontendV2` was inspected at commit `eaf36f5dd76ffe3cd36e18e3f13540099e7b2a07` and compared with backend `main` at `fd931372ce0cd90e38190b3cc6f900dd2b2ab287`. Verified findings include local demo authentication and client-generated tokens in the mounted AuthProvider, a separate Zustand token store read by Axios, mismatch with the backend two-step login/store-selection flow, refresh/logout route and payload drift, multipart/catalog/user/order endpoint mismatches, unpinned success-envelope/pagination assumptions, and local Product/Shift demo state. See `docs/rebuild/34_FRONTEND_BACKEND_API_CONSUMER_SOURCE_AUDIT.md`. GAP-068–GAP-071 are consumer integration findings and do not duplicate backend GAP-047–GAP-067.
 
 
-## 2L. Executable JAR manifest verification pass (2026-12-03)
+## 2L. Executable JAR manifest and packaged runtime verification (2026-12-03; revalidated 2026-12-04)
 
-- The CodeQL workflow now inspects the executable JAR produced by its Maven packaging step and fails unless the manifest `Start-Class` is exactly `com.zirocraft.billingsoftware.BillingsoftwareApplication`.
-- This is an intentional guard: the packaged default remains legacy until the owner-approved POS runtime cutover. The check prevents an unreviewed Maven main-class change from silently changing the default runtime.
-- This closes only the artifact-manifest evidence subtask of GAP-001. It does not prove that a deployed environment selects the expected Spring profile, that the JAR was launched, or that production uses the same artifact/configuration.
-- A real executable-JAR launch/profile smoke test remains deferred to the cutover gate because the default legacy runtime requires external datasource/JWT configuration and the POS profile is not yet a production-ready application.
+- The CodeQL workflow verifies the default executable JAR manifest uses `com.zirocraft.billingsoftware.BillingsoftwareApplication`, preserving the legacy default until an approved cutover.
+- The same workflow separately packages the `pos-runtime` profile and asserts `Start-Class=com.zirocraft.pos.bootstrap.PosApplication`.
+- PR #70 added a process-level launch of the packaged POS JAR with `--spring.profiles.active=pos`, dedicated `POS_DB_*` variables, and an ephemeral MySQL 8.4 service. It waits for the `Started PosApplication` marker, verifies the active profile, and probes the HTTP listener.
+- PR #71 removes legacy `DB_*` and `JWT_SECRET` variables from the POS process environment; its exact PR and post-merge CI passed. This verifies that the POS runtime can start using only its dedicated datasource variables.
+- **Evidence boundary:** packaged POS startup and HTTP connectivity are verified in disposable CI infrastructure. Production secrets, deployment topology, observability, operational readiness, data migration, rollback, and runtime cutover remain unverified and unapproved.
+- **GAP-001 status:** executable artifact selection and disposable process launch subtasks are verified; production deployment/cutover readiness remains OPEN.
 
 ## 2M. New Catalog domain primitive verification (2026-12-04)
 
@@ -175,13 +177,21 @@ The frontend repository `Youuzzi/Zirocraft-POS-FrontendV2` was inspected at comm
 - No Catalog aggregate, persistence mapping, repository, API, category lifecycle, SKU/barcode policy, variant/modifier model, or tenant/store ownership was introduced.
 - **Gap status:** GAP-003 and GAP-042 remain OPEN. GAP-043 through GAP-046 remain OPEN. The primitives do not resolve the universal-versus-vertical product model in OAD-014.
 
+## 2N. Executable module-boundary enforcement verification (2026-12-04)
+
+- PR #84 merged to `main` as `592b1340f7c6c436d95eb1a7aa9ad39cc131f0c7` after all eight checks passed on exact head `db83c287d0ef2e3d6831370b62d478615852650f`.
+- `NewCodeBoundaryTest` now explicitly prevents `domain` packages from depending on `application` packages and prevents `application` packages from depending on Infrastructure or Bootstrap implementation packages.
+- The boundary baseline is documented in `docs/modular-monolith/01_MODULE_STRUCTURE_AND_BOUNDARIES.md` and `docs/architecture/04_DEPENDENCY_AND_INTEGRATION_RULES.md`.
+- This is executable dependency-direction enforcement, not proof that the corresponding modules or business use cases are implemented. Existing empty-package allowances and the limited new-runtime footprint remain visible limitations.
+- **Gap status:** GAP-015 remains OPEN for deeper allowed/forbidden contract coverage and narrowing temporary empty-package allowances as modules are implemented.
+
 ## 3. Verified implementation gaps
 
 | ID | Priority | Area | Current evidence | Gap / consequence | Required next evidence or action | Decision dependency |
 |---|---|---|---|---|---|---|
-| GAP-001 | P0 | Runtime cutover | POM explicitly configures legacy `mainClass`; CodeQL CI now packages the executable JAR and asserts manifest `Start-Class=com.zirocraft.billingsoftware.BillingsoftwareApplication`; `PosApplication` remains separately selectable | New architecture is not the configured packaged default; deployment profile selection and actual JAR launch remain unverified | Retain CI manifest guard; add deployment/profile matrix and executable-JAR launch test at the approved cutover gate; define migration and rollback gates | OAD-017, OAD-032, OAD-033, OAD-034 |
+| GAP-001 | P0 | Runtime cutover | Default JAR manifest remains legacy; CodeQL also packages the POS profile, verifies `PosApplication` as `Start-Class`, and launches the POS JAR with the `pos` profile against ephemeral MySQL; PR #71 verifies POS startup without legacy environment variables | POS packaged process startup is proven in CI, but production configuration, deployment topology, migration, rollback, and cutover readiness are not | Retain dual-manifest and packaged-launch guards; define production property/secret matrix, deployment health/observability, data migration and rollback gates before any cutover | OAD-017, OAD-032, OAD-033, OAD-034 |
 | GAP-002 | P0 | Persistence safety | Legacy `application.properties` has `ddl-auto=update`; `open-in-view=true` | Legacy startup may mutate schema implicitly and retain persistence context across web response | Keep new runtime isolated; require explicit migration ownership and validate-only mode; test packaged profiles | OAD-017, OAD-032 |
-| GAP-003 | P0 | New modular domain implementation | New namespace has only bootstrap, package markers, IDs and architecture rules | No complete new business module or production use case exists | Build the first approved vertical-agnostic Core slice only after OAD prerequisites and module contract | OAD-001, OAD-004, OAD-006, OAD-027, OAD-032 |
+| GAP-003 | P0 | New modular domain implementation | New namespace contains bootstrap, package markers, Tenant/Store IDs, Catalog name primitives, sanitizer port/adapter, tests, and ArchUnit boundary rules | No complete new business module or production use case exists | Build the first approved vertical-agnostic Core slice only after OAD prerequisites and module contract | OAD-001, OAD-004, OAD-006, OAD-027, OAD-032 |
 | GAP-004 | P0 | Tenant/store foundation | Legacy Tenant/Store entities and services exist; new namespace has only ID value objects; OAD-001 open | No approved new membership/cardinality model or end-to-end scoped query enforcement | Finish OAD-001 evidence and owner decision; then design Tenant, Store, membership and scoped repository contracts | OAD-001 |
 | GAP-005 | P0 | Authorization enforcement | Legacy route rules use hard-coded `ROLE_*` authorities; OAD-004 and OAD-024 open; new namespace has no authorization module | No approved scoped assignment model or central application-layer evaluator in new runtime | Resolve role assignment and administrative governance; define permission vocabulary/evaluator; negative service-level tests | OAD-004, OAD-024, OAD-025 |
 | GAP-006 | P0 | Realtime security | WebSocket dependency is present; no STOMP/WebSocket config class in inspected tree; OAD-023 open | Do not assume realtime capability is safely implemented or available | Preserve disabled/fail-closed posture; confirm no endpoint exposure in packaged runtime; decide whether realtime remains in MVP | OAD-023 |
@@ -223,7 +233,7 @@ The frontend repository `Youuzzi/Zirocraft-POS-FrontendV2` was inspected at comm
 | GAP-012 | P1 | Order/payment/financial model | Legacy `OrderEntity` and service carry multiple lifecycle concerns; OAD-010–012 and OAD-031 remain detailed/open | Existing entity model is not evidence of target payment/refund/finalization semantics | Separate order commitment, payment attempts/settlement, fulfillment and financial finalization contracts; add concurrency/failure tests | OAD-010, OAD-011, OAD-012, OAD-031, OAD-035 |
 | GAP-013 | P1 | Inventory ownership | Legacy item stock and stock ledger both exist; V9 trace flags overlapping source-of-truth risk | Potential dual balance authority and unclear reservation/physical issue/consumption semantics | Trace every stock mutation and report; define one ledger authority and vertical-owned trigger policies | OAD-013, OAD-029, OAD-030 |
 | GAP-014 | P1 | Subscription and entitlement | OAD-003 and OAD-020 now have decision briefs but remain OPEN; no new module exists | Subscription/billing implementation is not authorized and must not be inferred from brief recommendations | Obtain owner decisions; keep billing control-plane and POS enforcement boundaries separate | OAD-003, OAD-020, OAD-024 |
-| GAP-015 | P2 | Module boundary enforcement | ArchUnit rules exist; some rules use `allowEmptyShould(true)`; only a small number of real modules exist | Rules for empty packages cannot prove actual module isolation or contract discipline | As modules appear, remove/narrow empty allowances and add forbidden/allowed dependency tests | Architecture baseline; no OAD closure required |
+| GAP-015 | P2 | Module boundary enforcement | PR #84 merged; ArchUnit now enforces domain-to-application separation and prevents Application from depending on Infrastructure or Bootstrap, alongside the existing legacy/Core/vertical rules; some empty-package allowances remain | Executable dependency direction is stronger, but empty-package allowances and the small number of implemented modules still limit proof of real module isolation and contract discipline | Add focused allowed/forbidden contract tests as real modules appear; narrow empty-package allowances when packages gain implementations | Architecture baseline; no OAD closure required |
 | GAP-016 | P2 | Verification evidence | Context smoke test uses isolated H2; Testcontainers baseline exists for legacy; full new-module MySQL evidence absent | Context startup is not migration, MySQL transaction, authorization, or business correctness evidence | Add MySQL 8.4 Testcontainers evidence per implemented module and migration; add adversarial and concurrency suites | OAD-017, OAD-022 and relevant domain OADs |
 
 | GAP-047 | P1 | Platform operator authorization | Platform role/permission entities, repositories, V9 tables, and immutable audit persistence exist; no platform auth/session/evaluator/enforcement or audit producer found | Platform persistence is not an enforceable Central Platform control plane; legacy four-role enum differs from six-role proposal | Define separate platform principal/session audience, permission evaluator, admin lifecycle, and audit producer after architecture approval | ZP-ARCH-014; platform governance |
@@ -329,4 +339,5 @@ Revalidate this register against current `main` before each implementation wave.
 | 3.2 | 2026-12-03 | Replaced the ineffective property override with a same-ID inherited `repackage` execution override; CI still packaged the legacy class | Prior revision |
 | 3.3 | 2026-12-03 | POS profile now skips inherited legacy repackage and adds independent `pos-repackage`; Dependency Check uses Google Central mirror and retries | Prior revision |
 | 3.4 | 2026-12-03 | Applied project-scoped Google Central mirror to all Maven-based CI workflows to reduce Central HTTP 429 exposure; fresh CI validation remains required | Prior revision |
-| 3.5 | 2026-12-04 | Rebased the verified gap register on post-PR-82 main, recorded Catalog domain primitives and exact CI evidence, and explicitly retained dependent Catalog gaps as open | Current revision |
+| 3.5 | 2026-12-04 | Rebased the verified gap register on post-PR-82 main, recorded Catalog domain primitives and exact CI evidence, and explicitly retained dependent Catalog gaps as open | Prior revision |
+| 3.6 | 2026-12-04 | Rebased on PR #84 merge; recorded stronger ArchUnit enforcement and corrected GAP-001 to distinguish verified packaged POS process launch from still-open production cutover readiness | Current revision |
