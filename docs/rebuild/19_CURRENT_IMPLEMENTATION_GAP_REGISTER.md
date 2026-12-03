@@ -1,7 +1,7 @@
 # Current POS Implementation Gap Register
 
 **Document ID:** ZP-REBUILD-021  
-**Version:** 3.4  
+**Version:** 3.5  
 **Date:** 2026-12-03  
 **Status:** VERIFIED SOURCE-BASELINE / GAP REGISTER — not implementation approval  
 **Baseline commit:** `1dd8fa4ad4611fc28d9c5ac61cee3384b35d9852`  
