@@ -1,7 +1,7 @@
 # Phase 1 Runtime Configuration, Resource, and Packaging Audit
 
 **Document ID:** ZP-REBUILD-042  
-**Version:** 1.9  
+**Version:** 2.0  
 **Status:** PHASE 1 WORKING AUDIT — PARTIAL / NOT EXIT-ACCEPTED  
 **Baseline:** `66d1202c9a1918eb993b0e62e4ed999cfe4eb808` (PR #61 merge)  
 **Scope:** Read-only inspection of Maven packaging, runtime property profiles, static resources, security configuration touchpoints, and existing verification boundaries.
@@ -128,7 +128,17 @@ The CodeQL workflow now starts the freshly packaged POS executable JAR as a sepa
 
 The launch test proves that the packaged artifact can start as a process with the intended entry point, profile, JDBC driver, disposable database, and HTTP server. It does not prove production secret injection, real deployment topology, tenant isolation, operational readiness, or authorize runtime cutover. The default packaged JAR remains the legacy application.
 
-## 11. Revision history
+## 11. PR #70 packaged runtime verification evidence (2026-12-03)
+
+PR #70 was merged as `913a2afac686f83577779b5e408d8014d960b238` after all six required pull-request workflows passed. Its CodeQL job launched the packaged POS executable JAR with the `pos` profile against an ephemeral MySQL 8.4 service. The log confirms `PosApplication` startup, the active `pos` profile, and an HTTP response from the running server. The tested root endpoint returned HTTP 401, which confirms the listener accepted the request but does not establish an authenticated application endpoint contract. Post-merge push workflows are tracked separately; their completion is not inferred from the pull-request run.
+
+The OWASP Dependency-Check report for the same build scanned 115 dependency instances (79 unique), reported 17 dependencies with vulnerability matches and 197 CVE associations, and suppressed none. This is scanner output, not a count of confirmed exploitable application flaws: CPE matching can produce false positives and applicability requires per-advisory review. Notable matched components include Spring Boot 3.5.9, Spring Framework 6.2.15, Spring Security 6.5.7, Jackson 2.19.4, Guava 30.1-jre, Tomcat 10.1.50, Log4j API 2.24.3, and Tika 3.2.2. Dependency remediation is a separate security workstream; the successful workflow status does not mean the findings are resolved.
+
+## 12. PR #71 POS runtime environment isolation test (2026-12-03)
+
+The packaged POS launch smoke test now removes legacy `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, and `JWT_SECRET` variables from its process environment. It supplies only `POS_DB_URL`, `POS_DB_USERNAME`, and `POS_DB_PASSWORD`. This tests whether the POS profile can start without inheriting legacy database credentials or a legacy JWT secret, while the default legacy application and its configuration remain unchanged. This is a test-only change; its result is pending CI and it is not merged.
+
+## 13. Revision history
 
 | Version | Date | Description |
 |---|---|---|
@@ -141,4 +151,5 @@ The launch test proves that the packaged artifact can start as a process with th
 | 1.6 | 2026-12-03 | POS profile now skips inherited repackage and adds an independent POS repackage execution; Dependency Check uses Central mirror and retry policy | Prior revision |
 | 1.7 | 2026-12-03 | Applied project-scoped Central mirror to all Maven-based CI workflows; fresh CI verification of packaging and dependency audit remains required | Prior revision |
 | 1.8 | 2026-12-03 | Recorded successful six-workflow post-merge evidence and strengthened POS profile smoke test to verify dedicated POS_DB_* resolution and Hibernate validate mode | Prior revision |
-| 1.9 | 2026-12-03 | Added packaged POS executable-JAR process launch verification against disposable MySQL and corrected the prior revision's escaped-newline documentation formatting | Current revision |
+| 1.9 | 2026-12-03 | Added packaged POS executable-JAR process launch verification against disposable MySQL and corrected the prior revision's escaped-newline documentation formatting | Prior revision |
+| 2.0 | 2026-12-03 | Recorded PR #70 runtime smoke evidence and OWASP dependency findings; documented PR #71's test of POS runtime independence from legacy environment variables | Current revision |

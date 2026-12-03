@@ -1,10 +1,10 @@
 # ZiroPOS Document Registry
 
 **Document ID:** ZP-GOV-DOC-REG-001
-**Version:** 9.6
+**Version:** 9.7
 **Status:** ACTIVE — authoritative document identity and inventory register
 **Last updated:** 2026-12-03
-**POS runtime packaging and launch verification:** PR #68 and PR #69 merged; PR #69 passed all six required PR workflows. PR #70 adds a packaged POS executable-JAR launch against disposable MySQL, with the default legacy entry point retained.
+**POS runtime packaging and launch verification:** PR #68–#70 merged; each passed all six required PR workflows. PR #70 launches the packaged POS JAR against disposable MySQL; PR #71 tests startup without legacy environment variables. Dependency-Check findings are recorded for separate remediation.
 **Authority:** Repository-wide document identity, canonical path, category, version, and recorded status.
 
 ---
@@ -288,9 +288,10 @@ Non-Markdown assets and application source files are outside this documentation 
 | ZP-REBUILD-039 | V9 Entity-to-Schema Conformance Review | `docs/rebuild/37_V9_ENTITY_TO_SCHEMA_CONFORMANCE_REVIEW.md` | 1.0 | PHASE 1 WORKING REVIEW — PARTIAL / NOT EXIT-ACCEPTED |
 | ZP-REBUILD-040 | Phase 1 Repository, Tenant Scope, and Background Execution Audit | `docs/rebuild/38_PHASE1_REPOSITORY_TENANT_AND_BACKGROUND_EXECUTION_AUDIT.md` | 1.0 | PHASE 1 WORKING AUDIT — PARTIAL / NOT EXIT-ACCEPTED |
 | ZP-REBUILD-041 | Phase 1 Identity, Session, Platform, and System-Scoped Repository Audit | `docs/rebuild/39_PHASE1_IDENTITY_PLATFORM_AND_SYSTEM_REPOSITORY_AUDIT.md` | 1.0 | PHASE 1 WORKING AUDIT — PARTIAL / NOT EXIT-ACCEPTED |
-| ZP-REBUILD-042 | Phase 1 Runtime Configuration, Resource, and Packaging Audit | `docs/rebuild/40_PHASE1_RUNTIME_CONFIGURATION_RESOURCE_AND_PACKAGING_AUDIT.md` | 1.9 | PHASE 1 WORKING AUDIT — PARTIAL / NOT EXIT-ACCEPTED |
+| ZP-REBUILD-042 | Phase 1 Runtime Configuration, Resource, and Packaging Audit | `docs/rebuild/40_PHASE1_RUNTIME_CONFIGURATION_RESOURCE_AND_PACKAGING_AUDIT.md` | 2.0 | PHASE 1 WORKING AUDIT — PARTIAL / NOT EXIT-ACCEPTED |
 | ZP-REBUILD-043 | Phase 1 Transaction, Concurrency, and Lock-Boundary Audit | `docs/rebuild/41_PHASE1_TRANSACTION_CONCURRENCY_AND_LOCK_BOUNDARY_AUDIT.md` | 1.0 | PHASE 1 WORKING AUDIT — PARTIAL / NOT EXIT-ACCEPTED |
 
 
 | 9.5 | 2026-12-03 | Recorded PR #68 post-merge six-workflow success and POS profile datasource/validate-mode smoke-test hardening | Prior revision |
-| 9.6 | 2026-12-03 | Recorded PR #69 six-workflow success and the PR #70 packaged POS executable-JAR launch verification; synchronized ZP-REBUILD-042 v1.9 | Current revision |
+| 9.6 | 2026-12-03 | Recorded PR #69 six-workflow success and the PR #70 packaged POS executable-JAR launch verification; synchronized ZP-REBUILD-042 v1.9 | Prior revision |
+| 9.7 | 2026-12-03 | Recorded PR #70 runtime launch and dependency-scan evidence; synchronized ZP-REBUILD-042 v2.0 and PR #71 runtime environment isolation test | Current revision |

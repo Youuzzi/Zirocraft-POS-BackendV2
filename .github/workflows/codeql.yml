@@ -106,10 +106,6 @@ jobs:
           POS_DB_URL: jdbc:mysql://127.0.0.1:3306/pos_runtime_smoke
           POS_DB_USERNAME: root
           POS_DB_PASSWORD: pos-smoke-password
-          DB_URL: jdbc:mysql://127.0.0.1:3306/legacy_unused
-          DB_USERNAME: legacy-unused
-          DB_PASSWORD: legacy-unused
-          JWT_SECRET: ci-only-pos-runtime-smoke-secret
         run: |
           set -euo pipefail
           mapfile -t jars < <(find target -maxdepth 1 -type f -name '*.jar' ! -name '*.jar.original' | sort)
