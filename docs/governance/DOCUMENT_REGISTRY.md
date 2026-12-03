@@ -1,10 +1,10 @@
 # ZiroPOS Document Registry
 
 **Document ID:** ZP-GOV-DOC-REG-001
-**Version:** 9.5
+**Version:** 9.6
 **Status:** ACTIVE — authoritative document identity and inventory register
 **Last updated:** 2026-12-03
-**PR #66 packaging follow-up:** records failed direct plugin/custom-property overrides and the corrected Spring Boot `start-class` profile configuration; CI verification pending.
+**PR #66 packaging follow-up:** records failed direct/custom and profile-property overrides, plus the current same-ID `repackage` execution configuration for POS; CI verification pending.
 **Authority:** Repository-wide document identity, canonical path, category, version, and recorded status.
 
 ---
