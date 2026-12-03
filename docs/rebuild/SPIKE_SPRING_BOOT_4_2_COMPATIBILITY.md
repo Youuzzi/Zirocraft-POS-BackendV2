@@ -38,3 +38,21 @@ The spike is complete only when:
 - a go/no-go recommendation and staged migration plan are documented.
 
 A green compile alone is not compatibility acceptance. No production upgrade is approved by this spike.
+
+
+## CI findings — 2026-12-03
+
+### First compile pass after the EntityScan package correction
+
+- Tested head: `bd7a8a063031c1863da09a4aedff2931ca82a4ef`.
+- Backend CI run: [47145889303](https://github.com/Youuzzi/Zirocraft-POS-BackendV2/actions/runs/47145889303).
+- Maven Quality run: [47145889309](https://github.com/Youuzzi/Zirocraft-POS-BackendV2/actions/runs/47145889309).
+- CodeQL run: [47145889304](https://github.com/Youuzzi/Zirocraft-POS-BackendV2/actions/runs/47145889304).
+- All three build paths stopped at compilation of the shared legacy application source, specifically `SecurityConfig.java`.
+- Spring Security 7.2's `DaoAuthenticationProvider` requires the `UserDetailsService` constructor argument; the former no-argument constructor and `setUserDetailsService` setter are no longer available.
+- This is a source/API incompatibility exposed by the Boot 4.2 dependency-managed Spring Security upgrade, not a MySQL/Testcontainers or CI infrastructure failure.
+- The spike branch adapts provider construction to `new DaoAuthenticationProvider(appUserDetailService)`, retaining the existing password encoder configuration. This is isolated to the spike branch and does not alter `main`.
+
+### Next compatibility gate
+
+The POM still pins springdoc 2.2.0, whose compatibility line predates Spring Boot 4. The Boot 4 migration requires a springdoc 3.x evaluation; do not treat a successful compile after the Security API adjustment as full compatibility. Verify springdoc/Jackson 3 integration, servlet filters, JPA/Hibernate, and packaged runtime tests independently.
