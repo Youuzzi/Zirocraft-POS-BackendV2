@@ -170,6 +170,10 @@ rules preventing forbidden imports.
 
 Choose enforcement proportional to the current repository and team size.
 
+## 10A. Current CI-enforced dependency baseline
+
+The implementation baseline is executable in `src/test/java/com/zirocraft/pos/architecture/NewCodeBoundaryTest.java`. It currently guards legacy isolation, Core direction, domain/application separation, framework and adapter isolation, bootstrap composition-root isolation, and vertical independence. The test suite is deliberately expanded as real modules appear; empty-package allowances are temporary staging controls, not implementation evidence.
+
 ## 11. Integration readiness checklist
 
 A module integration is ready when: - The consuming use case is known. -
