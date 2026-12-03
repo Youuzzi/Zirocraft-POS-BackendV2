@@ -37,8 +37,8 @@
 
 	<properties>
 		<java.version>21</java.version>
-	  <!-- Spring Boot repackage resolves this conventional property; retain legacy as the default until cutover. -->
-				  <start-class>com.zirocraft.billingsoftware.BillingsoftwareApplication</start-class>
+		<!-- Keep the legacy runtime as default until an approved POS cutover. -->
+		<runtime.main-class>com.zirocraft.billingsoftware.BillingsoftwareApplication</runtime.main-class>
 	</properties>
 
 	<!-- ========================================================= -->
@@ -268,6 +268,8 @@
 				<artifactId>spring-boot-maven-plugin</artifactId>
 
 				<configuration>
+					<!-- Explicitly bind the manifest entry point to a profile-overridable property. -->
+					<mainClass>${runtime.main-class}</mainClass>
 					<excludes>
 						<exclude>
 							<groupId>org.projectlombok</groupId>
@@ -288,7 +290,7 @@
 			<id>pos-runtime</id>
 			<properties>
 				<!-- Opt-in executable JAR entry point for the isolated POS runtime. -->
-				<start-class>com.zirocraft.pos.bootstrap.PosApplication</start-class>
+				<runtime.main-class>com.zirocraft.pos.bootstrap.PosApplication</runtime.main-class>
 			</properties>
 		</profile>
 		<profile>
