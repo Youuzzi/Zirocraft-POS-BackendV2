@@ -1,7 +1,7 @@
 # Current POS Implementation Gap Register
 
 **Document ID:** ZP-REBUILD-021  
-**Version:** 3.0  
+**Version:** 3.1  
 **Date:** 2026-12-03  
 **Status:** VERIFIED SOURCE-BASELINE / GAP REGISTER — not implementation approval  
 **Baseline commit:** `1dd8fa4ad4611fc28d9c5ac61cee3384b35d9852`  
@@ -162,10 +162,10 @@ The frontend repository `Youuzzi/Zirocraft-POS-FrontendV2` was inspected at comm
 
 ## 2M. Opt-in POS runtime packaging verification pass (2026-12-03)
 
-- Added the Maven pos-runtime profile to select com.zirocraft.pos.bootstrap.PosApplication through a profile-scoped runtime.main-class property override. The initial plugin-level override failed the manifest assertion; it was replaced with property-based selection to avoid plugin configuration merge ambiguity.
+- Added the Maven pos-runtime profile to select com.zirocraft.pos.bootstrap.PosApplication. The initial profile plugin override and subsequent custom runtime.main-class property both failed the manifest assertion; the latest correction removes the explicit plugin mainClass and uses Spring Boot's conventional start-class property, overridden by the profile. This correction is awaiting CI evidence.
 - Default Maven packaging remains configured for com.zirocraft.billingsoftware.BillingsoftwareApplication; no default runtime switch occurred.
-- CodeQL now builds and verifies both packaging paths independently by inspecting each executable JAR manifest: default legacy Start-Class, then opt-in POS Start-Class.
-- Invocation: ./mvnw -Ppos-runtime package. This selects the POS bootstrap class only; it does not establish production readiness, deployment profile completeness, or successful application startup.
+- CodeQL is configured to build and verify both packaging paths independently by inspecting each executable JAR manifest: default legacy Start-Class, then opt-in POS Start-Class. The latest run failed the POS assertion, so the configured check is not yet passing.
+- Invocation: ./mvnw -Ppos-runtime package. The profile should select the POS bootstrap via Spring Boot's standard start-class property; verify the resulting manifest in CI before relying on this packaging path. It does not establish production readiness, deployment profile completeness, or successful application startup.
 - GAP-001 remains OPEN. Deployment profile/property contract, executable-JAR launch smoke test, migration, and rollback gates are still required before cutover.
 
 ## 3. Verified implementation gaps
@@ -316,4 +316,6 @@ Revalidate this register against current `main` before each implementation wave.
 | 2.6 | 2026-12-02 | Added stable HTTP error contract and API version compatibility findings GAP-062–GAP-063 | Prior revision |
 | 2.7 | 2026-12-03 | Added API DTO boundary, request validation, bounded collection/pagination, and OpenAPI operation-security findings GAP-064–GAP-067 | Prior revision |
 | 2.8 | 2026-12-03 | Added cross-repository frontend authentication/session, endpoint/payload, response-envelope/pagination, and demo-state integration findings GAP-068–GAP-071 | Prior revision |
-| 2.9 | 2026-12-03 | Added packaged executable-JAR manifest guard evidence for GAP-001; deployment profile selection and actual launch remain open | Current revision |
+| 2.9 | 2026-12-03 | Added packaged executable-JAR manifest guard evidence for GAP-001; deployment profile selection and actual launch remain open | Prior revision |
+| 3.0 | 2026-12-03 | Recorded opt-in POS packaging profile and initial dual-manifest assertion; subsequent CI disproved the custom property override | Prior revision |
+| 3.1 | 2026-12-03 | Switched to Spring Boot's conventional start-class property after repeat manifest failure; CI verification pending | Current revision |
