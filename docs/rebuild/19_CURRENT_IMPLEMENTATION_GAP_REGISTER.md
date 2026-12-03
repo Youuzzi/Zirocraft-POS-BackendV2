@@ -41,6 +41,7 @@ This pass inspected the current `main` source after PR #39. It is source/configu
 
 - The default JAR manifest is verified as `com.zirocraft.billingsoftware.BillingsoftwareApplication`. Two opt-in POS profile approaches have failed despite Maven reporting `BUILD SUCCESS`: conventional `start-class` profile override and execution-level `mainClass` configuration on the inherited `repackage` execution.
 - PR #68 starts from the post-Dependabot main branch and keeps Apache Tika 3.2.2. It moves the POS `mainClass` override to the profile-level Spring Boot Maven Plugin configuration, which should merge over the base build's explicit legacy `mainClass`.
+- The first PR #68 CI attempt found malformed POM nesting because the new profile was inserted outside the existing root `<profiles>` container. The profile block is now placed inside that container.
 - Verification remains pending until CodeQL proves the actual POS JAR manifest contains `com.zirocraft.pos.bootstrap.PosApplication`; no default runtime cutover is authorized.
 
 ### Runtime entry point and profiles
