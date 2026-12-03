@@ -26,6 +26,9 @@ public final class ApacheTikaImageContentTypeDetector implements ImageContentTyp
 
     @Override
     public String detectContentType(InputStream content) throws IOException {
-        return tika.detect(Objects.requireNonNull(content, "content must not be null"));
+        if (content == null) {
+            throw new IllegalArgumentException("content must not be null");
+        }
+        return tika.detect(content);
     }
 }
