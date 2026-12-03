@@ -31,7 +31,8 @@ Verified baseline:
 5. The legacy `SecurityConfig` enables method security and a stateless JWT chain, but contains route-level role rules tied to legacy role names and a CORS localhost fallback.
 6. Legacy `StoreContext` remains the active legacy store-scope holder. The unused `TenantConfig` duplicate has been removed after repository-wide code search found no production or test callers; its only source occurrence outside its own declaration was a historical comment in `StoreContext`.
 7. No complete Tenant, Store, Identity, Membership, Authorization, Subscription, Entitlement, Order, Payment, Cash, Inventory, or Audit module exists under the new POS namespace in the inspected tree.
-8. The WebSocket starter dependency is present in the POM, but no WebSocket/STOMP configuration class appears in the inspected source tree. The older threat matrix records a disabled legacy KDS containment state; keep that fail-closed posture unless current runtime evidence proves otherwise.\n9. PR #82 is merged at `52f5890f5f28c7f207c1563b73d97d3942adff61`: new `CategoryName` and `CatalogItemName` value objects, focused tests, and the existing sanitizer port/adapter are present. These are domain primitives and a technical security capability, not a complete Catalog module or approval of OAD-014.
+8. The WebSocket starter dependency is present in the POM, but no WebSocket/STOMP configuration class appears in the inspected source tree. The older threat matrix records a disabled legacy KDS containment state; keep that fail-closed posture unless current runtime evidence proves otherwise.
+9. PR #82 is merged at `52f5890f5f28c7f207c1563b73d97d3942adff61`: new `CategoryName` and `CatalogItemName` value objects, focused tests, and the existing sanitizer port/adapter are present. These are domain primitives and a technical security capability, not a complete Catalog module or approval of OAD-014.
 
 ## 2A. Runtime and context verification pass (2026-12-02)
 
@@ -166,7 +167,15 @@ The frontend repository `Youuzzi/Zirocraft-POS-FrontendV2` was inspected at comm
 - This closes only the artifact-manifest evidence subtask of GAP-001. It does not prove that a deployed environment selects the expected Spring profile, that the JAR was launched, or that production uses the same artifact/configuration.
 - A real executable-JAR launch/profile smoke test remains deferred to the cutover gate because the default legacy runtime requires external datasource/JWT configuration and the POS profile is not yet a production-ready application.
 
-## 2M. New Catalog domain primitive verification (2026-12-04)\n\n- PR #82 merged at `52f5890f5f28c7f207c1563b73d97d3942adff61` after all six required workflows passed on exact head `3b092cb99b11e236724ea860380c4df195deff86`.\n- Added `CategoryName` and `CatalogItemName` value objects with tests. They reject null/blank values and preserve the supplied string; no trimming, normalization, or maximum length is inferred because the current evidence does not establish those policies.\n- The new Catalog content sanitizer port and OWASP adapter were introduced in PR #81 and remain separate from Catalog persistence and API behavior.\n- No Catalog aggregate, persistence mapping, repository, API, category lifecycle, SKU/barcode policy, variant/modifier model, or tenant/store ownership was introduced.\n- **Gap status:** GAP-003 and GAP-042 remain OPEN. GAP-043 through GAP-046 remain OPEN. The primitives do not resolve the universal-versus-vertical product model in OAD-014.\n\n## 3. Verified implementation gaps
+## 2M. New Catalog domain primitive verification (2026-12-04)
+
+- PR #82 merged at `52f5890f5f28c7f207c1563b73d97d3942adff61` after all six required workflows passed on exact head `3b092cb99b11e236724ea860380c4df195deff86`.
+- Added `CategoryName` and `CatalogItemName` value objects with tests. They reject null/blank values and preserve the supplied string; no trimming, normalization, or maximum length is inferred because the current evidence does not establish those policies.
+- The new Catalog content sanitizer port and OWASP adapter were introduced in PR #81 and remain separate from Catalog persistence and API behavior.
+- No Catalog aggregate, persistence mapping, repository, API, category lifecycle, SKU/barcode policy, variant/modifier model, or tenant/store ownership was introduced.
+- **Gap status:** GAP-003 and GAP-042 remain OPEN. GAP-043 through GAP-046 remain OPEN. The primitives do not resolve the universal-versus-vertical product model in OAD-014.
+
+## 3. Verified implementation gaps
 
 | ID | Priority | Area | Current evidence | Gap / consequence | Required next evidence or action | Decision dependency |
 |---|---|---|---|---|---|---|
@@ -319,4 +328,5 @@ Revalidate this register against current `main` before each implementation wave.
 | 3.1 | 2026-12-03 | Recorded CI evidence that root/profile `start-class` property configuration did not change the inherited repackage main class | Prior revision |
 | 3.2 | 2026-12-03 | Replaced the ineffective property override with a same-ID inherited `repackage` execution override; CI still packaged the legacy class | Prior revision |
 | 3.3 | 2026-12-03 | POS profile now skips inherited legacy repackage and adds independent `pos-repackage`; Dependency Check uses Google Central mirror and retries | Prior revision |
-| 3.4 | 2026-12-03 | Applied project-scoped Google Central mirror to all Maven-based CI workflows to reduce Central HTTP 429 exposure; fresh CI validation remains required | Prior revision |\n| 3.5 | 2026-12-04 | Rebased the verified gap register on post-PR-82 main, recorded Catalog domain primitives and exact CI evidence, and explicitly retained dependent Catalog gaps as open | Current revision |
+| 3.4 | 2026-12-03 | Applied project-scoped Google Central mirror to all Maven-based CI workflows to reduce Central HTTP 429 exposure; fresh CI validation remains required | Prior revision |
+| 3.5 | 2026-12-04 | Rebased the verified gap register on post-PR-82 main, recorded Catalog domain primitives and exact CI evidence, and explicitly retained dependent Catalog gaps as open | Current revision |
