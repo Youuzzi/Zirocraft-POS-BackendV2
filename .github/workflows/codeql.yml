@@ -78,8 +78,8 @@ jobs:
             exit 1
           fi
 
-          manifest="$(unzip -p "${jars[0]}" META-INF/MANIFEST.MF | tr -d '\\r')"
-          printf '%s\\n' "$manifest"
+          manifest="$(unzip -p "${jars[0]}" META-INF/MANIFEST.MF | tr -d '\r')"
+          printf '%s\n' "$manifest"
           grep -Fqx 'Start-Class: com.zirocraft.pos.bootstrap.PosApplication' <<< "$manifest" || {
             echo 'Packaged POS Start-Class differs from the explicit POS runtime profile.' >&2
             exit 1
