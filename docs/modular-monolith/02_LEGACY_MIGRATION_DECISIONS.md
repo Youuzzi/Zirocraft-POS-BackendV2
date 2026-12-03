@@ -66,3 +66,11 @@ No legacy class is deleted merely because a replacement utility or port exists. 
 ### Deliberately deferred
 - Category tenant/store ownership, aggregate identity, persistence mapping, category update, category deletion with active item references, and asset lifecycle remain blocked by OADs or unresolved catalog lifecycle policy.
 - No new API, database schema, repository, or legacy runtime behavior is introduced in this slice.
+
+
+### Catalog item name primitive (same slice)
+
+- Legacy `ItemRequest.name` is annotated `@NotBlank`; the new domain therefore enforces non-null and non-blank input for `CatalogItemName`.
+- The primitive is not a universal product aggregate and does not decide variants, modifiers, SKU/barcode identity, unit-of-measure, pricing, cost visibility, or inventory ownership.
+- No maximum length or trimming/canonicalization behavior is inferred. Supplied nonblank values, including Unicode, are preserved.
+- Focused unit tests cover null, blank, Unicode, and preservation behavior.
