@@ -56,3 +56,15 @@ A green compile alone is not compatibility acceptance. No production upgrade is 
 ### Next compatibility gate
 
 The POM still pins springdoc 2.2.0, whose compatibility line predates Spring Boot 4. The Boot 4 migration requires a springdoc 3.x evaluation; do not treat a successful compile after the Security API adjustment as full compatibility. Verify springdoc/Jackson 3 integration, servlet filters, JPA/Hibernate, and packaged runtime tests independently.
+
+
+### MVC test module split — second compile pass
+
+- The next CI head failed test compilation in 18 integration-test classes because Boot 4 no longer provides the Boot 3 package `org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc`.
+- The Boot 4 MVC test annotation package is `org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc`.
+- Boot 4 also separates MVC test support from the core test starter. The spike now adds `spring-boot-starter-webmvc-test` in test scope and migrates all 18 affected imports.
+- This preserves the existing MockMvc integration-test approach; no tests were disabled, skipped, or weakened.
+- Official Boot testing documentation identifies the Boot 4 MVC test module and the new annotation package: https://docs.spring.io/spring-boot/reference/testing/spring-boot-applications.html
+- Maven Central confirms `spring-boot-starter-webmvc-test:4.2.0`: https://central.sonatype.com/artifact/org.springframework.boot/spring-boot-starter-webmvc-test
+
+The next CI run must now progress beyond test compilation. Further failures, especially springdoc/Jackson, JPA/Hibernate, and packaged-runtime compatibility, remain open until independently verified.
