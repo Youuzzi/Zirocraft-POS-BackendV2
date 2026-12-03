@@ -54,7 +54,7 @@
 				<type>pom</type>
 				<scope>import</scope>
 			</dependency>
-			<!-- Override vulnerable transitive versions while preserving upstream API compatibility. -->
+			<!-- Keep sanitizer/Swagger transitive libraries on patched, API-compatible releases. -->
 			<dependency>
 				<groupId>com.google.guava</groupId>
 				<artifactId>guava</artifactId>
