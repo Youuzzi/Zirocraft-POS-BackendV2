@@ -1,7 +1,7 @@
 # Phase 1 Runtime Configuration, Resource, and Packaging Audit
 
 **Document ID:** ZP-REBUILD-042  
-**Version:** 1.5  
+**Version:** 1.6  
 **Status:** PHASE 1 WORKING AUDIT — PARTIAL / NOT EXIT-ACCEPTED  
 **Baseline:** `66d1202c9a1918eb993b0e62e4ed999cfe4eb808` (PR #61 merge)  
 **Scope:** Read-only inspection of Maven packaging, runtime property profiles, static resources, security configuration touchpoints, and existing verification boundaries.
@@ -106,9 +106,13 @@ The test resource file sets `spring.jpa.hibernate.ddl-auto=create-only` and the 
 
 ## 8. PR #68 runtime profile packaging investigation (2026-12-03)
 
-CI evidence from the latest run established that the default executable JAR correctly declares `com.zirocraft.billingsoftware.BillingsoftwareApplication`, while the `-Ppos-runtime` artifact still declares the legacy class. The profile-level `start-class` property override did not alter the effective main class used by the inherited Spring Boot `repackage` execution. Maven Quality Reports also encountered a separate transient Maven Central HTTP 429 while resolving the Spring Boot parent; that is an external dependency-resolution failure, not a source compilation or quality finding.
+The latest CI run proves the default executable JAR correctly declares `com.zirocraft.billingsoftware.BillingsoftwareApplication`. The POS profile build also reports Maven BUILD SUCCESS, but its manifest still declared the legacy class. The matching-ID execution override did not replace the effective main class in the inherited Spring Boot parent execution. Therefore, the previous assumption that a same-ID execution configuration would be sufficient was disproved by the packaged artifact and is not accepted.
 
-The Spring Boot parent configures a `repackage` execution with the ID `repackage` and supplies its main class through plugin configuration. Spring Boot's documented customization rule is to use that same execution ID when overriding execution-specific configuration. The POS profile now contributes a matching `repackage` execution and sets `mainClass` directly to `com.zirocraft.pos.bootstrap.PosApplication`; this customizes the inherited execution rather than creating a second packaging execution. The root legacy default remains unchanged. The correction is not accepted until CI proves both manifest values. No runtime cutover, database change, or legacy removal is authorized by this packaging fix.
+The POS profile now explicitly skips the inherited `repackage` execution and contributes a distinct `pos-repackage` execution with the `repackage` goal and `mainClass=com.zirocraft.pos.bootstrap.PosApplication`. This avoids depending on inherited execution-configuration merge semantics. The CodeQL profile build now runs `clean package` to ensure the manifest assertion inspects a fresh artifact. Acceptance still requires CI to prove the default manifest remains legacy and the POS profile manifest names the POS bootstrap.
+
+The OWASP Dependency Check failure was independent: Maven Central returned HTTP 429 while Maven was resolving Spring Boot Parent 3.5.9, before the dependency audit goal could execute. A project-scoped Maven settings file now mirrors Central through Google's documented Maven Central mirror, and the audit command adds HTTP transfer retries. This is repository transport resilience, not a suppression of dependency findings. The dependency audit must complete and publish its report before the workflow is accepted.
+
+No runtime cutover, database/schema change, data migration, API behavior change, or legacy removal is authorized by these packaging and repository-resolution fixes.
 
 ## 9. Revision history
 
@@ -119,4 +123,5 @@ The Spring Boot parent configures a `repackage` execution with the ID `repackage
 | 1.2 | 2026-12-03 | Added opt-in POS profile-level plugin mainClass configuration and dual-manifest CI assertion; verification pending | Prior revision |
 | 1.3 | 2026-12-03 | Fixed over-escaped carriage-return stripping in the POS manifest assertion after logs proved the JAR was correct but the comparison input was corrupted | Prior revision |
 | 1.4 | 2026-12-03 | Attempted root/profile `start-class` override; CI proved the inherited repackage execution still selected the legacy class | Prior revision |
-| 1.5 | 2026-12-03 | Overrode the inherited `repackage` execution by matching its ID and setting the POS mainClass directly; dual-manifest CI revalidation pending | Current revision |
+| 1.5 | 2026-12-03 | Attempted a same-ID inherited execution override; CI still produced the legacy POS-profile manifest | Prior revision |
+| 1.6 | 2026-12-03 | POS profile now skips inherited repackage and adds an independent POS repackage execution; dependency audit uses a Central mirror and retry policy | Current revision |
