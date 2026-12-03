@@ -177,13 +177,21 @@ The frontend repository `Youuzzi/Zirocraft-POS-FrontendV2` was inspected at comm
 - No Catalog aggregate, persistence mapping, repository, API, category lifecycle, SKU/barcode policy, variant/modifier model, or tenant/store ownership was introduced.
 - **Gap status:** GAP-003 and GAP-042 remain OPEN. GAP-043 through GAP-046 remain OPEN. The primitives do not resolve the universal-versus-vertical product model in OAD-014.
 
+## 2N. Executable module-boundary enforcement verification (2026-12-04)
+
+- PR #84 merged to `main` as `592b1340f7c6c436d95eb1a7aa9ad39cc131f0c7` after all eight checks passed on exact head `db83c287d0ef2e3d6831370b62d478615852650f`.
+- `NewCodeBoundaryTest` now explicitly prevents `domain` packages from depending on `application` packages and prevents `application` packages from depending on Infrastructure or Bootstrap implementation packages.
+- The boundary baseline is documented in `docs/modular-monolith/01_MODULE_STRUCTURE_AND_BOUNDARIES.md` and `docs/architecture/04_DEPENDENCY_AND_INTEGRATION_RULES.md`.
+- This is executable dependency-direction enforcement, not proof that the corresponding modules or business use cases are implemented. Existing empty-package allowances and the limited new-runtime footprint remain visible limitations.
+- **Gap status:** GAP-015 remains OPEN for deeper allowed/forbidden contract coverage and narrowing temporary empty-package allowances as modules are implemented.
+
 ## 3. Verified implementation gaps
 
 | ID | Priority | Area | Current evidence | Gap / consequence | Required next evidence or action | Decision dependency |
 |---|---|---|---|---|---|---|
 | GAP-001 | P0 | Runtime cutover | Default JAR manifest remains legacy; CodeQL also packages the POS profile, verifies `PosApplication` as `Start-Class`, and launches the POS JAR with the `pos` profile against ephemeral MySQL; PR #71 verifies POS startup without legacy environment variables | POS packaged process startup is proven in CI, but production configuration, deployment topology, migration, rollback, and cutover readiness are not | Retain dual-manifest and packaged-launch guards; define production property/secret matrix, deployment health/observability, data migration and rollback gates before any cutover | OAD-017, OAD-032, OAD-033, OAD-034 |
 | GAP-002 | P0 | Persistence safety | Legacy `application.properties` has `ddl-auto=update`; `open-in-view=true` | Legacy startup may mutate schema implicitly and retain persistence context across web response | Keep new runtime isolated; require explicit migration ownership and validate-only mode; test packaged profiles | OAD-017, OAD-032 |
-| GAP-003 | P0 | New modular domain implementation | New namespace has only bootstrap, package markers, IDs and architecture rules | No complete new business module or production use case exists | Build the first approved vertical-agnostic Core slice only after OAD prerequisites and module contract | OAD-001, OAD-004, OAD-006, OAD-027, OAD-032 |
+| GAP-003 | P0 | New modular domain implementation | New namespace contains bootstrap, package markers, Tenant/Store IDs, Catalog name primitives, sanitizer port/adapter, tests, and ArchUnit boundary rules | No complete new business module or production use case exists | Build the first approved vertical-agnostic Core slice only after OAD prerequisites and module contract | OAD-001, OAD-004, OAD-006, OAD-027, OAD-032 |
 | GAP-004 | P0 | Tenant/store foundation | Legacy Tenant/Store entities and services exist; new namespace has only ID value objects; OAD-001 open | No approved new membership/cardinality model or end-to-end scoped query enforcement | Finish OAD-001 evidence and owner decision; then design Tenant, Store, membership and scoped repository contracts | OAD-001 |
 | GAP-005 | P0 | Authorization enforcement | Legacy route rules use hard-coded `ROLE_*` authorities; OAD-004 and OAD-024 open; new namespace has no authorization module | No approved scoped assignment model or central application-layer evaluator in new runtime | Resolve role assignment and administrative governance; define permission vocabulary/evaluator; negative service-level tests | OAD-004, OAD-024, OAD-025 |
 | GAP-006 | P0 | Realtime security | WebSocket dependency is present; no STOMP/WebSocket config class in inspected tree; OAD-023 open | Do not assume realtime capability is safely implemented or available | Preserve disabled/fail-closed posture; confirm no endpoint exposure in packaged runtime; decide whether realtime remains in MVP | OAD-023 |
