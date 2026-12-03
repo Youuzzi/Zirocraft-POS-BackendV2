@@ -1,7 +1,7 @@
 package com.zirocraft.pos.infrastructure.security;
 
-import com.googlecode.owasp.html.PolicyFactory;
-import com.googlecode.owasp.html.Sanitizers;
+import org.owasp.html.PolicyFactory;
+import org.owasp.html.Sanitizers;
 import com.zirocraft.pos.core.catalog.application.port.CatalogContentSanitizer;
 import org.springframework.stereotype.Component;
 
