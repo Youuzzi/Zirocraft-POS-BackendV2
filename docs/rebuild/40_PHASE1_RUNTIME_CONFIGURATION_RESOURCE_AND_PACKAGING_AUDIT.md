@@ -1,7 +1,7 @@
 # Phase 1 Runtime Configuration, Resource, and Packaging Audit
 
 **Document ID:** ZP-REBUILD-042  
-**Version:** 2.0  
+**Version:** 2.1  
 **Status:** PHASE 1 WORKING AUDIT — PARTIAL / NOT EXIT-ACCEPTED  
 **Baseline:** `66d1202c9a1918eb993b0e62e4ed999cfe4eb808` (PR #61 merge)  
 **Scope:** Read-only inspection of Maven packaging, runtime property profiles, static resources, security configuration touchpoints, and existing verification boundaries.
@@ -136,9 +136,15 @@ The OWASP Dependency-Check report for the same build scanned 115 dependency inst
 
 ## 12. PR #71 POS runtime environment isolation test (2026-12-03)
 
-The packaged POS launch smoke test now removes legacy `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, and `JWT_SECRET` variables from its process environment. It supplies only `POS_DB_URL`, `POS_DB_USERNAME`, and `POS_DB_PASSWORD`. This tests whether the POS profile can start without inheriting legacy database credentials or a legacy JWT secret, while the default legacy application and its configuration remain unchanged. This is a test-only change; its result is pending CI and it is not merged.
+PR #71 was squash-merged as `dca7c2d8af08be88c8f21dfd7ef4e6d76df86017`. The packaged POS launch smoke test removes legacy `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, and `JWT_SECRET` variables from its process environment and supplies only `POS_DB_URL`, `POS_DB_USERNAME`, and `POS_DB_PASSWORD`. All six required pull-request workflows passed on the exact PR head, and all six post-merge workflows passed on the merge commit. This confirms the test-only environment-isolation change is integrated and validated; it does not change the legacy default application, runtime properties, database, schema, API, or business behavior.
 
-## 13. Revision history
+## 13. PR #71 post-merge Dependency-Check report (2026-12-03)
+
+The OWASP Dependency-Check workflow on merge commit `dca7c2d8af08be88c8f21dfd7ef4e6d76df86017` completed successfully and generated report artifact `15725938877` at `2026-12-03T13:37:21Z`. It scanned 115 dependency instances (79 unique), reported 17 dependencies with vulnerability matches and 197 CVE associations, and suppressed none. The workflow log confirms that the report was freshly generated on this merge commit; its NVD database was last checked at `12:37:55Z` and the scan reused the database cache because the update interval had not elapsed. These are scanner matches, not 197 confirmed exploitable application flaws. CPE associations must be mapped to the actual Maven coordinates, affected artifact, vulnerable code path, configuration, and vendor-fixed versions before remediation. The workflow currently sets `failBuildOnCVSS=11`, above the maximum CVSS score, so a successful job means the scan/report completed—not that a severity threshold was enforced or that vulnerabilities were resolved.
+
+The source review confirms `jjwt:0.9.1` is directly declared and used by the legacy `com.zirocraft.billingsoftware.util.JwtUtil`; it is not part of the `com.zirocraft.pos` package boundary. However, because the Maven artifact is shared, the dependency may still be packaged in the POS executable JAR. Removing or upgrading it must be treated as a legacy compatibility task and a POS artifact minimization task, not as proof of a POS-native JWT implementation. No dependency version, runtime, schema, API, or business behavior was changed by this audit update.
+
+## 14. Revision history
 
 | Version | Date | Description |
 |---|---|---|
@@ -152,4 +158,5 @@ The packaged POS launch smoke test now removes legacy `DB_URL`, `DB_USERNAME`, `
 | 1.7 | 2026-12-03 | Applied project-scoped Central mirror to all Maven-based CI workflows; fresh CI verification of packaging and dependency audit remains required | Prior revision |
 | 1.8 | 2026-12-03 | Recorded successful six-workflow post-merge evidence and strengthened POS profile smoke test to verify dedicated POS_DB_* resolution and Hibernate validate mode | Prior revision |
 | 1.9 | 2026-12-03 | Added packaged POS executable-JAR process launch verification against disposable MySQL and corrected the prior revision's escaped-newline documentation formatting | Prior revision |
-| 2.0 | 2026-12-03 | Recorded PR #70 runtime smoke evidence and OWASP dependency findings; documented PR #71's test of POS runtime independence from legacy environment variables | Current revision |
+| 2.0 | 2026-12-03 | Recorded PR #70 runtime smoke evidence and OWASP dependency findings; documented PR #71's test of POS runtime independence from legacy environment variables | Prior revision |
+| 2.1 | 2026-12-03 | Recorded PR #71 six-workflow PR and post-merge success, exact merge commit, fresh post-merge Dependency-Check report, non-gating threshold, and legacy-only JJWT usage boundary | Current revision |

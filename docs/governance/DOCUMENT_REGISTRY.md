@@ -1,10 +1,10 @@
 # ZiroPOS Document Registry
 
 **Document ID:** ZP-GOV-DOC-REG-001
-**Version:** 9.7
+**Version:** 9.8
 **Status:** ACTIVE — authoritative document identity and inventory register
 **Last updated:** 2026-12-03
-**POS runtime packaging and launch verification:** PR #68–#70 merged; each passed all six required PR workflows. PR #70 launches the packaged POS JAR against disposable MySQL; PR #71 tests startup without legacy environment variables. Dependency-Check findings are recorded for separate remediation.
+**POS runtime packaging and launch verification:** PR #68–#71 merged; each passed all six required PR workflows. PR #70 and #71 post-merge commits also passed all six workflows. PR #70 launches the packaged POS JAR against disposable MySQL; PR #71 verifies startup without legacy environment variables. The PR #71 merge-commit Dependency-Check report is recorded for separate applicability and remediation work.
 **Authority:** Repository-wide document identity, canonical path, category, version, and recorded status.
 
 ---
@@ -294,4 +294,5 @@ Non-Markdown assets and application source files are outside this documentation 
 
 | 9.5 | 2026-12-03 | Recorded PR #68 post-merge six-workflow success and POS profile datasource/validate-mode smoke-test hardening | Prior revision |
 | 9.6 | 2026-12-03 | Recorded PR #69 six-workflow success and the PR #70 packaged POS executable-JAR launch verification; synchronized ZP-REBUILD-042 v1.9 | Prior revision |
-| 9.7 | 2026-12-03 | Recorded PR #70 runtime launch and dependency-scan evidence; synchronized ZP-REBUILD-042 v2.0 and PR #71 runtime environment isolation test | Current revision |
+| 9.7 | 2026-12-03 | Recorded PR #70 runtime launch and dependency-scan evidence; synchronized ZP-REBUILD-042 v2.0 and PR #71 runtime environment isolation test | Prior revision |
+| 9.8 | 2026-12-03 | Recorded PR #71 merge and six-workflow post-merge success; synchronized ZP-REBUILD-042 v2.1 with the exact merge-commit Dependency-Check report and applicability boundary | Current revision |
