@@ -1,10 +1,10 @@
 # ZiroPOS Document Registry
 
 **Document ID:** ZP-GOV-DOC-REG-001
-**Version:** 9.11
+**Version:** 9.12
 **Status:** ACTIVE — authoritative document identity and inventory register
 **Last updated:** 2026-12-04
-**POS runtime packaging and launch verification:** PR #68–#71 merged; PR #70 launches the packaged POS JAR against disposable MySQL and PR #71 verifies startup without legacy environment variables. PR #75/#77 dependency work is recorded separately. PR #84 merged at `592b1340f7c6c436d95eb1a7aa9ad39cc131f0c7`; its eight exact-head checks passed and it strengthened executable ArchUnit dependency boundaries.
+**POS runtime packaging and launch verification:** PR #68–#71 merged; PR #70 launches the packaged POS JAR against disposable MySQL and PR #71 verifies startup without legacy environment variables. PR #75/#77 dependency work is recorded separately. PR #84 merged at `592b1340f7c6c436d95eb1a7aa9ad39cc131f0c7`; PR #85 reconciled runtime/boundary evidence. PR #86 extracts the legacy image upload validation policy into `core.media.domain`; storage and consumer cutover remain deferred.
 **Authority:** Repository-wide document identity, canonical path, category, version, and recorded status.
 
 ---
@@ -298,4 +298,5 @@ Non-Markdown assets and application source files are outside this documentation 
 | 9.8 | 2026-12-03 | Recorded PR #71 merge and six-workflow post-merge success; synchronized ZP-REBUILD-042 v2.1 with the exact merge-commit Dependency-Check report and applicability boundary | Prior revision |
 | 9.9 | 2026-12-03 | Recorded PR #75 dependency-tree evidence and PR #77 verified Guava/Commons Lang remediation; synchronized ZP-REBUILD-042 v2.2 and the Spring Boot 4.2 compatibility-spike follow-up | Prior revision |
 | 9.10 | 2026-12-04 | Expanded ArchUnit dependency enforcement for domain/application separation and infrastructure/bootstrap isolation; documented the executable boundary baseline | Prior revision |
-| 9.11 | 2026-12-04 | Recorded PR #84 merge and eight passing exact-head checks; reconciled the gap register with verified packaged POS JAR launch evidence and retained production cutover as OPEN | Current revision |
+| 9.11 | 2026-12-04 | Recorded PR #84 merge and eight passing exact-head checks; reconciled the gap register with verified packaged POS JAR launch evidence and retained production cutover as OPEN | Prior revision |
+| 9.12 | 2026-12-04 | Recorded the image upload validation policy extraction and its explicit boundary; synchronized the migration ledger and GAP-072 | Current revision |

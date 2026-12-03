@@ -74,3 +74,25 @@ No legacy class is deleted merely because a replacement utility or port exists. 
 - The primitive is not a universal product aggregate and does not decide variants, modifiers, SKU/barcode identity, unit-of-measure, pricing, cost visibility, or inventory ownership.
 - No maximum length or trimming/canonicalization behavior is inferred. Supplied nonblank values, including Unicode, are preserved.
 - Focused unit tests cover null, blank, Unicode, and preservation behavior.
+
+
+## Third migration slice — image upload validation policy
+
+### Legacy evidence reviewed
+
+- `src/main/java/com/zirocraft/billingsoftware/service/impl/FileUploadServiceImpl.java` rejects empty files, limits uploads to 2 MiB, detects media type from file content with Apache Tika, and allows JPEG, PNG, WebP, and GIF.
+- The client-supplied filename and extension are not used to select the stored extension; the detected media type controls the generated extension.
+- The upload service also owns local filesystem storage, generated filenames, public URL construction, and deletion. Those responsibilities are not moved as part of this policy-only slice.
+
+### New implementation
+
+- `core.media.domain.ImageUploadPolicy` owns the framework-independent byte-size and detected-content-type validation rule.
+- The policy preserves the legacy 2 MiB maximum and the four observed media types. It rejects zero/negative sizes, oversize content, missing types, and unsupported types.
+- The policy accepts case-insensitive MIME spelling using locale-independent normalization.
+- Unit tests cover every allowed type, the exact size boundary, empty/negative/oversize content, missing/unsupported types, and case-insensitive matching.
+
+### Deliberately deferred
+
+- No multipart controller, Tika detector, storage adapter, URL generation, deletion, persistence, or tenant/store media ownership is introduced.
+- The legacy upload service remains the active consumer; no endpoint or runtime behavior changes.
+- The legacy public `/uploads/**` exposure and deployment storage lifecycle remain separate security gaps. Extracting a policy does not close them.

@@ -1,10 +1,10 @@
 # Current POS Implementation Gap Register
 
 **Document ID:** ZP-REBUILD-021  
-**Version:** 3.6  
+**Version:** 3.7  
 **Date:** 2026-12-04  
 **Status:** VERIFIED SOURCE-BASELINE / GAP REGISTER — not implementation approval  
-**Baseline commit:** `592b1340f7c6c436d95eb1a7aa9ad39cc131f0c7`  
+**Baseline commit:** `e2c97dbb326d90bcb5f55afe1b4f67efd9c0f158`  
 **Scope:** Current GitHub `main` source and controlled architecture/governance documents.
 
 ## 1. Purpose and evidence rules
@@ -185,6 +185,13 @@ The frontend repository `Youuzzi/Zirocraft-POS-FrontendV2` was inspected at comm
 - This is executable dependency-direction enforcement, not proof that the corresponding modules or business use cases are implemented. Existing empty-package allowances and the limited new-runtime footprint remain visible limitations.
 - **Gap status:** GAP-015 remains OPEN for deeper allowed/forbidden contract coverage and narrowing temporary empty-package allowances as modules are implemented.
 
+## 2O. Image upload validation policy extraction (2026-12-04)
+
+- Legacy `FileUploadServiceImpl` establishes a 2 MiB maximum and permits content-detected JPEG, PNG, WebP, and GIF images.
+- New `core.media.domain.ImageUploadPolicy` extracts only those deterministic validation rules into framework-independent code; tests cover the allowed types and rejection/boundary behavior.
+- Local storage, Tika integration, generated names/URLs, deletion, tenant/store ownership, and endpoint wiring remain in legacy or deferred. This slice does not close the public uploads authorization gap.
+- **Migration status:** policy primitive implemented and unit-tested; no media upload use case or legacy consumer cutover is claimed.
+
 ## 3. Verified implementation gaps
 
 | ID | Priority | Area | Current evidence | Gap / consequence | Required next evidence or action | Decision dependency |
@@ -263,6 +270,7 @@ The frontend repository `Youuzzi/Zirocraft-POS-FrontendV2` was inspected at comm
 | GAP-069 | P1 | Frontend API endpoint and payload contracts drift from controller mappings | Refresh/logout paths and logout body differ; multipart catalog operations, category update, user operations, product filters, and payment parameters do not match inspected controller mappings | Client calls can fail, silently omit required data, or deserialize a different response shape than declared | Reconcile each consumer against the approved OpenAPI contract; verify method/path/content-type/request/response/status semantics with consumer contract tests before enabling integration | OAD-018, OAD-028 |
 | GAP-070 | P1 | Frontend success-envelope and pagination assumptions are not pinned to backend responses | Services assume a universal ApiResponse.data envelope while inspected controllers return direct DTO/entity/list/page values; pagination metadata fields match the legacy wrapper but no automated consumer contract test pins that compatibility | Consumers can read undefined nested data or mis-handle page navigation and empty results | Establish one documented response policy, generate/pin OpenAPI schemas, and add contract tests for envelope, pagination metadata, status codes, and empty-page behavior | OAD-018 |
 | GAP-071 | P1 | Demo/local feature state can be mistaken for persisted business truth | Product and Shift contexts use seeded/local browser state; RBAC role state and permission checks are client-controlled presentation mechanisms | Catalog, shift, cash, and permission state can diverge from server-owned business state and must not authorize or finalize operational actions | Replace demo contexts incrementally with server-backed workflows only after owning backend modules/contracts exist; enforce all authorization and financial/inventory invariants server-side | OAD-024, OAD-027 |
+| GAP-072 | P2 | Media upload policy and storage boundary | PR slice extracts the legacy 2 MiB/content-type acceptance rule into `core.media.domain.ImageUploadPolicy`; legacy upload service still owns Tika detection, filesystem writes/deletes, URL generation, and endpoint consumption | Policy extraction is not an operational media module; legacy storage, public upload authorization, tenant/store ownership, retention, and deployment persistence remain unverified | Define media ownership and storage contract; implement detector/storage ports and secured delivery only after tenant/API/storage decisions; migrate consumers and remove legacy service after cutover evidence | OAD-001, OAD-004, OAD-018, OAD-027 |
 
 ## 4. OAD decision readiness map
 
@@ -340,4 +348,5 @@ Revalidate this register against current `main` before each implementation wave.
 | 3.3 | 2026-12-03 | POS profile now skips inherited legacy repackage and adds independent `pos-repackage`; Dependency Check uses Google Central mirror and retries | Prior revision |
 | 3.4 | 2026-12-03 | Applied project-scoped Google Central mirror to all Maven-based CI workflows to reduce Central HTTP 429 exposure; fresh CI validation remains required | Prior revision |
 | 3.5 | 2026-12-04 | Rebased the verified gap register on post-PR-82 main, recorded Catalog domain primitives and exact CI evidence, and explicitly retained dependent Catalog gaps as open | Prior revision |
-| 3.6 | 2026-12-04 | Rebased on PR #84 merge; recorded stronger ArchUnit enforcement and corrected GAP-001 to distinguish verified packaged POS process launch from still-open production cutover readiness | Current revision |
+| 3.6 | 2026-12-04 | Rebased on PR #84 merge; recorded stronger ArchUnit enforcement and corrected GAP-001 to distinguish verified packaged POS process launch from still-open production cutover readiness | Prior revision |
+| 3.7 | 2026-12-04 | Recorded the evidence-backed image upload validation policy extraction under core.media; explicitly retained storage, authorization, and consumer migration gaps | Current revision |
