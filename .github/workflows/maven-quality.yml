@@ -33,7 +33,7 @@ jobs:
           cache: maven
 
       - name: Run tests and quality reports
-        run: bash ./mvnw --batch-mode --no-transfer-progress -Pquality verify
+        run: bash ./mvnw --settings .mvn/settings.xml --batch-mode --no-transfer-progress -Pquality verify
 
       - name: Upload quality reports
         if: always()
