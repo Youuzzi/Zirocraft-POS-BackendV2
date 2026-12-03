@@ -1,7 +1,7 @@
 # Phase 1 Runtime Configuration, Resource, and Packaging Audit
 
 **Document ID:** ZP-REBUILD-042  
-**Version:** 1.4  
+**Version:** 1.5  
 **Status:** PHASE 1 WORKING AUDIT — PARTIAL / NOT EXIT-ACCEPTED  
 **Baseline:** `66d1202c9a1918eb993b0e62e4ed999cfe4eb808` (PR #61 merge)  
 **Scope:** Read-only inspection of Maven packaging, runtime property profiles, static resources, security configuration touchpoints, and existing verification boundaries.
