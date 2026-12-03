@@ -215,14 +215,14 @@
 		<dependency>
 			<groupId>org.springdoc</groupId>
 			<artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
-			<version>2.2.0</version>
+			<version>3.2.1</version>
 		</dependency>
 
 		<!-- OpenAPI API -->
 		<dependency>
 			<groupId>org.springdoc</groupId>
 			<artifactId>springdoc-openapi-starter-webmvc-api</artifactId>
-			<version>2.2.0</version>
+			<version>3.2.1</version>
 		</dependency>
 
 		<!-- ===================================================== -->
