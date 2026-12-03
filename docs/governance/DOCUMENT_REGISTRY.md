@@ -1,7 +1,7 @@
 # ZiroPOS Document Registry
 
 **Document ID:** ZP-GOV-DOC-REG-001
-**Version:** 8.9
+**Version:** 9.2
 **Status:** ACTIVE — authoritative document identity and inventory register
 **Last updated:** 2026-12-03
 **Authority:** Repository-wide document identity, canonical path, category, version, and recorded status.
@@ -259,7 +259,8 @@ Non-Markdown assets and application source files are outside this documentation 
 | 8.8 | 2026-12-03 | Registered Phase 1 transaction, concurrency, and lock-boundary audit ZP-REBUILD-043; recorded order-number/idempotency races, lock-order risks, and missing concurrent/fault-injection verification without runtime or schema remediation approval | Prior release |
 | 8.9 | 2026-12-03 | Updated ZP-REBUILD-042 with executable-JAR manifest guard evidence and refined GAP-001 artifact verification status; deployment profile/launch and Phase 1 exit remain open | Prior release |
 | 9.0 | 2026-12-03 | Recorded opt-in POS Maven runtime packaging profile and dual legacy/POS executable-JAR manifest verification; default runtime and cutover gates unchanged | Prior release |
-| 9.1 | 2026-12-03 | Recorded CI-discovered Spring Boot plugin configuration merge issue and property-based POS main-class override correction; CI re-verification pending | Active release |
+| 9.1 | 2026-12-03 | Recorded CI-discovered Spring Boot plugin configuration merge issue and custom property override correction; subsequent CI disproved the fix | Prior release |
+| 9.2 | 2026-12-03 | Recorded conventional Spring Boot start-class property correction and updated ZP-REBUILD-042 / ZP-REBUILD-021 packaging evidence; CI verification pending | Active release |
 | 8.6 | 2026-12-03 | Registered Phase 1 identity/session, platform persistence, system-scoped repository and targeted SQL-access audit ZP-REBUILD-041; partial evidence only, no implementation or authorization approval | Active release |
 
 | ZP-REBUILD-024 | Order Lifecycle and V9 Unmapped Table Source Audit | `docs/rebuild/22_ORDER_LIFECYCLE_AND_V9_TABLE_SOURCE_AUDIT.md` | 1.0 | READ-ONLY SOURCE AUDIT — no order, payment, approval, or schema policy approved |
@@ -284,5 +285,5 @@ Non-Markdown assets and application source files are outside this documentation 
 | ZP-REBUILD-039 | V9 Entity-to-Schema Conformance Review | `docs/rebuild/37_V9_ENTITY_TO_SCHEMA_CONFORMANCE_REVIEW.md` | 1.0 | PHASE 1 WORKING REVIEW — PARTIAL / NOT EXIT-ACCEPTED |
 | ZP-REBUILD-040 | Phase 1 Repository, Tenant Scope, and Background Execution Audit | `docs/rebuild/38_PHASE1_REPOSITORY_TENANT_AND_BACKGROUND_EXECUTION_AUDIT.md` | 1.0 | PHASE 1 WORKING AUDIT — PARTIAL / NOT EXIT-ACCEPTED |
 | ZP-REBUILD-041 | Phase 1 Identity, Session, Platform, and System-Scoped Repository Audit | `docs/rebuild/39_PHASE1_IDENTITY_PLATFORM_AND_SYSTEM_REPOSITORY_AUDIT.md` | 1.0 | PHASE 1 WORKING AUDIT — PARTIAL / NOT EXIT-ACCEPTED |
-| ZP-REBUILD-042 | Phase 1 Runtime Configuration, Resource, and Packaging Audit | `docs/rebuild/40_PHASE1_RUNTIME_CONFIGURATION_RESOURCE_AND_PACKAGING_AUDIT.md` | 1.1 | PHASE 1 WORKING AUDIT — PARTIAL / NOT EXIT-ACCEPTED |
+| ZP-REBUILD-042 | Phase 1 Runtime Configuration, Resource, and Packaging Audit | `docs/rebuild/40_PHASE1_RUNTIME_CONFIGURATION_RESOURCE_AND_PACKAGING_AUDIT.md` | 1.4 | PHASE 1 WORKING AUDIT — PARTIAL / NOT EXIT-ACCEPTED |
 | ZP-REBUILD-043 | Phase 1 Transaction, Concurrency, and Lock-Boundary Audit | `docs/rebuild/41_PHASE1_TRANSACTION_CONCURRENCY_AND_LOCK_BOUNDARY_AUDIT.md` | 1.0 | PHASE 1 WORKING AUDIT — PARTIAL / NOT EXIT-ACCEPTED |
