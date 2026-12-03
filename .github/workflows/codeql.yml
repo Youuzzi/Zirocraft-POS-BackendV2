@@ -21,6 +21,19 @@ jobs:
     name: Analyze Java
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: pos-smoke-password
+          MYSQL_DATABASE: pos_runtime_smoke
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -ppos-smoke-password"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=12
     permissions:
       actions: read
       contents: read
@@ -85,6 +98,71 @@ jobs:
             exit 1
           }
           echo 'Verified: -Ppos-runtime packages the POS bootstrap without changing the default legacy entry point.'
+
+
+      - name: Launch packaged POS JAR with the dedicated POS profile
+        shell: bash
+        env:
+          POS_DB_URL: jdbc:mysql://127.0.0.1:3306/pos_runtime_smoke
+          POS_DB_USERNAME: root
+          POS_DB_PASSWORD: pos-smoke-password
+          DB_URL: jdbc:mysql://127.0.0.1:3306/legacy_unused
+          DB_USERNAME: legacy-unused
+          DB_PASSWORD: legacy-unused
+          JWT_SECRET: ci-only-pos-runtime-smoke-secret
+        run: |
+          set -euo pipefail
+          mapfile -t jars < <(find target -maxdepth 1 -type f -name '*.jar' ! -name '*.jar.original' | sort)
+          if [[ "${#jars[@]}" -ne 1 ]]; then
+            printf 'Expected exactly one executable POS JAR, found %s\n' "${#jars[@]}" >&2
+            printf '%s\n' "${jars[@]}" >&2
+            exit 1
+          fi
+
+          log_file="$(mktemp)"
+          app_pid=""
+          cleanup() {
+            if [[ -n "$app_pid" ]] && kill -0 "$app_pid" 2>/dev/null; then
+              kill "$app_pid" 2>/dev/null || true
+              wait "$app_pid" 2>/dev/null || true
+            fi
+            rm -f "$log_file"
+          }
+          trap cleanup EXIT
+
+          java -jar "${jars[0]}" \
+            --spring.profiles.active=pos \
+            --server.port=18080 \
+            --spring.main.banner-mode=off >"$log_file" 2>&1 &
+          app_pid=$!
+
+          started=false
+          for attempt in {1..60}; do
+            if ! kill -0 "$app_pid" 2>/dev/null; then
+              cat "$log_file"
+              echo 'Packaged POS process exited before successful startup.' >&2
+              exit 1
+            fi
+            if grep -Fq 'Started PosApplication' "$log_file"; then
+              started=true
+              break
+            fi
+            sleep 1
+          done
+
+          cat "$log_file"
+          if [[ "$started" != true ]]; then
+            echo 'Packaged POS process did not report successful startup within 60 seconds.' >&2
+            exit 1
+          fi
+          grep -F 'The following 1 profile is active: "pos"' "$log_file"
+
+          http_status="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' http://127.0.0.1:18080/api/v1.0/)"
+          if [[ "$http_status" == "000" ]]; then
+            echo 'Packaged POS process did not accept HTTP connections.' >&2
+            exit 1
+          fi
+          echo "Verified: packaged POS JAR started with the pos profile, connected to ephemeral MySQL, and served HTTP (status $http_status)."
 
       - name: Analyze
         uses: github/codeql-action/analyze@v4
