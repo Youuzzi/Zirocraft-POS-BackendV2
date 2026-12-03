@@ -1,10 +1,10 @@
 # ZiroPOS Document Registry
 
 **Document ID:** ZP-GOV-DOC-REG-001
-**Version:** 9.2
+**Version:** 9.3
 **Status:** ACTIVE — authoritative document identity and inventory register
 **Last updated:** 2026-12-03
-**PR #68 runtime packaging follow-up:** CI showed that profile-level plugin configuration did not override the parent repackage execution; the POS profile now overrides the parent's `repackage` execution by its inherited execution ID and supplies the POS `mainClass` directly. Dual-manifest CI verification pending.
+**PR #68 runtime packaging follow-up:** CI showed that profile-level plugin configuration did not override the parent repackage execution; CI proved the matching-ID override still retained the legacy Start-Class. The POS profile now skips the inherited legacy execution and adds a separate `pos-repackage` execution; OWASP Dependency Check uses a project-scoped Google Central mirror with retries. Verification pending.
 **Authority:** Repository-wide document identity, canonical path, category, version, and recorded status.
 
 ---
@@ -261,7 +261,8 @@ Non-Markdown assets and application source files are outside this documentation 
 | 8.9 | 2026-12-03 | Updated ZP-REBUILD-042 with executable-JAR manifest guard evidence and refined GAP-001 artifact verification status; deployment profile/launch and Phase 1 exit remain open | Prior release |
 | 9.0 | 2026-12-03 | Recorded profile-level plugin mainClass configuration and dual-manifest CI gate; superseded after CI proved the parent repackage execution retained legacy Start-Class | Prior revision |
 | 9.1 | 2026-12-03 | Attempted Spring Boot parent-supported root/profile `start-class` properties; CI proved the POS profile still retained the legacy entry point | Prior revision |
-| 9.2 | 2026-12-03 | Corrected POS packaging by overriding the inherited `repackage` execution ID and setting its POS `mainClass`; dual-manifest CI verification pending | Active release |
+| 9.2 | 2026-12-03 | Attempted same-ID inherited `repackage` configuration override; CI proved the POS manifest still retained the legacy entry point | Prior revision |
+| 9.3 | 2026-12-03 | Isolated POS packaging with a skipped inherited execution plus a separate `pos-repackage` goal; added a Central mirror and retry settings for Dependency Check | Active release |
 | 8.6 | 2026-12-03 | Registered Phase 1 identity/session, platform persistence, system-scoped repository and targeted SQL-access audit ZP-REBUILD-041; partial evidence only, no implementation or authorization approval | Active release |
 
 | ZP-REBUILD-024 | Order Lifecycle and V9 Unmapped Table Source Audit | `docs/rebuild/22_ORDER_LIFECYCLE_AND_V9_TABLE_SOURCE_AUDIT.md` | 1.0 | READ-ONLY SOURCE AUDIT — no order, payment, approval, or schema policy approved |
@@ -286,5 +287,5 @@ Non-Markdown assets and application source files are outside this documentation 
 | ZP-REBUILD-039 | V9 Entity-to-Schema Conformance Review | `docs/rebuild/37_V9_ENTITY_TO_SCHEMA_CONFORMANCE_REVIEW.md` | 1.0 | PHASE 1 WORKING REVIEW — PARTIAL / NOT EXIT-ACCEPTED |
 | ZP-REBUILD-040 | Phase 1 Repository, Tenant Scope, and Background Execution Audit | `docs/rebuild/38_PHASE1_REPOSITORY_TENANT_AND_BACKGROUND_EXECUTION_AUDIT.md` | 1.0 | PHASE 1 WORKING AUDIT — PARTIAL / NOT EXIT-ACCEPTED |
 | ZP-REBUILD-041 | Phase 1 Identity, Session, Platform, and System-Scoped Repository Audit | `docs/rebuild/39_PHASE1_IDENTITY_PLATFORM_AND_SYSTEM_REPOSITORY_AUDIT.md` | 1.0 | PHASE 1 WORKING AUDIT — PARTIAL / NOT EXIT-ACCEPTED |
-| ZP-REBUILD-042 | Phase 1 Runtime Configuration, Resource, and Packaging Audit | `docs/rebuild/40_PHASE1_RUNTIME_CONFIGURATION_RESOURCE_AND_PACKAGING_AUDIT.md` | 1.2 | PHASE 1 WORKING AUDIT — PARTIAL / NOT EXIT-ACCEPTED |
+| ZP-REBUILD-042 | Phase 1 Runtime Configuration, Resource, and Packaging Audit | `docs/rebuild/40_PHASE1_RUNTIME_CONFIGURATION_RESOURCE_AND_PACKAGING_AUDIT.md` | 1.6 | PHASE 1 WORKING AUDIT — PARTIAL / NOT EXIT-ACCEPTED |
 | ZP-REBUILD-043 | Phase 1 Transaction, Concurrency, and Lock-Boundary Audit | `docs/rebuild/41_PHASE1_TRANSACTION_CONCURRENCY_AND_LOCK_BOUNDARY_AUDIT.md` | 1.0 | PHASE 1 WORKING AUDIT — PARTIAL / NOT EXIT-ACCEPTED |
