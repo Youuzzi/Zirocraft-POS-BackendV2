@@ -48,3 +48,21 @@ A migration slice is accepted only when:
 7. The source inventory, gap register, and canonical docs are updated when the migration changes their claims.
 
 No legacy class is deleted merely because a replacement utility or port exists. Removal requires a consumer migration audit and runtime cutover evidence.
+
+
+## Second migration slice — category name invariant
+
+### Legacy evidence reviewed
+- `CategoryRequest.name` has no Bean Validation annotations.
+- `CategoryEntity.name` is non-null in the JPA mapping; the V9 schema audit confirms the category table mapping, but does not establish an approved maximum length or whitespace-normalization rule.
+- The category write service sanitizes the supplied name with the legacy `cleanTextOnly` behavior; that sanitizer was extracted in the first slice.
+
+### New implementation
+- `core.catalog.domain.CategoryName` enforces only the evidence-backed invariant: a name must be present and not blank.
+- The value object does not trim, rewrite, or impose an arbitrary length limit. Unicode and caller-supplied nonblank values are preserved.
+- HTML sanitization remains an application concern through `CatalogContentSanitizer`; the domain does not depend on OWASP or Spring.
+- Unit tests cover null, empty/whitespace-only, Unicode, and preservation of the supplied value.
+
+### Deliberately deferred
+- Category tenant/store ownership, aggregate identity, persistence mapping, category update, category deletion with active item references, and asset lifecycle remain blocked by OADs or unresolved catalog lifecycle policy.
+- No new API, database schema, repository, or legacy runtime behavior is introduced in this slice.
