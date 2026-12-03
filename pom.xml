@@ -37,7 +37,8 @@
 
 	<properties>
 		<java.version>21</java.version>
-	  <start-class>com.zirocraft.billingsoftware.BillingsoftwareApplication</start-class>
+	  <!-- Spring Boot repackage resolves this conventional property; retain legacy as the default until cutover. -->
+				  <start-class>com.zirocraft.billingsoftware.BillingsoftwareApplication</start-class>
 	</properties>
 
 	<!-- ========================================================= -->
@@ -286,6 +287,7 @@
 		<profile>
 			<id>pos-runtime</id>
 			<properties>
+				<!-- Opt-in executable JAR entry point for the isolated POS runtime. -->
 				<start-class>com.zirocraft.pos.bootstrap.PosApplication</start-class>
 			</properties>
 		</profile>
