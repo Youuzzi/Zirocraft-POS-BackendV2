@@ -294,9 +294,19 @@
 						<groupId>org.springframework.boot</groupId>
 						<artifactId>spring-boot-maven-plugin</artifactId>
 						<executions>
-							<!-- Match the parent execution ID so this customizes, rather than duplicates, repackage. -->
+							<!-- Disable the inherited legacy repackage execution only in this opt-in profile. -->
 							<execution>
 								<id>repackage</id>
+								<configuration>
+									<skip>true</skip>
+								</configuration>
+							</execution>
+							<!-- Use an independent execution so inherited parent configuration cannot retain the legacy main class. -->
+							<execution>
+								<id>pos-repackage</id>
+								<goals>
+									<goal>repackage</goal>
+								</goals>
 								<configuration>
 									<mainClass>com.zirocraft.pos.bootstrap.PosApplication</mainClass>
 								</configuration>
