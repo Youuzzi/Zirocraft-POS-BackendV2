@@ -4,7 +4,6 @@ import com.zirocraft.billingsoftware.config.UploadDirectory;\nimport com.zirocra
 import com.zirocraft.billingsoftware.service.FileUploadService;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.tika.Tika;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -12,7 +11,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.Map;
 import java.util.UUID;
 
@@ -27,12 +25,8 @@ public class FileUploadServiceImpl implements FileUploadService {
     private final UploadDirectory uploadDirectory;
     private final Tika tika = new Tika();
 
-    public FileUploadServiceImpl(
-            @Value("$" + "{app.upload.dir:uploads}") String uploadDirectory) {
-        Path configured = Paths.get(uploadDirectory);
-        this.configuredUploadDirectory = (configured.isAbsolute()
-                ? configured : Paths.get(System.getProperty("user.dir")).resolve(configured))
-                .toAbsolutePath().normalize();
+    public FileUploadServiceImpl(UploadDirectory uploadDirectory) {
+        this.uploadDirectory = uploadDirectory;
     }
 
     @Override
@@ -90,7 +84,6 @@ public class FileUploadServiceImpl implements FileUploadService {
     }
 
     private Path uploadRoot() throws IOException {
-        Files.createDirectories(configuredUploadDirectory);
-        return configuredUploadDirectory.toRealPath();
+        return uploadDirectory.createAndResolveRealPath();
     }
 }
