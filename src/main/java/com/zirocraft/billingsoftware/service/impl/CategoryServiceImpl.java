@@ -32,9 +32,11 @@ public class CategoryServiceImpl implements CategoryService {
     private final SanitizerUtil sanitizer;
 
     @Override
+    @Transactional
     public CategoryResponse add(CategoryRequest request, MultipartFile file) {
         Long storeId = StoreContext.getStoreId();
         String imgUrl = fileUploadService.uploadFile(file);
+        UploadFileTransactionLifecycle.deleteOnRollback(fileUploadService, imgUrl);
 
         CategoryEntity newCategory = CategoryEntity.builder()
                 .storeId(storeId)
@@ -73,8 +75,10 @@ public class CategoryServiceImpl implements CategoryService {
                 .findByStoreIdAndExternalIdAndDeletedAt(storeId, categoryId, 0L)
                 .orElseThrow(() -> new BusinessException("Category not found"));
 
-        fileUploadService.deleteFile(existingCategory.getImgUrl());
         categoryRepository.delete(existingCategory);
+        if (existingCategory.getImgUrl() != null) {
+            UploadFileTransactionLifecycle.deleteAfterCommit(fileUploadService, existingCategory.getImgUrl());
+        }
     }
 
     private CategoryResponse convertToResponse(CategoryEntity category) {
