@@ -8,6 +8,7 @@ import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.ByteArrayInputStream;
+import java.io.File;
 import java.io.FilterInputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -55,7 +56,7 @@ class FileUploadServiceImplTest {
         Path outsideFile = uploadDirectory.getParent().resolve("do-not-delete.txt");
         Files.writeString(outsideFile, "sentinel");
         assertThat(service.deleteFile("/uploads/../do-not-delete.txt")).isFalse();
-        assertThat(service.deleteFile("/uploads/..\\\\do-not-delete.txt")).isFalse();
+        assertThat(service.deleteFile("/uploads/..\\do-not-delete.txt")).isFalse();
         assertThat(Files.readString(outsideFile)).isEqualTo("sentinel");
     }
 
@@ -123,8 +124,8 @@ class FileUploadServiceImplTest {
                     }
                 };
             }
-            @Override public void transferTo(Path destination) throws IOException {
-                Files.copy(getInputStream(), destination);
+            @Override public void transferTo(File destination) throws IOException {
+                Files.copy(getInputStream(), destination.toPath());
             }
         };
     }
