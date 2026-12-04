@@ -1,10 +1,17 @@
 package com.zirocraft.billingsoftware.service.impl;
 
 import com.zirocraft.billingsoftware.config.StoreContext;
+import com.zirocraft.billingsoftware.entity.CategoryEntity;
+import com.zirocraft.billingsoftware.entity.ItemEntity;
 import com.zirocraft.billingsoftware.io.CategoryRequest;
 import com.zirocraft.billingsoftware.io.CategoryResponse;
+import com.zirocraft.billingsoftware.io.ItemRequest;
+import com.zirocraft.billingsoftware.io.ItemResponse;
 import com.zirocraft.billingsoftware.service.CategoryService;
 import com.zirocraft.billingsoftware.service.FileUploadService;
+import com.zirocraft.billingsoftware.service.ItemService;
+import com.zirocraft.billingsoftware.repository.CategoryRepository;
+import com.zirocraft.billingsoftware.repository.ItemRepository;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -14,6 +21,8 @@ import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -25,6 +34,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.utility.MountableFile;
 
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Base64;
@@ -76,6 +86,15 @@ class LegacyMediaSpringTransactionHttpIntegrationTest {
     private CategoryService categoryService;
 
     @Autowired
+    private ItemService itemService;
+
+    @Autowired
+    private CategoryRepository categoryRepository;
+
+    @Autowired
+    private ItemRepository itemRepository;
+
+    @Autowired
     private FileUploadService fileUploadService;
 
     @Autowired
@@ -95,6 +114,7 @@ class LegacyMediaSpringTransactionHttpIntegrationTest {
         StoreContext.setScope(STORE_ID);
         Files.createDirectories(UPLOAD_DIRECTORY);
         clearUploadDirectory();
+        jdbcTemplate.update("DELETE FROM tbl_items WHERE store_id = ?", STORE_ID);
         jdbcTemplate.update("DELETE FROM tbl_category WHERE store_id = ?", STORE_ID);
         jdbcTemplate.update("DELETE FROM tbl_stores WHERE id = ?", STORE_ID);
         jdbcTemplate.update("DELETE FROM tbl_tenants WHERE id = ?", STORE_ID);
@@ -111,6 +131,7 @@ class LegacyMediaSpringTransactionHttpIntegrationTest {
     @AfterEach
     void tearDown() throws IOException {
         StoreContext.clear();
+        SecurityContextHolder.clearContext();
         clearUploadDirectory();
     }
 
@@ -178,6 +199,100 @@ class LegacyMediaSpringTransactionHttpIntegrationTest {
                 STORE_ID
         );
         assertThat(deletedAt).isNotNull().isPositive();
+    }
+
+
+    @Test
+    void itemReplacementRollbackPreservesOldImageAndRemovesNewUpload() throws IOException {
+        CategoryResponse category = createCategory();
+        String oldImageUrl = fileUploadService.uploadFile(imageUpload());
+        ItemEntity item = persistItem(category.getCategoryId(), oldImageUrl);
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken("media-operator@example.test", "n/a")
+        );
+        List<Path> filesBeforeReplacement = uploadedFiles();
+
+        assertThatThrownBy(() -> itemService.update(
+                item.getExternalId(),
+                itemRequest(category.getCategoryId(), BigDecimal.valueOf(-1)),
+                imageUpload()
+        )).isInstanceOf(RuntimeException.class);
+
+        assertThat(uploadedFiles()).containsExactlyInAnyOrderElementsOf(filesBeforeReplacement);
+        ItemEntity persisted = itemRepository.findByStoreIdAndExternalIdAndDeletedAt(
+                STORE_ID, item.getExternalId(), 0L
+        ).orElseThrow();
+        assertThat(persisted.getImgUrl()).isEqualTo(oldImageUrl);
+        assertThat(Files.exists(uploadedFile(oldImageUrl))).isTrue();
+    }
+
+    @Test
+    void itemReplacementDeletesOldImageOnlyAfterOuterDatabaseCommit() {
+        CategoryResponse category = createCategory();
+        String oldImageUrl = fileUploadService.uploadFile(imageUpload());
+        ItemEntity item = persistItem(category.getCategoryId(), oldImageUrl);
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken("media-operator@example.test", "n/a")
+        );
+        String[] replacementImageUrl = new String[1];
+
+        new TransactionTemplate(transactionManager).executeWithoutResult(status -> {
+            ItemResponse updated = itemService.update(
+                    item.getExternalId(),
+                    itemRequest(category.getCategoryId(), BigDecimal.valueOf(1500)),
+                    imageUpload()
+            );
+            replacementImageUrl[0] = updated.getImageUrl();
+
+            assertThat(Files.exists(uploadedFile(oldImageUrl))).isTrue();
+            assertThat(Files.exists(uploadedFile(replacementImageUrl[0]))).isTrue();
+        });
+
+        assertThat(Files.exists(uploadedFile(oldImageUrl))).isFalse();
+        assertThat(Files.exists(uploadedFile(replacementImageUrl[0]))).isTrue();
+        ItemEntity persisted = itemRepository.findByStoreIdAndExternalIdAndDeletedAt(
+                STORE_ID, item.getExternalId(), 0L
+        ).orElseThrow();
+        assertThat(persisted.getImgUrl()).isEqualTo(replacementImageUrl[0]);
+    }
+
+    private CategoryResponse createCategory() {
+        return categoryService.add(
+                CategoryRequest.builder()
+                        .name("Item media integration")
+                        .description("Item transaction integration test")
+                        .bgColor("#ffffff")
+                        .build(),
+                imageUpload()
+        );
+    }
+
+    private ItemEntity persistItem(String categoryId, String imageUrl) {
+        return new TransactionTemplate(transactionManager).execute(status -> {
+            CategoryEntity category = categoryRepository
+                    .findByStoreIdAndExternalIdAndDeletedAt(STORE_ID, categoryId, 0L)
+                    .orElseThrow();
+            return itemRepository.saveAndFlush(ItemEntity.builder()
+                    .storeId(STORE_ID)
+                    .category(category)
+                    .name("Original integration item")
+                    .sku("MEDIA-001")
+                    .price(BigDecimal.valueOf(1000))
+                    .stock(BigDecimal.TEN)
+                    .imgUrl(imageUrl)
+                    .build());
+        });
+    }
+
+    private ItemRequest itemRequest(String categoryId, BigDecimal price) {
+        return ItemRequest.builder()
+                .name("Updated integration item")
+                .sku("MEDIA-001")
+                .price(price)
+                .categoryId(categoryId)
+                .description("Updated during media integration test")
+                .stock(10)
+                .build();
     }
 
     private MockMultipartFile imageUpload() {
