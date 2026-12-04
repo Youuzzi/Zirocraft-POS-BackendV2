@@ -7,6 +7,7 @@ import com.zirocraft.billingsoftware.io.CategoryRequest;
 import com.zirocraft.billingsoftware.repository.CategoryRepository;
 import com.zirocraft.billingsoftware.repository.ItemRepository;
 import com.zirocraft.billingsoftware.service.FileUploadService;
+import com.zirocraft.billingsoftware.service.CategoryService;
 import com.zirocraft.billingsoftware.util.SanitizerUtil;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -59,7 +60,7 @@ class LegacyMediaSpringIntegrationTest {
     private static final byte[] GIF = java.util.Base64.getDecoder().decode(
             "R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=");
 
-    @Autowired private CategoryServiceImpl categoryService;
+    @Autowired private CategoryService categoryService;
     @Autowired private CategoryRepository categories;
     @Autowired private ItemRepository items;
     @Autowired private JdbcTemplate jdbc;
