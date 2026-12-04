@@ -1,8 +1,8 @@
 # POS Media Policy and Storage Boundary Decision Brief
 
 **Document ID:** ZP-REBUILD-045  
-**Version:** 1.0  
-**Date:** 2026-12-04  
+**Version:** 1.1  
+**Date:** 2026-12-05  
 **Status:** DECISION BRIEF — recommendation only; no owner decision or implementation approval  
 **Related:** ZP-REBUILD-044, GAP-072, OAD-001, OAD-004, OAD-018, OAD-019, OAD-027
 
@@ -97,6 +97,20 @@ The current direct filesystem side effects inside database transactions are not 
 8. Run bounded orphan/staging reconciliation with observability and retention controls.
 
 Where committed state must reliably trigger asynchronous work, follow the accepted OAD-019 outbox baseline: persist the outbox record in the same local transaction, assume at-least-once delivery, and make handlers idempotent. Do not introduce a broker solely for media cleanup. The final design must define what happens when staging succeeds but the database transaction fails, when promotion repeatedly fails, and when physical deletion is unavailable.
+
+### 5.1 Candidate media events for OAD-019 review (not approved)
+
+The following is a bounded event inventory proposal for the media lifecycle only. It does not authorize schema, outbox, worker, storage, or runtime implementation. Final inclusion depends on the approved media ownership, lifecycle, audit, and deployment contracts.
+
+| Candidate event | Producer transaction boundary | Candidate consumer | Delivery / idempotency direction | Ordering and failure handling to decide |
+|---|---|---|---|---|
+| `MediaAssetPromotionRequested` | Persist asset metadata, business reference, audit fact, and outbox record in one local transaction after staged content exists | Media lifecycle worker promotes the staged object and marks the asset available | At-least-once; idempotency key should include asset identity and immutable asset version; promotion must be safe to repeat | Preserve per-asset version ordering where replacement can race; retry with bounded backoff, surface poison/final failure, reconcile stale staged assets |
+| `MediaAssetDeletionRequested` | Commit logical detach/deletion state and outbox record together | Media lifecycle worker deletes the opaque provider object and records completion | At-least-once; deletion by immutable provider key/version must be idempotent, including already-missing objects | Do not delete a still-referenced asset; define retention/legal hold, retry ownership, terminal failure visibility, and reconciliation |
+| `MediaAssetAvailable` (optional) | Emit only after durable promotion and availability state commit | Only consumers that demonstrably need asynchronous notification, cache invalidation, or downstream indexing | Prefer no event unless a concrete consumer requires it; if included, at-least-once and deduplicated by asset/version | Define consumer inventory, ordering relevance, and whether synchronous reads make notification unnecessary |
+
+**Non-event reconciliation:** A bounded scheduled scan may detect stale staging objects, failed promotions, and deletion-pending assets. It must verify durable metadata and references before acting, use a bounded age/retention policy, and be observable and repeatable. Reconciliation is not a substitute for an outbox record when a committed state change requires reliable asynchronous work.
+
+**Explicitly out of scope:** HTTP reads of already-public legacy files do not need an outbox event. Sensitive/private read audit requirements belong to OAD-027 and the approved access policy. Do not add a broker solely for these media operations.
 
 ## 6. Compatibility and migration
 
