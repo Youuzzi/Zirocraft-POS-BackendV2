@@ -1,6 +1,6 @@
 package com.zirocraft.billingsoftware.service.impl;
 
-import com.zirocraft.billingsoftware.exception.BusinessException;
+import com.zirocraft.billingsoftware.config.UploadDirectory;\nimport com.zirocraft.billingsoftware.exception.BusinessException;
 import com.zirocraft.billingsoftware.service.FileUploadService;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.tika.Tika;
@@ -24,7 +24,7 @@ public class FileUploadServiceImpl implements FileUploadService {
     private static final Map<String, String> EXTENSIONS_BY_MIME = Map.of(
             "image/jpeg", ".jpg", "image/png", ".png",
             "image/webp", ".webp", "image/gif", ".gif");
-    private final Path configuredUploadDirectory;
+    private final UploadDirectory uploadDirectory;
     private final Tika tika = new Tika();
 
     public FileUploadServiceImpl(
