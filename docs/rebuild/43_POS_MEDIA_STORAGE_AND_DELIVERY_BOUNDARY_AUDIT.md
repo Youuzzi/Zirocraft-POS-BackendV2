@@ -1,10 +1,10 @@
 # POS Media Storage and Delivery Boundary Audit
 
 **Document ID:** ZP-REBUILD-044  
-**Version:** 1.7  
+**Version:** 1.8  
 **Date:** 2026-12-05  
 **Status:** READ-ONLY LEGACY SOURCE AUDIT — no storage, visibility, retention, or delivery policy approved  
-**Baseline commit:** `be8f85fa6510a53eb1034acae44587a7209ea6d9`  
+**Baseline commit:** `e0252888437bc5361ecc6bee23e27e2b926b0c2f`  
 **Related:** GAP-072, OAD-001, OAD-004, OAD-018, OAD-019, OAD-027
 
 ## 1. Purpose and evidence boundary
@@ -46,7 +46,13 @@ No new-runtime consumer under `com.zirocraft.pos` was found in the inspected tre
 
 The extracted `ImageUploadPolicy` and `ImageContentTypeDetector` do not yet participate in this legacy runtime path. The old service still owns its own Tika instance and validation flow.
 
-### 3.3 Transaction and consistency behavior
+### 3.3 Item soft-delete and media retention
+
+The legacy `DELETE /admin/items/{itemId}` route calls `ItemServiceImpl.deleteItem`. That service marks the item row with a non-zero `deleted_at`, saves the row, and records an audit entry. It does not clear `imgUrl`, call `FileUploadService.deleteFile`, or register a media cleanup callback. The soft-deleted row therefore retains its image URL and the corresponding local file is not removed by this operation.
+
+This is an observed legacy behavior, not an approved retention policy. The image may be needed for restore, audit, or historical references; conversely, indefinite retention may be undesirable. Do not add automatic file deletion to item soft-delete until restore/retention, reference-sharing, and audit requirements are decided. The current integration tests deliberately do not assert deletion or retention semantics for this path.
+
+### 3.4 Transaction and consistency behavior
 
 - Item create is `@Transactional`; it writes the file before validating the referenced category and before saving the item. A later exception can roll back database work but cannot roll back the file write.
 - Item update is `@Transactional`; it deletes the current image before storing the replacement and before the transaction commits. If upload or later database work fails, the prior database URL can point to a file that has already been deleted.
@@ -115,4 +121,4 @@ A framework-neutral storage port may be designed once its required semantics are
 
 ## 9. Conclusion
 
-The existing image upload policy and content detector are useful extracted capabilities, not a completed media module. The integration tests provide bounded evidence for legacy category lifecycle, item create rollback, item-image replacement, and the current HTTP delivery route; they do not approve a media policy or complete the media module. The next safe step is to settle media visibility/ownership and consistency contracts, then implement a narrow storage abstraction and tests. The current public local-filesystem implementation remains legacy and must not be described as private, durable, or tenant-isolated.
+The existing image upload policy and content detector are useful extracted capabilities, not a completed media module. The integration tests provide bounded evidence for legacy category lifecycle, item create rollback, item-image replacement, and the current HTTP delivery route. Source inspection also confirms item soft-delete retains the image reference and does not clean up the file; this behavior remains an unresolved retention/restore policy, not an approved guarantee. None of this evidence approves a media policy or completes the media module. The next safe step is to settle media visibility/ownership and consistency contracts, then implement a narrow storage abstraction and tests. The current public local-filesystem implementation remains legacy and must not be described as private, durable, or tenant-isolated.
