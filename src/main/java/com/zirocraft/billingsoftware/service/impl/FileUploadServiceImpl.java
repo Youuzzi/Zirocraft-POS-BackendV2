@@ -76,7 +76,7 @@ public class FileUploadServiceImpl implements FileUploadService {
         if (imageUrl == null || !imageUrl.startsWith(PUBLIC_PREFIX)) return false;
         String fileName = imageUrl.substring(PUBLIC_PREFIX.length());
         if (fileName.isBlank() || fileName.equals(".") || fileName.equals("..")
-                || fileName.contains("/") || fileName.contains("\\\\")) return false;
+                || fileName.contains("/") || fileName.contains("\\")) return false;
         try {
             Path root = uploadRoot();
             Path candidate = root.resolve(fileName).normalize();
