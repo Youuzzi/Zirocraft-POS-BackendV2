@@ -1,10 +1,10 @@
 # Current POS Implementation Gap Register
 
 **Document ID:** ZP-REBUILD-021  
-**Version:** 3.8  
+**Version:** 3.9  
 **Date:** 2026-12-04  
 **Status:** VERIFIED SOURCE-BASELINE / GAP REGISTER — not implementation approval  
-**Baseline commit:** `648ab91eb8acc763db19a4bc103cdc66362009bc`  
+**Baseline commit:** `388cefaf3a1b6893cad96c2ace894f579ed5ec9b`  
 **Scope:** Current GitHub `main` source and controlled architecture/governance documents.
 
 ## 1. Purpose and evidence rules
@@ -35,7 +35,7 @@ Verified baseline:
 9. PR #82 is merged at `52f5890f5f28c7f207c1563b73d97d3942adff61`: new `CategoryName` and `CatalogItemName` value objects, focused tests, and the existing sanitizer port/adapter are present. These are domain primitives and a technical security capability, not a complete Catalog module or approval of OAD-014.
 10. PR #84 is merged at `592b1340f7c6c436d95eb1a7aa9ad39cc131f0c7`, strengthening ArchUnit enforcement for domain/application/infrastructure/bootstrap dependency direction.
 11. PR #86 and PR #87 are merged at `5e239cf7eea11df31fcb5e0fd3ded1b8caa40b95` and `648ab91eb8acc763db19a4bc103cdc66362009bc`: `core.media.domain.ImageUploadPolicy` and focused policy tests are present, and legacy upload boundary tests cover empty, oversized, and spoofed content.
-12. The media application now has an `ImageContentTypeDetector` port and an Apache Tika infrastructure adapter under `infrastructure.media`; byte-stream detection is isolated from the domain policy. This is a detector capability only, not a complete media use case or storage/delivery module.
+12. PR #88 is merged at `388cefaf3a1b6893cad96c2ace894f579ed5ec9b`; the media application now has an `ImageContentTypeDetector` port and an Apache Tika infrastructure adapter under `infrastructure.media`. Six required workflows passed on the exact PR head before merge. This is a detector capability only, not a complete media use case or storage/delivery module.
 
 ## 2A. Runtime and context verification pass (2026-12-02)
 
@@ -353,4 +353,5 @@ Revalidate this register against current `main` before each implementation wave.
 | 3.5 | 2026-12-04 | Rebased the verified gap register on post-PR-82 main, recorded Catalog domain primitives and exact CI evidence, and explicitly retained dependent Catalog gaps as open | Prior revision |
 | 3.6 | 2026-12-04 | Rebased on PR #84 merge; recorded stronger ArchUnit enforcement and corrected GAP-001 to distinguish verified packaged POS process launch from still-open production cutover readiness | Prior revision |
 | 3.7 | 2026-12-04 | Recorded the evidence-backed image upload validation policy extraction under core.media; explicitly retained storage, authorization, and consumer migration gaps | Prior revision |
-| 3.8 | 2026-12-04 | Rebased on post-PR-87 main; recorded image content-detection port and Apache Tika adapter while retaining storage, authorization, and consumer migration gaps | Current revision |
+| 3.8 | 2026-12-04 | Rebased on post-PR-87 main; recorded image content-detection port and Apache Tika adapter while retaining storage, authorization, and consumer migration gaps | Prior revision |
+| 3.9 | 2026-12-04 | Rebased on PR #88 merge commit; recorded exact-head six-workflow success and retained media storage, authorization, and consumer migration gaps | Current revision |
