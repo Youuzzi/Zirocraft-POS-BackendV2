@@ -17,6 +17,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.testcontainers.containers.MySQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
@@ -81,6 +83,9 @@ class LegacyMediaSpringTransactionHttpIntegrationTest {
 
     @Autowired
     private TestRestTemplate restTemplate;
+
+    @Autowired
+    private PlatformTransactionManager transactionManager;
 
     @LocalServerPort
     private int port;
@@ -159,7 +164,11 @@ class LegacyMediaSpringTransactionHttpIntegrationTest {
 
         assertThat(Files.exists(uploadedFile(imageUrl))).isTrue();
 
-        categoryService.delete(created.getCategoryId());
+        new TransactionTemplate(transactionManager).executeWithoutResult(status -> {
+            categoryService.delete(created.getCategoryId());
+            // The service joined this outer transaction; cleanup must wait for its commit.
+            assertThat(Files.exists(uploadedFile(imageUrl))).isTrue();
+        });
 
         assertThat(Files.exists(uploadedFile(imageUrl))).isFalse();
         Long deletedAt = jdbcTemplate.queryForObject(
