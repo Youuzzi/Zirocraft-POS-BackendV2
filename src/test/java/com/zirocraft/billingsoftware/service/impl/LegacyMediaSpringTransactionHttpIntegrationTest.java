@@ -202,6 +202,33 @@ class LegacyMediaSpringTransactionHttpIntegrationTest {
     }
 
 
+
+    @Test
+    void itemCreateRollbackRemovesNewUploadWhenDatabaseConstraintRejectsItem() throws IOException {
+        CategoryResponse category = createCategory();
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken("media-operator@example.test", "n/a")
+        );
+        List<Path> filesBeforeCreate = uploadedFiles();
+
+        assertThat(categoryRepository.findByStoreIdAndExternalIdAndDeletedAt(
+                STORE_ID, category.getCategoryId(), 0L
+        )).isPresent();
+
+        assertThatThrownBy(() -> itemService.add(
+                itemRequest(category.getCategoryId(), BigDecimal.valueOf(-1)),
+                imageUpload()
+        )).isInstanceOf(RuntimeException.class);
+
+        assertThat(uploadedFiles()).containsExactlyInAnyOrderElementsOf(filesBeforeCreate);
+        Integer persistedItems = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM tbl_items WHERE store_id = ?",
+                Integer.class,
+                STORE_ID
+        );
+        assertThat(persistedItems).isZero();
+    }
+
     @Test
     void itemReplacementRollbackPreservesOldImageAndRemovesNewUpload() throws IOException {
         CategoryResponse category = createCategory();
