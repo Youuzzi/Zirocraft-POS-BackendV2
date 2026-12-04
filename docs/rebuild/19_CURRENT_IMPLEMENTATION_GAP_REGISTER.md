@@ -1,10 +1,10 @@
 # Current POS Implementation Gap Register
 
 **Document ID:** ZP-REBUILD-021  
-**Version:** 3.13  
+**Version:** 3.14  
 **Date:** 2026-12-04  
 **Status:** VERIFIED SOURCE-BASELINE / GAP REGISTER — not implementation approval  
-**Baseline commit:** `1f79ae9060f4aa2921dfc37ee1d7a79467ec3530`  
+**Baseline commit:** `4837e24168d8f677eb73c292dca2ec1c86cda180`  
 **Scope:** Current GitHub `main` source and controlled architecture/governance documents.
 
 ## 1. Purpose and evidence rules
