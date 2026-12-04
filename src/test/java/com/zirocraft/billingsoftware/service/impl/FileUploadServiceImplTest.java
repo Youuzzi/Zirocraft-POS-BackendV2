@@ -9,6 +9,7 @@ import java.nio.file.Path;
 import java.util.Base64;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import com.zirocraft.billingsoftware.config.UploadDirectory;
 import com.zirocraft.billingsoftware.exception.BusinessException;
 
 class FileUploadServiceImplTest {
@@ -18,7 +19,7 @@ class FileUploadServiceImplTest {
     private FileUploadServiceImpl service;
 
     @BeforeEach void setUp() {
-        service = new FileUploadServiceImpl(uploadDirectory.toString());
+        service = new FileUploadServiceImpl(new UploadDirectory(uploadDirectory.toString()));
     }
 
     @Test void uploadUsesGeneratedNameInsteadOfUntrustedOriginalFilename() throws Exception {
