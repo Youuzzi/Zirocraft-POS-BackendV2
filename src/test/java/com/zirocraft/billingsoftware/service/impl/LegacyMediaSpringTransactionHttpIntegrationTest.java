@@ -16,7 +16,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
-import org.springframework.transaction.UnexpectedRollbackException;
 import org.testcontainers.containers.MySQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
@@ -27,8 +26,8 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Base64;
-import java.util.Comparator;
 import java.util.UUID;
+import java.util.List;
 import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -170,9 +169,9 @@ class LegacyMediaSpringTransactionHttpIntegrationTest {
         return UPLOAD_DIRECTORY.resolve(imageUrl.substring("/uploads/".length()));
     }
 
-    private Stream<Path> uploadedFiles() throws IOException {
+    private List<Path> uploadedFiles() throws IOException {
         try (Stream<Path> files = Files.list(UPLOAD_DIRECTORY)) {
-            return files.map(path -> path);
+            return files.toList();
         }
     }
 
