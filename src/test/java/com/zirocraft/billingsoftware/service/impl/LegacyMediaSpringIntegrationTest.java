@@ -3,6 +3,7 @@ package com.zirocraft.billingsoftware.service.impl;
 import com.zirocraft.billingsoftware.config.StoreContext;
 import com.zirocraft.billingsoftware.config.WebConfig;
 import com.zirocraft.billingsoftware.entity.CategoryEntity;
+import com.zirocraft.billingsoftware.io.CategoryRequest;
 import com.zirocraft.billingsoftware.repository.CategoryRepository;
 import com.zirocraft.billingsoftware.repository.ItemRepository;
 import com.zirocraft.billingsoftware.service.FileUploadService;
@@ -26,6 +27,7 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.transaction.annotation.EnableTransactionManagement;
 import org.springframework.web.context.WebApplicationContext;
+import org.springframework.web.servlet.config.annotation.EnableWebMvc;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
@@ -155,6 +157,7 @@ class LegacyMediaSpringIntegrationTest {
 
     @Configuration
     @EnableTransactionManagement
+    @EnableWebMvc
     @Import(WebConfig.class)
     static class TestConfiguration {
         @Bean
