@@ -1,0 +1,121 @@
+# POS Media Storage and Delivery Boundary Audit
+
+**Document ID:** ZP-REBUILD-044  
+**Version:** 1.0  
+**Date:** 2026-12-04  
+**Status:** READ-ONLY LEGACY SOURCE AUDIT — no storage, visibility, retention, or delivery policy approved  
+**Baseline commit:** `d13cb92663bd3180f36692015c85fd99956d66f7`  
+**Related:** GAP-072, OAD-001, OAD-004, OAD-018, OAD-019, OAD-027
+
+## 1. Purpose and evidence boundary
+
+This audit traces the existing POS image upload, replacement, deletion, persistence-reference, and HTTP delivery paths to define the safe migration boundary for `core.media`.
+
+It is a source inspection, not a penetration test, production storage inspection, backup/retention review, or approval of public/private asset policy. The baseline includes the merged media policy and content-detection slices (PRs #86–#88) and documentation reconciliation (PR #89).
+
+## 2. Executive findings
+
+1. The new `com.zirocraft.pos.core.media` area currently contains an image upload policy, an application-owned content-detection port, and an Apache Tika adapter. It has no upload use case, storage port/adapter, asset metadata persistence, ownership model, or delivery controller.
+2. The active upload path remains legacy. `ItemServiceImpl` and `CategoryServiceImpl` call legacy `FileUploadService`; its implementation detects content, writes to local disk, creates UUID filenames, returns public `/uploads/{filename}` URLs, and deletes files.
+3. Both legacy security and tenant filters explicitly exempt `/uploads/**`; `WebConfig` serves the path as static resources. The route is therefore public and has no tenant/store authorization at delivery time. This may be acceptable for deliberately public catalog imagery, but it is not a safe delivery mechanism for private media.
+4. There is a concrete storage/serving configuration mismatch: the writer honors `app.upload.dir`, while `WebConfig` hardcodes `<user.dir>/uploads`. The default relative configuration aligns; an overridden relative or absolute directory can accept an upload but serve from a different location.
+5. File operations are external side effects inside database transaction methods. Item creation can orphan a file if later database work fails; replacement deletes the old file before the new upload/database commit; category deletion deletes the file before the database delete. Database rollback cannot restore an already deleted file, and no durable cleanup/reconciliation workflow was found.
+6. The repository contains tracked image files under `src/main/resources/static/uploads/`. Their provenance, business ownership, intended visibility, deployment packaging need, and retention are not established by source inspection.
+
+## 3. Consumer and write-path trace
+
+### 3.1 Consumers
+
+Repository search found production consumers in:
+- `ItemServiceImpl.add`: uploads a required item image before category validation and item persistence.
+- `ItemServiceImpl.update`: when a non-empty replacement is supplied, deletes the existing image and then uploads the replacement.
+- `CategoryServiceImpl.add`: uploads a required category image before saving the category.
+- `CategoryServiceImpl.delete`: deletes the category image before deleting the category row.
+
+No new-runtime consumer under `com.zirocraft.pos` was found in the inspected tree. Item/category DTOs expose stored URL strings (for example, `ItemResponse.imageUrl` and category `imgUrl`).
+
+### 3.2 Legacy service behavior
+
+`FileUploadServiceImpl`:
+- Rejects null/empty files and content larger than 2 MiB.
+- Uses Apache Tika to detect bytes; does not select the extension from the client filename or claimed MIME.
+- Allows detected JPEG, PNG, WebP, and GIF; generated extension follows detected type.
+- Uses a UUID filename and writes to a normalized local filesystem directory.
+- Returns a root-relative public URL beginning `/uploads/`.
+- Deletes only a single filename under the configured upload root and rejects path separators, traversal, and symbolic-link targets.
+
+The extracted `ImageUploadPolicy` and `ImageContentTypeDetector` do not yet participate in this legacy runtime path. The old service still owns its own Tika instance and validation flow.
+
+### 3.3 Transaction and consistency behavior
+
+- Item create is `@Transactional`; it writes the file before validating the referenced category and before saving the item. A later exception can roll back database work but cannot roll back the file write.
+- Item update is `@Transactional`; it deletes the current image before storing the replacement and before the transaction commits. If upload or later database work fails, the prior database URL can point to a file that has already been deleted.
+- Category create writes the file before the category row is saved; a database failure can leave an unreferenced file.
+- Category delete is `@Transactional`, but deletes the file before the database delete. A later database failure can leave the still-persisted category pointing at a missing image.
+- No transactional outbox, durable deletion queue, compensation, orphan sweeper, or storage/database reconciliation process was found in the inspected production source tree.
+
+These are consistency risks inferred from the observed operation order; this audit does not claim that a particular production orphan or missing file exists.
+
+## 4. Delivery and access-control trace
+
+- `SecurityConfig` includes `/uploads/**` in `permitAll()`.
+- `TenantFilter.shouldNotFilter` skips `/uploads/**`.
+- `WebConfig` maps `/uploads/**` to a filesystem resource location.
+- The returned URL contains no tenant/store scope, asset classification, expiry, signature, or authorization token.
+- No media metadata record or per-object ownership check is present in the inspected serving path.
+
+A UUID filename is not an authorization policy. Do not store private documents, identity data, payment evidence, or other tenant-confidential media on this public route. Existing catalog image content was not classified as sensitive by this audit; intended visibility still requires an explicit product decision.
+
+## 5. Storage configuration and deployment evidence
+
+### 5.1 Writer/reader path mismatch
+
+The writer resolves `app.upload.dir` (default `uploads`) against `user.dir` when relative, normalizes the absolute path, and creates the directory. The static resource handler independently hardcodes `user.dir/uploads`.
+
+Consequences:
+- With the default relative value, writer and reader paths align.
+- With an overridden relative or absolute value, the upload may succeed but the static handler can read from a different directory.
+- Existing source tests cover writer behavior and deletion boundaries, but the inspected tests do not prove configured-path parity through an HTTP GET.
+
+### 5.2 Durability and packaging
+
+- Local filesystem storage is the only implementation observed in the legacy service.
+- No object-storage provider, persistent-volume declaration, deployment mount, backup policy, restore test, replication, or cross-instance shared-storage guarantee was verified in this source pass.
+- The source tree contains UUID-named images beneath `src/main/resources/static/uploads/`; packaged-resource behavior and the runtime upload directory are separate paths. These tracked assets must not be deleted or migrated without provenance and consumer verification.
+- Container replacement, ephemeral filesystems, multi-replica deployment, and disaster recovery behavior remain unverified.
+
+## 6. Migration boundary and required decisions
+
+Do not migrate the legacy service wholesale or introduce a storage adapter that silently assumes every asset is public, tenant-owned, store-owned, local-disk-backed, or permanent.
+
+Before production storage and delivery behavior is selected, define:
+1. Asset classes and visibility: public catalog media versus private tenant/store media, including whether any current or future media is confidential.
+2. Ownership and authorization: tenant/store cardinality and user assignment semantics (OAD-001/OAD-004), including which actors may upload, replace, read, and delete each asset class.
+3. API and URL compatibility: whether existing root-relative URLs remain supported, and how new upload/download/delete contracts evolve without breaking deployed clients (OAD-018).
+4. Lifecycle and consistency: staging/finalization, reference ownership, replacement semantics, deletion timing, orphan cleanup, retry/reconciliation, retention, and backup/restore requirements. Durable asynchronous cleanup should be assessed against the event-delivery baseline (OAD-019); audit-worthy media mutations must fit the eventual audit contract (OAD-027).
+5. Deployment storage guarantee: local persistent volume versus object storage, path configuration, multi-instance access, limits, observability, and recovery objectives.
+
+A framework-neutral storage port may be designed once its required semantics are explicit, but its contract must not bake in an unapproved public URL or ownership model. A filesystem adapter alone does not solve access control, durability, or database/file consistency.
+
+## 7. Recommended bounded implementation sequence
+
+1. Preserve the current legacy consumer as the runtime source of truth while documenting and testing the concrete writer/reader path mismatch.
+2. Decide public/private media classification and tenant/store ownership before implementing new delivery or authorization.
+3. Define an application-owned storage contract around opaque object identity and explicit metadata/visibility; keep filesystem/object-store details in infrastructure.
+4. Define staged upload and reference-commit semantics, then reliable deletion/cleanup and reconciliation behavior.
+5. Implement authenticated/private delivery separately from intentionally public catalog-media delivery.
+6. Migrate one catalog consumer at a time behind compatibility tests; verify URL/reference behavior before removing legacy code.
+7. Verify deployment persistence, backup/restore, multi-instance behavior, and security controls before declaring media migration complete.
+
+## 8. Verification still required
+
+- HTTP integration test proving the effective configured writer and static-reader locations are identical.
+- Tests for create/replace/delete failure ordering and compensation/reconciliation.
+- Authorization tests proving public and private asset classes cannot cross access boundaries.
+- Tests for object-key traversal, symlinks, MIME/content mismatch, oversized streams, and storage failures at each stage.
+- Deployment evidence for persistent storage, multi-replica access, backup/restore, retention, and orphan cleanup.
+- Consumer compatibility tests for item/category create, read, replace, and delete paths.
+
+## 9. Conclusion
+
+The existing image upload policy and content detector are useful extracted capabilities, not a completed media module. The next safe step is to settle media visibility/ownership and consistency contracts, then implement a narrow storage abstraction and tests. The current public local-filesystem implementation remains legacy and must not be described as private, durable, or tenant-isolated.
