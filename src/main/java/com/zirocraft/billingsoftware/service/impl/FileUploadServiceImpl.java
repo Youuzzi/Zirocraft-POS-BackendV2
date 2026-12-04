@@ -11,6 +11,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
+import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.util.Map;
 import java.util.UUID;
@@ -49,10 +50,11 @@ public class FileUploadServiceImpl implements FileUploadService {
             throw new BusinessException("Hanya file gambar JPG, PNG, WEBP, atau GIF yang diizinkan!");
         }
 
+        Path destination = null;
         try {
             Path root = uploadRoot();
             String fileName = UUID.randomUUID() + extension;
-            Path destination = root.resolve(fileName).normalize();
+            destination = root.resolve(fileName).normalize();
             if (!destination.startsWith(root) || destination.equals(root)) {
                 throw new BusinessException("Lokasi penyimpanan file tidak valid.");
             }
@@ -63,6 +65,7 @@ public class FileUploadServiceImpl implements FileUploadService {
         } catch (BusinessException exception) {
             throw exception;
         } catch (IOException exception) {
+            cleanupPartialUpload(destination, exception);
             log.error("Unable to store uploaded image: {}", exception.getClass().getSimpleName());
             throw new BusinessException("Sistem gagal menyimpan file ke server.");
         }
@@ -79,10 +82,22 @@ public class FileUploadServiceImpl implements FileUploadService {
             Path candidate = root.resolve(fileName).normalize();
             if (!candidate.startsWith(root) || candidate.equals(root)
                     || Files.isSymbolicLink(candidate)) return false;
+            // Treat an already-absent file as successful cleanup so retries are idempotent.
+            if (Files.notExists(candidate, LinkOption.NOFOLLOW_LINKS)) return true;
             return Files.deleteIfExists(candidate);
         } catch (IOException exception) {
             log.error("Unable to delete uploaded image: {}", exception.getClass().getSimpleName());
             return false;
+        }
+    }
+
+    private void cleanupPartialUpload(Path destination, IOException uploadFailure) {
+        if (destination == null) return;
+        try {
+            Files.deleteIfExists(destination);
+        } catch (IOException cleanupFailure) {
+            uploadFailure.addSuppressed(cleanupFailure);
+            log.error("Unable to remove partial uploaded image after a failed write", cleanupFailure);
         }
     }
 
