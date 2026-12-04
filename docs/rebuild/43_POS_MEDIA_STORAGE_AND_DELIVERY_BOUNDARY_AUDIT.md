@@ -107,7 +107,7 @@ A framework-neutral storage port may be designed once its required semantics are
 ## 8. Verification still required
 
 - HTTP integration test proving the effective configured writer and static-reader locations are identical.
-- Unit tests cover transaction callback behavior (rollback cleanup, commit retention, after-commit deletion, and non-propagation of cleanup failures), partial stream-copy cleanup, and idempotent deletion of absent files. Focused legacy service tests now exercise item/category create rollback, item replacement rollback preserving the old image, category deletion after commit, and category validation before upload. End-to-end HTTP/database integration and durable compensation/reconciliation remain required.
+- Unit tests cover transaction callback behavior (rollback cleanup, commit retention, after-commit deletion, and non-propagation of cleanup failures), partial stream-copy cleanup, and idempotent deletion of absent files. Focused legacy service tests now exercise item/category create rollback, item replacement rollback preserving the old image, item replacement commit deleting the previous image only after commit, category deletion commit/rollback ordering, and category validation before upload. End-to-end HTTP/database integration and durable compensation/reconciliation remain required.
 - Authorization tests proving public and private asset classes cannot cross access boundaries.
 - Tests for object-key traversal, symlinks, MIME/content mismatch, oversized streams, and storage failures at each stage.
 - Deployment evidence for persistent storage, multi-replica access, backup/restore, retention, and orphan cleanup.
