@@ -1,17 +1,17 @@
 # POS Media Storage and Delivery Boundary Audit
 
 **Document ID:** ZP-REBUILD-044  
-**Version:** 1.4  
-**Date:** 2026-12-04  
+**Version:** 1.5  
+**Date:** 2026-12-05  
 **Status:** READ-ONLY LEGACY SOURCE AUDIT — no storage, visibility, retention, or delivery policy approved  
-**Baseline commit:** `4837e24168d8f677eb73c292dca2ec1c86cda180`  
+**Baseline commit:** `5e57965c955da25b8f61232ac664cbf153bcc96d`  
 **Related:** GAP-072, OAD-001, OAD-004, OAD-018, OAD-019, OAD-027
 
 ## 1. Purpose and evidence boundary
 
 This audit traces the existing POS image upload, replacement, deletion, persistence-reference, and HTTP delivery paths to define the safe migration boundary for `core.media`.
 
-It is a source inspection, not a penetration test, production storage inspection, backup/retention review, or approval of public/private asset policy. The baseline includes the merged media policy and content-detection slices (PRs #86–#88) and documentation reconciliation (PR #89).
+It is a source inspection, not a penetration test, production storage inspection, backup/retention review, or approval of public/private asset policy. The source baseline includes the merged media policy, content-detection, storage-path, and transaction-safety slices through PR #96. This revision records additional Spring/MySQL/HTTP integration coverage introduced alongside this audit update; CI results are the evidence for that test run.
 
 ## 2. Executive findings
 
@@ -106,8 +106,8 @@ A framework-neutral storage port may be designed once its required semantics are
 
 ## 8. Verification still required
 
-- HTTP integration test proving the effective configured writer and static-reader locations are identical.
-- Unit tests cover transaction callback behavior (rollback cleanup, commit retention, after-commit deletion, and non-propagation of cleanup failures), partial stream-copy cleanup, and idempotent deletion of absent files. Focused legacy service tests now exercise item/category create rollback, item replacement rollback preserving the old image, item replacement commit deleting the previous image only after commit, category deletion commit/rollback ordering, and category validation before upload. End-to-end HTTP/database integration and durable compensation/reconciliation remain required.
+- Spring integration coverage now runs the legacy `CategoryService` through its real Spring transaction proxy against MySQL 8.4 Testcontainers and a real temporary filesystem directory. It verifies category-create rollback removes the uploaded file, category-delete commit removes the old file only after the database update commits, and the configured upload is retrievable through the running HTTP server at `/api/v1.0/uploads/**`. This covers the category path and the current public legacy route only; it does not establish private-media authorization, production-volume durability, or multi-instance behavior.
+- Unit tests cover transaction callback behavior (rollback cleanup, commit retention, after-commit deletion, and non-propagation of cleanup failures), partial stream-copy cleanup, and idempotent deletion of absent files. Focused legacy service tests also exercise item/category create rollback, item replacement rollback preserving the old image, item replacement commit deleting the previous image only after commit, category deletion commit/rollback ordering, and category validation before upload. Durable compensation/reconciliation remains required.
 - Authorization tests proving public and private asset classes cannot cross access boundaries.
 - Tests for object-key traversal, symlinks, MIME/content mismatch, oversized streams, and storage failures at each stage.
 - Deployment evidence for persistent storage, multi-replica access, backup/restore, retention, and orphan cleanup.
@@ -115,4 +115,4 @@ A framework-neutral storage port may be designed once its required semantics are
 
 ## 9. Conclusion
 
-The existing image upload policy and content detector are useful extracted capabilities, not a completed media module. The next safe step is to settle media visibility/ownership and consistency contracts, then implement a narrow storage abstraction and tests. The current public local-filesystem implementation remains legacy and must not be described as private, durable, or tenant-isolated.
+The existing image upload policy and content detector are useful extracted capabilities, not a completed media module. The new integration tests provide bounded evidence for the legacy category transaction callbacks and current HTTP delivery route; they do not approve a media policy or complete the media module. The next safe step is to settle media visibility/ownership and consistency contracts, then implement a narrow storage abstraction and tests. The current public local-filesystem implementation remains legacy and must not be described as private, durable, or tenant-isolated.
