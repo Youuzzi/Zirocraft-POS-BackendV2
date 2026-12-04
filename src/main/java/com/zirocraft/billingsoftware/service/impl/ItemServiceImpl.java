@@ -45,12 +45,13 @@ public class ItemServiceImpl implements ItemService {
     public ItemResponse add(ItemRequest request, MultipartFile file) {
         Long storeId = StoreContext.getStoreId();
 
-        String imgUrl = fileUploadService.uploadFile(file);
-        String cleanName = sanitizer.cleanTextOnly(request.getName());
-
         CategoryEntity category = categoryRepository
                 .findByStoreIdAndExternalIdAndDeletedAt(storeId, request.getCategoryId(), 0L)
                 .orElseThrow(() -> new BusinessException("Kategori tidak valid atau sudah dihapus"));
+
+        String cleanName = sanitizer.cleanTextOnly(request.getName());
+        String imgUrl = fileUploadService.uploadFile(file);
+        UploadFileTransactionLifecycle.deleteOnRollback(fileUploadService, imgUrl);
 
         String finalSku = (request.getSku() != null && !request.getSku().isBlank())
                 ? request.getSku().trim().toUpperCase()
@@ -120,12 +121,19 @@ public class ItemServiceImpl implements ItemService {
         item.setSku(request.getSku());
         item.setBarcode(request.getBarcode());
 
-        if (file != null && !file.isEmpty()) {
-            fileUploadService.deleteFile(item.getImgUrl());
-            item.setImgUrl(fileUploadService.uploadFile(file));
+        String previousImageUrl = item.getImgUrl();
+        boolean imageReplaced = file != null && !file.isEmpty();
+        if (imageReplaced) {
+            String replacementImageUrl = fileUploadService.uploadFile(file);
+            UploadFileTransactionLifecycle.deleteOnRollback(fileUploadService, replacementImageUrl);
+            item.setImgUrl(replacementImageUrl);
         }
 
-        return convertToResponse(itemRepository.save(item));
+        ItemEntity savedItem = itemRepository.save(item);
+        if (imageReplaced && previousImageUrl != null && !previousImageUrl.equals(savedItem.getImgUrl())) {
+            UploadFileTransactionLifecycle.deleteAfterCommit(fileUploadService, previousImageUrl);
+        }
+        return convertToResponse(savedItem);
     }
 
     @Override
