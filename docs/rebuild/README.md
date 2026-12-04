@@ -89,4 +89,4 @@ Both rebuild audit documents are design/discovery artifacts only. They do not ap
 
 47. `44_POS_MEDIA_POLICY_AND_STORAGE_BOUNDARY_DECISION_BRIEF.md` — decision-ready alternatives for public/private/internal media, ownership, URL compatibility, staged lifecycle, audit and recovery; hybrid policy recommended, owner decision and OAD dependencies remain open.
 
-48. `43_POS_MEDIA_STORAGE_AND_DELIVERY_BOUNDARY_AUDIT.md` — updated with Spring/MySQL transaction integration for category lifecycle and item-image replacement plus live HTTP delivery evidence; no media visibility or storage policy approved.
+48. `43_POS_MEDIA_STORAGE_AND_DELIVERY_BOUNDARY_AUDIT.md` — updated with Spring/MySQL transaction integration for category lifecycle, item create rollback, item-image replacement, and live HTTP delivery; no media visibility or storage policy approved.
