@@ -120,6 +120,8 @@ No change to `main`, PR merge, production cutover, or irreversible external data
 - [Phase 1 Runtime Configuration, Resource, and Packaging Audit](../rebuild/40_PHASE1_RUNTIME_CONFIGURATION_RESOURCE_AND_PACKAGING_AUDIT.md) — records legacy versus POS profile behavior, packaged default entry point, tracked static media, and missing packaged-runtime verification; partial evidence only.
 - [Phase 1 Transaction, Concurrency, and Lock-Boundary Audit](../rebuild/41_PHASE1_TRANSACTION_CONCURRENCY_AND_LOCK_BOUNDARY_AUDIT.md) — traces order numbering/idempotency races, multi-item lock ordering, shift serialization, stock-ledger transaction boundaries, and missing concurrent/fault-injection tests; partial evidence only, no runtime or schema remediation approved.
 
+- [POS Media Storage and Delivery Boundary Audit](../rebuild/43_POS_MEDIA_STORAGE_AND_DELIVERY_BOUNDARY_AUDIT.md) — traces legacy upload consumers, public delivery, writer/reader path mismatch, non-atomic lifecycle, and unverified deployment persistence; read-only audit, no policy or runtime change approved.
+
 ## Documentation governance
 
 - Update this index whenever canonical documents are added, moved, superseded, or retired.
