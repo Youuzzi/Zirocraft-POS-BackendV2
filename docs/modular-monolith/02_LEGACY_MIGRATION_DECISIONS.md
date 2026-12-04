@@ -118,3 +118,10 @@ No legacy class is deleted merely because a replacement utility or port exists. 
 - The detector is not yet wired into a new media application service or a legacy consumer. The legacy upload service remains the active runtime path.
 - No storage port/adapter, generated-name policy, URL mapping, deletion workflow, multipart endpoint, tenant/store ownership, or secured media delivery is introduced.
 - `/uploads/**` authorization and deployment persistence/retention remain open security and operations gaps. A detector adapter does not close them.
+
+
+## Media storage and delivery audit follow-up
+
+- ZP-REBUILD-044 traces the active legacy upload consumers, public `/uploads/**` route, configured writer/static-reader path mismatch, non-atomic filesystem/database side effects, and unverified deployment durability.
+- The audit is read-only. It does not authorize a storage adapter, public/private visibility assumption, tenant/store ownership model, URL contract, or deletion workflow.
+- Keep the legacy service as the active runtime consumer until approved media contracts and compatibility tests support a staged cutover.

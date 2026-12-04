@@ -83,3 +83,5 @@ Both rebuild audit documents are design/discovery artifacts only. They do not ap
 44. `41_PHASE1_TRANSACTION_CONCURRENCY_AND_LOCK_BOUNDARY_AUDIT.md` — read-only Phase 1 trace of checkout/order-number allocation, idempotency uniqueness, item/ingredient lock ordering, shift coordination, stock-ledger transaction boundaries, and missing concurrent/fault-injection tests; partial evidence only, no runtime or schema remediation approved.
 
 45. `42_OAD_014_CATALOG_MODEL_DECISION_BRIEF.md` — decision-ready alternatives for shared Catalog identity and vertical-owned extensions; Option C recommended for owner review, OAD-014 remains OPEN, and no schema/API/runtime implementation is approved.
+
+46. `43_POS_MEDIA_STORAGE_AND_DELIVERY_BOUNDARY_AUDIT.md` — read-only trace of legacy media consumers, public delivery, storage path mismatch, non-atomic file/database lifecycle, and deployment durability gaps; no media policy or runtime remediation approved.

@@ -1,10 +1,10 @@
 # Current POS Implementation Gap Register
 
 **Document ID:** ZP-REBUILD-021  
-**Version:** 3.9  
+**Version:** 3.10  
 **Date:** 2026-12-04  
 **Status:** VERIFIED SOURCE-BASELINE / GAP REGISTER — not implementation approval  
-**Baseline commit:** `388cefaf3a1b6893cad96c2ace894f579ed5ec9b`  
+**Baseline commit:** `d13cb92663bd3180f36692015c85fd99956d66f7`  
 **Scope:** Current GitHub `main` source and controlled architecture/governance documents.
 
 ## 1. Purpose and evidence rules
@@ -35,7 +35,7 @@ Verified baseline:
 9. PR #82 is merged at `52f5890f5f28c7f207c1563b73d97d3942adff61`: new `CategoryName` and `CatalogItemName` value objects, focused tests, and the existing sanitizer port/adapter are present. These are domain primitives and a technical security capability, not a complete Catalog module or approval of OAD-014.
 10. PR #84 is merged at `592b1340f7c6c436d95eb1a7aa9ad39cc131f0c7`, strengthening ArchUnit enforcement for domain/application/infrastructure/bootstrap dependency direction.
 11. PR #86 and PR #87 are merged at `5e239cf7eea11df31fcb5e0fd3ded1b8caa40b95` and `648ab91eb8acc763db19a4bc103cdc66362009bc`: `core.media.domain.ImageUploadPolicy` and focused policy tests are present, and legacy upload boundary tests cover empty, oversized, and spoofed content.
-12. PR #88 is merged at `388cefaf3a1b6893cad96c2ace894f579ed5ec9b`; the media application now has an `ImageContentTypeDetector` port and an Apache Tika infrastructure adapter under `infrastructure.media`. Six required workflows passed on the exact PR head before merge. This is a detector capability only, not a complete media use case or storage/delivery module.
+12. PR #88 is merged at `388cefaf3a1b6893cad96c2ace894f579ed5ec9b`; the media application now has an `ImageContentTypeDetector` port and an Apache Tika infrastructure adapter under `infrastructure.media`. Six required workflows passed on the exact PR head before merge. PR #89 documentation reconciliation is merged at `d13cb92663bd3180f36692015c85fd99956d66f7`, with six required workflows passing on its exact PR head. This is a detector capability only, not a complete media use case or storage/delivery module.
 
 ## 2A. Runtime and context verification pass (2026-12-02)
 
@@ -195,6 +195,15 @@ The frontend repository `Youuzzi/Zirocraft-POS-FrontendV2` was inspected at comm
 - Local storage, Tika integration, generated names/URLs, deletion, tenant/store ownership, and endpoint wiring remain in legacy or deferred. This slice does not close the public uploads authorization gap.
 - **Migration status:** policy primitive implemented and unit-tested; no media upload use case or legacy consumer cutover is claimed.
 
+## 2P. Media storage, consumer, and delivery boundary audit (2026-12-04)
+
+- Read-only audit ZP-REBUILD-044 traces the active legacy media consumers and serving path. Production callers are `ItemServiceImpl` (create/replace) and `CategoryServiceImpl` (create/delete); no new-runtime consumer is present.
+- `SecurityConfig` permits `/uploads/**`, `TenantFilter` skips it, and `WebConfig` serves it as static resources. This is public delivery without tenant/store authorization; acceptable only for deliberately public assets, not private tenant media.
+- `FileUploadServiceImpl` honors `app.upload.dir`, but `WebConfig` hardcodes `<user.dir>/uploads`. Default relative paths align; overridden relative/absolute paths can cause successful writes that are not served from the same directory (UP-01).
+- File writes/deletes occur inside transactional service methods but are not transactional with database changes. Item/category create can orphan files; replacement/deletion can leave database references to missing files after later failure. No durable cleanup/reconciliation process was found.
+- Tracked files exist under `src/main/resources/static/uploads/`; provenance, ownership, intended visibility, deployment persistence, backup/restore, and retention remain unverified.
+- **Migration status:** policy and detector primitives are implemented; storage, object metadata, media ownership, visibility policy, lifecycle consistency, secure delivery, and legacy consumer cutover remain open. See ZP-REBUILD-044.
+
 ## 3. Verified implementation gaps
 
 | ID | Priority | Area | Current evidence | Gap / consequence | Required next evidence or action | Decision dependency |
@@ -273,7 +282,7 @@ The frontend repository `Youuzzi/Zirocraft-POS-FrontendV2` was inspected at comm
 | GAP-069 | P1 | Frontend API endpoint and payload contracts drift from controller mappings | Refresh/logout paths and logout body differ; multipart catalog operations, category update, user operations, product filters, and payment parameters do not match inspected controller mappings | Client calls can fail, silently omit required data, or deserialize a different response shape than declared | Reconcile each consumer against the approved OpenAPI contract; verify method/path/content-type/request/response/status semantics with consumer contract tests before enabling integration | OAD-018, OAD-028 |
 | GAP-070 | P1 | Frontend success-envelope and pagination assumptions are not pinned to backend responses | Services assume a universal ApiResponse.data envelope while inspected controllers return direct DTO/entity/list/page values; pagination metadata fields match the legacy wrapper but no automated consumer contract test pins that compatibility | Consumers can read undefined nested data or mis-handle page navigation and empty results | Establish one documented response policy, generate/pin OpenAPI schemas, and add contract tests for envelope, pagination metadata, status codes, and empty-page behavior | OAD-018 |
 | GAP-071 | P1 | Demo/local feature state can be mistaken for persisted business truth | Product and Shift contexts use seeded/local browser state; RBAC role state and permission checks are client-controlled presentation mechanisms | Catalog, shift, cash, and permission state can diverge from server-owned business state and must not authorize or finalize operational actions | Replace demo contexts incrementally with server-backed workflows only after owning backend modules/contracts exist; enforce all authorization and financial/inventory invariants server-side | OAD-024, OAD-027 |
-| GAP-072 | P2 | Media upload policy and storage boundary | `core.media.domain.ImageUploadPolicy` owns size/type acceptance; `core.media.application.port.ImageContentTypeDetector` and `infrastructure.media.ApacheTikaImageContentTypeDetector` isolate content-based detection. Legacy upload service still owns filesystem writes/deletes, URL generation, and endpoint consumption | Policy and detector extraction are technical capabilities only; legacy storage, public upload authorization, tenant/store ownership, retention, and deployment persistence remain unverified | Define media ownership and storage contract; implement storage ports/adapters and secured delivery only after tenant/API/storage decisions; migrate consumers and remove legacy service after cutover evidence | OAD-001, OAD-004, OAD-018, OAD-027 |
+| GAP-072 | P2 | Media upload policy and storage boundary | Policy and content detection primitives are isolated in `core.media`; legacy item/category services still own file lifecycle and URL references. ZP-REBUILD-044 records public `/uploads/**` delivery, the `app.upload.dir` versus `WebConfig` path mismatch (UP-01), non-atomic filesystem/database side effects, and unverified deployment durability/asset provenance | Extraction is not an operational media module; public route has no tenant/store authorization, file effects cannot roll back with DB transactions, and persistence/retention/backup guarantees are not verified | Decide asset visibility and tenant/store ownership; define storage, URL/API compatibility, staging/finalization, deletion/reconciliation, and deployment durability; implement secured delivery and migrate consumers only after approved contracts | OAD-001, OAD-004, OAD-018, OAD-019, OAD-027 |
 
 ## 4. OAD decision readiness map
 
@@ -354,4 +363,5 @@ Revalidate this register against current `main` before each implementation wave.
 | 3.6 | 2026-12-04 | Rebased on PR #84 merge; recorded stronger ArchUnit enforcement and corrected GAP-001 to distinguish verified packaged POS process launch from still-open production cutover readiness | Prior revision |
 | 3.7 | 2026-12-04 | Recorded the evidence-backed image upload validation policy extraction under core.media; explicitly retained storage, authorization, and consumer migration gaps | Prior revision |
 | 3.8 | 2026-12-04 | Rebased on post-PR-87 main; recorded image content-detection port and Apache Tika adapter while retaining storage, authorization, and consumer migration gaps | Prior revision |
-| 3.9 | 2026-12-04 | Rebased on PR #88 merge commit; recorded exact-head six-workflow success and retained media storage, authorization, and consumer migration gaps | Current revision |
+| 3.9 | 2026-12-04 | Rebased on PR #88 merge commit; recorded exact-head six-workflow success and retained media storage, authorization, and consumer migration gaps | Prior revision |
+| 3.10 | 2026-12-04 | Rebased on PR #89 merge; recorded media consumer, public delivery, storage-path mismatch, non-atomic lifecycle and deployment evidence in ZP-REBUILD-044 | Current revision |
