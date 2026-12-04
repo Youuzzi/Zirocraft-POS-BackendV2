@@ -126,7 +126,7 @@ class LegacyMediaSpringTransactionHttpIntegrationTest {
     }
 
     @Test
-    void categoryUploadIsRemovedWhenRealDatabaseInsertRollsBack() {
+    void categoryUploadIsRemovedWhenRealDatabaseInsertRollsBack() throws IOException {
         CategoryRequest invalidRequest = CategoryRequest.builder()
                 .name(null)
                 .description("Rollback integration test")
