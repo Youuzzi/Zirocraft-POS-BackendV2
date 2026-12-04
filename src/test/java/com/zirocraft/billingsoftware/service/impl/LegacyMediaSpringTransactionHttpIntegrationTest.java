@@ -91,6 +91,16 @@ class LegacyMediaSpringTransactionHttpIntegrationTest {
         Files.createDirectories(UPLOAD_DIRECTORY);
         clearUploadDirectory();
         jdbcTemplate.update("DELETE FROM tbl_category WHERE store_id = ?", STORE_ID);
+        jdbcTemplate.update("DELETE FROM tbl_stores WHERE id = ?", STORE_ID);
+        jdbcTemplate.update("DELETE FROM tbl_tenants WHERE id = ?", STORE_ID);
+        jdbcTemplate.update(
+                "INSERT INTO tbl_tenants (id, external_id, name, business_segment, size_tier) VALUES (?, ?, ?, ?, ?)",
+                STORE_ID, UUID.randomUUID().toString(), "Media integration tenant", "OTHER", "UMKM"
+        );
+        jdbcTemplate.update(
+                "INSERT INTO tbl_stores (id, external_id, tenant_id, name) VALUES (?, ?, ?, ?)",
+                STORE_ID, UUID.randomUUID().toString(), STORE_ID, "Media integration store"
+        );
     }
 
     @AfterEach
