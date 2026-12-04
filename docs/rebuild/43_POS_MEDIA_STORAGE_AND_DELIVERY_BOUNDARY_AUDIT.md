@@ -1,10 +1,10 @@
 # POS Media Storage and Delivery Boundary Audit
 
 **Document ID:** ZP-REBUILD-044  
-**Version:** 1.0  
+**Version:** 1.1  
 **Date:** 2026-12-04  
 **Status:** READ-ONLY LEGACY SOURCE AUDIT — no storage, visibility, retention, or delivery policy approved  
-**Baseline commit:** `d13cb92663bd3180f36692015c85fd99956d66f7`  
+**Baseline commit:** `a545f109755451ca9d4b76dcbefd45f7453263c3`  
 **Related:** GAP-072, OAD-001, OAD-004, OAD-018, OAD-019, OAD-027
 
 ## 1. Purpose and evidence boundary
@@ -18,7 +18,7 @@ It is a source inspection, not a penetration test, production storage inspection
 1. The new `com.zirocraft.pos.core.media` area currently contains an image upload policy, an application-owned content-detection port, and an Apache Tika adapter. It has no upload use case, storage port/adapter, asset metadata persistence, ownership model, or delivery controller.
 2. The active upload path remains legacy. `ItemServiceImpl` and `CategoryServiceImpl` call legacy `FileUploadService`; its implementation detects content, writes to local disk, creates UUID filenames, returns public `/uploads/{filename}` URLs, and deletes files.
 3. Both legacy security and tenant filters explicitly exempt `/uploads/**`; `WebConfig` serves the path as static resources. The route is therefore public and has no tenant/store authorization at delivery time. This may be acceptable for deliberately public catalog imagery, but it is not a safe delivery mechanism for private media.
-4. There is a concrete storage/serving configuration mismatch: the writer honors `app.upload.dir`, while `WebConfig` hardcodes `<user.dir>/uploads`. The default relative configuration aligns; an overridden relative or absolute directory can accept an upload but serve from a different location.
+4. The original storage/serving configuration mismatch (UP-01) is addressed in the follow-up change: both `FileUploadServiceImpl` and `WebConfig` use `UploadDirectoryResolver`, which resolves relative values against `user.dir` and preserves normalized absolute values. Focused tests cover both resolution modes. This verifies path-resolution parity, not an end-to-end HTTP GET or production filesystem deployment.
 5. File operations are external side effects inside database transaction methods. Item creation can orphan a file if later database work fails; replacement deletes the old file before the new upload/database commit; category deletion deletes the file before the database delete. Database rollback cannot restore an already deleted file, and no durable cleanup/reconciliation workflow was found.
 6. The repository contains tracked image files under `src/main/resources/static/uploads/`. Their provenance, business ownership, intended visibility, deployment packaging need, and retention are not established by source inspection.
 
@@ -68,14 +68,11 @@ A UUID filename is not an authorization policy. Do not store private documents, 
 
 ## 5. Storage configuration and deployment evidence
 
-### 5.1 Writer/reader path mismatch
+### 5.1 Writer/reader path parity (UP-01 addressed)
 
-The writer resolves `app.upload.dir` (default `uploads`) against `user.dir` when relative, normalizes the absolute path, and creates the directory. The static resource handler independently hardcodes `user.dir/uploads`.
+Both the upload writer and static resource handler now call `UploadDirectoryResolver.resolve(app.upload.dir)`. Relative values resolve against `user.dir`; absolute values are normalized and preserved. `UploadDirectoryResolverTest` covers both modes.
 
-Consequences:
-- With the default relative value, writer and reader paths align.
-- With an overridden relative or absolute value, the upload may succeed but the static handler can read from a different directory.
-- Existing source tests cover writer behavior and deletion boundaries, but the inspected tests do not prove configured-path parity through an HTTP GET.
+This removes the source-level configuration divergence. It does not prove an end-to-end HTTP GET for an uploaded file, production mount durability, or multi-instance visibility; those remain separate verification requirements.
 
 ### 5.2 Durability and packaging
 
@@ -99,7 +96,7 @@ A framework-neutral storage port may be designed once its required semantics are
 
 ## 7. Recommended bounded implementation sequence
 
-1. Preserve the current legacy consumer as the runtime source of truth while documenting and testing the concrete writer/reader path mismatch.
+1. Preserve the current legacy consumer as the runtime source of truth; keep writer/reader directory resolution unified through `UploadDirectoryResolver` and add end-to-end delivery tests before cutover.
 2. Decide public/private media classification and tenant/store ownership before implementing new delivery or authorization.
 3. Define an application-owned storage contract around opaque object identity and explicit metadata/visibility; keep filesystem/object-store details in infrastructure.
 4. Define staged upload and reference-commit semantics, then reliable deletion/cleanup and reconciliation behavior.
