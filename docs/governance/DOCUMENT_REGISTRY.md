@@ -1,7 +1,7 @@
 # ZiroPOS Document Registry
 
 **Document ID:** ZP-GOV-DOC-REG-001
-**Version:** 9.17
+**Version:** 9.18
 **Status:** ACTIVE — authoritative document identity and inventory register
 **Last updated:** 2026-12-04
 **POS runtime packaging and launch verification:** PR #68–#71 merged; PR #70 launches the packaged POS JAR against disposable MySQL and PR #71 verifies startup without legacy environment variables. PR #75/#77 dependency work is recorded separately. PR #84 merged at `592b1340f7c6c436d95eb1a7aa9ad39cc131f0c7`; PR #85 reconciled runtime/boundary evidence. PR #86 extracts the legacy image upload validation policy into `core.media.domain`; storage and consumer cutover remain deferred.
@@ -303,4 +303,4 @@ Non-Markdown assets and application source files are outside this documentation 
 | 9.12 | 2026-12-04 | Recorded the image upload validation policy extraction and its explicit boundary; synchronized the migration ledger and GAP-072 | Prior revision |
 | 9.13 | 2026-12-04 | Recorded the media content-detection port and Apache Tika adapter; synchronized the migration ledger and post-PR-87 gap baseline | Prior revision |
 | 9.14 | 2026-12-04 | Recorded PR #88 merge and exact-head six-workflow success; reconciled the implementation gap register baseline to the merge commit | Prior revision |
-| 9.15 | 2026-12-04 | Registered ZP-REBUILD-044 media storage/delivery audit and synchronized GAP-072 with consumer, access, path-consistency, and lifecycle evidence | Prior revision |\n| 9.16 | 2026-12-04 | Registered ZP-REBUILD-045 decision brief recommending explicit hybrid media classes and ownership/delivery/lifecycle gates; recommendation remains unapproved | Prior revision |\n| 9.17 | 2026-12-04 | Recorded shared upload-directory resolution for writer/static delivery, focused relative/absolute path tests, and UP-01 remediation; media visibility, authorization, lifecycle, and durability gaps remain open | Current revision |
+| 9.15 | 2026-12-04 | Registered ZP-REBUILD-044 media storage/delivery audit and synchronized GAP-072 with consumer, access, path-consistency, and lifecycle evidence | Prior revision |\n| 9.16 | 2026-12-04 | Registered ZP-REBUILD-045 decision brief recommending explicit hybrid media classes and ownership/delivery/lifecycle gates; recommendation remains unapproved | Prior revision |\n| 9.17 | 2026-12-04 | Recorded shared upload-directory resolution for writer/static delivery, focused relative/absolute path tests, and UP-01 remediation; media visibility, authorization, lifecycle, and durability gaps remain open | Prior revision |\n| 9.18 | 2026-12-04 | Recorded transaction-aware rollback cleanup and after-commit deletion callbacks for legacy item/category media, with focused callback tests; durable reconciliation and crash recovery remain open | Current revision |
