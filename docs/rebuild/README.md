@@ -87,6 +87,6 @@ Both rebuild audit documents are design/discovery artifacts only. They do not ap
 46. `43_POS_MEDIA_STORAGE_AND_DELIVERY_BOUNDARY_AUDIT.md` — read-only trace of legacy media consumers, public delivery, storage path mismatch, non-atomic file/database lifecycle, and deployment durability gaps; no media policy or runtime remediation approved.
 
 
-47. `44_POS_MEDIA_POLICY_AND_STORAGE_BOUNDARY_DECISION_BRIEF.md` — decision-ready alternatives for public/private/internal media, ownership, URL compatibility, staged lifecycle, audit and recovery; hybrid policy recommended, owner decision and OAD dependencies remain open.
+47. `44_POS_MEDIA_POLICY_AND_STORAGE_BOUNDARY_DECISION_BRIEF.md` — decision-ready alternatives for public/private/internal media plus a proposed promotion/deletion event inventory for OAD-019 review; hybrid policy and event inventory remain unapproved pending owner decisions.
 
 48. `43_POS_MEDIA_STORAGE_AND_DELIVERY_BOUNDARY_AUDIT.md` — updated with Spring/MySQL transaction integration and live HTTP delivery evidence for legacy category media; no media visibility or storage policy approved.
