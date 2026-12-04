@@ -1,7 +1,7 @@
 # POS Media Storage and Delivery Boundary Audit
 
 **Document ID:** ZP-REBUILD-044  
-**Version:** 1.4  
+**Version:** 1.5  
 **Date:** 2026-12-04  
 **Status:** READ-ONLY LEGACY SOURCE AUDIT — no storage, visibility, retention, or delivery policy approved  
 **Baseline commit:** `4837e24168d8f677eb73c292dca2ec1c86cda180`  
@@ -107,7 +107,9 @@ A framework-neutral storage port may be designed once its required semantics are
 ## 8. Verification still required
 
 - HTTP integration test proving the effective configured writer and static-reader locations are identical.
-- Unit tests cover transaction callback behavior (rollback cleanup, commit retention, after-commit deletion, and non-propagation of cleanup failures), partial stream-copy cleanup, and idempotent deletion of absent files. Focused legacy service tests now exercise item/category create rollback, item replacement rollback preserving the old image, item replacement commit deleting the previous image only after commit, category deletion commit/rollback ordering, and category validation before upload. End-to-end HTTP/database integration and durable compensation/reconciliation remain required.
+- Unit tests cover transaction callback behavior (rollback cleanup, commit retention, after-commit deletion, and non-propagation of cleanup failures), partial stream-copy cleanup, and idempotent deletion of absent files. Focused legacy service tests exercise item/category create rollback, item replacement rollback preserving the old image, item replacement commit deleting the previous image only after commit, category deletion commit/rollback ordering, and category validation before upload.
+- `LegacyMediaSpringIntegrationTest` adds a Spring transaction-proxy test using an actual H2 transaction and the real filesystem upload adapter: a simulated persistence failure rolls back a JDBC write and the registered callback removes the uploaded file; a successful transaction retains both the database write and file. The same test context verifies an HTTP GET through Spring MVC's configured `/uploads/**` resource handler returns bytes from the configured upload directory.
+- The H2 persistence probe uses a mocked `CategoryRepository` that performs JDBC writes; it is not a full JPA/MySQL repository integration test. The MVC test does not load the legacy SecurityFilterChain and therefore does not test authentication/authorization or tenant isolation. Durable compensation/reconciliation, process-crash recovery, production storage durability, and multi-instance delivery remain required.
 - Authorization tests proving public and private asset classes cannot cross access boundaries.
 - Tests for object-key traversal, symlinks, MIME/content mismatch, oversized streams, and storage failures at each stage.
 - Deployment evidence for persistent storage, multi-replica access, backup/restore, retention, and orphan cleanup.
