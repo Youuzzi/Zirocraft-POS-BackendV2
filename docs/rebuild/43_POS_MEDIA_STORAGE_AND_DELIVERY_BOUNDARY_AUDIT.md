@@ -54,14 +54,14 @@ This is an observed legacy behavior, not an approved retention policy. The image
 
 ### 3.4 Transaction and consistency behavior
 
-- Item create is `@Transactional`; it writes the file before validating the referenced category and before saving the item. A later exception can roll back database work but cannot roll back the file write.
-- Item update is `@Transactional`; it deletes the current image before storing the replacement and before the transaction commits. If upload or later database work fails, the prior database URL can point to a file that has already been deleted.
-- Category create writes the file before the category row is saved; a database failure can leave an unreferenced file.
-- Category delete is `@Transactional`, but deletes the file before the database delete. A later database failure can leave the still-persisted category pointing at a missing image.
-- No transactional outbox, durable deletion queue, compensation, orphan sweeper, or storage/database reconciliation process was found in the inspected production source tree.
+- Item create validates the referenced category before uploading. The new upload is registered for best-effort deletion if the surrounding database transaction rolls back.
+- Item update uploads the replacement first, registers the new upload for rollback cleanup, persists the replacement URL, and schedules deletion of the previous image only after database commit.
+- Category create is transactional and registers the uploaded image for rollback cleanup.
+- Category delete soft-deletes the database row first and schedules image deletion only after commit.
+- The upload writer attempts to remove a partial destination if stream copying fails. Deletion of an already-absent managed file is idempotent success. Cleanup callback failures are logged and do not mask the database outcome.
+- These callbacks and immediate cleanup attempts are best-effort only. They are not durable across process crashes; failed deletion can leave orphan files, and there is no transactional outbox, durable deletion queue, compensation, orphan sweeper, or storage/database reconciliation process.
 
-These are consistency risks inferred from the observed operation order; this audit does not claim that a particular production orphan or missing file exists.
-
+These safeguards reduce ordinary transaction failure damage but do not make filesystem effects atomic with the database. This audit does not claim that a particular production orphan or missing file exists.
 ## 4. Delivery and access-control trace
 
 - `SecurityConfig` includes `/uploads/**` in `permitAll()`.
