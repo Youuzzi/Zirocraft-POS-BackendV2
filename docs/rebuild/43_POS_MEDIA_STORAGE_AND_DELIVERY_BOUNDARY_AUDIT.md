@@ -1,10 +1,10 @@
 # POS Media Storage and Delivery Boundary Audit
 
 **Document ID:** ZP-REBUILD-044  
-**Version:** 1.1  
+**Version:** 1.2  
 **Date:** 2026-12-04  
 **Status:** READ-ONLY LEGACY SOURCE AUDIT — no storage, visibility, retention, or delivery policy approved  
-**Baseline commit:** `a545f109755451ca9d4b76dcbefd45f7453263c3`  
+**Baseline commit:** `a2d8e4f7819f8b7505fb8ced5dc39fdf6eb173ae`  
 **Related:** GAP-072, OAD-001, OAD-004, OAD-018, OAD-019, OAD-027
 
 ## 1. Purpose and evidence boundary
@@ -19,7 +19,7 @@ It is a source inspection, not a penetration test, production storage inspection
 2. The active upload path remains legacy. `ItemServiceImpl` and `CategoryServiceImpl` call legacy `FileUploadService`; its implementation detects content, writes to local disk, creates UUID filenames, returns public `/uploads/{filename}` URLs, and deletes files.
 3. Both legacy security and tenant filters explicitly exempt `/uploads/**`; `WebConfig` serves the path as static resources. The route is therefore public and has no tenant/store authorization at delivery time. This may be acceptable for deliberately public catalog imagery, but it is not a safe delivery mechanism for private media.
 4. The original storage/serving configuration mismatch (UP-01) is addressed in the follow-up change: both `FileUploadServiceImpl` and `WebConfig` use `UploadDirectoryResolver`, which resolves relative values against `user.dir` and preserves normalized absolute values. Focused tests cover both resolution modes. This verifies path-resolution parity, not an end-to-end HTTP GET or production filesystem deployment.
-5. File operations are external side effects inside database transaction methods. Item creation can orphan a file if later database work fails; replacement deletes the old file before the new upload/database commit; category deletion deletes the file before the database delete. Database rollback cannot restore an already deleted file, and no durable cleanup/reconciliation workflow was found.
+5. File operations remain external side effects, but legacy service ordering now registers transaction callbacks: item/category create schedules the new upload for deletion on rollback; item replacement schedules old-file deletion only after commit and new-file cleanup on rollback; category deletion schedules file deletion only after commit. Item creation validates its category before uploading, and category creation is now transactional. These callbacks reduce orphan/dangling-reference risk during ordinary transaction outcomes, but are not durable across process crashes. A failed after-commit deletion can still leave an orphan; no durable cleanup/reconciliation workflow was found.
 6. The repository contains tracked image files under `src/main/resources/static/uploads/`. Their provenance, business ownership, intended visibility, deployment packaging need, and retention are not established by source inspection.
 
 ## 3. Consumer and write-path trace
@@ -107,7 +107,7 @@ A framework-neutral storage port may be designed once its required semantics are
 ## 8. Verification still required
 
 - HTTP integration test proving the effective configured writer and static-reader locations are identical.
-- Tests for create/replace/delete failure ordering and compensation/reconciliation.
+- Unit tests for transaction callback behavior (rollback cleanup, commit retention, and after-commit deletion) are present. End-to-end service tests for create/replace/delete failure ordering and durable compensation/reconciliation remain required.
 - Authorization tests proving public and private asset classes cannot cross access boundaries.
 - Tests for object-key traversal, symlinks, MIME/content mismatch, oversized streams, and storage failures at each stage.
 - Deployment evidence for persistent storage, multi-replica access, backup/restore, retention, and orphan cleanup.
