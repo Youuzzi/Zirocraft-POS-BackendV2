@@ -12,7 +12,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.Map;
 import java.util.UUID;
 
@@ -29,10 +28,8 @@ public class FileUploadServiceImpl implements FileUploadService {
 
     public FileUploadServiceImpl(
             @Value("$" + "{app.upload.dir:uploads}") String uploadDirectory) {
-        Path configured = Paths.get(uploadDirectory);
-        this.configuredUploadDirectory = (configured.isAbsolute()
-                ? configured : Paths.get(System.getProperty("user.dir")).resolve(configured))
-                .toAbsolutePath().normalize();
+        this.configuredUploadDirectory = com.zirocraft.billingsoftware.config.UploadDirectoryResolver
+                .resolve(uploadDirectory);
     }
 
     @Override
