@@ -146,6 +146,51 @@ class LegacyMediaServiceTransactionFailureTest {
         verify(categories).delete(existing);
     }
 
+    @Test
+    void itemReplacementDeletesPreviousImageOnlyAfterCommit() {
+        CategoryEntity category = category("category-1", "Drinks");
+        ItemEntity existing = ItemEntity.builder()
+                .storeId(STORE_ID)
+                .externalId("item-1")
+                .name("Old item")
+                .price(BigDecimal.valueOf(500))
+                .stock(BigDecimal.TEN)
+                .category(category)
+                .imgUrl("/uploads/old-item.png")
+                .createdAt(1L)
+                .build();
+        when(items.findByStoreIdAndExternalIdAndDeletedAt(STORE_ID, "item-1", 0L))
+                .thenReturn(Optional.of(existing));
+        when(users.findByStoreIdAndEmailAndDeletedAt(STORE_ID, "operator@example.test", 0L))
+                .thenReturn(Optional.empty());
+        when(uploads.uploadFile(any())).thenReturn("/uploads/replacement.png");
+        when(items.save(any(ItemEntity.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        TransactionSynchronizationManager.initSynchronization();
+
+        itemService().update("item-1", itemRequest("category-1"), nonEmptyUpload());
+
+        verify(uploads, never()).deleteFile(any());
+        synchronizations().forEach(TransactionSynchronization::afterCommit);
+        verify(uploads).deleteFile("/uploads/old-item.png");
+        verify(uploads, never()).deleteFile("/uploads/replacement.png");
+    }
+
+    @Test
+    void categoryDeleteKeepsImageWhenDatabaseTransactionRollsBack() {
+        CategoryEntity existing = category("category-1", "Drinks");
+        existing.setImgUrl("/uploads/category.png");
+        when(categories.findByStoreIdAndExternalIdAndDeletedAt(STORE_ID, "category-1", 0L))
+                .thenReturn(Optional.of(existing));
+        TransactionSynchronizationManager.initSynchronization();
+        CategoryServiceImpl service = new CategoryServiceImpl(categories, uploads, items, sanitizer);
+
+        service.delete("category-1");
+
+        synchronizations().forEach(
+                sync -> sync.afterCompletion(TransactionSynchronization.STATUS_ROLLED_BACK));
+        verify(uploads, never()).deleteFile("/uploads/category.png");
+    }
+
     private ItemServiceImpl itemService() {
         return new ItemServiceImpl(uploads, categories, items, sanitizer, audit, stockLedger, users);
     }
