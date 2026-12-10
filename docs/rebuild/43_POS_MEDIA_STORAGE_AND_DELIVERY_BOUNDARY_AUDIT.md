@@ -1,17 +1,17 @@
 # POS Media Storage and Delivery Boundary Audit
 
 **Document ID:** ZP-REBUILD-044  
-**Version:** 1.8  
-**Date:** 2026-12-05  
-**Status:** READ-ONLY LEGACY SOURCE AUDIT — no storage, visibility, retention, or delivery policy approved  
-**Baseline commit:** `e0252888437bc5361ecc6bee23e27e2b926b0c2f`  
+**Version:** 1.9  
+**Date:** 2026-12-10  
+**Status:** READ-ONLY LEGACY SOURCE AND FRONTEND CONTRACT AUDIT — no storage, visibility, retention, or delivery policy approved  
+**Baseline commit:** `7e73dc50cfce8e25cbdd3adb28fbe4fcc8bfbccc`  
 **Related:** GAP-072, OAD-001, OAD-004, OAD-018, OAD-019, OAD-027
 
 ## 1. Purpose and evidence boundary
 
 This audit traces the existing POS image upload, replacement, deletion, persistence-reference, and HTTP delivery paths to define the safe migration boundary for `core.media`.
 
-It is a source inspection, not a penetration test, production storage inspection, backup/retention review, or approval of public/private asset policy. The source baseline includes the merged media policy, content-detection, storage-path, and transaction-safety slices through PR #96. This revision records Spring/MySQL/HTTP integration coverage for category lifecycle and item-image replacement; CI results are the evidence for those test runs.
+It is a source inspection, not a penetration test, production storage inspection, backup/retention review, or approval of public/private asset policy. The source baseline includes the merged media policy, content-detection, storage-path, and transaction-safety slices through PR #102. Spring/MySQL/HTTP integration coverage for category lifecycle, item create rollback, item-image replacement, and HTTP delivery is recorded. This revision adds a read-only cross-repository contract trace against `Youuzzi/Zirocraft-POS-FrontendV2` main; it does not change either repository.
 
 ## 2. Executive findings
 
@@ -26,13 +26,25 @@ It is a source inspection, not a penetration test, production storage inspection
 
 ### 3.1 Consumers
 
-Repository search found production consumers in:
-- `ItemServiceImpl.add`: uploads a required item image before category validation and item persistence.
-- `ItemServiceImpl.update`: when a non-empty replacement is supplied, deletes the existing image and then uploads the replacement.
-- `CategoryServiceImpl.add`: uploads a required category image before saving the category.
-- `CategoryServiceImpl.delete`: deletes the category image before deleting the category row.
+Repository source inspection confirms legacy production consumers:
+- `ItemServiceImpl.add` and `ItemServiceImpl.update` own item image upload/replacement through `FileUploadService`.
+- `CategoryServiceImpl.add` and `CategoryServiceImpl.delete` own category image upload/deletion through `FileUploadService`.
+- Item/category response DTOs expose stored URL strings (`ItemResponse.imageUrl` and `CategoryResponse.imgUrl`).
 
-No new-runtime consumer under `com.zirocraft.pos` was found in the inspected tree. Item/category DTOs expose stored URL strings (for example, `ItemResponse.imageUrl` and category `imgUrl`).
+No new-runtime media consumer under `com.zirocraft.pos` was found in the inspected tree.
+
+### 3.1.1 Frontend contract trace — POS Frontend V2
+
+The private repository `Youuzzi/Zirocraft-POS-FrontendV2` was located and inspected on its `main` branch. This is a source-level comparison, not a deployed-build or browser-runtime test.
+
+- `src/services/entities/CategoryService.ts` defines optional `imgUrl` on request/response types, but `createCategory` and `updateCategory` send ordinary JSON through the shared Axios client.
+- The active `CategoriesPage.tsx` calls `CategoryService`. Its create/edit form has no file input, does not populate `imgUrl` while editing, and renders a color block rather than the returned category image.
+- Backend `CategoryController.addCategory` requires multipart parts named `category` (JSON string) and `file` (required image). The inspected controller has GET, POST, and DELETE mappings but no `PUT /admin/categories/{categoryId}` mapping, while the frontend service calls that PUT route. Therefore category create/update request contracts are not compatible in the inspected source baseline.
+- `src/services/entities/ProductService.ts` defines `imageUrl` only on its response type; product create/update send JSON and do not expose a file parameter. Backend `ItemController` requires multipart `item` plus required `file` for create, and multipart `item` plus optional `file` for update.
+- `ProductsPage.tsx` currently uses local mock products and simulated save/delete behavior; it does not call `ProductService`. `ProductContext.tsx` also initializes dummy product/category data. The ProductService mismatch is therefore a declared service-contract discrepancy, not proof that the current Products page invokes those endpoints.
+- The shared frontend `apiClient.ts` sets `Content-Type: application/json` globally. No explicit multipart upload helper or direct `/uploads/` URL construction was found in the inspected category/product services and pages.
+
+These observations identify frontend/backend integration gaps, not a decision about whether category/item images should remain required, optional, or be removed. Do not silently change the API or frontend behavior as part of storage extraction. Resolve the request/response and image requirement contract under OAD-018, then add cross-repository contract tests before cutover.
 
 ### 3.2 Legacy service behavior
 
@@ -121,4 +133,4 @@ A framework-neutral storage port may be designed once its required semantics are
 
 ## 9. Conclusion
 
-The existing image upload policy and content detector are useful extracted capabilities, not a completed media module. The integration tests provide bounded evidence for legacy category lifecycle, item create rollback, item-image replacement, and the current HTTP delivery route. Source inspection also confirms item soft-delete retains the image reference and does not clean up the file; this behavior remains an unresolved retention/restore policy, not an approved guarantee. None of this evidence approves a media policy or completes the media module. The next safe step is to settle media visibility/ownership and consistency contracts, then implement a narrow storage abstraction and tests. The current public local-filesystem implementation remains legacy and must not be described as private, durable, or tenant-isolated.
+The existing image upload policy and content detector are useful extracted capabilities, not a completed media module. Integration tests provide bounded evidence for legacy category lifecycle, item create rollback, item-image replacement, and the current HTTP delivery route. Item soft-delete retains its image reference and file; this remains an unresolved retention/restore policy. The cross-repository source trace also establishes category request-shape and update-route incompatibilities, plus an item ProductService multipart mismatch that is not currently exercised by ProductsPage because that page uses mock data. These are API/frontend integration gaps, not permission to silently alter image requirements. Resolve OAD-018 and the media ownership/visibility/lifecycle decisions before a coordinated contract migration. The current public local-filesystem implementation remains legacy and must not be described as private, durable, or tenant-isolated.
