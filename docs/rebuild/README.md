@@ -84,9 +84,9 @@ Both rebuild audit documents are design/discovery artifacts only. They do not ap
 
 45. `42_OAD_014_CATALOG_MODEL_DECISION_BRIEF.md` — decision-ready alternatives for shared Catalog identity and vertical-owned extensions; Option C recommended for owner review, OAD-014 remains OPEN, and no schema/API/runtime implementation is approved.
 
-46. `43_POS_MEDIA_STORAGE_AND_DELIVERY_BOUNDARY_AUDIT.md` — read-only trace of legacy media consumers, public delivery, storage path mismatch, non-atomic file/database lifecycle, and deployment durability gaps; no media policy or runtime remediation approved.
+46. `43_POS_MEDIA_STORAGE_AND_DELIVERY_BOUNDARY_AUDIT.md` — read-only trace of legacy media consumers, public delivery, shared upload-directory resolution, best-effort transaction-aware file lifecycle, bounded Spring/MySQL/HTTP tests, item soft-delete retention, and remaining deployment durability gaps; no media policy or runtime remediation approved.
 
 
-47. `44_POS_MEDIA_POLICY_AND_STORAGE_BOUNDARY_DECISION_BRIEF.md` — decision-ready alternatives for public/private/internal media, ownership, URL compatibility, staged lifecycle, audit and recovery; hybrid policy recommended, owner decision and OAD dependencies remain open.
+47. `44_POS_MEDIA_POLICY_AND_STORAGE_BOUNDARY_DECISION_BRIEF.md` — decision-ready alternatives for public/private/internal media, ownership, URL compatibility, staged lifecycle, audit and recovery; v1.1 reconciles verified implementation/test evidence, while the hybrid policy and owner/OAD decisions remain open.
 
 48. `43_POS_MEDIA_STORAGE_AND_DELIVERY_BOUNDARY_AUDIT.md` — updated with Spring/MySQL integration for category lifecycle, item create rollback, item-image replacement, live HTTP delivery, and the legacy item soft-delete retention behavior; no media policy approved.
