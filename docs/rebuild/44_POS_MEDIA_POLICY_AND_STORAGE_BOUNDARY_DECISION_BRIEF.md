@@ -1,9 +1,10 @@
 # POS Media Policy and Storage Boundary Decision Brief
 
 **Document ID:** ZP-REBUILD-045  
-**Version:** 1.0  
-**Date:** 2026-12-04  
+**Version:** 1.1  
+**Date:** 2026-12-10  
 **Status:** DECISION BRIEF — recommendation only; no owner decision or implementation approval  
+**Verified source baseline:** `0f60b309c88192a41425b7787ace991eeae90375`  
 **Related:** ZP-REBUILD-044, GAP-072, OAD-001, OAD-004, OAD-018, OAD-019, OAD-027
 
 ## 1. Decision requested
@@ -20,17 +21,17 @@ This brief is not permission to implement a storage provider, change routes, mig
 
 ## 2. Verified baseline
 
-ZP-REBUILD-044 records the current source evidence:
+ZP-REBUILD-044 v1.8 and the merged media implementation/test changes through PR #102 establish the following current source evidence:
 
-- Active item/category upload consumers remain in the legacy runtime.
-- `/uploads/**` is public and excluded from tenant filtering.
-- The upload writer honors `app.upload.dir`, while static serving independently uses `<user.dir>/uploads`.
-- File writes/deletes are not atomic with database transactions; failure can orphan a new file or leave a persisted URL pointing to a deleted file.
-- Only local filesystem storage was found in the inspected source. Persistent-volume, object-store, multi-instance, backup, restore, and recovery guarantees are unverified.
-- New `core.media` currently has policy and content-detection primitives, not an upload use case, storage adapter, asset metadata, ownership, or delivery implementation.
+- Active item/category upload consumers remain in the legacy runtime. The extracted `core.media` policy and content-detection primitives are not yet an upload use case, storage adapter, asset metadata model, ownership model, or delivery implementation.
+- The writer and static resource handler now share `UploadDirectoryResolver`. Both honor the configured `app.upload.dir`; relative paths resolve against `user.dir` and absolute paths are normalized. Focused tests cover both resolution modes. This fixes the source-level writer/reader path divergence, but does not prove production-volume durability or multi-instance access.
+- The legacy `/uploads/**` route remains public: `SecurityConfig` permits it, `TenantFilter` skips it, and `WebConfig` serves the local filesystem resource. It has no tenant/store authorization or asset visibility metadata. It remains unsuitable for PRIVATE or INTERNAL media.
+- Legacy file lifecycle now has best-effort transaction-aware safeguards: item/category create schedules newly uploaded files for rollback cleanup; item replacement keeps the old file until commit and removes the replacement on rollback; category deletion schedules file cleanup after commit. Partial writes are cleaned up where possible, missing-file deletion is idempotent, and callback failures are logged/contained. These callbacks are not durable across process crashes and do not provide retry or reconciliation.
+- Spring/MySQL 8.4 integration tests exercise category-create rollback, category-delete after-commit cleanup, item-create rollback after a database constraint failure, item-image replacement rollback and after-commit cleanup, and HTTP retrieval through the configured public route. These tests establish bounded legacy behavior only; they do not establish private-media authorization, production storage durability, or multi-instance behavior.
+- Legacy item soft-delete retains the stored `imgUrl` and does not delete the corresponding local file. This is observed behavior, not an approved retention/restore policy. Do not change it until retention, restore, reference-sharing, and audit requirements are decided.
+- Local filesystem storage remains the only implementation observed in the legacy service. Persistent-volume, object-store, backup/restore, replication, multi-instance visibility, and disaster-recovery guarantees remain unverified. Tracked files under `src/main/resources/static/uploads/` must not be moved or deleted without provenance and consumer verification.
 
-These findings are source-level evidence, not proof of a production incident or production deployment configuration.
-
+These findings are source and test evidence, not proof of a production incident or production deployment configuration.
 ## 3. Policy alternatives
 
 ### Option A — Public-only media
