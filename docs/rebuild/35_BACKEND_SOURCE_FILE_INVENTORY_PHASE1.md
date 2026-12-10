@@ -1,10 +1,10 @@
 # Backend Source File Inventory — Phase 1 (Initial Baseline)
 
 **Document ID:** ZP-REBUILD-037  
-**Version:** 1.1  
-**Date:** 2026-12-03  
+**Version:** 1.2  
+**Date:** 2026-12-10  
 **Status:** PHASE 1 WORKING INVENTORY — PARTIAL / NOT EXIT-ACCEPTED  
-**Backend baseline:** `main` after merge `ff9e2b6b5bcc9579052653ffbba1caaa16f54a32`  
+**Backend baseline:** `main` at `5563c6fa6965b5ad15289b0c0cc052b53d942374`  
 **Scope:** backend Java production source, Java tests, and runtime resources  
 **Related:** ZP-ARCH-007 Phase 0–1; ZP-REBUILD-001/002/010/021/036; OAD register
 
@@ -26,17 +26,17 @@ No file is authorized for deletion or relocation by this inventory.
 
 ## 2. Repository baseline and counts
 
-The recursive Git tree contains 279 tracked files overall. The source-focused counts are:
+The recursive Git tree contains 318 tracked files overall at the baseline above. The reconciled source-focused counts are:
 
 | Surface | Count | Evidence |
 |---|---:|---|
-| Production Java files | 132 | Complete path inventory after removal of unused `TenantConfig` |
-| New `com.zirocraft.pos` Java files | 11 | Complete path inventory |
-| Legacy `com.zirocraft.billingsoftware` Java files | 121 | Complete path inventory after removal of unused `TenantConfig` |
-| Java test files | 28 | Complete path inventory |
-| New POS test files | 4 | Complete path inventory |
-| Legacy runtime test files | 24 | Complete path inventory |
-| Main resource files | 11 | Complete path inventory |
+| Production Java files | 151 | Reconciled against recursive Git tree at baseline commit |
+| New `com.zirocraft.pos` Java files | 28 | Reconciled path count; individual source review remains incomplete |
+| Legacy `com.zirocraft.billingsoftware` Java files | 123 | Reconciled path count; individual source review remains incomplete |
+| Java test files | 37 | Reconciled against recursive Git tree at baseline commit |
+| New POS test files | 9 | Reconciled path count; test behavior review remains incomplete |
+| Legacy runtime test files | 28 | Reconciled path count; test behavior review remains incomplete |
+| Main resource files | 11 | Reconciled against recursive Git tree at baseline commit |
 
 The new production namespace currently consists of one Spring Boot entry point, two opaque identifier value objects, and package-info markers. It does not yet contain implemented tenant/store persistence, identity, authorization, catalog, order, payment, shift/cash, inventory, audit, or vertical workflows.
 
@@ -258,6 +258,41 @@ Legacy PlatformMembership/PlatformPermission artifacts require a separate bounda
 | `src/test/java/com/zirocraft/pos/core/store/domain/StoreIdTest.java` | New POS foundation | Keep and expand as new-runtime guard/test | PATH-ONLY / test intent not individually reviewed in this inventory |
 | `src/test/java/com/zirocraft/pos/core/tenant/domain/TenantIdTest.java` | New POS foundation | Keep and expand as new-runtime guard/test | PATH-ONLY / test intent not individually reviewed in this inventory |
 
+### 6.1 Reconciled path delta since the initial inventory
+
+The following 28 Java paths were present at baseline commit `5563c6fa` but absent from the previous path table. They are recorded as a path delta only; candidate ownership labels do not imply completed source review or authorize migration/deletion.
+
+| File | Runtime side | Candidate owner | Candidate disposition | Evidence |
+|---|---|---|---|---|
+| `src/main/java/com/zirocraft/billingsoftware/config/UploadDirectoryResolver.java` | Legacy | Media filesystem path configuration | UNVERIFIED — review callers and runtime configuration | PATH-ONLY / UNVERIFIED |
+| `src/main/java/com/zirocraft/billingsoftware/service/impl/UploadFileTransactionLifecycle.java` | Legacy | Catalog/media file lifecycle | UNVERIFIED — review transaction callbacks and callers | PATH-ONLY / UNVERIFIED |
+| `src/main/java/com/zirocraft/pos/core/catalog/application/package-info.java` | New POS | Core Catalog application package boundary | KEEP as package boundary; verify responsibility | PATH-ONLY / UNVERIFIED |
+| `src/main/java/com/zirocraft/pos/core/catalog/application/port/CatalogContentSanitizer.java` | New POS | Core Catalog application port | KEEP as candidate port; verify contract and adapters | PATH-ONLY / UNVERIFIED |
+| `src/main/java/com/zirocraft/pos/core/catalog/application/port/package-info.java` | New POS | Core Catalog application port boundary | KEEP as package boundary; verify responsibility | PATH-ONLY / UNVERIFIED |
+| `src/main/java/com/zirocraft/pos/core/catalog/domain/CatalogItemName.java` | New POS | Core Catalog domain value object | KEEP as candidate domain primitive; verify invariants | PATH-ONLY / UNVERIFIED |
+| `src/main/java/com/zirocraft/pos/core/catalog/domain/CategoryName.java` | New POS | Core Catalog domain value object | KEEP as candidate domain primitive; verify invariants | PATH-ONLY / UNVERIFIED |
+| `src/main/java/com/zirocraft/pos/core/catalog/domain/package-info.java` | New POS | Core Catalog domain boundary | KEEP as package boundary; verify responsibility | PATH-ONLY / UNVERIFIED |
+| `src/main/java/com/zirocraft/pos/core/catalog/package-info.java` | New POS | Core Catalog module boundary | KEEP as package boundary; verify responsibility | PATH-ONLY / UNVERIFIED |
+| `src/main/java/com/zirocraft/pos/core/media/application/package-info.java` | New POS | Core Media application boundary | KEEP as package boundary; verify responsibility | PATH-ONLY / UNVERIFIED |
+| `src/main/java/com/zirocraft/pos/core/media/application/port/ImageContentTypeDetector.java` | New POS | Core Media application port | KEEP as candidate port; verify contract and adapters | PATH-ONLY / UNVERIFIED |
+| `src/main/java/com/zirocraft/pos/core/media/application/port/package-info.java` | New POS | Core Media application port boundary | KEEP as package boundary; verify responsibility | PATH-ONLY / UNVERIFIED |
+| `src/main/java/com/zirocraft/pos/core/media/domain/ImageUploadPolicy.java` | New POS | Core Media domain policy primitive | KEEP as candidate domain policy; verify invariants | PATH-ONLY / UNVERIFIED |
+| `src/main/java/com/zirocraft/pos/core/media/domain/package-info.java` | New POS | Core Media domain boundary | KEEP as package boundary; verify responsibility | PATH-ONLY / UNVERIFIED |
+| `src/main/java/com/zirocraft/pos/core/media/package-info.java` | New POS | Core Media module boundary | KEEP as package boundary; verify responsibility | PATH-ONLY / UNVERIFIED |
+| `src/main/java/com/zirocraft/pos/infrastructure/media/ApacheTikaImageContentTypeDetector.java` | New POS | Media infrastructure adapter | KEEP as candidate adapter; verify wiring and dependency direction | PATH-ONLY / UNVERIFIED |
+| `src/main/java/com/zirocraft/pos/infrastructure/media/package-info.java` | New POS | Media infrastructure boundary | KEEP as package boundary; verify responsibility | PATH-ONLY / UNVERIFIED |
+| `src/main/java/com/zirocraft/pos/infrastructure/security/OwaspCatalogContentSanitizer.java` | New POS | Catalog infrastructure/security adapter | KEEP as candidate adapter; verify wiring and dependency direction | PATH-ONLY / UNVERIFIED |
+| `src/main/java/com/zirocraft/pos/infrastructure/security/package-info.java` | New POS | Security infrastructure boundary | KEEP as package boundary; verify responsibility | PATH-ONLY / UNVERIFIED |
+| `src/test/java/com/zirocraft/billingsoftware/config/UploadDirectoryResolverTest.java` | Legacy test | Media filesystem path behavior | Retain as behavioral evidence; inspect assertions before migration decision | PATH-ONLY / UNVERIFIED |
+| `src/test/java/com/zirocraft/billingsoftware/service/impl/LegacyMediaServiceTransactionFailureTest.java` | Legacy test | Media transaction failure behavior | Retain as behavioral evidence; inspect assertions before migration decision | PATH-ONLY / UNVERIFIED |
+| `src/test/java/com/zirocraft/billingsoftware/service/impl/LegacyMediaSpringTransactionHttpIntegrationTest.java` | Legacy test | Media transaction/HTTP integration behavior | Retain as behavioral evidence; inspect assertions before migration decision | PATH-ONLY / UNVERIFIED |
+| `src/test/java/com/zirocraft/billingsoftware/service/impl/UploadFileTransactionLifecycleTest.java` | Legacy test | Media transaction lifecycle behavior | Retain as behavioral evidence; inspect assertions before migration decision | PATH-ONLY / UNVERIFIED |
+| `src/test/java/com/zirocraft/pos/core/catalog/domain/CatalogItemNameTest.java` | New POS test | Catalog domain invariant behavior | Keep and review assertions as new-runtime guard | PATH-ONLY / UNVERIFIED |
+| `src/test/java/com/zirocraft/pos/core/catalog/domain/CategoryNameTest.java` | New POS test | Catalog domain invariant behavior | Keep and review assertions as new-runtime guard | PATH-ONLY / UNVERIFIED |
+| `src/test/java/com/zirocraft/pos/core/media/domain/ImageUploadPolicyTest.java` | New POS test | Media domain policy behavior | Keep and review assertions as new-runtime guard | PATH-ONLY / UNVERIFIED |
+| `src/test/java/com/zirocraft/pos/infrastructure/media/ApacheTikaImageContentTypeDetectorTest.java` | New POS test | Media adapter behavior | Keep and review assertions as new-runtime guard | PATH-ONLY / UNVERIFIED |
+| `src/test/java/com/zirocraft/pos/infrastructure/security/OwaspCatalogContentSanitizerTest.java` | New POS test | Catalog sanitizer adapter behavior | Keep and review assertions as new-runtime guard | PATH-ONLY / UNVERIFIED |
+
 The test paths are inventoried but this document does not claim every test was executed or that their current assertions are adequate for the new runtime. Legacy tests are behavioral evidence candidates; each must be mapped to a new module contract and either retained, rewritten, or retired with a reason.
 
 ## 7. Runtime resources and non-Java artifacts
@@ -310,4 +345,14 @@ This inventory does not close Phase 1. Remaining work:
 - Follow-up cleanup deletes `TenantConfig` only after repository-wide source search confirms no production or test references; all other legacy dispositions remain unchanged.
 - No OAD is closed and no role, permission, persistence, or workflow policy is approved.
 - Phase 0 and Phase 1 remain open; this is a partial evidence artifact, not a phase checkpoint.
+- Version 1.2 reconciles the recursive tree counts and adds 28 previously unlisted Java paths; it does not complete the method-level source review or Phase 1 acceptance.
 - The new POS application is still not the configured Maven production entry point.
+
+
+## 11. Revision history
+
+| Version | Date | Description | Status |
+|---|---|---|---|
+| 1.0 | 2026-12-03 | Initial Phase 1 path inventory | Prior revision |
+| 1.1 | 2026-12-03 | Focused source review and initial follow-up inventory notes | Prior revision |
+| 1.2 | 2026-12-10 | Reconciled tracked-file and Java counts against main `5563c6fa`; added 28 previously unlisted Java paths while retaining partial/unverified status | Current revision |
