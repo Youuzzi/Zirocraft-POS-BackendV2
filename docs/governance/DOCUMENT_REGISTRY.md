@@ -1,9 +1,9 @@
 # ZiroPOS Document Registry
 
 **Document ID:** ZP-GOV-DOC-REG-001
-**Version:** 9.24
+**Version:** 9.25
 **Status:** ACTIVE — authoritative document identity and inventory register
-**Last updated:** 2026-12-05
+**Last updated:** 2026-12-10
 **POS runtime packaging and launch verification:** PR #68–#71 merged; PR #70 launches the packaged POS JAR against disposable MySQL and PR #71 verifies startup without legacy environment variables. PR #75/#77 dependency work is recorded separately. PR #84 merged at `592b1340f7c6c436d95eb1a7aa9ad39cc131f0c7`; PR #85 reconciled runtime/boundary evidence. PR #86 extracts the legacy image upload validation policy into `core.media.domain`; PR #96 adds focused service-level transaction failure tests; the subsequent Spring/MySQL/HTTP integration slice adds end-to-end category lifecycle and public-route evidence while storage policy and consumer cutover remain deferred.
 **Authority:** Repository-wide document identity, canonical path, category, version, and recorded status.
 
@@ -291,7 +291,7 @@ Non-Markdown assets and application source files are outside this documentation 
 | ZP-REBUILD-042 | Phase 1 Runtime Configuration, Resource, and Packaging Audit | `docs/rebuild/40_PHASE1_RUNTIME_CONFIGURATION_RESOURCE_AND_PACKAGING_AUDIT.md` | 2.2 | PHASE 1 WORKING AUDIT — PARTIAL / NOT EXIT-ACCEPTED |
 | ZP-REBUILD-043 | Phase 1 Transaction, Concurrency, and Lock-Boundary Audit | `docs/rebuild/41_PHASE1_TRANSACTION_CONCURRENCY_AND_LOCK_BOUNDARY_AUDIT.md` | 1.0 | PHASE 1 WORKING AUDIT — PARTIAL / NOT EXIT-ACCEPTED |
 | ZP-REBUILD-044 | POS Media Storage and Delivery Boundary Audit | `docs/rebuild/43_POS_MEDIA_STORAGE_AND_DELIVERY_BOUNDARY_AUDIT.md` | 1.8 | READ-ONLY LEGACY SOURCE AUDIT — no storage, visibility, retention, or delivery policy approved |
-| ZP-REBUILD-045 | POS Media Policy and Storage Boundary Decision Brief | `docs/rebuild/44_POS_MEDIA_POLICY_AND_STORAGE_BOUNDARY_DECISION_BRIEF.md` | 1.0 | DECISION BRIEF — recommendation only; no owner decision or implementation approval |
+| ZP-REBUILD-045 | POS Media Policy and Storage Boundary Decision Brief | `docs/rebuild/44_POS_MEDIA_POLICY_AND_STORAGE_BOUNDARY_DECISION_BRIEF.md` | 1.1 | DECISION BRIEF — recommendation only; baseline evidence reconciled, no owner decision or implementation approval |
 
 
 | 9.5 | 2026-12-03 | Recorded PR #68 post-merge six-workflow success and POS profile datasource/validate-mode smoke-test hardening | Prior revision |
@@ -313,4 +313,5 @@ Non-Markdown assets and application source files are outside this documentation 
 | 9.21 | 2026-12-05 | Recorded Spring/MySQL 8.4 transaction integration and live HTTP media delivery tests; scope remains legacy category lifecycle and public route, with durable reconciliation and policy decisions still open | Prior revision |
 | 9.22 | 2026-12-05 | Added real MySQL transaction integration for item-image replacement rollback and after-commit cleanup; category lifecycle and HTTP delivery coverage retained, while media policy and durable reconciliation remain open | Prior revision |
 | 9.23 | 2026-12-05 | Added real MySQL integration proving failed item creation rolls back the database insert and removes the new upload; item replacement and category lifecycle evidence retained | Prior revision |
-| 9.24 | 2026-12-05 | Recorded source evidence that legacy item soft-delete retains its image reference and does not delete the file; retention/restore policy remains unresolved | Current revision |
+| 9.24 | 2026-12-05 | Recorded source evidence that legacy item soft-delete retains its image reference and does not delete the file; retention/restore policy remains unresolved | Prior revision |
+| 9.25 | 2026-12-10 | Reconciled ZP-REBUILD-045 with the merged shared path resolver, transaction-aware best-effort cleanup, Spring/MySQL/HTTP integration coverage, and item soft-delete retention evidence; all media policy and ownership decisions remain OPEN | Current revision |
