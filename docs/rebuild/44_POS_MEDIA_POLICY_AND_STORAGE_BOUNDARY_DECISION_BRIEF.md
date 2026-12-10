@@ -1,7 +1,7 @@
 # POS Media Policy and Storage Boundary Decision Brief
 
 **Document ID:** ZP-REBUILD-045  
-**Version:** 1.1  
+**Version:** 1.2  
 **Date:** 2026-12-10  
 **Status:** DECISION BRIEF — recommendation only; no owner decision or implementation approval  
 **Verified source baseline:** `0f60b309c88192a41425b7787ace991eeae90375`  
@@ -32,6 +32,35 @@ ZP-REBUILD-044 v1.8 and the merged media implementation/test changes through PR 
 - Local filesystem storage remains the only implementation observed in the legacy service. Persistent-volume, object-store, backup/restore, replication, multi-instance visibility, and disaster-recovery guarantees remain unverified. Tracked files under `src/main/resources/static/uploads/` must not be moved or deleted without provenance and consumer verification.
 
 These findings are source and test evidence, not proof of a production incident or production deployment configuration.
+
+### 2.1 Tracked asset and persistence-reference inventory
+
+A recursive Git tree inspection of the verified `main` baseline found **8 tracked image paths** under `src/main/resources/static/uploads/`. They represent only **3 distinct Git blob contents**; multiple UUID-prefixed paths are byte-identical duplicates:
+
+| Tracked path | Git blob SHA | Size |
+|---|---|---:|
+| `534b8342-b38a-4c6e-8e87-96546a6e69a2_download_2.jpg` | `2c1218162ae8e97b9ee4fa499d9d8b76c506b040` | 125,837 B |
+| `6dae430a-e5c7-4ba3-b40b-16b6279c994c_Nha_cua_Mi_coffee_photoshoot.jpg` | `6a5d4620c3c053392d4cb1f0d2d0710650fa089f` | 83,048 B |
+| `7cad2cf7-f39b-49cb-a206-ba08010f4cfc_Nha_cua_Mi_coffee_photoshoot.jpg` | `6a5d4620c3c053392d4cb1f0d2d0710650fa089f` | 83,048 B |
+| `7fdf418e-20aa-439d-bc58-bbd5e01b820a_c22404fd59870e99c4f3a9411a35759d.jpg` | `602027104e7dabbc3ac61c9e1c1526bd4e5461a4` | 107,849 B |
+| `b7668476-2192-4d9e-a628-1f59a7e41c4b_c22404fd59870e99c4f3a9411a35759d.jpg` | `602027104e7dabbc3ac61c9e1c1526bd4e5461a4` | 107,849 B |
+| `d4efe4ed-1ba3-4073-96cd-ed78a959e002_Nha_cua_Mi_coffee_photoshoot.jpg` | `6a5d4620c3c053392d4cb1f0d2d0710650fa089f` | 83,048 B |
+| `d58d843f-8753-4d75-8db0-409f88b255ef_Nha_cua_Mi_coffee_photoshoot.jpg` | `6a5d4620c3c053392d4cb1f0d2d0710650fa089f` | 83,048 B |
+| `eee4a3f4-b0f9-4889-ab8a-570c03720e55_Nha_cua_Mi_coffee_photoshoot.jpg` | `6a5d4620c3c053392d4cb1f0d2d0710650fa089f` | 83,048 B |
+
+The repeated blobs establish duplicate repository content, not duplicate database references or safe deletion candidates. No asset has been classified by business owner, tenant/store, intended visibility, licence/provenance, or current usage.
+
+The legacy persistence contract stores URL strings directly:
+- `tbl_items.img_url` and `tbl_category.img_url` are nullable `varchar(255)` in the frozen schema.
+- `ItemEntity.imgUrl` and `CategoryEntity.imgUrl` map those columns. No media asset ID, media metadata relation, ownership reference, visibility classification, or storage-provider key was found in these entity mappings.
+- Item API response maps the stored value to `imageUrl`; category response maps it to `imgUrl`. These are raw URL-string compatibility surfaces.
+- Repository inspection does not expose live production database values or all deployed frontend/client consumers. Therefore the number of persisted references, external hard-coded URLs, production-only files, and orphan status cannot be established from this source pass.
+
+Operational boundary:
+- Tracked classpath assets and runtime upload files configured through `app.upload.dir` are distinct storage populations. A successful lookup in one does not prove presence in the other.
+- The public static handler exposes the configured upload directory at `/uploads/**`; tracked classpath files under `static/uploads/` may also be packaged as application resources. Their effective deployment precedence/packaging must be verified against the actual built artifact and runtime profile before migration.
+- Do not deduplicate, rename, remove, rewrite database URLs, or move these files based only on matching Git blob hashes. First establish DB references, frontend/client consumers, provenance/licensing, deployed filesystem contents, and a rollback-capable mapping plan.
+
 ## 3. Policy alternatives
 
 ### Option A — Public-only media
