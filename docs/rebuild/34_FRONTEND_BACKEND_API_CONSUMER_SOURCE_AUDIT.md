@@ -1,10 +1,10 @@
 # Frontend–Backend API Consumer Source Audit
 
 **Document ID:** ZP-REBUILD-036  
-**Version:** 1.0  
-**Date:** 2026-12-03  
+**Version:** 1.1  
+**Date:** 2026-12-10  
 **Status:** READ-ONLY CROSS-REPOSITORY SOURCE AUDIT — no frontend/runtime remediation or API contract approval  
-**Backend baseline commit:** `fd931372ce0cd90e38190b3cc6f900dd2b2ab287`  
+**Backend baseline commit:** `04280154efce5b61364d9b457e9252af764b8f56`  
 **Frontend baseline commit:** `eaf36f5dd76ffe3cd36e18e3f13540099e7b2a07`  
 **Repositories:** `Youuzzi/Zirocraft-POS-BackendV2`, `Youuzzi/Zirocraft-POS-FrontendV2`  
 **Related:** ZP-ARCH-006, ZP-ARCH-008, ZP-REBUILD-035, GAP-047–GAP-071; OAD-001, OAD-004, OAD-018, OAD-024, OAD-028
@@ -17,7 +17,7 @@ The backend's new `com.zirocraft.pos` namespace is still a foundation, not the a
 - Frontend-to-legacy comparisons below describe the currently present source-level integration contract, not a certified production deployment.
 - No endpoint was invoked, no browser session was run, and no live network trace was captured.
 - The frontend repository was inspected at its recorded `main` commit. The backend repository was inspected at its recorded `main` commit.
-- No source, UI, API, persistence, role, or business workflow was changed by this audit.
+- No source, UI, API, persistence, role, or business workflow was changed by this audit. Version 1.1 revalidates the consumer findings against the exact current `main` commits above and records active DashboardPage and page-level mock-state evidence.
 
 This audit records observed consumer drift. It does not approve preserving legacy endpoint shapes in the new POS runtime, changing owner decisions, or making the new backend imitate legacy persistence models.
 
@@ -79,6 +79,8 @@ The following mismatches are directly visible in the frontend service and backen
 | Category list | Types response as `ApiResponse<CategoryResponse[]>` | Controller returns `List<CategoryResponse>` directly | Envelope assumption mismatch |
 | User update/detail/password | Calls PUT user, GET user by ID, and change-password routes | Inspected UserController exposes register, paginated list, and delete only | Three consumer operations have no matching controller mapping |
 | Order payment | Sends payment method, amount paid, and notes as query parameters; expects PaymentResponse | Controller accepts `paymentType` only and returns OrderEntity | Request and response contract mismatch |
+| Order create | `OrderRequest.shiftId` is optional and is forwarded as an optional query parameter | `POST /orders/create` requires `@RequestParam Long shiftId` | A request without `shiftId` cannot satisfy the controller; the request type permits that invalid state |
+| Dashboard reads | Active `DashboardPage` calls `getOrderSummary`, `getTopProducts`, and `getRecentOrders` | Controller returns `DashboardSummaryDTO`, `List<TopProductDTO>`, and `PaginatedResponse<OrderEntity>` directly | All three service methods unwrap `ApiResponse.data`; the observed controller response is raw, so the active dashboard consumer is not aligned with the declared transport shape |
 
 The global frontend `ApiResponse<T>` type assumes `success/message/data/statusCode/timestamp`. The inspected success controller methods return DTOs, entities, lists, or pagination objects directly rather than that envelope. No global success-response wrapper was established by the inspected controller signatures. Therefore service code reading `response.data.data` is not supported by the observed success response shape.
 
@@ -95,6 +97,8 @@ The route tree also uses role-name allow-lists, including a development role pat
 ### 5.2 Local/demo feature state is not server truth
 
 `ProductContext` initializes product and category state from static demo arrays and exposes local search/favorite helpers without loading from ProductService. `ShiftContext` creates local shift IDs, stores shift data in localStorage, updates cash/revenue in the browser, and accepts a hardcoded unlock PIN. The frontend tree also contains independent Order/Payment/Discount contexts; the presence of those contexts alone is not evidence of backend persistence.
+
+Current page-level inspection also confirms mock-only or simulated feature state in `AdminDashboard`, `AuditLogsPage`, `CustomersPage`, `ExpensesPage`, `FinancePage`, `InventoryPage`, `KitchenDisplaySystem`, `KitchenSettings`, `PosWorkspacePage`, `ProductsPage`, `RecipesPage`, `RefundsPage`, `ReportsPage`, `SettingsPage`, `ShiftManagementPage`, `StockAdjustmentPage`, `SuppliersPage`, and `UsersPage`. Some corresponding legacy backend controllers do exist (for example Audit, Recipe, and Shift), but these pages do not call them in the inspected source. `CategoriesPage` does call `CategoryService`; `DashboardPage` calls `OrderService`; these are active consumer paths and must be assessed separately from mock-only pages.
 
 Consequently, the current UI state for catalog, shift, cash, and related workflows must not be treated as authoritative persisted business state. This is especially important for financial, inventory, shift, and audit workflows. The new backend must own those transitions and return authoritative results.
 
@@ -140,3 +144,4 @@ These are consumer-integration findings, not approval to remediate the frontend 
 | Version | Date | Description | Status |
 |---|---|---|---|
 | 1.0 | 2026-12-03 | Initial read-only cross-repository frontend consumer, authentication/session, endpoint/payload, response-envelope, RBAC-presentation, and local-state audit | READ-ONLY |
+| 1.1 | 2026-12-10 | Revalidated against backend main `04280154` and frontend main `eaf36f5`; recorded active DashboardPage order-consumer mismatches, optional shiftId versus required controller parameter, and explicit mock-only page inventory | READ-ONLY |
