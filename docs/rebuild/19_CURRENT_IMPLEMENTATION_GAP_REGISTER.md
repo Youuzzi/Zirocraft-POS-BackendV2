@@ -195,14 +195,15 @@ The frontend repository `Youuzzi/Zirocraft-POS-FrontendV2` was inspected at comm
 - Local storage, Tika integration, generated names/URLs, deletion, tenant/store ownership, and endpoint wiring remain in legacy or deferred. This slice does not close the public uploads authorization gap.
 - **Migration status:** policy primitive implemented and unit-tested; no media upload use case or legacy consumer cutover is claimed.
 
-## 2P. Media storage, consumer, and delivery boundary audit (2026-12-04)
+## 2P. Media storage, consumer, and delivery boundary audit (reconciled 2026-12-10)
 
-- Read-only audit ZP-REBUILD-044 traces the active legacy media consumers and serving path. Production callers are `ItemServiceImpl` (create/replace) and `CategoryServiceImpl` (create/delete); no new-runtime consumer is present.
-- `SecurityConfig` permits `/uploads/**`, `TenantFilter` skips it, and `WebConfig` serves it as static resources. This is public delivery without tenant/store authorization; acceptable only for deliberately public assets, not private tenant media.
-- `FileUploadServiceImpl` honors `app.upload.dir`, but `WebConfig` hardcodes `<user.dir>/uploads`. Default relative paths align; overridden relative/absolute paths can cause successful writes that are not served from the same directory (UP-01).
-- File writes/deletes occur inside transactional service methods but are not transactional with database changes. Item/category create can orphan files; replacement/deletion can leave database references to missing files after later failure. No durable cleanup/reconciliation process was found.
-- Tracked files exist under `src/main/resources/static/uploads/`; provenance, ownership, intended visibility, deployment persistence, backup/restore, and retention remain unverified.
-- **Migration status:** policy and detector primitives are implemented; storage, object metadata, media ownership, visibility policy, lifecycle consistency, secure delivery, and legacy consumer cutover remain open. See ZP-REBUILD-044.
+- Read-only audit ZP-REBUILD-044 traces the active legacy media consumers and serving path. Production callers remain `ItemServiceImpl` (create/replace) and `CategoryServiceImpl` (create/delete); no new-runtime media consumer is present.
+- `SecurityConfig` permits `/uploads/**`, `TenantFilter` skips it, and `WebConfig` serves it as static resources. Delivery is public and has no tenant/store authorization; this is suitable only for assets explicitly intended to be public, not private tenant media.
+- The earlier UP-01 writer/serving path mismatch is resolved: both `FileUploadServiceImpl` and `WebConfig` now use `UploadDirectoryResolver`, with focused relative- and absolute-path resolution tests. This proves path-resolution parity, not production filesystem durability or deployment topology.
+- Transaction-aware callbacks now register best-effort rollback cleanup for new item/category uploads, after-commit deletion for replaced item images and deleted category images, and partial-write cleanup. Spring/MySQL 8.4 integration tests cover category create rollback/delete commit, item create rollback, item replacement rollback/commit, and HTTP retrieval through the public route. These callbacks are not durable across process crashes; no outbox, durable deletion queue, orphan sweeper, or storage/database reconciliation exists.
+- Item soft-delete retains its `imgUrl` and local file. This is observed legacy behavior, not an approved retention/restore policy.
+- The tracked upload directory contains 8 paths but only 3 distinct Git blob contents. Repeated blobs do not establish duplicate database references or safe deletion. The legacy schema stores URL strings in `tbl_items.img_url` and `tbl_category.img_url`; the entity/DTO layer exposes those strings without a media asset identity or ownership/visibility metadata. Live database references, deployed filesystem contents, provenance/licensing, and all deployed frontend/client consumers remain unverified.
+- **Migration status:** policy and content-detection primitives are implemented in the new namespace, but the legacy upload service remains active. Storage abstraction, media metadata/ownership, visibility policy, secure delivery, durable lifecycle/reconciliation, retention policy, and legacy consumer cutover remain open. See ZP-REBUILD-044 and ZP-REBUILD-045.
 
 ## 3. Verified implementation gaps
 
