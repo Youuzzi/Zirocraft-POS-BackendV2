@@ -1,9 +1,9 @@
 # ZiroPOS Document Registry
 
 **Document ID:** ZP-GOV-DOC-REG-001
-**Version:** 9.28
+**Version:** 9.29
 **Status:** ACTIVE — authoritative document identity and inventory register
-**Last updated:** 2026-12-10
+**Last updated:** 2026-12-23
 **POS runtime packaging and launch verification:** PR #68–#71 merged; PR #70 launches the packaged POS JAR against disposable MySQL and PR #71 verifies startup without legacy environment variables. PR #75/#77 dependency work is recorded separately. PR #84 merged at `592b1340f7c6c436d95eb1a7aa9ad39cc131f0c7`; PR #85 reconciled runtime/boundary evidence. PR #86 extracts the legacy image upload validation policy into `core.media.domain`; PR #96 adds focused service-level transaction failure tests; the subsequent Spring/MySQL/HTTP integration slice adds end-to-end category lifecycle and public-route evidence while storage policy and consumer cutover remain deferred.
 **Authority:** Repository-wide document identity, canonical path, category, version, and recorded status.
 
@@ -284,7 +284,7 @@ Non-Markdown assets and application source files are outside this documentation 
 | ZP-REBUILD-035 | API Contract Surface Source Audit | `docs/rebuild/33_API_CONTRACT_SURFACE_SOURCE_AUDIT.md` | 1.0 | READ-ONLY LEGACY SOURCE AUDIT — no endpoint DTO, validation, pagination, OpenAPI security, or compatibility policy approved |
 | ZP-REBUILD-036 | Frontend–Backend API Consumer Source Audit | `docs/rebuild/34_FRONTEND_BACKEND_API_CONSUMER_SOURCE_AUDIT.md` | 1.1 | READ-ONLY CROSS-REPOSITORY SOURCE AUDIT — no frontend/runtime remediation or API contract approval |
 | ZP-REBUILD-037 | Backend Source File Inventory — Phase 1 Initial Baseline | `docs/rebuild/35_BACKEND_SOURCE_FILE_INVENTORY_PHASE1.md` | 1.0 | PHASE 1 WORKING INVENTORY — PARTIAL / NOT EXIT-ACCEPTED |
-| ZP-REBUILD-038 | Runtime-Critical Legacy Dependency and Execution Trace | `docs/rebuild/36_RUNTIME_CRITICAL_LEGACY_DEPENDENCY_AND_EXECUTION_TRACE.md` | 1.0 | PHASE 1 WORKING TRACE — PARTIAL / NOT EXIT-ACCEPTED |
+| ZP-REBUILD-038 | Runtime-Critical Legacy Dependency and Execution Trace | `docs/rebuild/36_RUNTIME_CRITICAL_LEGACY_DEPENDENCY_AND_EXECUTION_TRACE.md` | 1.1 | PHASE 1 WORKING TRACE — PARTIAL / NOT EXIT-ACCEPTED |
 | ZP-REBUILD-039 | V9 Entity-to-Schema Conformance Review | `docs/rebuild/37_V9_ENTITY_TO_SCHEMA_CONFORMANCE_REVIEW.md` | 1.0 | PHASE 1 WORKING REVIEW — PARTIAL / NOT EXIT-ACCEPTED |
 | ZP-REBUILD-040 | Phase 1 Repository, Tenant Scope, and Background Execution Audit | `docs/rebuild/38_PHASE1_REPOSITORY_TENANT_AND_BACKGROUND_EXECUTION_AUDIT.md` | 1.0 | PHASE 1 WORKING AUDIT — PARTIAL / NOT EXIT-ACCEPTED |
 | ZP-REBUILD-041 | Phase 1 Identity, Session, Platform, and System-Scoped Repository Audit | `docs/rebuild/39_PHASE1_IDENTITY_PLATFORM_AND_SYSTEM_REPOSITORY_AUDIT.md` | 1.0 | PHASE 1 WORKING AUDIT — PARTIAL / NOT EXIT-ACCEPTED |
@@ -317,4 +317,5 @@ Non-Markdown assets and application source files are outside this documentation 
 | 9.25 | 2026-12-10 | Reconciled ZP-REBUILD-045 with the merged shared path resolver, transaction-aware best-effort cleanup, Spring/MySQL/HTTP integration coverage, and item soft-delete retention evidence; all media policy and ownership decisions remain OPEN | Prior revision |
 | 9.26 | 2026-12-10 | Added tracked-media inventory (8 paths / 3 distinct blobs), legacy img_url persistence and DTO exposure, duplicate-content cautions, and explicit limits on live DB/client/deployment evidence; no assets or runtime behavior changed | Prior revision |
 | 9.27 | 2026-12-10 | Added source-level POS Frontend V2 media/API contract trace: category multipart/update-route mismatch, item ProductService multipart mismatch, and mock-only ProductsPage boundary; no runtime/API behavior changed | Prior revision |
-| 9.28 | 2026-12-10 | Refreshed ZP-REBUILD-036 against current backend/frontend main baselines, added active DashboardPage and mock-only page evidence, reconciled GAP-069–GAP-071, and corrected the ZP-REBUILD-044 registry version to 1.9 | Current revision |
+| 9.28 | 2026-12-10 | Refreshed ZP-REBUILD-036 against current backend/frontend main baselines, added active DashboardPage and mock-only page evidence, reconciled GAP-069–GAP-071, and corrected the ZP-REBUILD-044 registry version to 1.9 | Prior revision |
+| 9.29 | 2026-12-23 | Rebased ZP-REBUILD-038 on main `ca3bd1b`; reconciled explicit async worker StoreContext setup, scheduled cross-store transaction behavior, and legacy media execution boundary | Current revision |

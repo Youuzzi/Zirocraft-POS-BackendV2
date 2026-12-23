@@ -66,9 +66,9 @@ Both rebuild audit documents are design/discovery artifacts only. They do not ap
 37. `34_FRONTEND_BACKEND_API_CONSUMER_SOURCE_AUDIT.md` — refreshed read-only cross-repository audit against current backend/frontend main commits; includes two-step auth/session drift, active DashboardPage response/shiftId/payment mismatches, catalog/user endpoint incompatibilities, and explicit mock-only page inventory; GAP-068–GAP-071 reconciled, no frontend remediation or API contract approval.
 
 
-38. `35_BACKEND_SOURCE_FILE_INVENTORY_PHASE1.md` — initial Phase 1 backend file inventory covering all 133 production Java paths, 28 test paths, runtime resources, new-vs-legacy namespace, candidate domain ownership and provisional dispositions; partial working inventory only, not Phase 1 exit acceptance.
+38. `35_BACKEND_SOURCE_FILE_INVENTORY_PHASE1.md` — reconciled Phase 1 backend file inventory covering 151 production Java paths (123 legacy, 28 new POS), 37 Java test paths, 11 main resources, and 318 tracked files; candidate ownership/dispositions remain provisional and the inventory is not Phase 1 exit acceptance.
 
-39. `36_RUNTIME_CRITICAL_LEGACY_DEPENDENCY_AND_EXECUTION_TRACE.md` — focused source-level dependency and execution trace across security, tenant/store context, authentication, order/pricing/inventory, persistence locks, asynchronous audit events, and scheduled shift cleanup; partial evidence only, no relocation or deletion authorization.
+39. `36_RUNTIME_CRITICAL_LEGACY_DEPENDENCY_AND_EXECUTION_TRACE.md` — refreshed source-level trace across security, tenant/store context, authentication, order/pricing/inventory, persistence locks, explicit async worker scope, scheduled cross-store execution, and legacy media lifecycle; partial evidence only, no relocation or deletion authorization.
 
 40. `37_V9_ENTITY_TO_SCHEMA_CONFORMANCE_REVIEW.md` — focused comparison of 20 legacy entity mappings against V9 DDL, including store-membership actor FK mismatches, soft-delete and idempotency metadata risks, and four schema-only tables; partial Phase 1 evidence only.
 

@@ -1,17 +1,17 @@
 # Runtime-Critical Legacy Dependency and Execution Trace
 
 **Document ID:** ZP-REBUILD-038  
-**Version:** 1.0  
-**Date:** 2026-12-03  
+**Version:** 1.1  
+**Date:** 2026-12-23  
 **Status:** PHASE 1 WORKING TRACE — PARTIAL / NOT EXIT-ACCEPTED  
-**Baseline:** `main` after merge `997a4dd1afc56c07c0aa121990c42bb8de3006a1`  
-**Scope:** Focused source-level trace of authentication, tenant/store context, order, pricing, inventory, audit events, and shift background execution.
+**Baseline:** `main` at `ca3bd1b98e45aeb263d698d1555e9f9a5afea242`  
+**Scope:** Focused source-level trace of authentication, tenant/store context, order, pricing, inventory, audit events, shift background execution, and legacy media lifecycle.
 
 ## 1. Purpose and evidence boundary
 
 This record turns a focused set of legacy source files into explicit runtime dependency edges and execution-path risks. It complements ZP-REBUILD-037; it does not replace the complete file-by-file inventory or the earlier domain-specific audits.
 
-The review directly inspected the imports, Spring stereotypes, transaction annotations, event/scheduling annotations, and class declarations of the files listed below. This is not yet a complete method-by-method call graph, database query audit, or proof of production runtime behavior. Where method-level semantics, transaction propagation, executor configuration, filter order, or query predicates have not been inspected, they are explicitly left open.
+The review inspected imports, Spring stereotypes, transaction annotations, event/scheduling annotations, class declarations, and selected method bodies of the files listed below. The current revision directly traces the async listener, scheduled stale-shift detector, and media transaction callback integration. This is not a complete method-by-method call graph, database query audit, or proof of production runtime behavior. Where method-level semantics, transaction propagation, executor configuration, filter order, or query predicates have not been inspected, they are explicitly left open.
 
 No source, runtime, schema, endpoint, or frontend changes are included. No file move, deletion, OAD closure, or cutover is authorized by this document.
 
@@ -27,8 +27,8 @@ No source, runtime, schema, endpoint, or frontend changes are included. No file 
 | `OrderServiceImpl` | `StoreContext`, `InventoryEngine`, `PricingEngine`, broad entity/enum/IO/repository packages, `OrderEvent`, `ApplicationEventPublisher` | The order application service is a high-coupling orchestration point spanning order, pricing, inventory, persistence, transport DTOs, and events. It is not a safe mechanical relocation unit. |
 | `PricingEngine` | `SettingServiceImpl`, `SettingEntity` | Pricing calculation is coupled to a concrete settings service and persistence model; target pricing needs an explicit typed policy/configuration contract. |
 | `InventoryEngine` | `StoreContext`, legacy entities, enums, and repositories | Stock mutation depends on legacy store context and persistence models; preserve business behavior only after stock ownership and ledger invariants are re-established. |
-| `OrderEventListener` | `OrderEvent`, `StoreContext`, `AuditServiceImpl` | Order event handling includes asynchronous audit behavior and depends on request-scoped context that may not naturally exist on a worker thread. |
-| `ShiftCleanupTask` | `StoreContext`, `ShiftEntity`, `StoreEntity`, shift/store repositories, `AuditServiceImpl` | Scheduled shift processing is coupled to store context, persistence, and audit. Background execution needs explicit per-store scope and actor/system attribution. |
+| `OrderEventListener` | `OrderEvent.storeId`, `StoreContext`, `AuditServiceImpl` | The async listener explicitly rejects missing store IDs, sets scope from the event, and clears it in `finally`; this prevents accidental dependence on the request thread but does not provide durable delivery or retry. |
+| `ShiftCleanupTask` | system-scoped `StoreRepository`, `StoreContext`, `ShiftEntity`, `ShiftRepository`, `AuditServiceImpl` | The hourly job enumerates active stores globally, establishes and clears scope per store, detects (but does not close) shifts open for at least 12 hours, and runs all stores in one transaction. Per-store exception handling does not prove transaction recovery/continuation. |
 
 ## 3. Execution and transaction evidence
 
@@ -50,16 +50,26 @@ These annotations establish transaction participation points, not the full trans
 ### 3.3 Asynchronous event execution
 
 - `OrderEventListener` is a Spring component with `@Async` and `@EventListener`.
-- The listener depends on `StoreContext` and `AuditServiceImpl`.
-- The current evidence does not establish whether tenant/store context is captured in the event payload, propagated by a task decorator, or re-resolved safely. It also does not establish durable delivery, retry, deduplication, or behavior after process failure.
-- The target architecture must not assume an in-process asynchronous listener is equivalent to a durable outbox or guaranteed audit delivery.
+- The event carries `storeId`; the listener rejects a null value, calls `StoreContext.setScope(event.getStoreId())`, invokes `AuditServiceImpl.log`, and clears the ThreadLocal in `finally`.
+- This is explicit worker-scope setup, not request-thread context propagation. It prevents the async worker from relying on a possibly absent request ThreadLocal.
+- The handler remains `@Async @EventListener`, not a transactional event listener or durable outbox. Atomicity with the originating order transaction, durable delivery, retry, deduplication, and recovery after process failure are not established.
+- No dedicated async worker-context/failure/retry test was found in the inspected test set. The source behavior is documented in greater detail in ZP-REBUILD-040 §4.1; the audit durability boundary is also covered by ZP-REBUILD-026.
 
 ### 3.4 Scheduled execution
 
-- `ShiftCleanupTask` is a Spring component with cron expression `0 0 * * * *` (hourly at minute zero).
-- It accesses shift/store repositories and the audit service, and uses `StoreContext`.
-- The exact store iteration strategy, context setup/cleanup, stale-shift state transition, idempotency, concurrent scheduler behavior, and audit failure behavior remain to be verified from method bodies and tests.
-- Scheduled processing must not be moved into a new module until scope, actor attribution, concurrency, and financial/shift policy are explicit.
+- `ShiftCleanupTask.detectStaleShiftStatus()` runs hourly (`0 0 * * * *`) and is annotated `@Transactional`.
+- It enumerates all non-deleted stores with the system-scoped `StoreRepository.findByDeletedAt(0L)`. For each store it sets `StoreContext`, queries that store's OPEN shifts using an explicit `storeId`, detects shifts open for at least 12 hours, writes a SYSTEM audit event, and clears context in `finally`.
+- It is detection-only: it does not auto-close shifts, auto-pay, or change the shift status.
+- One transaction spans the global enumeration and all per-store work. The catch block logs a store failure and attempts a second audit write, but a persistence exception may already have marked the transaction rollback-only; catching it does not prove that later stores can commit independently or that the overall transaction can succeed.
+- No dedicated scheduler test proves continuation after a per-store database failure, transaction recovery, ThreadLocal cleanup on every exceptional path, or isolation across successive stores. See ZP-REBUILD-040 §4.2 for the detailed control-flow and transaction-risk trace.
+- Do not change transaction scope, stale-shift threshold, or auto-close behavior without an explicit operational decision and tests; scheduled processing must not be moved into a new module until scope, actor attribution, concurrency, and shift policy are explicit.
+
+### 3.5 Media execution boundary
+
+- Legacy production upload consumers remain `ItemServiceImpl` (item create/image replacement) and `CategoryServiceImpl` (category create/delete). They use `FileUploadServiceImpl` and `UploadFileTransactionLifecycle` for filesystem work coordinated with Spring transaction callbacks.
+- The writer and `WebConfig` now share `UploadDirectoryResolver.resolve(app.upload.dir)`; the earlier source-level writer/reader path mismatch (UP-01) is addressed. This is path-resolution parity, not proof of persistent-volume durability, multi-instance visibility, or backup/restore.
+- Legacy `/uploads/**` delivery remains public and bypasses tenant/store authorization. The extracted `ImageUploadPolicy`, `ImageContentTypeDetector`, and OWASP catalog sanitizer are not yet wired into a complete new POS upload/catalog use case. The legacy upload service retains its own detection and validation path.
+- Transaction callbacks provide best-effort rollback cleanup and after-commit deletion; they are not durable across process crashes and no retry/reconciliation worker was identified. Item soft-delete retains its image reference and file. See ZP-REBUILD-044 for the detailed storage, consumer, and lifecycle audit.
 
 ## 4. Migration consequences
 
@@ -75,7 +85,8 @@ These annotations establish transaction participation points, not the full trans
 
 - `config/SecurityConfig.java`
 - `config/StoreContext.java`
-- `config/TenantConfig.java`
+- `config/UploadDirectoryResolver.java`
+- `service/impl/UploadFileTransactionLifecycle.java`
 - `filter/TenantFilter.java`
 - `filter/JwtRequestFilter.java`
 - `service/impl/AuthServiceImpl.java`
@@ -96,7 +107,7 @@ These annotations establish transaction participation points, not the full trans
 
 ## 6. Remaining Phase 1 work
 
-- Complete method-level call/dependency tracing for all 133 production Java files.
+- Complete method-level call/dependency tracing for all 151 production Java files (123 legacy and 28 new POS at the current baseline).
 - Map every repository and entity to exact V9 table(s), including unmapped, many-to-many, and legacy-only persistence.
 - Inspect all controller methods and request/response DTO validation against the frontend consumer audit.
 - Trace every transaction participant, lock, idempotency mechanism, event, scheduler, upload, and external integration.
@@ -104,4 +115,11 @@ These annotations establish transaction participation points, not the full trans
 - Inspect runtime resources, SQL assets, uploads, configuration, scripts, and build/runtime entry-point coupling.
 - Produce the complete evidence-backed disposition and migration-risk matrix before Phase 1 exit review.
 
-**Phase 1 status remains OPEN.** This partial trace is discovery evidence only and does not authorize source relocation, deletion, schema changes, or runtime cutover.
+**Phase 1 status remains OPEN.** The former `TenantConfig` duplicate is no longer present in the current source tree; its removal was separately justified by a repository-wide no-caller search and does not replace active `StoreContext`. This partial trace is discovery evidence only and does not authorize source relocation, deletion, schema changes, or runtime cutover.
+
+## 7. Revision history
+
+| Version | Date | Description | Status |
+|---|---|---|---|
+| 1.0 | 2026-12-03 | Initial focused runtime dependency and execution trace | Prior revision |
+| 1.1 | 2026-12-23 | Rebased to main `ca3bd1b`; corrected async worker scope and scheduled per-store execution evidence; recorded media runtime boundary and updated inventory count | Current revision |
