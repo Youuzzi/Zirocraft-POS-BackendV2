@@ -55,13 +55,6 @@ These annotations establish transaction participation points, not the full trans
 - The handler remains `@Async @EventListener`, not a transactional event listener or durable outbox. Atomicity with the originating order transaction, durable delivery, retry, deduplication, and recovery after process failure are not established.
 - No dedicated async worker-context/failure/retry test was found in the inspected test set. The source behavior is documented in greater detail in ZP-REBUILD-040 §4.1; the audit durability boundary is also covered by ZP-REBUILD-026.
 
-### 3.5 Media execution boundary
-
-- Legacy production upload consumers remain `ItemServiceImpl` (item create/image replacement) and `CategoryServiceImpl` (category create/delete). They use `FileUploadServiceImpl` and `UploadFileTransactionLifecycle` for filesystem work coordinated with Spring transaction callbacks.
-- The writer and `WebConfig` now share `UploadDirectoryResolver.resolve(app.upload.dir)`; the earlier source-level writer/reader path mismatch (UP-01) is addressed. This is path-resolution parity, not proof of persistent-volume durability, multi-instance visibility, or backup/restore.
-- Legacy `/uploads/**` delivery remains public and bypasses tenant/store authorization. The extracted `ImageUploadPolicy`, `ImageContentTypeDetector`, and OWASP catalog sanitizer are not yet wired into a complete new POS upload/catalog use case. The legacy upload service retains its own detection and validation path.
-- Transaction callbacks provide best-effort rollback cleanup and after-commit deletion; they are not durable across process crashes and no retry/reconciliation worker was identified. Item soft-delete retains its image reference and file. See ZP-REBUILD-044 for the detailed storage, consumer, and lifecycle audit.
-
 ### 3.4 Scheduled execution
 
 - `ShiftCleanupTask.detectStaleShiftStatus()` runs hourly (`0 0 * * * *`) and is annotated `@Transactional`.
@@ -71,6 +64,12 @@ These annotations establish transaction participation points, not the full trans
 - No dedicated scheduler test proves continuation after a per-store database failure, transaction recovery, ThreadLocal cleanup on every exceptional path, or isolation across successive stores. See ZP-REBUILD-040 §4.2 for the detailed control-flow and transaction-risk trace.
 - Do not change transaction scope, stale-shift threshold, or auto-close behavior without an explicit operational decision and tests; scheduled processing must not be moved into a new module until scope, actor attribution, concurrency, and shift policy are explicit.
 
+### 3.5 Media execution boundary
+
+- Legacy production upload consumers remain `ItemServiceImpl` (item create/image replacement) and `CategoryServiceImpl` (category create/delete). They use `FileUploadServiceImpl` and `UploadFileTransactionLifecycle` for filesystem work coordinated with Spring transaction callbacks.
+- The writer and `WebConfig` now share `UploadDirectoryResolver.resolve(app.upload.dir)`; the earlier source-level writer/reader path mismatch (UP-01) is addressed. This is path-resolution parity, not proof of persistent-volume durability, multi-instance visibility, or backup/restore.
+- Legacy `/uploads/**` delivery remains public and bypasses tenant/store authorization. The extracted `ImageUploadPolicy`, `ImageContentTypeDetector`, and OWASP catalog sanitizer are not yet wired into a complete new POS upload/catalog use case. The legacy upload service retains its own detection and validation path.
+- Transaction callbacks provide best-effort rollback cleanup and after-commit deletion; they are not durable across process crashes and no retry/reconciliation worker was identified. Item soft-delete retains its image reference and file. See ZP-REBUILD-044 for the detailed storage, consumer, and lifecycle audit.
 ## 4. Migration consequences
 
 1. **Do not relocate the legacy package wholesale.** The observed graph crosses transport, identity, tenant scope, domain orchestration, persistence, and infrastructure.
