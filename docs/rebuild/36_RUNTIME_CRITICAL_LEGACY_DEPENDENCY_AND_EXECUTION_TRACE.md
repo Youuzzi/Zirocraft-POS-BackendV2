@@ -5,13 +5,13 @@
 **Date:** 2026-12-23  
 **Status:** PHASE 1 WORKING TRACE — PARTIAL / NOT EXIT-ACCEPTED  
 **Baseline:** `main` at `ca3bd1b98e45aeb263d698d1555e9f9a5afea242`  
-**Scope:** Focused source-level trace of authentication, tenant/store context, order, pricing, inventory, audit events, and shift background execution.
+**Scope:** Focused source-level trace of authentication, tenant/store context, order, pricing, inventory, audit events, shift background execution, and legacy media lifecycle.
 
 ## 1. Purpose and evidence boundary
 
 This record turns a focused set of legacy source files into explicit runtime dependency edges and execution-path risks. It complements ZP-REBUILD-037; it does not replace the complete file-by-file inventory or the earlier domain-specific audits.
 
-The review directly inspected the imports, Spring stereotypes, transaction annotations, event/scheduling annotations, and class declarations of the files listed below. This is not yet a complete method-by-method call graph, database query audit, or proof of production runtime behavior. Where method-level semantics, transaction propagation, executor configuration, filter order, or query predicates have not been inspected, they are explicitly left open.
+The review inspected imports, Spring stereotypes, transaction annotations, event/scheduling annotations, class declarations, and selected method bodies of the files listed below. The current revision directly traces the async listener, scheduled stale-shift detector, and media transaction callback integration. This is not a complete method-by-method call graph, database query audit, or proof of production runtime behavior. Where method-level semantics, transaction propagation, executor configuration, filter order, or query predicates have not been inspected, they are explicitly left open.
 
 No source, runtime, schema, endpoint, or frontend changes are included. No file move, deletion, OAD closure, or cutover is authorized by this document.
 
@@ -70,6 +70,7 @@ These annotations establish transaction participation points, not the full trans
 - The writer and `WebConfig` now share `UploadDirectoryResolver.resolve(app.upload.dir)`; the earlier source-level writer/reader path mismatch (UP-01) is addressed. This is path-resolution parity, not proof of persistent-volume durability, multi-instance visibility, or backup/restore.
 - Legacy `/uploads/**` delivery remains public and bypasses tenant/store authorization. The extracted `ImageUploadPolicy`, `ImageContentTypeDetector`, and OWASP catalog sanitizer are not yet wired into a complete new POS upload/catalog use case. The legacy upload service retains its own detection and validation path.
 - Transaction callbacks provide best-effort rollback cleanup and after-commit deletion; they are not durable across process crashes and no retry/reconciliation worker was identified. Item soft-delete retains its image reference and file. See ZP-REBUILD-044 for the detailed storage, consumer, and lifecycle audit.
+
 ## 4. Migration consequences
 
 1. **Do not relocate the legacy package wholesale.** The observed graph crosses transport, identity, tenant scope, domain orchestration, persistence, and infrastructure.
